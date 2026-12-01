@@ -41,6 +41,17 @@ PALETTE = {
     "M": "#7d6b60",   # bandage, ombre
     "g": "#8f9e5a",   # feuille
     "G": "#5d6b3c",   # feuille, ombre
+    "L": "#efe6c8",   # lueur des yeux
+    "l": "#5c5748",   # halo des yeux
+    "x": "#5b4433",   # bois, ombre
+    "X": "#80634a",   # bois
+    "n": "#7d8086",   # métal, ombre
+    "N": "#c3c5c6",   # métal
+    "r": "#8e4a3c",   # fil rouge passé
+    "a": "#a0844a",   # laiton, ombre
+    "A": "#d3b36d",   # laiton
+    "u": "#2f3240",   # toile du parapluie, ombre
+    "U": "#474b5c",   # toile du parapluie
     "s": "#c9cbc4",   # souffle
     "S": "#8a8d88",   # souffle qui se dissipe
 }
@@ -54,6 +65,13 @@ COLORIS = {
     "rouille": ("Rouille passée", ["#3d2a25", "#5a3d34", "#7a5646", "#9a725e", "#b8907a"]),
     "prune": ("Prune fanée", ["#342a33", "#4d3e4a", "#6a5665", "#897484", "#a793a3"]),
     "terre": ("Brun de terre", ["#382c23", "#524033", "#6f5845", "#8d745c", "#ab9278"]),
+    # autour de la toile écrue
+    "lin": ("Lin gris", ["#403d38", "#5e5a53", "#817c72", "#a59f93", "#c8c2b5"]),
+    "sable": ("Sable", ["#4a3d2e", "#6c5a45", "#917b60", "#b49d7f", "#d4bf9f"]),
+    "chanvre": ("Chanvre rosé", ["#46393a", "#675556", "#8b7773", "#ae9a92", "#cdbcb1"]),
+    "parchemin": ("Parchemin", ["#514733", "#776a4f", "#9d8f70", "#c0b292", "#ddd1b2"]),
+    "toile_sale": ("Toile usée", ["#36302a", "#4e463d", "#6a6053", "#8a7f6e", "#aa9f8a"]),
+    "ecru_froid": ("Écru froid", ["#3c3c39", "#5a5953", "#7c7a71", "#a09d92", "#c3c0b3"]),
     "kaki": ("Kaki (concept)", ["#3e3a2f", "#5f5a48", "#847d64", "#a89f80", "#cbc2a0"]),
 }
 COLORIS_DEFAUT = "ecru"
@@ -164,7 +182,22 @@ class Pose:
     souffle: list = field(default_factory=list)  # pixels de souffle (x, y, lettre)
     poussiere: int = 0            # étape du nuage de poussière (atterrissage)
     main: bool = True             # main bandée visible
+    yeux: str | None = None       # lueurs dans l'ombre de la capuche (voir YEUX)
+    objets: list = field(default_factory=list)   # (pièce, dx, dy, devant) : arme, accessoire
+    traces: list = field(default_factory=list)   # pixels ajoutés après le contour (x, y, lettre)
 
+
+# Lueurs des yeux dans le vide de la capuche (coordonnées de la capuche).
+# Le visage reste caché : on ne devine que deux points de lumière.
+YEUX = {
+    "points": [(21, 27, "L"), (24, 27, "L")],
+    "proches": [(22, 27, "L"), (24, 27, "L")],
+    "halo": [(21, 27, "L"), (24, 27, "L"), (21, 28, "l"), (24, 28, "l"), (20, 27, "l"), (25, 27, "l")],
+    "fentes": [(20, 27, "L"), (21, 27, "L"), (23, 27, "L"), (24, 27, "L")],
+    "profil": [(23, 27, "L"), (23, 28, "l"), (20, 27, "l")],
+    "bas": [(20, 29, "L"), (23, 29, "L")],
+    "fermes": [(20, 28, "l"), (21, 28, "l"), (23, 28, "l"), (24, 28, "l")],
+}
 
 # ------------------------------------------------------------------ dessin
 class Toile:
@@ -279,6 +312,9 @@ def dessiner(p: Pose) -> np.ndarray:
     t = Toile()
     cx, cy = p.corps
     hx, hy = p.tete
+    for piece, ox, oy, devant in p.objets:
+        if not devant:
+            t.bloc(piece, ox, oy)
     # cape derrière le corps
     if p.pan == "ruban":
         _ruban(t, p.ruban, cx, cy)
@@ -300,6 +336,9 @@ def dessiner(p: Pose) -> np.ndarray:
     t.bloc(CAPUCHE, hx, hy)
     t.bloc(PIECE, hx, hy)
     t.bloc(CORNES, hx, hy)
+    for piece, ox, oy, devant in p.objets:
+        if devant:
+            t.bloc(piece, ox, oy)
     # pousse sur la corne arrière
     f = p.feuille
     t.put(11 + hx, 12 + hy, "G")
@@ -313,7 +352,11 @@ def dessiner(p: Pose) -> np.ndarray:
         for xc in (x - 1, x + 3):
             if y + 1 < H and 0 <= xc < W and t.g[y + 1, xc] == "o" and t.g[y, xc] in (".", "o"):
                 t.g[y + 1, xc] = "."
-    for x, y, ch in p.souffle:
+    if p.yeux:
+        for x, y, ch in YEUX[p.yeux]:
+            if t.g[y + hy + OY, x + hx + OX] == "v":
+                t.put(x + hx, y + hy, ch)
+    for x, y, ch in p.souffle + p.traces:
         t.put(x, y, ch)
     _poussiere(t, p.poussiere)
     return t.g

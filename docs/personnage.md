@@ -43,6 +43,28 @@ vert. Coloris proposés : toile écrue (défaut provisoire), gris cendre, bleu
 ardoise, rouille passée, prune fanée, brun de terre. **Choix à faire par Raph.**
 Les couleurs sont dans `COLORIS` de `vagabond.py`.
 
+### Autour de la toile écrue
+`ecrus.png` : toile écrue, lin gris, sable, chanvre rosé, parchemin, toile
+usée, écru froid, sur fond sombre et sur fond clair.
+
+## Yeux (essai)
+`yeux.png` et `apercu-yeux.gif`. Deux petites lueurs dans le vide de la
+capuche : on devine des yeux, le visage reste caché. Variantes : deux points,
+rapprochés, avec halo, fentes, un seul (profil), regard bas. Dans le noir, seules
+les lueurs restent. Idées : clignement au repos, yeux fermés pendant le soupir,
+éteints quand il est blessé. **Assouplit la règle « visage jamais visible » :
+à valider par Raph.**
+
+## Armes (concepts)
+`armes.png`, dans `tools/personnage/armes.py` ; chaque arme portée puis en frappe.
+1. **Aiguille de raccommodage** : il recoud sa cape avec ; pique vite et loin,
+   le fil s'accroche aux murs.
+2. **Bâton à clochette** : coups larges ; le son étourdit et révèle les passages.
+3. **Crochet de berger** : frappe en avant, s'accroche aux rebords pour se hisser.
+4. **Parapluie troué** (ses cornes l'ont percé) : fermé il frappe, ouvert il plane et pare.
+5. **Bol de mendiant** : lancé, il revient comme un boomerang ; au repos, on y laisse une aumône.
+6. **Branche vivante** : sa pousse a grandi ; elle fleurit ou fane avec sa santé.
+
 ## Test de silhouette
 Sur la planche des coloris, le personnage est aussi montré tout en noir. Ce que
 la silhouette garde : les cornes, le bloc de la capuche, le pan de cape. Ce

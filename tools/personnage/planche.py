@@ -182,6 +182,23 @@ def planche():
     return img, hauteur
 
 
+def _paragraphe(d, txt, x, y, largeur, f, col, interligne):
+    """Texte sur plusieurs lignes ; renvoie l'ordonnée sous le dernier mot."""
+    ligne = ""
+    for m in txt.split():
+        essai = (ligne + " " + m).strip()
+        if d.textlength(essai, font=f) > largeur and ligne:
+            d.text((x, y), ligne, font=f, fill=col)
+            y += interligne
+            ligne = m
+        else:
+            ligne = essai
+    if ligne:
+        d.text((x, y), ligne, font=f, fill=col)
+        y += interligne
+    return y
+
+
 # ------------------------------------------------------------------ feuille et GIF
 def feuille():
     A = anims()
