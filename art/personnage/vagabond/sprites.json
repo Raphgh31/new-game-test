@@ -1,0 +1,52 @@
+{
+  "taille_image": [
+    56,
+    56
+  ],
+  "axe_x": 28,
+  "sol_y": 52,
+  "animations": [
+    {
+      "nom": "repos",
+      "ligne": 0,
+      "images": 8,
+      "ips": 6,
+      "boucle": true
+    },
+    {
+      "nom": "marche",
+      "ligne": 1,
+      "images": 8,
+      "ips": 10,
+      "boucle": true
+    },
+    {
+      "nom": "course",
+      "ligne": 2,
+      "images": 8,
+      "ips": 12,
+      "boucle": true
+    },
+    {
+      "nom": "saut",
+      "ligne": 3,
+      "images": 6,
+      "ips": 10,
+      "boucle": false
+    },
+    {
+      "nom": "atterrissage",
+      "ligne": 4,
+      "images": 4,
+      "ips": 12,
+      "boucle": false
+    },
+    {
+      "nom": "soupir",
+      "ligne": 5,
+      "images": 12,
+      "ips": 8,
+      "boucle": true
+    }
+  ]
+}
