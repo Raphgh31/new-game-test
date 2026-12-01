@@ -25,6 +25,28 @@ dessin dans `tools/personnage/peuple.py` (`planches_peuple.py` pour les planches
     nuque, crinière, frange épaisse, duvet ras, pour le héros et pour le peuple.
   **Décision** : feutre penché retenu tel quel (`reference-heros-chapeau.png`), toujours porté ; coiffures abandonnées (cheveux courts cachés sous le chapeau) ; les gens d'en bas toujours voilés ou capuchés. Habits encore à revoir : voir `passation-personnage.md`.
 
+### Les habits (1er décembre, propositions)
+Raph : l'ancienne forme (manteau-bloc) est « trop peu travaillée » ; on repart
+de zéro. Dessin dans `tools/personnage/habits.py` (le corps seul : la tête, le
+chapeau et l'ombrelle validés ne bougent pas), planches par
+`tools/personnage/planches_habits.py` :
+- `habits-coupes.png` : l'actuel et neuf coupes, chacune avec son idée :
+  1 manteau taillé au couteau (pans dans le dos), 2 gros tricot (manches qui
+  pendent), 3 couverture rayée drapée, 4 pèlerine de cocher (la coupe des
+  siens, en drap chaud), 5 ciré à capuche rabattue (les siens se cachent
+  dessous, lui la laisse tomber), 6 gilet et culotte bouffante, 7 manteau de
+  jonc tressé par ses amis, 8 salopette rapiécée, 9 tunique et ceinture dont
+  les bouts flottent ;
+- `habits-en-situation.png` : toutes à l'échelle du jeu, à la surface, sous
+  terre, et en ombre chinoise ;
+- `habits-bas-details.png` : jambes et chaussures (bandes, genoux nus,
+  chaussettes tombantes, bottes trop grandes, pieds nus, sabots, mocassins) et
+  détail au cou (écharpe d'herbes, **lange du berceau bleu nuit au sceau du
+  père** : seule touche froide, qui le relie aux siens, collier, besace, grelot).
+Proportions tenues : corps jusqu'à y = 41, jambes courtes (5 px), 40 px en tout.
+**Choix à faire par Raph** (coupe, bas, détail), puis on affine la coupe
+retenue (couleurs, plis) avant les animations.
+
 # Ancienne piste : le Vagabond silencieux
 
 Travail en cours (1er décembre 2026). Sur les quatre pistes du concept

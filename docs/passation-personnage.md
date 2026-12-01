@@ -45,6 +45,10 @@ créatures), jambes courtes bandées. Pistes à explorer en planches :
 Ensuite : animations (repos, marche, course, saut, plané, attaque, parade)
 avec le nouveau personnage, et mise à jour de l'aperçu (`apercu-jeu/`).
 
+## Avancement (1er décembre, suite)
+Neuf coupes nouvelles, le bas du corps et le petit détail sont en planches
+(`habits-*.png`, voir `personnage.md`). Reste : le choix de Raph, puis affiner.
+
 ## Fichiers utiles
 - `tools/personnage/peuple.py` : dessin du peuple et du héros (tête, oreille,
   chapeau, habits, ombrelle).

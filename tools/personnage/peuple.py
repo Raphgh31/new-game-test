@@ -370,7 +370,7 @@ def poser(t, piece, dx=0, dy=0):
 # ------------------------------------------------------------------ personnages
 def enfant_surface(habit_nom="manteau_brun", echarpe="herbe", oreille_forme="arriere", yeux="amande",
                    coiffure="courts", plume=False, collier=False, ombrelle=True, tunique=False,
-                   chapeau_forme="feutre"):
+                   chapeau_forme="feutre", tenue=None):
     """Le héros, au repos, tourné vers la droite. Par défaut : chapeau de feutre
     noir trop grand, penché, qui cache le crâne (retenu par Raph :
     art/personnage/peuple/reference-heros-chapeau.png). Cheveux courts d'origine."""
@@ -380,13 +380,19 @@ def enfant_surface(habit_nom="manteau_brun", echarpe="herbe", oreille_forme="arr
         poser(t, CB.parapluie((15, 28), 118, longueur=19))
     hx, hy = 13, 30
     c1, c2, c3 = ("h1", "h2", "h3")
-    n = habit(t, hx, hy, TUNIQUE if tunique else MANTEAU, (c1, c2, c3))
-    jambes(t, 17, hy + n, 4)
-    # manche retroussée et petite main
-    t.put(hx + 13, hy + 5, c3)
-    t.put(hx + 13, hy + 6, c3)
-    t.put(hx + 13, hy + 7, "2")
-    t.put(hx + 14, hy + 7, "3")
+    pal_tenue = None
+    if tenue is not None:
+        # habits dessinés ailleurs (habits.py) : la tête et le chapeau ne changent pas
+        pal_tenue = tenue(t)
+        echarpe = collier = None
+    n = 0 if tenue is not None else habit(t, hx, hy, TUNIQUE if tunique else MANTEAU, (c1, c2, c3))
+    if tenue is None:
+        jambes(t, 17, hy + n, 4)
+        # manche retroussée et petite main
+        t.put(hx + 13, hy + 5, c3)
+        t.put(hx + 13, hy + 6, c3)
+        t.put(hx + 13, hy + 7, "2")
+        t.put(hx + 14, hy + 7, "3")
     if echarpe:
         e1, e2 = ("e1", "e2")
         for i, ch in enumerate([e1, e2, e2, e1, e2, e2, e1, e2, e2, e1]):
@@ -409,6 +415,8 @@ def enfant_surface(habit_nom="manteau_brun", echarpe="herbe", oreille_forme="arr
     t.contour()
     pal = dict(PAL)
     pal.update(zip(("h1", "h2", "h3"), HABITS[habit_nom]))
+    if pal_tenue:
+        pal.update(pal_tenue)
     if echarpe:
         pal.update(zip(("e1", "e2"), ECHARPES[echarpe]))
     return t.g, pal
