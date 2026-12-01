@@ -21,16 +21,18 @@ Retours de Raph du 1er décembre (version de référence : celle d'avant l'étud
 de la grande illustration).
 - **Capuche en bloc, penchée vers l'avant** : il marche tête basse
   (mélancolie). Elle est **longue et cache le haut du corps**. Le rebord avance
-  au-dessus de l'ouverture ; dessous, un grand vide noir. **Aucun visage, jamais.**
+  au-dessus de l'ouverture, avec un coin avant arrondi (raccourci de 2 px) ;
+  dessous, un grand vide noir. **Aucun visage, jamais.**
 - **Cornes effilées et striées** : l'une part vers l'arrière et recourbe sa
   pointe, l'autre monte de l'avant de la capuche. Os rosé. La version « en U »
   calquée sur la grande illustration a été écartée.
 - **Entre les bords de la cape** : dessous bleu nuit, écharpe sombre, petite
-  broche en os, main bandée qui retient le bord.
+  broche en os, main bandée qui retient le bord. Le pan avant de la cape est
+  assez large pour cacher le ventre : on ne voit qu'une bande sombre.
 - **Jambes courtes et rondes**, 3 px de large, emmaillotées de chiffons gris-brun :
   pas des bâtons. On n'en voit que le bas, sous la cape.
 - **Pan de cape** qui tombe dans le dos et s'effiloche ; il flotte à
-  l'horizontale en course. Son bout a été raccourci de 2 px.
+  l'horizontale en course. Longueur d'origine.
 - **Sobriété** : plus de broderie dorée ; une pièce rapiécée discrète sur la
   capuche ; une pousse verte sur la corne arrière, seule touche de couleur vive.
 

@@ -77,9 +77,9 @@ CAPUCHE = {
     17: (10, "kcCCwwwwwWW"),
     18: (9, "kcCCCCwwwwwWW"),
     19: (9, "kcCCCCCCwwwwwWWW"),
-    20: (8, "kcCCCCCCCCCwwwwwWWWW"),
-    21: (8, "kcCCCCCCCCCCCwWkkkkk"),
-    22: (8, "kcCCCCCCCCCCwWvvvvvc"),
+    20: (8, "kcCCCCCCCCCwwwwwWWW"),
+    21: (8, "kcCCCCCCCCCCCwWkkk"),
+    22: (8, "kcCCCCCCCCCCwWvvvvc"),
     23: (7, "kcCCCCCCCCCCwWvvvvvvc"),
     24: (7, "kcCCCCCCCCCwWvvvvvvvc"),
     25: (7, "kcCCCCCCCCwWvvvvvvvvc"),
@@ -119,15 +119,15 @@ CORNES = {
 CORPS = {
     33: [(10, "EeeeeeeeeeeeeE")],
     34: [(11, "EEeeeeefeeeE")],
-    35: [(16, "bbbIHbk")],
-    36: [(16, "bbbhHbck")],
-    37: [(16, "bbbbbbck")],
-    38: [(16, "bbbbbmMk")],
-    39: [(16, "bbbbbmmk")],
-    40: [(16, "bbbbbbck")],
-    41: [(16, "bbbbbbbck")],
-    42: [(15, "bbbbbbbbck")],
-    43: [(14, "bbbbbbbbbck")],
+    35: [(16, "bbbIHck")],
+    36: [(16, "bbbhHcCk")],
+    37: [(16, "bbbbcCCk")],
+    38: [(16, "bbbmMCwk")],
+    39: [(16, "bbbmmCwk")],
+    40: [(16, "bbbbcCwk")],
+    41: [(16, "bbbbbcCwk")],
+    42: [(15, "bbbbbbcCwk")],
+    43: [(14, "bbbbbbbcCck")],
     44: [(13, "kkkkkkkkkkkk")],
 }
 
@@ -141,15 +141,15 @@ PAN = {
     38: [(7, "kcCCCCwwC")],
     39: [(6, "kcCCCCCCwc")],
     40: [(5, "kcCCCCCCCwc")],
-    41: [(5, "kcCCCCCCCwc")],
-    42: [(5, "kcCCCCCCcw")],
-    43: [(4, "k kcCCcccc")],
-    44: [(6, "k kc c")],
+    41: [(4, "kcCCCCCCCCwc")],
+    42: [(3, "kccCCCCCCCcw")],
+    43: [(2, "k kccCCCcccc")],
+    44: [(5, "k kcc c")],
 }
 # variante de l'ourlet (le vent le fait frémir)
 PAN_B = dict(PAN)
-PAN_B[43] = [(4, "kkcCCCcccc")]
-PAN_B[44] = [(5, "k kc c c")]
+PAN_B[43] = [(2, "kkccCCCCcccc")]
+PAN_B[44] = [(3, "k  kc c c")]
 
 
 @dataclass
@@ -295,7 +295,7 @@ def dessiner(p: Pose) -> np.ndarray:
     # corps
     t.bloc(CORPS, cx, cy, filtre=None if p.main else (lambda ch: ch not in "mM"))
     if not p.main:
-        t.bloc({38: (21, "bc"), 39: (21, "bc")}, cx, cy)
+        t.bloc({38: (19, "bc"), 39: (19, "bc")}, cx, cy)
     # capuche et cornes
     t.bloc(CAPUCHE, hx, hy)
     t.bloc(PIECE, hx, hy)
@@ -373,7 +373,7 @@ def course():
         a = 2 * math.pi * i / 8
         dy = -1 if i % 4 in (2, 3) else 0
         out.append(Pose(corps=(1, dy), tete=(2, dy + 1), jambes=_cycle(3, 2.2, i),
-                        pan="ruban", ruban={"angle": 178, "phase": a, "longueur": 15, "amp": 1.8},
+                        pan="ruban", ruban={"angle": 178, "phase": a, "longueur": 17, "amp": 1.8},
                         feuille=i % 3))
     return out
 
@@ -382,15 +382,15 @@ def saut():
     return [
         Pose(corps=(0, 2), tete=(1, 3), jambes=((-1, 0), (1, 0)), pan="repos_b", balance=1),
         Pose(corps=(0, -1), tete=(1, 0), jambes=((-1, 1), (1, 2)),
-             pan="ruban", ruban={"angle": 125, "phase": 0.0, "longueur": 11, "amp": 1.0}),
+             pan="ruban", ruban={"angle": 125, "phase": 0.0, "longueur": 13, "amp": 1.0}),
         Pose(corps=(0, -1), tete=(1, 0), jambes=((0, 2), (1, 2)),
-             pan="ruban", ruban={"angle": 140, "phase": 0.8, "longueur": 11, "amp": 1.2}),
+             pan="ruban", ruban={"angle": 140, "phase": 0.8, "longueur": 13, "amp": 1.2}),
         Pose(corps=(0, 0), tete=(1, 0), jambes=((1, 2), (2, 2)), feuille=2,
-             pan="ruban", ruban={"angle": 175, "phase": 1.6, "longueur": 11, "amp": 1.4}),
+             pan="ruban", ruban={"angle": 175, "phase": 1.6, "longueur": 13, "amp": 1.4}),
         Pose(corps=(0, 0), tete=(0, 0), jambes=((-1, 1), (1, 1)), feuille=1,
-             pan="ruban", ruban={"angle": 205, "phase": 2.4, "longueur": 12, "amp": 1.4}),
+             pan="ruban", ruban={"angle": 205, "phase": 2.4, "longueur": 14, "amp": 1.4}),
         Pose(corps=(0, 0), tete=(0, -1), jambes=((-1, 0), (1, 0)), feuille=2,
-             pan="ruban", ruban={"angle": 220, "phase": 3.2, "longueur": 12, "amp": 1.2}),
+             pan="ruban", ruban={"angle": 220, "phase": 3.2, "longueur": 14, "amp": 1.2}),
     ]
 
 
