@@ -23,7 +23,7 @@ dessin dans `tools/personnage/peuple.py` (`planches_peuple.py` pour les planches
     haut-de-forme cabossé) ;
   - **des crânes moins dégarnis** (`cranes.png`) : cheveux longs dans la
     nuque, crinière, frange épaisse, duvet ras, pour le héros et pour le peuple.
-  Par défaut : feutre penché, cheveux longs dans la nuque (40 px de haut).
+  **Décision** : feutre penché retenu tel quel (`reference-heros-chapeau.png`), toujours porté ; coiffures abandonnées (cheveux courts cachés sous le chapeau) ; les gens d'en bas toujours voilés ou capuchés. Habits encore à revoir : voir `passation-personnage.md`.
 
 # Ancienne piste : le Vagabond silencieux
 

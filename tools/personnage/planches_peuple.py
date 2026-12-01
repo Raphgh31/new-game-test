@@ -80,7 +80,7 @@ def planche_peuple():
     sol = caverne(img, sx, sy, sw, sh)
     gens = [
         ("Adulte, capuche et voile", P.adulte_dessous()),
-        ("Adulte, tête nue", P.adulte_dessous(capuche=False, voile=False, coiffure="longs")),
+        ("Adulte, capuche sans voile", P.adulte_dessous(voile=False)),
         ("Enfant d'en bas", P.enfant_dessous(coiffure="frange")),
         ("Le héros, venu d'en haut", P.enfant_surface()),
     ]
@@ -172,7 +172,7 @@ def planche_heros(v=None):
     s2 = caverne(img, 210, 30, 200, 170)
     coller(img, P.adulte_dessous(), 246, s2)
     coller(img, heros, 300, s2)
-    coller(img, P.adulte_dessous(capuche=False, voile=False, coiffure="longs"), 362, s2)
+    coller(img, P.adulte_dessous(voile=False), 362, s2)
     # loupe ×3
     im = P.image(g, pal).crop((0, 4, 44, 50))
     im = im.resize((im.width * 3, im.height * 3), Image.NEAREST)
@@ -212,8 +212,7 @@ def planche_heros(v=None):
     _paragraphe(d, "Toile noire, doublure claire qui renvoie la lumière, poignée en os gravée du sceau du père.",
                 106 * K, 300 * K, 218 * K, font(F_TEXTE, 17), DOUX, 22)
     _paragraphe(d, "Un chapeau de feutre noir trop grand, penché, qui cache son crâne : sous le bord, deux yeux "
-                "qui brillent, des taches de rousseur là où les siens ont des taches de lumière, des mèches "
-                "décolorées dans la nuque. Un manteau d'adulte trouvé dans une ville abandonnée, une écharpe "
+                "qui brillent, des taches de rousseur là où les siens ont des taches de lumière. Un manteau d'adulte trouvé dans une ville abandonnée, une écharpe "
                 "d'herbes tressées par ses amis, et dans le dos l'ombrelle de son père.",
                 340 * K, 244 * K, 290 * K, font(F_TEXTE, 19), DOUX, 25)
     img.save(os.path.join(SORTIE, "heros.png"))

@@ -369,10 +369,11 @@ def poser(t, piece, dx=0, dy=0):
 
 # ------------------------------------------------------------------ personnages
 def enfant_surface(habit_nom="manteau_brun", echarpe="herbe", oreille_forme="arriere", yeux="amande",
-                   coiffure="longs", plume=False, collier=False, ombrelle=True, tunique=False,
+                   coiffure="courts", plume=False, collier=False, ombrelle=True, tunique=False,
                    chapeau_forme="feutre"):
     """Le héros, au repos, tourné vers la droite. Par défaut : chapeau de feutre
-    noir trop grand, penché, qui cache le crâne ; cheveux longs dans la nuque."""
+    noir trop grand, penché, qui cache le crâne (retenu par Raph :
+    art/personnage/peuple/reference-heros-chapeau.png). Cheveux courts d'origine."""
     t = Toile()
     cx, cy, rx, ry = 22, 21, 8.3, 7.9
     if ombrelle:
