@@ -1,0 +1,190 @@
+# Personnage
+
+## Nouvelle piste (1er décembre, en cours) : l'enfant de la surface
+Après le récit de l'histoire (`histoire.md`), le héros devient **un enfant du
+peuple d'en bas, élevé à la surface**. Planches dans `art/personnage/peuple/`,
+dessin dans `tools/personnage/peuple.py` (`planches_peuple.py` pour les planches).
+- **Le peuple** (pas humain) : grosse tête ronde, grands yeux sombres qui
+  renvoient la lumière, longues oreilles tendues vers l'arrière, ni nez ni
+  bouche ; de petites **taches lumineuses** sur les joues et les oreilles pour
+  se voir dans le noir. Peau gris-bleu, tissus bleu nuit, capuches fendues pour
+  les oreilles et voiles. Adultes ≈ 50 px, enfants ≈ 35 px.
+- **Le héros** (37 px) : même corps, mais le soleil a **hâlé sa peau**,
+  **décoloré ses cheveux** et **éteint ses taches en taches de rousseur**.
+  Visage découvert. Manteau d'adulte trouvé dans une ville abandonnée, écharpe
+  d'herbes tressée par ses amis créatures, **l'ombrelle de son père** dans le dos.
+- **Règle de couleur** : la surface est chaude, le monde d'en bas est froid.
+- Variantes à départager (`heros-variantes.png`) : couleur du manteau et de
+  l'écharpe, regard (amande, las, ronds), forme d'oreille, plume ou collier.
+- **Retour de Raph** : le peuple plaît, mais « un peu trop hobbit ». D'où :
+  - **un chapeau de feutre noir trop grand, penché**, qui cache le crâne et une
+    bonne partie de la tête ; son bord jette une ombre sur le haut du visage,
+    seuls les yeux y brillent (`chapeaux.png` : feutre, feutre très bas, melon,
+    haut-de-forme cabossé) ;
+  - **des crânes moins dégarnis** (`cranes.png`) : cheveux longs dans la
+    nuque, crinière, frange épaisse, duvet ras, pour le héros et pour le peuple.
+  **Décision** : feutre penché retenu tel quel (`reference-heros-chapeau.png`), toujours porté ; coiffures abandonnées (cheveux courts cachés sous le chapeau) ; les gens d'en bas toujours voilés ou capuchés. Habits encore à revoir : voir `passation-personnage.md`.
+
+# Ancienne piste : le Vagabond silencieux
+
+Travail en cours (1er décembre 2026). Sur les quatre pistes du concept
+(`art/personnage/references/concepts-prototypes.webp`), Raph a demandé de se
+concentrer pour l'instant sur la quatrième, **le Vagabond silencieux**. Les trois
+autres sont mises de côté, pas abandonnées.
+
+## Méthode retenue
+- **Échelle de référence : les cinq petites images du concept** (repos, marche,
+  course, saut, atterrissage). Les grandes illustrations et la vue de face/dos
+  ne servent qu'à lire les détails (forme des cornes, écharpe, broche).
+- **Décalque, puis nettoyage à la main.** Les petites images, réduites à 0,64,
+  font environ 46 px : on relève les pixels, on les ramène à une palette, puis
+  on redessine proprement chaque pièce, lettre par lettre, dans
+  `tools/personnage/vagabond.py`.
+- Première tentative abandonnée : un personnage construit à partir de formes
+  géométriques. Il donnait une « créature ronde » sans charme.
+
+## Morphologie (à l'échelle du jeu, 47 px cornes comprises)
+Retours de Raph du 1er décembre (version de référence : celle d'avant l'étude
+de la grande illustration).
+- **Capuche en bloc, penchée vers l'avant** : il marche tête basse
+  (mélancolie). Elle est **longue et cache le haut du corps**. Le rebord avance
+  au-dessus de l'ouverture, avec un coin avant arrondi (raccourci de 2 px) ;
+  dessous, un grand vide noir. **Aucun visage, jamais.**
+- **Cornes effilées et striées** : l'une part vers l'arrière et recourbe sa
+  pointe, l'autre monte de l'avant de la capuche. Os rosé. La version « en U »
+  calquée sur la grande illustration a été écartée.
+- **Entre les bords de la cape** : dessous bleu nuit, écharpe sombre, petite
+  broche en os, main bandée qui retient le bord. Le pan avant de la cape est
+  assez large pour cacher le ventre : on ne voit qu'une bande sombre.
+- **Jambes courtes et rondes**, 3 px de large, emmaillotées de chiffons gris-brun :
+  pas des bâtons. On n'en voit que le bas, sous la cape.
+- **Pan de cape** qui tombe dans le dos et s'effiloche ; il flotte à
+  l'horizontale en course. Longueur d'origine.
+- **Sobriété** : plus de broderie dorée ; une pièce rapiécée discrète sur la
+  capuche ; une pousse verte sur la corne arrière, seule touche de couleur vive.
+
+## Décisions du 1er décembre (suite)
+- Coloris de la cape et de la capuche : **toile usée**.
+- Yeux : **deux lueurs rapprochées** dans l'ombre de la capuche ; fermées pendant le soupir.
+- Arme et attribut : **le parapluie**.
+
+## Le parapluie
+**Retenu (1er décembre)** : la **toile cirée noire des enterrements**, sans
+accroc, à la **forme de l'ombrelle** (plus petite, bordée de dentelle noire).
+Modèle « enterrement » dans `parapluie.py` ; couleurs et rendu dans `combat.py`.
+
+Il ne le quitte jamais : **porté en travers du dos**, sans attache visible
+(comme l'arme du chevalier de Hollow Knight), au repos, en marche, en course ;
+**il l'ouvre en sautant pour planer** ; il le dégaine par-dessus l'épaule pour
+frapper d'estoc, fermé, ou l'ouvrir devant lui pour parer, puis le range. Rien de moderne :
+poignée en bois courbée, baleines apparentes, toile rapiécée.
+- `parapluie.py` : générateur de toile (dôme vu de profil, baleines, festons,
+  pièces, accrocs), poses et animations ; `parapluies.png` (prototypes) et
+  `parapluie-en-jeu.png` (animations).
+- **Deux façons de l'ouvrir, à trancher** : *sur les cornes* (ses cornes ont
+  percé la toile, le parapluie y reste accroché : silhouette unique, mains
+  libres, mais il peut faire chapeau) ou *à bout de bras* (plus lisible, plus
+  classique).
+- **Six prototypes** : toile cirée (noir), sang-de-bœuf rapiécé (proposé :
+  la seule couleur franche du personnage), papier huilé (plat, plane mieux),
+  chiffons cousus, ombrelle de dentelle, baleines nues. Modèle à choisir.
+- Animations ajoutées : **Planer** (8 im.) et **Attaque** (4 im.).
+
+## Attaque et parade (`combat.py`, `attaque-parade.png`)
+Le parapluie est dessiné par projection inverse : on peut l'incliner à
+n'importe quel angle et l'ouvrir à moitié. Chaque image est posée à la main,
+**avec sa propre durée** (le fichier `sprites.json` donne `durees_ms`, que
+l'essai Godot utilise). Principes : anticipation tenue, frappe en deux images
+étirées, dépassement, retour amorti ; la capuche suit le corps avec un temps de
+retard, la cape encore après.
+
+- **Attaque, l'estoc et la bouffée** (16 images) : il
+  le dégaine par-dessus l'épaule, le ramène et se tasse ; un temps suspendu (100 ms) ; le coup part en deux
+  images très brèves (30 et 35 ms) avec traits de vitesse ; au bout du geste,
+  le parapluie **s'ouvre d'un coup sec** (bouffée d'air), dépasse, retombe, se
+  referme et le range dans son dos. La bouffée est la signature du coup ; elle
+  pourrait repousser les ennemis ou les projectiles.
+- **Parade** (entrée 6, tenue 4 en boucle, choc 3, sortie 4) : la toile claque
+  en s'ouvrant devant lui ; pendant la tenue **il fait tourner le parapluie**
+  (les baleines défilent) ; au choc, étincelle, poussière, il glisse d'un pas
+  en arrière puis revient en garde.
+- **À régler manette en main** : l'impact arrive à l'image 6 de l'attaque
+  (≈ 0,33 s après l'appui). Si c'est trop lent, on raccourcit le dégainer
+  et le temps suspendu.
+
+## Coloris
+La cape et la capuche changent de couleur ; le reste ne bouge pas. Planche
+`art/personnage/vagabond/coloris.png`. Le kaki du concept tirait trop vers le
+vert. Coloris proposés : toile écrue (défaut provisoire), gris cendre, bleu
+ardoise, rouille passée, prune fanée, brun de terre. **Choix à faire par Raph.**
+Les couleurs sont dans `COLORIS` de `vagabond.py`.
+
+### Autour de la toile écrue
+`ecrus.png` : toile écrue, lin gris, sable, chanvre rosé, parchemin, toile
+usée, écru froid, sur fond sombre et sur fond clair.
+
+## Yeux (essai)
+`yeux.png` et `apercu-yeux.gif`. Deux petites lueurs dans le vide de la
+capuche : on devine des yeux, le visage reste caché. Variantes : deux points,
+rapprochés, avec halo, fentes, un seul (profil), regard bas. Dans le noir, seules
+les lueurs restent. Idées : clignement au repos, yeux fermés pendant le soupir,
+éteints quand il est blessé. **Assouplit la règle « visage jamais visible » :
+à valider par Raph.**
+
+## Armes (concepts)
+`armes.png`, dans `tools/personnage/armes.py` ; chaque arme portée puis en frappe.
+1. **Aiguille de raccommodage** : il recoud sa cape avec ; pique vite et loin,
+   le fil s'accroche aux murs.
+2. **Bâton à clochette** : coups larges ; le son étourdit et révèle les passages.
+3. **Crochet de berger** : frappe en avant, s'accroche aux rebords pour se hisser.
+4. **Parapluie troué** (ses cornes l'ont percé) : fermé il frappe, ouvert il plane et pare.
+5. **Bol de mendiant** : lancé, il revient comme un boomerang ; au repos, on y laisse une aumône.
+6. **Branche vivante** : sa pousse a grandi ; elle fleurit ou fane avec sa santé.
+
+## Test de silhouette
+Sur la planche des coloris, le personnage est aussi montré tout en noir. Ce que
+la silhouette garde : les cornes, le bloc de la capuche, le pan de cape. Ce
+qu'elle perd : le vide noir du visage, qui fait pourtant le mystère.
+
+## Pistes pour l'identité (à décider)
+1. **Une silhouette signature** : donner à la capuche une pointe qui retombe
+   dans le dos, ou un rebord plus pointu, pour qu'on le reconnaisse en ombre
+   chinoise même sans les cornes.
+2. **Proportions plus « mignonnes »** : capuche encore un peu plus grosse par
+   rapport au corps (tête ≈ la moitié de la hauteur hors cornes).
+3. **Un objet à lui** (comme l'aiguillon du chevalier de Hollow Knight) :
+   bâton noueux, clochette, lanterne éteinte, baluchon. Il servirait aussi en jeu.
+4. **Une seule touche de lumière** : un détail clair et unique (la broche, la
+   pousse, ou une petite flamme dans l'ombre de la capuche qui ne s'allume que
+   rarement) pour que l'œil le retrouve à l'écran.
+5. **Des gestes à lui** : il s'assoit si on ne le touche pas, regarde sa pousse,
+   secoue la poussière de sa cape après un atterrissage dur.
+6. **La pousse qui grandit** avec la progression du jeu : identité et récit en un seul détail.
+
+## Animations
+| Animation | Images | Im/s | Notes |
+|---|---|---|---|
+| Repos | 8 | 6 | respiration ; la capuche suit le corps avec un temps de retard |
+| Marche | 8 | 10 | genoux pliés, ourlet qui balance |
+| Course | 8 | 12 | cape à l'horizontale qui ondule, tête en avant |
+| Saut | 6 | 10 | accroupi, montée, sommet, descente (joué une fois) |
+| Atterrissage | 4 | 12 | tassement et petits nuages de poussière |
+| Soupir | 12 | 8 | **signature** : il baisse la tête, un souffle pâle sort de l'ombre de la capuche |
+
+## Fichiers
+- `tools/personnage/vagabond.py` : les pièces dessinées et les animations.
+- `tools/personnage/planche.py` : produit la planche, la feuille de sprites et
+  les aperçus (`python3 tools/personnage/planche.py`).
+- `art/personnage/vagabond/` : `planche.png` (640×360 agrandie ×3),
+  `sprites.png` + `sprites.json` (images 56×56, axe et sol indiqués),
+  `apercu.gif` (×4), `apercu-x1.gif` (taille réelle), `godot-capture.*`.
+- `apercu-jeu/` : le projet Godot d'aperçu (voir son `LISEZMOI.md`). Capture
+  automatique : `xvfb-run -a godot --path apercu-jeu --rendering-driver opengl3 --write-movie /tmp/capture/i.png --fixed-fps 30 --quit-after 330 -- --demo`
+  (le dossier de sortie doit exister).
+
+## Questions ouvertes
+- Taille : 47 px. La comparaison 40 / 46 / 52 px dans une vraie salle reste à faire.
+- Capuche plus ou moins penchée ? Plus penchée = plus mélancolique, moins lisible.
+- Quel coloris pour la cape et la capuche ?
+- Le saut du concept est plus acrobatique (corps basculé) ; à revoir une fois
+  la physique du saut réglée en salle grise.
