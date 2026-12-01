@@ -42,6 +42,8 @@ PAL = {
     "j": "#37323a", "J": "#4c4547", "K": "#675e59",
     # écharpe d'herbes tressées, collier, plume
     "r": "#7d6a45", "R": "#a99567", "N": "#a89c84", "n": "#e6dcc4", "F": "#e8d9a8",
+    # chapeau noir trop grand
+    "c1": "#0e0c10", "c2": "#1b181e", "c3": "#2d2932", "c4": "#3f3a45",
     # ombrelle du père : toile sombre, doublure claire, poignée en os
     "u": "#1d1e25", "U": "#30323c", "z": "#454957", "Q": "#9aa4a8", "x": "#9c8f78", "X": "#d6c9ad",
 }
@@ -62,6 +64,7 @@ ECHARPES = {
 
 class Toile:
     def __init__(self, w=W, h=H):
+        self.w, self.h = w, h
         self.g = np.full((h, w), ".", dtype="<U2")
         self.w, self.h = w, h
 
@@ -117,7 +120,28 @@ def tete(t, cx, cy, rx, ry, peau, yeux="amande", taches="f", lueur_yeux=True):
             t.put(ex + dx, ey + dy, taches)
 
 
-def cheveux(t, cx, cy, rx, ry, pal="456", forme="courts"):
+def cheveux_derriere(t, cx, cy, rx, ry, pal="456", forme="courts"):
+    """Volume des cheveux derrière la tête (dessiné avant la tête)."""
+    h1, h2, h3 = pal
+    if forme == "criniere":
+        for x, y in ellipse(cx - 1.2, cy - 0.8, rx + 2.2, ry + 1.6):
+            dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            if dy < 0.55 or dx < -0.2:
+                d = _ombre(dx, dy)
+                t.put(x, y, h2 if d > 0.2 else h1)
+        # mèches folles sur le pourtour
+        for x, y in ((int(cx - rx - 2), int(cy)), (int(cx - rx - 1), int(cy + 3)), (int(cx - 3), int(cy - ry - 2)),
+                     (int(cx + 2), int(cy - ry - 2)), (int(cx + rx), int(cy - ry + 1))):
+            t.put(x, y, h1)
+    if forme == "longs":
+        # les cheveux tombent dans la nuque, jusqu'aux épaules
+        for x in range(int(cx - rx) - 1, int(cx - rx * 0.35)):
+            fin = int(cy + ry * 0.55) + (2 if x % 2 else 4) + (1 if x % 3 == 0 else 0)
+            for y in range(int(cy - 2), fin):
+                t.put(x, y, h1 if (x + y) % 4 else h2)
+
+
+def cheveux(t, cx, cy, rx, ry, pal="456", forme="courts", epi=True):
     h1, h2, h3 = pal
     for x, y in ellipse(cx, cy, rx, ry):
         dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
@@ -130,16 +154,89 @@ def cheveux(t, cx, cy, rx, ry, pal="456", forme="courts"):
             ligne += 3          # une mèche tombe devant l'œil lointain
         if forme == "ras":
             ligne = cy - ry * 0.6 + max(0, -dx) * ry * 0.25
-        if dx < -0.35 and forme != "ras":
+        if forme in ("longs", "criniere"):
+            ligne = cy - ry * 0.1 + max(0, -dx) * ry * 1.1
+            if dx > 0.2:
+                ligne = cy - ry * 0.2 + (1.5 if int(x - cx) % 3 == 0 else 0)
+        if forme == "duvet":     # un duvet court couvre tout le crâne, jusqu'aux tempes
+            ligne = cy + ry * 0.05 + max(0, -dx) * ry * 0.9
+            if dx > 0.15:
+                ligne = cy - ry * 0.15
+        if forme == "frange":    # frange épaisse jusqu'aux sourcils
+            ligne = cy + ry * 0.02 + max(0, -dx) * ry * 0.7
+            if dx > 0.1:
+                ligne = cy - ry * 0.05 + (1 if x % 2 else 0)
+        if dx < -0.35 and forme not in ("ras", "duvet"):
             ligne += (1.3 if x % 3 == 0 else (0.4 if x % 3 == 1 else -0.4))   # mèches dans la nuque
         if y + 0.5 < ligne:
             d = _ombre(dx, dy)
             ch = h3 if d > 0.5 else (h2 if d > -0.25 else h1)
+            if forme == "duvet" and ch == h3:
+                ch = h2         # le duvet est mat
             t.put(x, y, ch)
-    # un seul épi, pas de crête
-    top = int(cy - ry)
-    t.put(int(cx) + 1, top, h3)
-    t.put(int(cx) + 2, top - 1, h2)
+    if epi and forme not in ("duvet",):
+        top = int(cy - ry)
+        t.put(int(cx) + 1, top, h3)
+        t.put(int(cx) + 2, top - 1, h2)
+
+
+# ------------------------------------------------------------------ chapeau
+CHAPEAUX = {
+    # nom : (demi-largeur du bord, hauteur de la calotte, demi-largeur de la calotte, angle, descente)
+    "feutre": dict(bord=13, haut=9, calotte=7.5, angle=12, descente=0, creux=True),
+    "feutre_bas": dict(bord=13, haut=9, calotte=7.5, angle=17, descente=2, creux=True),
+    "melon": dict(bord=10, haut=8, calotte=7.5, angle=10, descente=0, dome=True),
+    "haut_forme": dict(bord=10, haut=13, calotte=6.5, angle=9, descente=0, cabosse=True),
+}
+
+
+def chapeau(t, cx, cy, rx, ry, forme="feutre", peau="123"):
+    """Un chapeau noir trop grand, penché vers l'avant, qui cache le crâne.
+    Dessiné par projection inverse : on peut l'incliner sans pixels baveux.
+    Le bord jette une ombre sur le haut du visage ; seuls les yeux y brillent."""
+    import math
+    c = CHAPEAUX[forme]
+    a = math.radians(c["angle"])
+    px, py = cx + 0.5, cy - ry * 0.3 + c["descente"]       # pivot : sur le crâne
+    ca, sa = math.cos(a), math.sin(a)
+    bord_bas = {}
+    for y in range(int(py - 20), int(py + 8)):
+        for x in range(int(px - 18), int(px + 18)):
+            dx, dy = x + 0.5 - px, y + 0.5 - py
+            u = dx * ca + dy * sa          # le long du bord
+            v = -dx * sa + dy * ca         # vers le bas
+            ch = None
+            # bord : fin, les pointes retombent un peu
+            courbe = (abs(u) / c["bord"]) ** 3 * 1.6
+            if c.get("dome"):
+                courbe = -(abs(u) / c["bord"]) ** 4 * 1.4      # bord relevé du melon
+            if abs(u) <= c["bord"] and -1.0 + courbe <= v <= 0.9 + courbe:
+                ch = "c3" if v < -0.2 + courbe else "c1"
+                bord_bas[x] = max(bord_bas.get(x, -99), y)
+            # calotte
+            haut = c["haut"]
+            if c.get("cabosse"):
+                haut += u * 0.25                              # haut-de-forme cabossé, penché
+            if c.get("dome"):
+                dedans = (u / c["calotte"]) ** 2 + ((v + 1.2) / haut) ** 2 <= 1 and v <= -0.5
+            else:
+                large = c["calotte"] - max(0.0, (-v - haut * 0.55)) * 0.25
+                dedans = abs(u) <= large and -haut <= v <= -0.5
+                if c.get("creux") and abs(u) < 2.2 and v < -haut + 1.2:
+                    dedans = False                            # le creux du feutre
+            if dedans:
+                lum = (-u / c["calotte"]) * 0.6 + (-v / haut) * 0.5
+                ch = "c4" if lum > 0.75 else ("c3" if lum > 0.25 else "c2")
+                if -2.6 <= v <= -1.4:
+                    ch = "c1"                                 # ruban
+            if ch:
+                t.put(x, y, ch)
+    # ombre du bord sur le visage : deux rangées assombries, les yeux restent visibles
+    s1, s2, s3 = peau
+    for x, yb in bord_bas.items():
+        for y in (yb + 1, yb + 2):
+            if 0 <= y < t.h and t.g[y, x] in (s2, s3, "4", "5", "6", "f"):
+                t.g[y, x] = s1 if y == yb + 1 else (s1 if t.g[y, x] == s2 else s2)
 
 
 OREILLES = {
@@ -272,8 +369,10 @@ def poser(t, piece, dx=0, dy=0):
 
 # ------------------------------------------------------------------ personnages
 def enfant_surface(habit_nom="manteau_brun", echarpe="herbe", oreille_forme="arriere", yeux="amande",
-                   coiffure="courts", plume=False, collier=False, ombrelle=True, tunique=False):
-    """Le héros, au repos, tourné vers la droite."""
+                   coiffure="longs", plume=False, collier=False, ombrelle=True, tunique=False,
+                   chapeau_forme="feutre"):
+    """Le héros, au repos, tourné vers la droite. Par défaut : chapeau de feutre
+    noir trop grand, penché, qui cache le crâne ; cheveux longs dans la nuque."""
     t = Toile()
     cx, cy, rx, ry = 22, 21, 8.3, 7.9
     if ombrelle:
@@ -297,9 +396,12 @@ def enfant_surface(habit_nom="manteau_brun", echarpe="herbe", oreille_forme="arr
     if collier:
         for x, y, ch in ((hx + 6, hy + 1, "N"), (hx + 7, hy + 2, "n"), (hx + 8, hy + 1, "N")):
             t.put(x, y, ch)
+    cheveux_derriere(t, cx, cy, rx, ry, "456", coiffure)
     tete(t, cx, cy, rx, ry, "123", yeux, "f")
-    cheveux(t, cx, cy, rx, ry, "456", coiffure)
+    cheveux(t, cx, cy, rx, ry, "456", coiffure, epi=not chapeau_forme)
     oreille(t, 7, 20, "123", oreille_forme)
+    if chapeau_forme:
+        chapeau(t, cx, cy, rx, ry, chapeau_forme)
     if plume:
         for x, y, ch in ((10, 19, "F"), (9, 18, "F"), (8, 18, "6"), (11, 20, "4")):
             t.put(x, y, ch)
@@ -311,28 +413,36 @@ def enfant_surface(habit_nom="manteau_brun", echarpe="herbe", oreille_forme="arr
     return t.g, pal
 
 
-def enfant_dessous(oreille_forme="arriere"):
+def enfant_dessous(oreille_forme="arriere", coiffure=None):
     """Un enfant d'en bas : même corps, peau pâle, taches lumineuses, vêtements bleu nuit."""
     t = Toile()
     cx, cy, rx, ry = 22, 22, 7.8, 7.4
     n = habit(t, 13, 31, TUNIQUE, ("s", "S", "t"))
     jambes(t, 17, 31 + n, max(2, 46 - 31 - n))
     t.put(25, 36, "Z")
+    if coiffure:
+        cheveux_derriere(t, cx, cy, rx, ry, "sSt", coiffure)
     tete(t, cx, cy, rx, ry, "aAZ", "ronds", "i")
+    if coiffure:
+        cheveux(t, cx, cy, rx, ry, "sSt", coiffure)
     oreille(t, 8, 21, "aAZ", oreille_forme, lueur="i")
     t.put(18, 29, "I")
     t.contour()
     return t.g, dict(PAL)
 
 
-def adulte_dessous(capuche=True, voile=True, oreille_forme="arriere", age="adulte"):
+def adulte_dessous(capuche=True, voile=True, oreille_forme="arriere", age="adulte", coiffure=None):
     """Un adulte d'en bas : plus grand, tête plus petite par rapport au corps,
     longue robe ; capuche fendue pour les oreilles, voile sur le bas du visage."""
     t = Toile()
     cx, cy, rx, ry = 22, 13, 6.6, 6.2
     hy = 19
     t.bloc(13, hy, ROBE_ADULTE)
+    if coiffure and not capuche:
+        cheveux_derriere(t, cx, cy, rx, ry, "sSt", coiffure)
     tete(t, cx, cy, rx, ry, "aAZ", "las" if age == "vieux" else "amande", "i")
+    if coiffure and not capuche:
+        cheveux(t, cx, cy, rx, ry, "sSt", coiffure)
     oreille(t, 9, 12, "aAZ", oreille_forme, lueur="i")
     if capuche:
         # capuche : couvre le crâne, laisse passer l'oreille par une fente

@@ -16,6 +16,14 @@ dessin dans `tools/personnage/peuple.py` (`planches_peuple.py` pour les planches
 - **Règle de couleur** : la surface est chaude, le monde d'en bas est froid.
 - Variantes à départager (`heros-variantes.png`) : couleur du manteau et de
   l'écharpe, regard (amande, las, ronds), forme d'oreille, plume ou collier.
+- **Retour de Raph** : le peuple plaît, mais « un peu trop hobbit ». D'où :
+  - **un chapeau de feutre noir trop grand, penché**, qui cache le crâne et une
+    bonne partie de la tête ; son bord jette une ombre sur le haut du visage,
+    seuls les yeux y brillent (`chapeaux.png` : feutre, feutre très bas, melon,
+    haut-de-forme cabossé) ;
+  - **des crânes moins dégarnis** (`cranes.png`) : cheveux longs dans la
+    nuque, crinière, frange épaisse, duvet ras, pour le héros et pour le peuple.
+  Par défaut : feutre penché, cheveux longs dans la nuque (40 px de haut).
 
 # Ancienne piste : le Vagabond silencieux
 

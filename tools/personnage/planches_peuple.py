@@ -80,8 +80,8 @@ def planche_peuple():
     sol = caverne(img, sx, sy, sw, sh)
     gens = [
         ("Adulte, capuche et voile", P.adulte_dessous()),
-        ("Adulte, tête nue", P.adulte_dessous(capuche=False, voile=False)),
-        ("Enfant d'en bas", P.enfant_dessous()),
+        ("Adulte, tête nue", P.adulte_dessous(capuche=False, voile=False, coiffure="longs")),
+        ("Enfant d'en bas", P.enfant_dessous(coiffure="frange")),
         ("Le héros, venu d'en haut", P.enfant_surface()),
     ]
     pas = sw // len(gens)
@@ -91,7 +91,7 @@ def planche_peuple():
     ly = 214
     d = ImageDraw.Draw(img)
     d.rectangle([sx, ly, sx + 300, BH - 10], fill=(14, 15, 19))
-    for k, p in enumerate((P.enfant_dessous(), P.enfant_surface(ombrelle=False))):
+    for k, p in enumerate((P.enfant_dessous(coiffure="frange"), P.enfant_surface(ombrelle=False, chapeau_forme=None))):
         g, pal = p
         im = P.image(g, pal).crop((2, 6, 36, 34))
         im = im.resize((im.width * 3, im.height * 3), Image.NEAREST)
@@ -172,12 +172,12 @@ def planche_heros(v=None):
     s2 = caverne(img, 210, 30, 200, 170)
     coller(img, P.adulte_dessous(), 246, s2)
     coller(img, heros, 300, s2)
-    coller(img, P.adulte_dessous(capuche=False, voile=False), 362, s2)
-    # loupe ×4
-    im = P.image(g, pal).crop((0, 8, 40, 50))
-    im = im.resize((im.width * 4, im.height * 4), Image.NEAREST)
+    coller(img, P.adulte_dessous(capuche=False, voile=False, coiffure="longs"), 362, s2)
+    # loupe ×3
+    im = P.image(g, pal).crop((0, 4, 44, 50))
+    im = im.resize((im.width * 3, im.height * 3), Image.NEAREST)
     d.rectangle([414, 30, 630, 200], fill=(40, 40, 44))
-    img.alpha_composite(im, (442, 30))
+    img.alpha_composite(im, (456, 34))
     # silhouette noire
     sil = np.zeros((*g.shape, 4), dtype=np.uint8)
     sil[g != "."] = (14, 12, 14, 255)
@@ -206,16 +206,72 @@ def planche_heros(v=None):
     d = entete(img, "L'enfant de la surface", f"échelle du jeu 1:1 · {h} px · position de repos")
     d.text((16 * K, 34 * K), "À la surface", font=font(F_TEXTE_M, 20), fill=(40, 40, 44))
     d.text((216 * K, 34 * K), "Sous terre, parmi les siens", font=font(F_TEXTE_M, 20), fill=CLAIR)
-    d.text((420 * K, 188 * K), "Loupe ×4", font=font(F_MONO, 18), fill=DOUX)
+    d.text((420 * K, 188 * K), "Loupe ×3", font=font(F_MONO, 18), fill=DOUX)
     d.text((14 * K, 210 * K), "Silhouette", font=font(F_TEXTE_M, 19), fill=(40, 40, 44))
     d.text((106 * K, 210 * K), "L'ombrelle de son père · loupe ×2", font=font(F_TEXTE_M, 19), fill=CLAIR)
     _paragraphe(d, "Toile noire, doublure claire qui renvoie la lumière, poignée en os gravée du sceau du père.",
                 106 * K, 300 * K, 218 * K, font(F_TEXTE, 17), DOUX, 22)
-    _paragraphe(d, "Le seul visage découvert parmi des milliards : peau hâlée, mèches décolorées, taches de "
-                "rousseur là où les siens ont des taches de lumière. Un manteau d'adulte trouvé dans une ville "
-                "abandonnée, une écharpe d'herbes tressées par ses amis, et dans le dos l'ombrelle de son père.",
+    _paragraphe(d, "Un chapeau de feutre noir trop grand, penché, qui cache son crâne : sous le bord, deux yeux "
+                "qui brillent, des taches de rousseur là où les siens ont des taches de lumière, des mèches "
+                "décolorées dans la nuque. Un manteau d'adulte trouvé dans une ville abandonnée, une écharpe "
+                "d'herbes tressées par ses amis, et dans le dos l'ombrelle de son père.",
                 340 * K, 244 * K, 290 * K, font(F_TEXTE, 19), DOUX, 25)
     img.save(os.path.join(SORTIE, "heros.png"))
+
+
+def _grille_cellules(img, items, titre, sous, nom_fichier, colonnes, loupe=2, legende_y=116, ch=152):
+    d = ImageDraw.Draw(img)
+    cw = (620 - (colonnes - 1) * 4) // colonnes
+    cellules = []
+    for n, (nom, perso) in enumerate(items):
+        col, lig = n % colonnes, n // colonnes
+        x0, y0 = 10 + col * (cw + 4), 30 + lig * (ch + 8)
+        d.rectangle([x0, y0, x0 + cw - 1, y0 + 112], fill=(40, 40, 44))
+        d.rectangle([x0, y0 + 100, x0 + cw - 1, y0 + 112], fill=(72, 72, 78))
+        d.line([x0, y0 + 100, x0 + cw - 1, y0 + 100], fill=(98, 98, 104))
+        coller(img, perso, x0 + 30, y0 + 100)
+        g, pal = perso
+        im = P.image(g, pal).crop((4, 4, 38, 50))
+        im = im.resize((im.width * loupe, im.height * loupe), Image.NEAREST)
+        img.alpha_composite(im, (x0 + cw - im.width - 2, y0 + 100 - im.height + 2))
+        d.rectangle([x0, y0, x0 + cw - 1, y0 + ch - 1], outline=TRAIT)
+        cellules.append((x0, y0, nom, cw))
+    img = img.resize((BW * K, BH * K), Image.NEAREST).convert("RGB")
+    d = entete(img, titre, sous)
+    for x0, y0, nom, cw in cellules:
+        _paragraphe(d, nom, (x0 + 5) * K, (y0 + legende_y) * K, (cw - 10) * K, font(F_TEXTE_M, 20), CLAIR, 25)
+    img.save(os.path.join(SORTIE, nom_fichier))
+
+
+def planche_cranes():
+    """Des coiffures qui couvrent davantage le crâne (moins « hobbit »)."""
+    coiffures = [("courts", "Courts (avant)"), ("longs", "Longs dans la nuque"), ("criniere", "Crinière"),
+                 ("frange", "Frange épaisse"), ("duvet", "Duvet ras")]
+    items = []
+    for c, nom in coiffures[1:]:
+        items.append(("Héros · " + nom.lower(), P.enfant_surface(coiffure=c, chapeau_forme=None, ombrelle=False)))
+    for c, nom in coiffures[1:]:
+        items.append(("En bas · " + nom.lower(), P.enfant_dessous(coiffure=c)))
+    img = Image.new("RGBA", (BW, BH), FOND + (255,))
+    _grille_cellules(img, items, "Crâne : moins dégarni", "échelle du jeu 1:1 · loupe ×2 à droite",
+                     "cranes.png", 4)
+
+
+def planche_chapeaux():
+    chapeaux = [
+        ("Feutre penché (proposé)", P.enfant_surface(chapeau_forme="feutre")),
+        ("Feutre très bas, sur un œil", P.enfant_surface(chapeau_forme="feutre_bas")),
+        ("Melon trop grand", P.enfant_surface(chapeau_forme="melon")),
+        ("Haut-de-forme cabossé", P.enfant_surface(chapeau_forme="haut_forme")),
+        ("Feutre, crinière dessous", P.enfant_surface(chapeau_forme="feutre", coiffure="criniere")),
+        ("Feutre, regard las", P.enfant_surface(chapeau_forme="feutre", yeux="las")),
+        ("Feutre, manteau ardoise", P.enfant_surface(chapeau_forme="feutre", habit_nom="manteau_ardoise",
+                                                    echarpe="rouille")),
+        ("Feutre, oreille tombante", P.enfant_surface(chapeau_forme="feutre", oreille_forme="tombante")),
+    ]
+    img = Image.new("RGBA", (BW, BH), FOND + (255,))
+    _grille_cellules(img, chapeaux, "Le chapeau noir trop grand", "échelle du jeu 1:1 · loupe ×2 à droite",
+                     "chapeaux.png", 4)
 
 
 def main():
@@ -223,7 +279,9 @@ def main():
     planche_peuple()
     planche_variantes()
     planche_heros()
-    print("planches : peuple.png, heros-variantes.png, heros.png →", os.path.relpath(SORTIE, RACINE))
+    planche_cranes()
+    planche_chapeaux()
+    print("planches : peuple, heros-variantes, heros, cranes, chapeaux →", os.path.relpath(SORTIE, RACINE))
 
 
 if __name__ == "__main__":
