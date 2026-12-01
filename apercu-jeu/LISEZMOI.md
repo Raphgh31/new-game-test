@@ -11,3 +11,9 @@ F11 plein écran. Manette : A sauter, X attaque, B parade, Y coup reçu.
 Les images du personnage (`personnage/`) sont produites par
 `python3 tools/personnage/planche.py` ; ne pas les retoucher à la main.
 Plus tard : `parametres.gd` choisira la zone, la date du jeu, etc.
+
+## Version web
+`web/index.html` reprend l'aperçu dans le navigateur (mêmes images, durées,
+physique et commandes), publié en artefact privé « Aperçu du Vagabond ». Pour
+le republier, envoyer `web/index.html`, `personnage/sprites.png` et
+`personnage/sprites.json` côte à côte.

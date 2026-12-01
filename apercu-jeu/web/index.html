@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu du Vagabond</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE : calme, mélancolique, un objet de jeu bien tenu.
+   IDEA : une salle grise d'atelier, comme une console de test posée sur un établi.
+   PICTURE : la salle de jeu elle-même, 640×360, au pixel près, en grand.
+   COLOUR and TYPE : charbon chaud, toile écrue, une touche d'os rosé ; Cormorant pour le titre, Inter pour le reste.
+   LAYOUT : titre discret, l'écran de jeu en premier, commandes et animations dessous. */
+:root{color-scheme:light dark;--bg:light-dark(#e9e4d8,#141311);--panel:light-dark(#dcd5c5,#1d1b18);--ink:light-dark(#22201c,#e0d8c3);--soft:light-dark(#5d574b,#9a927f);--bone:#c4a091;--line:light-dark(#c7bfad,#2e2b26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1360px;margin:0 auto}
+h1{font:500 clamp(32px,4.4vw,48px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 4px;text-wrap:balance}
+.sous{color:var(--soft);margin:0 0 18px;font-size:15px}
+.ecran{background:#0c0b0a;border-radius:6px;padding:10px;display:flex;justify-content:center;align-items:center}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;outline:none}
+.etat{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:10px 2px 0;font-size:14px;color:var(--soft)}
+.etat b{color:var(--ink);font-weight:500}
+.grille{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;margin-top:22px}
+h2{font:500 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap;padding-right:14px;width:42%}
+kbd{font:500 13px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--panel)}
+.anims{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
+button[aria-pressed=true]{background:var(--bone);color:#1b1715;border-color:var(--bone)}
+.tactile{display:none;gap:8px;margin-top:12px;justify-content:space-between;flex-wrap:wrap}
+.tactile div{display:flex;gap:8px}
+.tactile button{min-width:64px;min-height:56px;touch-action:none;user-select:none;-webkit-user-select:none}
+.note{color:var(--soft);font-size:14px;margin-top:14px}
+@media(pointer:coarse){.tactile{display:flex}}
+@media(max-width:760px){.grille{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Le Vagabond — aperçu</h1>
+  <p class="sous">Salle grise de 640×360, tuiles de 16 px, à l'échelle exacte du jeu. Clique dans l'écran puis joue au clavier.</p>
+  <div class="ecran" id="cadre"><canvas id="jeu" width="640" height="360" tabindex="0" aria-label="Écran de jeu"></canvas></div>
+  <div class="etat"><span>Animation : <b id="nom">chargement…</b></span><span>Image <b id="img">–</b></span><span id="lent"></span><span id="echelle"></span></div>
+  <div class="tactile" id="tactile">
+    <div><button data-t="gauche">←</button><button data-t="droite">→</button><button data-t="courir">Courir</button></div>
+    <div><button data-t="saut">Saut</button><button data-t="attaque">Attaque</button><button data-t="parade">Parade</button></div>
+  </div>
+  <div class="grille">
+    <section>
+      <h2>Commandes</h2>
+      <table>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd> ou <kbd>Q</kbd> <kbd>D</kbd></td><td>Marcher</td></tr>
+        <tr><td><kbd>Maj</kbd></td><td>Courir</td></tr>
+        <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; tenir en l'air pour planer, relâcher pour refermer</td></tr>
+        <tr><td><kbd>X</kbd></td><td>Attaque : l'estoc et la bouffée</td></tr>
+        <tr><td><kbd>C</kbd> (tenir)</td><td>Parade ; <kbd>V</kbd> pendant la parade : recevoir un coup</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>Ralenti ×0,25, pour juger la fluidité</td></tr>
+        <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
+      </table>
+    </section>
+    <section>
+      <h2>Regarder une animation</h2>
+      <div class="anims" id="anims"></div>
+      <p class="note">Elle se joue en boucle, telle quelle ; bouger reprend la main. Sans rien toucher pendant six secondes, il soupire.</p>
+    </section>
+  </div>
+</main>
+<script>
+{
+const L = 640, H = 360, TUILE = 16, SOL = 328, DEPART = {x: 160, y: SOL};
+const REBORDS = [{x: 32, y: 280, w: 80, h: 16}, {x: 448, y: 232, w: 112, h: 16}];
+const MARCHE = 58, COURSE = 120, IMPULSION = -255, GRAVITE = 760, CHUTE_PLANEE = 26, ATTENTE = 6;
+const VITRINE = [["repos","Repos"],["marche","Marche"],["course","Course"],["saut","Saut"],["planer","Planer"],
+  ["atterrissage","Atterrissage"],["attaque","Attaque"],["parade","Parade"],["soupir","Soupir"],["chute","Chute"]];
+
+const cv = document.getElementById("jeu"), ctx = cv.getContext("2d");
+const cadre = document.getElementById("cadre");
+const elNom = document.getElementById("nom"), elImg = document.getElementById("img");
+const elLent = document.getElementById("lent"), elEch = document.getElementById("echelle");
+
+// ---- échelle : entière dès que la place le permet, jamais de flou
+function ajuster() {
+  const w = cadre.clientWidth - 20, h = Math.max(240, innerHeight * 0.72);
+  let s = Math.min(w / L, h / H);
+  if (s >= 2) s = Math.floor(s);
+  cv.style.width = Math.round(L * s) + "px";
+  cv.style.height = Math.round(H * s) + "px";
+  elEch.textContent = s >= 1 && Number.isInteger(s) ? "agrandi ×" + s : "";
+}
+const ro = new ResizeObserver(ajuster); ro.observe(cadre); addEventListener("resize", ajuster);
+
+// ---- entrées
+const tenu = new Set(), appuye = new Set();
+const CARTE = {ArrowLeft:"gauche", KeyA:"gauche", KeyQ:"gauche", ArrowRight:"droite", KeyD:"droite",
+  ShiftLeft:"courir", ShiftRight:"courir", Space:"saut", KeyZ:"saut", KeyW:"saut", ArrowUp:"saut",
+  KeyX:"attaque", KeyJ:"attaque", KeyC:"parade", KeyK:"parade", KeyV:"choc",
+  Tab:"ralenti", KeyG:"grille", KeyR:"retour"};
+function action(e) {
+  if (CARTE[e.code]) return CARTE[e.code];
+  const k = (e.key || "").toLowerCase();
+  return {q:"gauche", a:"gauche", d:"droite", z:"saut", w:"saut", x:"attaque", c:"parade", v:"choc", g:"grille", r:"retour"}[k];
+}
+addEventListener("keydown", e => {
+  if (/^Digit[0-9]$/.test(e.code)) { const i = (+e.code.slice(5) + 9) % 10; if (VITRINE[i]) vitrine(VITRINE[i][0]); return; }
+  const a = action(e); if (!a) return;
+  e.preventDefault();
+  if (!tenu.has(a)) appuye.add(a);
+  tenu.add(a);
+});
+addEventListener("keyup", e => { const a = action(e); if (a) tenu.delete(a); });
+addEventListener("blur", () => tenu.clear());
+for (const b of document.querySelectorAll("#tactile button")) {
+  const a = b.dataset.t;
+  const on = e => { e.preventDefault(); if (a === "courir") { b.ariaPressed = b.ariaPressed === "true" ? "false" : "true"; b.ariaPressed === "true" ? tenu.add(a) : tenu.delete(a); return; } if (!tenu.has(a)) appuye.add(a); tenu.add(a); };
+  const off = e => { if (a !== "courir") tenu.delete(a); };
+  b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off);
+  b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off);
+}
+const juste = a => appuye.has(a);
+
+// ---- animations (durée propre à chaque image)
+let meta, feuille, A = {};
+const lecteur = {nom: "repos", image: 0, t: 0, joue: true};
+function jouer(nom, depuisDebut) {
+  if (!A[nom]) return;
+  if (depuisDebut || lecteur.nom !== nom || !lecteur.joue) { lecteur.nom = nom; lecteur.image = 0; lecteur.t = 0; lecteur.joue = true; }
+}
+function avancer(ms) {
+  const a = A[lecteur.nom]; if (!a || !lecteur.joue) return;
+  lecteur.t += ms;
+  while (lecteur.joue && lecteur.t >= a.durees_ms[lecteur.image]) {
+    lecteur.t -= a.durees_ms[lecteur.image];
+    lecteur.image++;
+    if (lecteur.image >= a.images) {
+      if (a.boucle || perso.etat === "vitrine") lecteur.image = 0;
+      else { lecteur.image = a.images - 1; lecteur.joue = false; fin(lecteur.nom); }
+    }
+  }
+}
+
+// ---- le Vagabond
+const perso = {x: DEPART.x, y: DEPART.y, vx: 0, vy: 0, sens: 1, sol: true, etat: "libre", plane: false, attente: 0};
+const LARG = 12, HAUT = 30;
+function boite(x, y) { return {x: x - LARG / 2, y: y - HAUT, w: LARG, h: HAUT}; }
+const solides = () => [{x: 0, y: SOL, w: L, h: H - SOL}, {x: -16, y: 0, w: 16, h: H}, {x: L, y: 0, w: 16, h: H}, ...REBORDS];
+const touche = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+function vitrine(nom) { perso.etat = "vitrine"; perso.plane = false; jouer(nom, true); cv.focus(); }
+
+function fin(nom) {
+  switch (nom) {
+    case "attaque": perso.etat = "libre"; break;
+    case "parade_entree": jouer("parade_tenue"); break;
+    case "parade_choc": jouer(tenu.has("parade") ? "parade_tenue" : "parade_sortie"); break;
+    case "parade_sortie": case "atterrissage": perso.etat = "libre"; break;
+    case "ouverture": if (perso.plane) jouer("planer"); break;
+    case "fermeture": jouer("chute"); break;
+    case "soupir": jouer("repos"); break;
+  }
+}
+
+function deplacements(dir, court, dt) {
+  perso.vx = dir * (court ? COURSE : MARCHE);
+  if (dir) perso.sens = Math.sign(dir);
+  if (juste("attaque")) { perso.etat = "attaque"; perso.plane = false; jouer("attaque", true); return; }
+  if (juste("parade") && perso.sol) { perso.etat = "parade"; jouer("parade_entree", true); return; }
+  if (juste("saut") && perso.sol) { perso.vy = IMPULSION; perso.etat = "libre"; jouer("montee", true); return; }
+  if (!perso.sol) {
+    perso.attente = 0;
+    const t = tenu.has("saut");
+    if (perso.vy > 0 && t && !perso.plane) { perso.plane = true; jouer("ouverture", true); }
+    else if (perso.plane && !t) { perso.plane = false; jouer("fermeture", true); }
+    else if (!perso.plane && !["montee", "fermeture"].includes(lecteur.nom) && perso.vy > 0) jouer("chute");
+    return;
+  }
+  if (perso.etat === "atterrissage") return;
+  if (!dir) {
+    perso.attente += dt;
+    if (perso.attente > ATTENTE && lecteur.nom !== "soupir") { perso.attente = -4; jouer("soupir", true); }
+    else if (lecteur.nom !== "soupir" || !lecteur.joue) jouer("repos");
+  } else { perso.attente = 0; jouer(court ? "course" : "marche"); }
+}
+
+function physique(dt) {
+  const dir = (tenu.has("droite") ? 1 : 0) - (tenu.has("gauche") ? 1 : 0);
+  const court = tenu.has("courir");
+  if (!perso.sol) { perso.vy += GRAVITE * dt; if (perso.plane) perso.vy = Math.min(perso.vy, CHUTE_PLANEE); }
+  const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
+  switch (perso.etat) {
+    case "vitrine":
+      perso.vx = 0;
+      if (dir || juste("saut") || juste("attaque") || juste("parade")) perso.etat = "libre";
+      break;
+    case "attaque": perso.vx = vers(perso.vx, 0, 500 * dt); break;
+    case "parade":
+      perso.vx = vers(perso.vx, 0, 600 * dt);
+      if (["parade_entree", "parade_tenue"].includes(lecteur.nom) && !tenu.has("parade")) jouer("parade_sortie");
+      else if (lecteur.nom === "parade_tenue" && juste("choc")) { perso.vx = -45 * perso.sens; jouer("parade_choc", true); }
+      break;
+    case "atterrissage":
+      perso.vx = dir * MARCHE * 0.5;
+      if (dir || juste("saut")) perso.etat = "libre";
+      break;
+  }
+  if (perso.etat === "libre" || perso.etat === "atterrissage") deplacements(dir, court, dt);
+  // déplacement puis collisions, axe par axe
+  const avant = !perso.sol;
+  perso.x += perso.vx * dt;
+  for (const s of solides()) { const b = boite(perso.x, perso.y); if (touche(b, s)) perso.x = perso.vx > 0 ? s.x - LARG / 2 : s.x + s.w + LARG / 2; }
+  perso.y += perso.vy * dt; perso.sol = false;
+  for (const s of solides()) {
+    const b = boite(perso.x, perso.y);
+    if (touche(b, s)) {
+      if (perso.vy >= 0) { perso.y = s.y; perso.sol = true; } else perso.y = s.y + s.h + HAUT;
+      perso.vy = 0;
+    }
+  }
+  if (!perso.sol) { const b = boite(perso.x, perso.y + 1); perso.sol = solides().some(s => touche(b, s)) && perso.vy >= 0; }
+  if (avant && perso.sol && (perso.etat === "libre" || perso.etat === "attaque")) {
+    perso.plane = false;
+    if (perso.etat === "libre") { perso.etat = "atterrissage"; jouer("atterrissage", true); }
+  }
+}
+
+// ---- dessin
+let grille = true, lent = false;
+function dessiner() {
+  ctx.fillStyle = "#28282c"; ctx.fillRect(0, 0, L, H);
+  for (const r of REBORDS) { ctx.fillStyle = "#48484e"; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.fillStyle = "#68686e"; ctx.fillRect(r.x, r.y, r.w, 1); }
+  ctx.fillStyle = "#48484e"; ctx.fillRect(0, SOL, L, H - SOL); ctx.fillStyle = "#68686e"; ctx.fillRect(0, SOL, L, 1);
+  if (grille) {
+    ctx.fillStyle = "rgba(255,255,255,.085)";
+    for (let x = 0; x <= L; x += TUILE) ctx.fillRect(x, 0, 1, H);
+    for (let y = 0; y <= H; y += TUILE) ctx.fillRect(0, y, L, 1);
+    ctx.fillStyle = "rgba(214,206,186,.45)";
+    ctx.fillRect(DEPART.x - 40, SOL - 46, 1, 46); ctx.fillRect(DEPART.x - 42, SOL - 46, 5, 1);
+  }
+  const a = A[lecteur.nom];
+  if (a && feuille) {
+    const [w, h] = meta.taille_image;
+    const px = Math.round(perso.x), py = Math.round(perso.y);
+    ctx.save();
+    ctx.translate(px, py);
+    if (perso.sens < 0) ctx.scale(-1, 1);
+    ctx.drawImage(feuille, lecteur.image * w, a.ligne * h, w, h, -meta.axe_x, -meta.sol_y, w, h);
+    ctx.restore();
+  }
+  elNom.textContent = lecteur.nom.replace("_", " ");
+  elImg.textContent = a ? (lecteur.image + 1) + " / " + a.images : "–";
+  elLent.textContent = lent ? "ralenti ×0,25" : "";
+}
+
+// ---- boucle à pas fixe (60 par seconde)
+let derniere = performance.now(), reste = 0;
+function boucle(t) {
+  const ecoule = Math.min(100, t - derniere) * (lent ? 0.25 : 1); derniere = t; reste += ecoule;
+  if (juste("ralenti")) lent = !lent;
+  if (juste("grille")) grille = !grille;
+  if (juste("retour")) { perso.x = DEPART.x; perso.y = DEPART.y; perso.vx = perso.vy = 0; perso.etat = "libre"; }
+  let premier = true;
+  while (reste >= 1000 / 60) {
+    physique(1 / 60); avancer(1000 / 60); reste -= 1000 / 60;
+    if (premier) { appuye.clear(); premier = false; }
+  }
+  dessiner();
+  requestAnimationFrame(boucle);
+}
+
+// ---- chargement
+document.getElementById("anims").innerHTML = VITRINE.map(([c, n], i) => `<button data-a="${c}">${(i + 1) % 10} · ${n}</button>`).join("");
+for (const b of document.querySelectorAll("#anims button")) b.addEventListener("click", () => vitrine(b.dataset.a));
+ctx.imageSmoothingEnabled = false;
+fetch("sprites.json").then(r => r.json()).then(m => {
+  meta = m; for (const a of m.animations) A[a.nom] = a;
+  const img = new Image();
+  img.onload = () => { feuille = img; jouer("repos", true); };
+  img.src = "sprites.png";
+}).catch(() => { elNom.textContent = "images introuvables"; });
+ajuster();
+cv.addEventListener("pointerdown", () => cv.focus());
+requestAnimationFrame(boucle);
+}
+</script>
+</body>
+</html>
