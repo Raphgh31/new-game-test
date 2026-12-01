@@ -17,15 +17,17 @@ func _ready() -> void:
 	for a in meta["animations"]:
 		var nom: String = a["nom"]
 		frames.add_animation(nom)
-		frames.set_animation_speed(nom, a["ips"])
+		# chaque image a sa propre durée : vitesse 100 im/s, durée relative = ms / 10
+		frames.set_animation_speed(nom, 100)
 		frames.set_animation_loop(nom, true)
+		var durees: Array = a["durees_ms"]
 		for i in int(a["images"]):
 			var at := AtlasTexture.new()
 			at.atlas = tex
 			at.region = Rect2(i * taille[0], int(a["ligne"]) * taille[1], taille[0], taille[1])
-			frames.add_frame(nom, at)
+			frames.add_frame(nom, at, durees[i] / 10.0)
 	var decalage := Vector2(taille[0] / 2.0 - meta["axe_x"], taille[1] / 2.0 - meta["sol_y"])
-	var poses := [["repos", 120], ["soupir", 210], ["marche", 330], ["course", 470]]
+	var poses := [["repos", 70], ["attaque", 160], ["parade", 270], ["marche", 340], ["course", 470]]
 	for p in poses:
 		var s := AnimatedSprite2D.new()
 		s.sprite_frames = frames

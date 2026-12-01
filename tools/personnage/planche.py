@@ -5,7 +5,7 @@ Utilisation, depuis la racine du dépôt :
 
 Sorties dans art/personnage/vagabond/ :
     planche.png      planche 640×360 agrandie ×3 (1920×1080) : tout le pixel art est à l'échelle du jeu
-    sprites.png      feuille de sprites 56×56, une ligne par animation
+    sprites.png      feuille de sprites 72×56, une ligne par animation
     sprites.json     découpage de la feuille (animations, images/s, boucle, axe et sol)
     apercu.gif       toutes les animations, agrandies ×4
     apercu-x1.gif    les mêmes, à la taille réelle du jeu
@@ -93,9 +93,18 @@ def salle(img, x0, y0, w, h):
 
 
 def anims(toutes=False):
-    """Les animations avec le parapluie ; la planche principale en montre six."""
-    a = P.animations(P.MODELE_DEFAUT)
+    """Les animations avec le parapluie ; la planche principale en montre six.
+    (nom, clé, images/s, en boucle, poses) ; les durées par image sont dans durees()."""
+    a = [x[:5] for x in P.animations(P.MODELE_DEFAUT)]
     return a if toutes else [x for x in a if x[1] in SUR_PLANCHE]
+
+
+def durees():
+    """Durée de chaque image en ms, pour toutes les animations."""
+    out = {}
+    for nom, cle, ips, boucle, fr, d in P.animations(P.MODELE_DEFAUT):
+        out[cle] = d or [round(1000 / ips)] * len(fr)
+    return out
 
 
 # ------------------------------------------------------------------ planche
@@ -215,7 +224,8 @@ def feuille():
     for r, (nom, cle, ips, boucle, fr) in enumerate(A):
         for i, p in enumerate(fr):
             sheet.alpha_composite(sprite(p), (i * V.W, r * V.H))
-        meta["animations"].append({"nom": cle, "ligne": r, "images": len(fr), "ips": ips, "boucle": boucle})
+        meta["animations"].append({"nom": cle, "ligne": r, "images": len(fr), "boucle": boucle,
+                                   "durees_ms": durees()[cle]})
     sheet.save(os.path.join(SORTIE, "sprites.png"))
     with open(os.path.join(SORTIE, "sprites.json"), "w", encoding="utf-8") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=2)
@@ -224,20 +234,21 @@ def feuille():
 def apercu(zoom, nom_fichier):
     fond = (58, 57, 54)
     box = (0, 6, V.W, V.H)
-    images, durees = [], []
-    A = {cle: (ips, fr) for _, cle, ips, _, fr in anims(toutes=True)}
+    images, temps = [], []
+    A = {cle: fr for _, cle, _, _, fr in anims(toutes=True)}
+    D = durees()
     seq = [("repos", 2), ("marche", 3), ("course", 3), ("repos", 1), ("saut", 1), ("planer", 3),
-           ("atterrissage", 1), ("repos", 1), ("attaque", 1), ("attaque", 1), ("repos", 1),
-           ("soupir", 1), ("repos", 1)]
+           ("atterrissage", 1), ("repos", 1), ("attaque", 1), ("repos", 1), ("attaque", 1), ("repos", 1),
+           ("parade", 1), ("repos", 1), ("soupir", 1), ("repos", 1)]
     for cle, tours in seq:
-        ips, fr = A[cle]
-        for p in fr * tours:
+        fr = A[cle]
+        for p, ms in list(zip(fr, D[cle])) * tours:
             im = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]), fond + (255,))
             im.alpha_composite(sprite(p).crop(box))
             images.append(im.resize((im.width * zoom, im.height * zoom), Image.NEAREST).convert("RGB"))
-            durees.append(round(1000 / ips))
+            temps.append(ms)
     images[0].save(os.path.join(SORTIE, nom_fichier), save_all=True, append_images=images[1:],
-                   duration=durees, loop=0, disposal=1)
+                   duration=temps, loop=0, disposal=1)
 
 
 def planche_coloris():

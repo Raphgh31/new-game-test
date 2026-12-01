@@ -42,6 +42,10 @@ de la grande illustration).
 - Arme et attribut : **le parapluie**.
 
 ## Le parapluie
+**Retenu (1er décembre)** : la **toile cirée noire des enterrements**, sans
+accroc, à la **forme de l'ombrelle** (plus petite, bordée de dentelle noire).
+Modèle « enterrement » dans `parapluie.py` ; couleurs et rendu dans `combat.py`.
+
 Il ne le quitte jamais : **fermé, c'est sa canne** (repos, marche, soupir) ; il
 le porte sous le bras en courant ; **il l'ouvre en sautant pour planer** ; il
 frappe d'estoc avec, fermé, et l'ouvre devant lui pour parer. Rien de moderne :
@@ -57,6 +61,29 @@ poignée en bois courbée, baleines apparentes, toile rapiécée.
   la seule couleur franche du personnage), papier huilé (plat, plane mieux),
   chiffons cousus, ombrelle de dentelle, baleines nues. Modèle à choisir.
 - Animations ajoutées : **Planer** (8 im.) et **Attaque** (4 im.).
+
+## Attaque et parade (`combat.py`, `attaque-parade.png`)
+Le parapluie est dessiné par projection inverse : on peut l'incliner à
+n'importe quel angle et l'ouvrir à moitié. Chaque image est posée à la main,
+**avec sa propre durée** (le fichier `sprites.json` donne `durees_ms`, que
+l'essai Godot utilise). Principes : anticipation tenue, frappe en deux images
+étirées, dépassement, retour amorti ; la capuche suit le corps avec un temps de
+retard, la cape encore après.
+
+- **Attaque, l'estoc et la bouffée** (15 images, 0,86 s) : il soulève sa canne,
+  la ramène et se tasse ; un temps suspendu (100 ms) ; le coup part en deux
+  images très brèves (30 et 35 ms) avec traits de vitesse ; au bout du geste,
+  le parapluie **s'ouvre d'un coup sec** (bouffée d'air), dépasse, retombe, se
+  referme et redevient sa canne. La bouffée est la signature du coup ; elle
+  pourrait repousser les ennemis ou les projectiles.
+- **Parade** (entrée 6, tenue 4 en boucle, choc 3, sortie 4) : la toile claque
+  en s'ouvrant devant lui ; pendant la tenue **il fait tourner le parapluie**
+  (les baleines défilent) ; au choc, étincelle, poussière, il glisse d'un pas
+  en arrière puis revient en garde.
+- **À régler manette en main** : l'impact arrive à l'image 6 de l'attaque
+  (≈ 0,36 s après l'appui, en partant de la canne). Si c'est trop lent, on
+  saute les images 1-2 quand il est déjà en mouvement et on raccourcit le
+  temps suspendu.
 
 ## Coloris
 La cape et la capuche changent de couleur ; le reste ne bouge pas. Planche

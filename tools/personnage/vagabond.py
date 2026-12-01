@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from PIL import Image
 
-W, H = 56, 56
+W, H = 72, 56
 OX, OY = 12, 3          # décalage du dessin dans l'image
 AXE_X = 16 + OX         # axe du corps (entre les jambes)
 SOL_Y = 49 + OY         # ligne du contour sous les pieds = sol

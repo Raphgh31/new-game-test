@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+import combat as CB
 import vagabond as V
 
 
@@ -61,14 +62,26 @@ MODELES = {
         motif="nues",
         texte="Presque plus de toile : des lambeaux sur les baleines. Il l'ouvre quand même."),
 }
-MODELE_DEFAUT = "sang_de_boeuf"
+MODELES["enterrement"] = Modele(
+    "Enterrement", {k: CB.COULEURS[k] for k in ("u", "U", "z", "Q", "n")} | {"q": CB.COULEURS["Q"]},
+    demi_largeur=13, hauteur=6, baleines=8, motif="dentelle",
+    texte="Retenu : la toile cirée noire des enterrements, sans accroc, à la forme de l'ombrelle de dentelle.")
+MODELE_DEFAUT = "enterrement"
 BOIS = {"x": "#4e3a2b", "X": "#76583f"}
 
 
 def palette(modele):
     pal = dict(BOIS)
     pal.update(MODELES[modele].couleurs)
+    if modele == "enterrement":
+        pal.update(CB.COULEURS)
     return pal
+
+
+def canne(dx=0, dy=0, incline=0.0):
+    """Sa canne, dessinée par le même rendu que l'attaque et la parade."""
+    x, y = CB.CANNE
+    return [(CB.parapluie((x + dx, y + dy), 88 - incline), 0, 0, True), (_main(x + dx - 1, y + dy - 1), 0, 0, True)]
 
 
 def _ajoute(piece, x, y, ch):
@@ -230,8 +243,7 @@ def poses(modele=MODELE_DEFAUT):
     m = MODELES[modele]
     toile, manche, haut = ouvert_dessus(m)
     return {
-        "canne": V.Pose(main=False, yeux="proches",
-                        objets=[(ferme_canne(m), 0, 0, True), (_main(23, 35), 0, 0, True)]),
+        "canne": V.Pose(main=False, yeux="proches", objets=canne()),
         "ouvert": V.Pose(main=False, yeux="proches", pan="repos_b", balance=1,
                          jambes=((-1, 1), (1, 2)), corps=(0, -1), tete=(0, -1),
                          objets=[(manche, 0, 0, False), (toile, 0, 0, True), (_main(22, 36), 0, 0, True)],
@@ -254,7 +266,7 @@ def anim_repos(m):
     for p in V.repos():
         cy = p.corps[1]
         p.main = False
-        p.objets = [(ferme_canne(m), 0, 0, True), (_main(23, 35 + cy), 0, 0, True)]
+        p.objets = canne(dy=cy)
         out.append(p)
     return out
 
@@ -267,8 +279,7 @@ def anim_marche(m):
         cy = p.corps[1]
         p.main = False
         av = 1 if i in (0, 1, 7) else 0
-        p.objets = [(ferme_canne(m, x=26 + av, dx_bout=bout[i], poignee_y=34 + cy), 0, 0, True),
-                    (_main(23 + av, 35 + cy), 0, 0, True)]
+        p.objets = canne(dx=av, dy=cy, incline=bout[i] * 4)
         out.append(p)
     return out
 
@@ -346,7 +357,7 @@ def anim_atterrissage(m):
     for i, p in enumerate(V.atterrissage()):
         cy = p.corps[1]
         p.main = False
-        p.objets = [(ferme_canne(m, poignee_y=34 + cy), 0, 0, True), (_main(23, 35 + cy), 0, 0, True)]
+        p.objets = canne(dy=cy)
         out.append(p)
     return out
 
@@ -356,24 +367,33 @@ def anim_soupir(m):
     for p in V.soupir():
         cy = p.corps[1]
         p.main = False
-        p.objets = [(ferme_canne(m, poignee_y=34 + cy), 0, 0, True), (_main(23, 35 + cy), 0, 0, True)]
+        p.objets = canne(dy=cy)
         out.append(p)
     return out
 
 
+def _combat(seq):
+    """Séquence (pose, durée) → poses et durées par image."""
+    return [p for p, _ in seq], [d for _, d in seq]
+
+
 def animations(modele=MODELE_DEFAUT):
+    """[(nom, clé, images/s, en boucle, poses, durées en ms ou None)]"""
     m = MODELES[modele]
+    att, d_att = _combat(CB.attaque())
+    par, d_par = _combat(CB.sequence_parade())
     anims = [
-        ("Repos", "repos", 6, True, anim_repos(m)),
-        ("Marche", "marche", 10, True, anim_marche(m)),
-        ("Course", "course", 12, True, anim_course(m)),
-        ("Saut", "saut", 10, False, anim_saut(m)),
-        ("Planer", "planer", 8, True, anim_planer(m)),
-        ("Atterrissage", "atterrissage", 12, False, anim_atterrissage(m)),
-        ("Attaque", "attaque", 14, False, anim_attaque(m)),
-        ("Soupir", "soupir", 8, True, anim_soupir(m)),
+        ("Repos", "repos", 6, True, anim_repos(m), None),
+        ("Marche", "marche", 10, True, anim_marche(m), None),
+        ("Course", "course", 12, True, anim_course(m), None),
+        ("Saut", "saut", 10, False, anim_saut(m), None),
+        ("Planer", "planer", 8, True, anim_planer(m), None),
+        ("Atterrissage", "atterrissage", 12, False, anim_atterrissage(m), None),
+        ("Attaque", "attaque", 0, False, att, d_att),
+        ("Parade", "parade", 0, False, par, d_par),
+        ("Soupir", "soupir", 8, True, anim_soupir(m), None),
     ]
-    for *_, fr in anims:
+    for *_, fr, _d in anims:
         for p in fr:
             p.yeux = p.yeux or "proches"
     return anims

@@ -180,10 +180,10 @@ def parapluies():
 def parapluie_en_jeu():
     """Le parapluie dans les animations : planer, attaque, et les deux façons de l'ouvrir."""
     pal = P.palette(P.MODELE_DEFAUT)
-    A = {cle: (nom, ips, fr) for nom, cle, ips, _, fr in P.animations(P.MODELE_DEFAUT)}
+    A = {cle: (nom, ips, fr) for nom, cle, ips, _, fr, _d in P.animations(P.MODELE_DEFAUT)}
     img = Image.new("RGBA", (BW, BH), FOND + (255,))
     d = ImageDraw.Draw(img)
-    lignes = [("planer", 8), ("attaque", 4), ("saut", 6), ("marche", 8), ("course", 8)]
+    lignes = [("planer", 8), ("saut", 6), ("marche", 8), ("course", 8), ("repos", 8)]
     ay, rh, lab = 34, 62, 70
     for r, (cle, n) in enumerate(lignes):
         y = ay + r * rh
@@ -202,7 +202,7 @@ def parapluie_en_jeu():
     img = img.resize((BW * K, BH * K), Image.NEAREST).convert("RGB")
     d = entete(img, "Le parapluie en jeu", f"échelle du jeu 1:1 · modèle « {P.MODELES[P.MODELE_DEFAUT].nom} »")
     noms = {"planer": "Planer", "attaque": "Attaque", "saut": "Saut, il l'ouvre", "marche": "Marche, sa canne",
-            "course": "Course"}
+            "course": "Course", "repos": "Repos, appuyé"}
     for r, (cle, n) in enumerate(lignes):
         y = ay + r * rh
         d.text((10 * K, (y + 18) * K), noms[cle], font=font(F_TEXTE_M, 24), fill=CLAIR)
@@ -223,7 +223,81 @@ def main():
     armes()
     parapluies()
     parapluie_en_jeu()
-    print("pistes : ecrus.png, yeux.png, apercu-yeux.gif, armes.png, parapluies.png, parapluie-en-jeu.png")
+    combat()
+    print("pistes : ecrus, yeux, armes, parapluies, parapluie-en-jeu, attaque-parade (+ aperçus GIF)")
+
+
+
+# ------------------------------------------------------------------ attaque et parade
+def combat():
+    """Chaque image à l'échelle du jeu, avec sa durée : la frise du bas montre
+    le rythme (les images longues sont les temps tenus)."""
+    import combat as CB
+    pal = P.palette(P.MODELE_DEFAUT)
+    par = CB.parade()
+    sections = [
+        ("Attaque : l'estoc et la bouffée", CB.attaque(), 40),
+        ("Parade : il ouvre, fait tourner, encaisse, referme",
+         par["entree"] + par["tenue"] + par["choc"] + par["sortie"], 35),
+    ]
+    HB = 430                                  # planche plus haute que l'image de jeu
+    img = Image.new("RGBA", (BW, HB), FOND + (255,))
+    d = ImageDraw.Draw(img)
+    marques = []
+    y0 = 44
+    for titre, seq, _ in sections:
+        par_rang = (len(seq) + 1) // 2
+        pas = (BW - 40) // par_rang
+        rangs = []
+        for r in range(2):
+            sol = y0 + 58 + r * 64
+            d.rectangle([8, sol - 56, BW - 9, sol + 5], fill=(40, 40, 43))
+            d.rectangle([8, sol, BW - 9, sol + 5], fill=(72, 72, 78))
+            for i, (p, ms) in enumerate(seq[r * par_rang:(r + 1) * par_rang]):
+                coller(img, p, 24 + i * pas, sol, autres=pal)
+                rangs.append((r * par_rang + i, 24 + i * pas, sol, ms))
+        # frise du rythme : chaque image prend une largeur proportionnelle à sa durée
+        total = sum(ms for _, ms in seq)
+        x = 8
+        yb = y0 + 58 + 64 + 12
+        for i, (_, ms) in enumerate(seq):
+            w = (BW - 17) * ms / total
+            d.rectangle([round(x), yb, round(x + w) - 1, yb + 5], fill=(150, 144, 128) if i % 2 else (96, 92, 82))
+            x += w
+        marques.append((titre, y0, yb, total, len(seq), rangs))
+        y0 = yb + 34
+    img = img.resize((BW * K, HB * K), Image.NEAREST).convert("RGB")
+    d = entete(img, "Attaque et parade", "échelle du jeu 1:1 · parapluie « enterrement »")
+    for titre, y0, yb, total, n, rangs in marques:
+        d.text((8 * K, (y0 - 13) * K), titre, font=font(F_TEXTE_M, 25), fill=CLAIR)
+        d.text(((BW - 9) * K, (y0 - 12) * K), f"{n} images · {total / 1000:.2f} s", font=font(F_MONO, 19),
+               fill=DOUX, anchor="ra")
+        for i, x, sol, ms in rangs:
+            d.text(((x - 15) * K, (sol - 55) * K), f"{i + 1} · {ms} ms", font=font(F_MONO, 15), fill=DOUX)
+        d.text((8 * K, (yb + 7) * K), "rythme : une case par image, largeur = durée", font=font(F_MONO, 16),
+               fill=DOUX)
+    _paragraphe(d, "Attaque : il soulève sa canne, la ramène et se tasse ; un temps suspendu ; le coup part en "
+                "deux images étirées ; au bout du geste le parapluie s'ouvre d'un coup sec (la bouffée), "
+                "retombe, se referme, et redevient sa canne. Parade : la toile claque en s'ouvrant, il la fait "
+                "tourner (les baleines défilent) ; au choc il glisse d'un pas en arrière. La capuche suit "
+                "toujours le corps avec un temps de retard, la cape encore après.",
+                8 * K, (HB - 46) * K, (BW - 16) * K, font(F_TEXTE, 20), DOUX, 27)
+    img.save(os.path.join(SORTIE, "attaque-parade.png"))
+
+    # aperçus animés, agrandis ×4, avec les vraies durées
+    for nom, seq in (("apercu-attaque.gif", CB.attaque()),
+                     ("apercu-parade.gif", CB.sequence_parade())):
+        ims, durs = [], []
+        repos = P.anim_repos(P.MODELES[P.MODELE_DEFAUT])
+        tout = [(p, 166) for p in repos[:4]] + seq + [(p, 166) for p in repos[:4]]
+        for p, ms in tout:
+            p.yeux = p.yeux or "proches"
+            im = Image.new("RGBA", (64, 50), (58, 57, 54, 255))
+            im.alpha_composite(V.image(V.dessiner(p), autres=pal).crop((6, 6, 70, 56)))
+            ims.append(im.resize((256, 200), Image.NEAREST).convert("RGB"))
+            durs.append(ms)
+        ims[0].save(os.path.join(SORTIE, nom), save_all=True, append_images=ims[1:], duration=durs,
+                    loop=0, disposal=1)
 
 
 if __name__ == "__main__":
