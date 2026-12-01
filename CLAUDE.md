@@ -27,4 +27,4 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 - Une conversation par sujet ; en fin de conversation, consigner les décisions dans les documents.
 
 ## Godot dans le cloud
-Godot tourne aussi dans les sessions cloud : sans écran (`--headless`) pour les tests et les exports, ou avec un écran virtuel (`xvfb-run`, pilote `opengl3`) pour les captures et les vidéos (`--write-movie`). Le binaire se télécharge depuis `downloads.godotengine.org`, qui redirige vers `godot-releases.nbg1.your-objectstorage.com` ; ces deux hôtes doivent être autorisés dans l'environnement cloud.
+L'environnement cloud **new-game-test** installe Godot 4.7.2 à chaque démarrage de session (commande `godot`, dans `~/.local/bin`) et autorise Context7. On s'en sert sans écran (`godot --headless`) pour les tests et les exports, ou avec un écran virtuel (`xvfb-run`, pilote `opengl3`) pour les captures et les vidéos (`--write-movie`). Le connecteur Godot MCP ne sert que dans Claude Code sur le PC de Raph.
