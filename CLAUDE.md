@@ -13,14 +13,14 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 ## Le personnage (grandes lignes, planches à refaire)
 - Un **petit humain** (pas une créature, pas un bébé monstre), au style de **mendiant**.
 - **Une seule cape, avec une grande capuche**, qui couvre presque tout le corps. **Tête volontairement grosse.**
-- **Visage jamais visible** : le rebord de la capuche avance nettement au-dessus de l'ouverture, et c'est son ombre qui cache la tête.
+- **Visage jamais visible** : le rebord de la capuche avance nettement au-dessus de l'ouverture, et c'est son ombre qui cache la tête. Seules deux petites lueurs rapprochées laissent deviner les yeux (décidé le 1er décembre 2026).
 - **Deux cornes qui transpercent la capuche** (accroc dans le tissu à leur base). Cornes originales de petite créature, pas de monstre ; **vues de profil**, dans l'axe du personnage. Forme encore à choisir : spirale (peu lisible de profil à cette taille), rameaux, croissant.
 - **Pas de pieds** : sous la cape, seulement le bas des jambes, après le genou, aux bouts arrondis (bandés de chiffons).
 - Une petite main bandée peut retenir la cape ; tissu rapiécé, ourlet effiloché.
 - **Couleurs sobres** pour l'instant : une seule palette neutre, sans teintes vives.
 - Se démarquer nettement du héros de Hollow Knight (pas de masque blanc, pas de cornes claires et droites sur une silhouette noire).
 
-- Piste en cours : **le Vagabond silencieux**, décalqué des petites images du concept → `docs/personnage.md`.
+- Piste en cours : **le Vagabond silencieux** (cape « toile usée », yeux rapprochés, **parapluie** comme attribut) → `docs/personnage.md`.
 
 ## Façon de travailler
 - **Décider avant de produire** : sur le jeu précédent, trop de décisions ont été prises trop vite. On fixe l'univers, l'histoire, les piliers, les capacités et la carte du monde avant de coder ; on règle les sensations de jeu dans des salles grises avant le dessin.

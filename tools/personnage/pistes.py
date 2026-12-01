@@ -14,13 +14,14 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(__file__))
 import armes as AR  # noqa: E402
+import parapluie as P  # noqa: E402
 import vagabond as V  # noqa: E402
 from planche import (BH, BW, CLAIR, DOUX, F_MONO, F_TEXTE, F_TEXTE_M, F_TITRE,  # noqa: E402
                      FOND, K, SORTIE, TRAIT, _paragraphe, font, salle)
 
 
-def coller(img, p, x_axe, y_sol, coloris=V.COLORIS_DEFAUT):
-    img.alpha_composite(V.image(V.dessiner(p), coloris), (x_axe - V.AXE_X, y_sol - V.SOL_Y))
+def coller(img, p, x_axe, y_sol, coloris=V.COLORIS_DEFAUT, autres=None):
+    img.alpha_composite(V.image(V.dessiner(p), coloris, autres), (x_axe - V.AXE_X, y_sol - V.SOL_Y))
 
 
 def entete(img, titre, sous_titre):
@@ -147,12 +148,82 @@ def armes():
     img.save(os.path.join(SORTIE, "armes.png"))
 
 
+# ------------------------------------------------------------------ parapluies
+def parapluies():
+    """Six prototypes : fermé (sa canne), ouvert sur les cornes, en parade."""
+    img = Image.new("RGBA", (BW, BH), FOND + (255,))
+    d = ImageDraw.Draw(img)
+    cw, ch = 206, 160
+    cellules = []
+    for n, (cle, m) in enumerate(P.MODELES.items()):
+        col, lig = n % 3, n // 3
+        x0, y0 = 8 + col * (cw + 4), 28 + lig * (ch + 4)
+        d.rectangle([x0, y0, x0 + cw - 1, y0 + 104], fill=(40, 40, 43))
+        sol = y0 + 94
+        d.rectangle([x0, sol, x0 + cw - 1, y0 + 104], fill=(72, 72, 78))
+        d.line([x0, sol, x0 + cw - 1, sol], fill=(98, 98, 104))
+        ps, pal = P.poses(cle), P.palette(cle)
+        coller(img, ps["canne"], x0 + 26, sol, autres=pal)
+        coller(img, ps["ouvert"], x0 + 72, sol, autres=pal)
+        coller(img, ps["tenu"], x0 + 114, sol, autres=pal)
+        coller(img, ps["parade"], x0 + 166, sol, autres=pal)
+        d.rectangle([x0, y0, x0 + cw - 1, y0 + ch - 1], outline=TRAIT)
+        cellules.append((x0, y0, m.nom + ("  (proposé)" if cle == P.MODELE_DEFAUT else ""), m.texte))
+    img = img.resize((BW * K, BH * K), Image.NEAREST).convert("RGB")
+    d = entete(img, "Le parapluie : prototypes", "échelle du jeu 1:1 · canne · sur les cornes · à bout de bras · parade")
+    for x0, y0, nom, txt in cellules:
+        d.text(((x0 + 6) * K, (y0 + 108) * K), nom, font=font(F_TEXTE_M, 25), fill=CLAIR)
+        _paragraphe(d, txt, (x0 + 6) * K, (y0 + 119) * K, (cw - 12) * K, font(F_TEXTE, 21), DOUX, 27)
+    img.save(os.path.join(SORTIE, "parapluies.png"))
+
+
+def parapluie_en_jeu():
+    """Le parapluie dans les animations : planer, attaque, et les deux façons de l'ouvrir."""
+    pal = P.palette(P.MODELE_DEFAUT)
+    A = {cle: (nom, ips, fr) for nom, cle, ips, _, fr in P.animations(P.MODELE_DEFAUT)}
+    img = Image.new("RGBA", (BW, BH), FOND + (255,))
+    d = ImageDraw.Draw(img)
+    lignes = [("planer", 8), ("attaque", 4), ("saut", 6), ("marche", 8), ("course", 8)]
+    ay, rh, lab = 34, 62, 70
+    for r, (cle, n) in enumerate(lignes):
+        y = ay + r * rh
+        sol = y + rh - 6
+        d.line([10 + lab - 4, sol, 400, sol], fill=TRAIT)
+        for i, p in enumerate(A[cle][2][:n]):
+            coller(img, p, 10 + lab + 18 + i * 40, sol, autres=pal)
+    # à droite : ouvert sur les cornes, ou tenu à bout de bras
+    ps = P.poses(P.MODELE_DEFAUT)
+    rx = 420
+    d.rectangle([rx, 120, BW - 10, 230], fill=(40, 40, 43))
+    d.rectangle([rx, 206, BW - 10, 230], fill=(72, 72, 78))
+    coller(img, ps["ouvert"], rx + 52, 206, autres=pal)
+    coller(img, ps["tenu"], rx + 150, 206, autres=pal)
+    d.rectangle([rx, 120, BW - 10, 230], outline=TRAIT)
+    img = img.resize((BW * K, BH * K), Image.NEAREST).convert("RGB")
+    d = entete(img, "Le parapluie en jeu", f"échelle du jeu 1:1 · modèle « {P.MODELES[P.MODELE_DEFAUT].nom} »")
+    noms = {"planer": "Planer", "attaque": "Attaque", "saut": "Saut, il l'ouvre", "marche": "Marche, sa canne",
+            "course": "Course"}
+    for r, (cle, n) in enumerate(lignes):
+        y = ay + r * rh
+        d.text((10 * K, (y + 18) * K), noms[cle], font=font(F_TEXTE_M, 24), fill=CLAIR)
+        d.text((10 * K, (y + 29) * K), f"{len(A[cle][2])} im. · {A[cle][1]} im/s", font=font(F_MONO, 18), fill=DOUX)
+    d.text(((rx + 6) * K, 104 * K), "Deux façons de l'ouvrir", font=font(F_TEXTE_M, 24), fill=CLAIR)
+    d.text(((rx + 52) * K, 214 * K), "sur les cornes", font=font(F_TEXTE, 20), fill=DOUX, anchor="ma")
+    d.text(((rx + 150) * K, 214 * K), "à bout de bras", font=font(F_TEXTE, 20), fill=DOUX, anchor="ma")
+    _paragraphe(d, "Sur les cornes : ses cornes ont percé la toile, le parapluie y reste accroché. "
+                "Silhouette unique, mains libres. À bout de bras : plus lisible comme parapluie, "
+                "plus classique.", rx * K, 240 * K, (BW - 10 - rx) * K, font(F_TEXTE, 20), DOUX, 27)
+    img.save(os.path.join(SORTIE, "parapluie-en-jeu.png"))
+
+
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     ecrus()
     yeux()
     armes()
-    print("pistes : ecrus.png, yeux.png, apercu-yeux.gif, armes.png")
+    parapluies()
+    parapluie_en_jeu()
+    print("pistes : ecrus.png, yeux.png, apercu-yeux.gif, armes.png, parapluies.png, parapluie-en-jeu.png")
 
 
 if __name__ == "__main__":

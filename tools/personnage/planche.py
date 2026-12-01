@@ -21,6 +21,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(__file__))
+import parapluie as P  # noqa: E402
 import vagabond as V  # noqa: E402
 
 RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -46,8 +47,12 @@ def font(path, px):
     return ImageFont.truetype(path, px)
 
 
+PAL_PARAPLUIE = P.palette(P.MODELE_DEFAUT)
+SUR_PLANCHE = ("repos", "marche", "course", "saut", "atterrissage", "soupir")
+
+
 def sprite(p):
-    return V.image(V.dessiner(p))
+    return V.image(V.dessiner(p), autres=PAL_PARAPLUIE)
 
 
 def coller(img, p, x_axe, y_sol):
@@ -87,15 +92,17 @@ def salle(img, x0, y0, w, h):
     return fy, py
 
 
-def anims():
-    return [(nom, cle, ips, boucle, f()) for nom, cle, ips, boucle, f in V.ANIMATIONS]
+def anims(toutes=False):
+    """Les animations avec le parapluie ; la planche principale en montre six."""
+    a = P.animations(P.MODELE_DEFAUT)
+    return a if toutes else [x for x in a if x[1] in SUR_PLANCHE]
 
 
 # ------------------------------------------------------------------ planche
 def planche():
     img = Image.new("RGBA", (BW, BH), FOND + (255,))
     d = ImageDraw.Draw(img)
-    A = {cle: fr for _, cle, _, _, fr in anims()}
+    A = {cle: fr for _, cle, _, _, fr in anims(toutes=True)}
 
     # salle grise, personnage à l'échelle du jeu
     sx, sy, sw, sh = 10, 30, 240, 128
@@ -103,6 +110,7 @@ def planche():
     coller(img, A["soupir"][5], sx + 26, py)
     coller(img, A["repos"][0], sx + 118, fy)
     coller(img, A["course"][1], sx + 200, fy)
+    coller(img, A["planer"][2], sx + 70, fy - 46)
     g = V.dessiner(A["repos"][0])
     ys = np.nonzero((g != ".").any(axis=1))[0]
     haut = fy - V.SOL_Y + ys.min()
@@ -168,10 +176,9 @@ def planche():
     ty = 288
     lignes = [
         ("Silhouette", "capuche en bloc penchée vers l'avant : il marche tête basse."),
-        ("Mystère", "visage jamais visible ; le rebord avance, l'ombre fait le reste."),
+        ("Mystère", "visage caché ; dans l'ombre, on devine deux petits yeux."),
+        ("Parapluie", "sa canne, son abri, son arme ; ses cornes l'ont percé."),
         ("Cornes", "effilées et striées ; l'une part en arrière, pointe recourbée."),
-        ("Jambes", "courtes et rondes, emmaillotées de chiffons ; la capuche cache."),
-        ("Vie", "une pousse a germé sur sa corne ; elle frémit au vent."),
         ("Soupir", "il baisse la tête et un souffle pâle sort de l'ombre."),
     ]
     y = ty * K
@@ -201,7 +208,7 @@ def _paragraphe(d, txt, x, y, largeur, f, col, interligne):
 
 # ------------------------------------------------------------------ feuille et GIF
 def feuille():
-    A = anims()
+    A = anims(toutes=True)
     n = max(len(fr) for *_, fr in A)
     sheet = Image.new("RGBA", (n * V.W, len(A) * V.H), (0, 0, 0, 0))
     meta = {"taille_image": [V.W, V.H], "axe_x": V.AXE_X, "sol_y": V.SOL_Y, "animations": []}
@@ -218,9 +225,10 @@ def apercu(zoom, nom_fichier):
     fond = (58, 57, 54)
     box = (0, 6, V.W, V.H)
     images, durees = [], []
-    A = {cle: (ips, fr) for _, cle, ips, _, fr in anims()}
-    seq = [("repos", 2), ("marche", 3), ("course", 3), ("repos", 1), ("saut", 1),
-           ("atterrissage", 1), ("repos", 1), ("soupir", 1), ("repos", 1)]
+    A = {cle: (ips, fr) for _, cle, ips, _, fr in anims(toutes=True)}
+    seq = [("repos", 2), ("marche", 3), ("course", 3), ("repos", 1), ("saut", 1), ("planer", 3),
+           ("atterrissage", 1), ("repos", 1), ("attaque", 1), ("attaque", 1), ("repos", 1),
+           ("soupir", 1), ("repos", 1)]
     for cle, tours in seq:
         ips, fr = A[cle]
         for p in fr * tours:
@@ -241,9 +249,10 @@ def planche_coloris():
     fy, _ = salle(img, sx, sy, sw, sh)
     noms = list(V.COLORIS)
     pas = sw // len(noms)
-    repos = V.repos()[0]
+    repos = anims()[0][4][0]
     for i, c in enumerate(noms):
-        img.alpha_composite(V.image(V.dessiner(repos), c), (sx + pas // 2 + i * pas - V.AXE_X, fy - V.SOL_Y))
+        img.alpha_composite(V.image(V.dessiner(repos), c, PAL_PARAPLUIE),
+                            (sx + pas // 2 + i * pas - V.AXE_X, fy - V.SOL_Y))
     d.rectangle([sx, sy, sx + sw - 1, sy + sh - 1], outline=TRAIT)
     # nuanciers sous chaque coloris
     for i, c in enumerate(noms):

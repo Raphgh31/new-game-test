@@ -35,15 +35,29 @@
       "boucle": false
     },
     {
-      "nom": "atterrissage",
+      "nom": "planer",
       "ligne": 4,
+      "images": 8,
+      "ips": 8,
+      "boucle": true
+    },
+    {
+      "nom": "atterrissage",
+      "ligne": 5,
       "images": 4,
       "ips": 12,
       "boucle": false
     },
     {
+      "nom": "attaque",
+      "ligne": 6,
+      "images": 4,
+      "ips": 14,
+      "boucle": false
+    },
+    {
       "nom": "soupir",
-      "ligne": 5,
+      "ligne": 7,
       "images": 12,
       "ips": 8,
       "boucle": true

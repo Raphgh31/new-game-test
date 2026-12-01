@@ -36,6 +36,28 @@ de la grande illustration).
 - **Sobriété** : plus de broderie dorée ; une pièce rapiécée discrète sur la
   capuche ; une pousse verte sur la corne arrière, seule touche de couleur vive.
 
+## Décisions du 1er décembre (suite)
+- Coloris de la cape et de la capuche : **toile usée**.
+- Yeux : **deux lueurs rapprochées** dans l'ombre de la capuche ; fermées pendant le soupir.
+- Arme et attribut : **le parapluie**.
+
+## Le parapluie
+Il ne le quitte jamais : **fermé, c'est sa canne** (repos, marche, soupir) ; il
+le porte sous le bras en courant ; **il l'ouvre en sautant pour planer** ; il
+frappe d'estoc avec, fermé, et l'ouvre devant lui pour parer. Rien de moderne :
+poignée en bois courbée, baleines apparentes, toile rapiécée.
+- `parapluie.py` : générateur de toile (dôme vu de profil, baleines, festons,
+  pièces, accrocs), poses et animations ; `parapluies.png` (prototypes) et
+  `parapluie-en-jeu.png` (animations).
+- **Deux façons de l'ouvrir, à trancher** : *sur les cornes* (ses cornes ont
+  percé la toile, le parapluie y reste accroché : silhouette unique, mains
+  libres, mais il peut faire chapeau) ou *à bout de bras* (plus lisible, plus
+  classique).
+- **Six prototypes** : toile cirée (noir), sang-de-bœuf rapiécé (proposé :
+  la seule couleur franche du personnage), papier huilé (plat, plane mieux),
+  chiffons cousus, ombrelle de dentelle, baleines nues. Modèle à choisir.
+- Animations ajoutées : **Planer** (8 im.) et **Attaque** (4 im.).
+
 ## Coloris
 La cape et la capuche changent de couleur ; le reste ne bouge pas. Planche
 `art/personnage/vagabond/coloris.png`. Le kaki du concept tirait trop vers le

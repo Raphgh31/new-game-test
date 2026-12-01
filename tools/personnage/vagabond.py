@@ -74,7 +74,7 @@ COLORIS = {
     "ecru_froid": ("Écru froid", ["#3c3c39", "#5a5953", "#7c7a71", "#a09d92", "#c3c0b3"]),
     "kaki": ("Kaki (concept)", ["#3e3a2f", "#5f5a48", "#847d64", "#a89f80", "#cbc2a0"]),
 }
-COLORIS_DEFAUT = "ecru"
+COLORIS_DEFAUT = "toile_sale"
 
 
 def palette(coloris=COLORIS_DEFAUT):
@@ -185,6 +185,7 @@ class Pose:
     yeux: str | None = None       # lueurs dans l'ombre de la capuche (voir YEUX)
     objets: list = field(default_factory=list)   # (pièce, dx, dy, devant) : arme, accessoire
     traces: list = field(default_factory=list)   # pixels ajoutés après le contour (x, y, lettre)
+    cornes_dessus: int = 0        # parapluie ouvert : les cornes passent à travers la toile au-dessus de cette ligne
 
 
 # Lueurs des yeux dans le vide de la capuche (coordonnées de la capuche).
@@ -339,6 +340,9 @@ def dessiner(p: Pose) -> np.ndarray:
     for piece, ox, oy, devant in p.objets:
         if devant:
             t.bloc(piece, ox, oy)
+    if p.cornes_dessus:
+        # les pointes des cornes ressortent par deux accrocs de la toile
+        t.bloc({y: v for y, v in CORNES.items() if y <= p.cornes_dessus}, hx, hy)
     # pousse sur la corne arrière
     f = p.feuille
     t.put(11 + hx, 12 + hy, "G")
@@ -362,9 +366,12 @@ def dessiner(p: Pose) -> np.ndarray:
     return t.g
 
 
-def image(g: np.ndarray, coloris=COLORIS_DEFAUT) -> Image.Image:
+def image(g: np.ndarray, coloris=COLORIS_DEFAUT, autres=None) -> Image.Image:
+    """autres : couleurs supplémentaires (le parapluie), qui priment."""
     rgba = np.zeros((*g.shape, 4), dtype=np.uint8)
-    for ch, col in palette(coloris).items():
+    pal = palette(coloris)
+    pal.update(autres or {})
+    for ch, col in pal.items():
         m = g == ch
         rgba[m] = (int(col[1:3], 16), int(col[3:5], 16), int(col[5:7], 16), 255)
     return Image.fromarray(rgba, "RGBA")
@@ -461,6 +468,7 @@ def soupir():
         10: [(36, 24, "S")],
     }
     return [Pose(tete=tete[i], corps=(0, corps[i]), souffle=souffle.get(i, []),
+                 yeux="fermes" if 2 <= i <= 9 else "proches",
                  pan="repos_b" if i in (3, 4, 9) else "repos",
                  feuille=[0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0][i]) for i in range(12)]
 
