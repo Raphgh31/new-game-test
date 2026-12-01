@@ -1,4 +1,23 @@
-# Personnage : le Vagabond silencieux
+# Personnage
+
+## Nouvelle piste (1er décembre, en cours) : l'enfant de la surface
+Après le récit de l'histoire (`histoire.md`), le héros devient **un enfant du
+peuple d'en bas, élevé à la surface**. Planches dans `art/personnage/peuple/`,
+dessin dans `tools/personnage/peuple.py` (`planches_peuple.py` pour les planches).
+- **Le peuple** (pas humain) : grosse tête ronde, grands yeux sombres qui
+  renvoient la lumière, longues oreilles tendues vers l'arrière, ni nez ni
+  bouche ; de petites **taches lumineuses** sur les joues et les oreilles pour
+  se voir dans le noir. Peau gris-bleu, tissus bleu nuit, capuches fendues pour
+  les oreilles et voiles. Adultes ≈ 50 px, enfants ≈ 35 px.
+- **Le héros** (37 px) : même corps, mais le soleil a **hâlé sa peau**,
+  **décoloré ses cheveux** et **éteint ses taches en taches de rousseur**.
+  Visage découvert. Manteau d'adulte trouvé dans une ville abandonnée, écharpe
+  d'herbes tressée par ses amis créatures, **l'ombrelle de son père** dans le dos.
+- **Règle de couleur** : la surface est chaude, le monde d'en bas est froid.
+- Variantes à départager (`heros-variantes.png`) : couleur du manteau et de
+  l'écharpe, regard (amande, las, ronds), forme d'oreille, plume ou collier.
+
+# Ancienne piste : le Vagabond silencieux
 
 Travail en cours (1er décembre 2026). Sur les quatre pistes du concept
 (`art/personnage/references/concepts-prototypes.webp`), Raph a demandé de se

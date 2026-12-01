@@ -20,7 +20,7 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 - **Couleurs sobres** pour l'instant : une seule palette neutre, sans teintes vives.
 - Se démarquer nettement du héros de Hollow Knight (pas de masque blanc, pas de cornes claires et droites sur une silhouette noire).
 
-- Piste en cours : **le Vagabond silencieux** (cape « toile usée », yeux rapprochés, **parapluie d'enterrement** porté dans le dos) → `docs/personnage.md`.
+- **Nouvelle piste en cours** : l'enfant de la surface, du peuple d'en bas (`docs/histoire.md`, `docs/personnage.md`). Ancienne piste : **le Vagabond silencieux** (cape « toile usée », yeux rapprochés, **parapluie d'enterrement** porté dans le dos) → `docs/personnage.md`.
 - **Aperçu du jeu** : projet Godot `apercu-jeu/` (salle grise 640×360, personnage jouable) ; il accueillera plus tard les réglages (zone, date du jeu…).
 
 ## Façon de travailler
