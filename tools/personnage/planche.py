@@ -25,6 +25,7 @@ import parapluie as P  # noqa: E402
 import vagabond as V  # noqa: E402
 
 RACINE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+APERCU = os.path.join(RACINE, "apercu-jeu", "personnage")     # copie pour le projet Godot d'aperçu
 SORTIE = os.path.join(RACINE, "art", "personnage", "vagabond")
 CONCEPT = os.path.join(RACINE, "art", "personnage", "references", "concepts-prototypes.webp")
 K = 3
@@ -186,7 +187,7 @@ def planche():
     lignes = [
         ("Silhouette", "capuche en bloc penchée vers l'avant : il marche tête basse."),
         ("Mystère", "visage caché ; dans l'ombre, on devine deux petits yeux."),
-        ("Parapluie", "sa canne, son abri, son arme ; ses cornes l'ont percé."),
+        ("Parapluie", "porté dans le dos ; il le dégaine pour frapper, parer, planer."),
         ("Cornes", "effilées et striées ; l'une part en arrière, pointe recourbée."),
         ("Soupir", "il baisse la tête et un souffle pâle sort de l'ombre."),
     ]
@@ -226,9 +227,11 @@ def feuille():
             sheet.alpha_composite(sprite(p), (i * V.W, r * V.H))
         meta["animations"].append({"nom": cle, "ligne": r, "images": len(fr), "boucle": boucle,
                                    "durees_ms": durees()[cle]})
-    sheet.save(os.path.join(SORTIE, "sprites.png"))
-    with open(os.path.join(SORTIE, "sprites.json"), "w", encoding="utf-8") as fh:
-        json.dump(meta, fh, ensure_ascii=False, indent=2)
+    for dossier in (SORTIE, APERCU):
+        os.makedirs(dossier, exist_ok=True)
+        sheet.save(os.path.join(dossier, "sprites.png"))
+        with open(os.path.join(dossier, "sprites.json"), "w", encoding="utf-8") as fh:
+            json.dump(meta, fh, ensure_ascii=False, indent=2)
 
 
 def apercu(zoom, nom_fichier):
@@ -240,6 +243,7 @@ def apercu(zoom, nom_fichier):
     seq = [("repos", 2), ("marche", 3), ("course", 3), ("repos", 1), ("saut", 1), ("planer", 3),
            ("atterrissage", 1), ("repos", 1), ("attaque", 1), ("repos", 1), ("attaque", 1), ("repos", 1),
            ("parade", 1), ("repos", 1), ("soupir", 1), ("repos", 1)]
+    seq = [x for x in seq if x[0] in A]
     for cle, tours in seq:
         fr = A[cle]
         for p, ms in list(zip(fr, D[cle])) * tours:

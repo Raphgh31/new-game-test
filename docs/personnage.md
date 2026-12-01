@@ -46,9 +46,10 @@ de la grande illustration).
 accroc, à la **forme de l'ombrelle** (plus petite, bordée de dentelle noire).
 Modèle « enterrement » dans `parapluie.py` ; couleurs et rendu dans `combat.py`.
 
-Il ne le quitte jamais : **fermé, c'est sa canne** (repos, marche, soupir) ; il
-le porte sous le bras en courant ; **il l'ouvre en sautant pour planer** ; il
-frappe d'estoc avec, fermé, et l'ouvre devant lui pour parer. Rien de moderne :
+Il ne le quitte jamais : **porté en travers du dos**, sans attache visible
+(comme l'arme du chevalier de Hollow Knight), au repos, en marche, en course ;
+**il l'ouvre en sautant pour planer** ; il le dégaine par-dessus l'épaule pour
+frapper d'estoc, fermé, ou l'ouvrir devant lui pour parer, puis le range. Rien de moderne :
 poignée en bois courbée, baleines apparentes, toile rapiécée.
 - `parapluie.py` : générateur de toile (dôme vu de profil, baleines, festons,
   pièces, accrocs), poses et animations ; `parapluies.png` (prototypes) et
@@ -70,20 +71,19 @@ l'essai Godot utilise). Principes : anticipation tenue, frappe en deux images
 étirées, dépassement, retour amorti ; la capuche suit le corps avec un temps de
 retard, la cape encore après.
 
-- **Attaque, l'estoc et la bouffée** (15 images, 0,86 s) : il soulève sa canne,
-  la ramène et se tasse ; un temps suspendu (100 ms) ; le coup part en deux
+- **Attaque, l'estoc et la bouffée** (16 images) : il
+  le dégaine par-dessus l'épaule, le ramène et se tasse ; un temps suspendu (100 ms) ; le coup part en deux
   images très brèves (30 et 35 ms) avec traits de vitesse ; au bout du geste,
   le parapluie **s'ouvre d'un coup sec** (bouffée d'air), dépasse, retombe, se
-  referme et redevient sa canne. La bouffée est la signature du coup ; elle
+  referme et le range dans son dos. La bouffée est la signature du coup ; elle
   pourrait repousser les ennemis ou les projectiles.
 - **Parade** (entrée 6, tenue 4 en boucle, choc 3, sortie 4) : la toile claque
   en s'ouvrant devant lui ; pendant la tenue **il fait tourner le parapluie**
   (les baleines défilent) ; au choc, étincelle, poussière, il glisse d'un pas
   en arrière puis revient en garde.
 - **À régler manette en main** : l'impact arrive à l'image 6 de l'attaque
-  (≈ 0,36 s après l'appui, en partant de la canne). Si c'est trop lent, on
-  saute les images 1-2 quand il est déjà en mouvement et on raccourcit le
-  temps suspendu.
+  (≈ 0,33 s après l'appui). Si c'est trop lent, on raccourcit le dégainer
+  et le temps suspendu.
 
 ## Coloris
 La cape et la capuche changent de couleur ; le reste ne bouge pas. Planche
@@ -151,9 +151,8 @@ qu'elle perd : le vide noir du visage, qui fait pourtant le mystère.
 - `art/personnage/vagabond/` : `planche.png` (640×360 agrandie ×3),
   `sprites.png` + `sprites.json` (images 56×56, axe et sol indiqués),
   `apercu.gif` (×4), `apercu-x1.gif` (taille réelle), `godot-capture.*`.
-- `tools/personnage/essai-godot/` : petit projet Godot qui charge la feuille de
-  sprites dans des AnimatedSprite2D, dans une salle grise de 640×360. Capture :
-  `xvfb-run -a godot --path tools/personnage/essai-godot --rendering-driver opengl3 --write-movie /tmp/capture/i.png --fixed-fps 30 --quit-after 90`
+- `apercu-jeu/` : le projet Godot d'aperçu (voir son `LISEZMOI.md`). Capture
+  automatique : `xvfb-run -a godot --path apercu-jeu --rendering-driver opengl3 --write-movie /tmp/capture/i.png --fixed-fps 30 --quit-after 330 -- --demo`
   (le dossier de sortie doit exister).
 
 ## Questions ouvertes

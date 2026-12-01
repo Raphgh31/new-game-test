@@ -1,6 +1,6 @@
 """Le parapluie du Vagabond : son attribut, qu'il ne quitte jamais.
 
-Fermé, c'est sa canne ; ouvert au-dessus de sa tête, ses cornes passent à
+Fermé, il le porte en travers du dos ; ouvert au-dessus de sa tête, ses cornes passent à
 travers la toile (deux accrocs), ce qui fait sa silhouette ; il s'en sert aussi
 pour planer, frapper et parer. Rien de moderne : baleines apparentes, poignée
 en bois courbée, toile rapiécée.
@@ -76,6 +76,16 @@ def palette(modele):
     if modele == "enterrement":
         pal.update(CB.COULEURS)
     return pal
+
+
+DOS = (6, 23)           # où la poignée dépasse, derrière l'épaule
+ANGLE_DOS = 122         # porté en travers du dos, pointe vers le bas et l'arrière
+
+
+def dos(dx=0, dy=0, angle=0):
+    """Porté dans le dos, en travers, sans attache visible (comme une épée au fourreau)."""
+    x, y = DOS
+    return [(CB.parapluie((x + dx, y + dy), ANGLE_DOS + angle), 0, 0, False)]
 
 
 def canne(dx=0, dy=0, incline=0.0):
@@ -243,7 +253,7 @@ def poses(modele=MODELE_DEFAUT):
     m = MODELES[modele]
     toile, manche, haut = ouvert_dessus(m)
     return {
-        "canne": V.Pose(main=False, yeux="proches", objets=canne()),
+        "dos": V.Pose(yeux="proches", objets=dos()),
         "ouvert": V.Pose(main=False, yeux="proches", pan="repos_b", balance=1,
                          jambes=((-1, 1), (1, 2)), corps=(0, -1), tete=(0, -1),
                          objets=[(manche, 0, 0, False), (toile, 0, 0, True), (_main(22, 36), 0, 0, True)],
@@ -264,34 +274,25 @@ def poses(modele=MODELE_DEFAUT):
 def anim_repos(m):
     out = []
     for p in V.repos():
-        cy = p.corps[1]
-        p.main = False
-        p.objets = canne(dy=cy)
+        p.objets = dos(dy=p.corps[1])
         out.append(p)
     return out
 
 
 def anim_marche(m):
     out = []
-    # la canne avance, se pose, le corps passe devant : une fois par cycle
-    bout = [2, 1, 0, -1, -2, -1, 0, 1]
     for i, p in enumerate(V.marche()):
-        cy = p.corps[1]
-        p.main = False
-        av = 1 if i in (0, 1, 7) else 0
-        p.objets = canne(dx=av, dy=cy, incline=bout[i] * 4)
+        # le parapluie suit le corps, avec un léger balancement
+        p.objets = dos(dy=p.corps[1], angle=[0, -2, -3, -2, 0, -2, -3, -2][i])
         out.append(p)
     return out
 
 
 def anim_course(m):
     out = []
-    for p in V.course():
-        cy = p.corps[1]
-        p.main = False
-        # porté sous le bras, pointe vers l'arrière, le long de la cape
-        p.objets = [(ferme_horizontal(m, 23, 39 + cy, sens=-1, longueur=16), 1, 0, True),
-                    (_main(22, 38 + cy), 1, 0, True)]
+    for i, p in enumerate(V.course()):
+        # en course il ballotte davantage et suit la cape
+        p.objets = dos(dx=p.corps[0], dy=p.corps[1], angle=[4, 6, 7, 5, 4, 6, 7, 5][i])
         out.append(p)
     return out
 
@@ -301,16 +302,14 @@ def anim_saut(m):
     out = []
     base = V.saut()
     for i, p in enumerate(base):
-        p.main = False
-        if i < 3:
-            haut = {}
-            for k in range(18):
-                f = k / 17
-                y = 37 - k
-                ch = "x" if f < 0.12 else ("n" if f > 0.8 else ("U" if f < 0.6 else "u"))
-                _ajoute(haut, 24 + round(2 * f), y + p.corps[1], ch)
-            p.objets = [(haut, 0, 0, True), (_main(23, 36 + p.corps[1]), 0, 0, True)]
+        if i < 2:
+            p.objets = dos(dy=p.corps[1])
+        elif i == 2:
+            # il le tire du dos par-dessus l'épaule
+            p.main = False
+            p.objets = [(CB.parapluie((15, 30 + p.corps[1]), -115), 0, 0, True), (_main(14, 29 + p.corps[1]), 0, 0, True)]
         else:
+            p.main = False
             ouverture = {3: 0.45, 4: 0.8, 5: 1.0}[i]
             mm = Modele(m.nom, m.couleurs, max(4, round(m.demi_largeur * ouverture)),
                         m.hauteur + (2 if ouverture < 0.6 else 0), max(2, round(m.baleines * ouverture)),
@@ -355,9 +354,7 @@ def anim_attaque(m):
 def anim_atterrissage(m):
     out = []
     for i, p in enumerate(V.atterrissage()):
-        cy = p.corps[1]
-        p.main = False
-        p.objets = canne(dy=cy)
+        p.objets = dos(dy=p.corps[1])
         out.append(p)
     return out
 
@@ -365,9 +362,7 @@ def anim_atterrissage(m):
 def anim_soupir(m):
     out = []
     for p in V.soupir():
-        cy = p.corps[1]
-        p.main = False
-        p.objets = canne(dy=cy)
+        p.objets = dos(dy=p.corps[1])
         out.append(p)
     return out
 
@@ -377,23 +372,49 @@ def _combat(seq):
     return [p for p, _ in seq], [d for _, d in seq]
 
 
+def _dos_partout(poses):
+    for q in poses:
+        q.main = True
+        q.objets = dos(dx=q.corps[0], dy=q.corps[1])
+    return poses
+
+
 def animations(modele=MODELE_DEFAUT):
-    """[(nom, clé, images/s, en boucle, poses, durées en ms ou None)]"""
+    """[(nom, clé, images/s, en boucle, poses, durées en ms ou None)]
+
+    Les morceaux « montee », « chute », « ouverture », « fermeture » et les
+    quatre temps de la parade servent au jeu ; « saut » et « parade » complets
+    servent aux planches et aux aperçus.
+    """
+    import copy
     m = MODELES[modele]
     att, d_att = _combat(CB.attaque())
+    pa = CB.parade()
     par, d_par = _combat(CB.sequence_parade())
+    saut = anim_saut(m)
+    chute = _dos_partout(copy.deepcopy(V.saut()[4:6]))
+    ouverture = copy.deepcopy(saut[2:])
+    fermeture = list(reversed(copy.deepcopy(saut[2:])))
     anims = [
         ("Repos", "repos", 6, True, anim_repos(m), None),
         ("Marche", "marche", 10, True, anim_marche(m), None),
         ("Course", "course", 12, True, anim_course(m), None),
-        ("Saut", "saut", 10, False, anim_saut(m), None),
+        ("Saut", "saut", 10, False, saut, None),
+        ("Montée", "montee", 10, False, copy.deepcopy(saut[:2]), None),
+        ("Chute", "chute", 8, True, chute, None),
+        ("Ouverture", "ouverture", 14, False, ouverture, None),
         ("Planer", "planer", 8, True, anim_planer(m), None),
+        ("Fermeture", "fermeture", 16, False, fermeture, None),
         ("Atterrissage", "atterrissage", 12, False, anim_atterrissage(m), None),
         ("Attaque", "attaque", 0, False, att, d_att),
         ("Parade", "parade", 0, False, par, d_par),
-        ("Soupir", "soupir", 8, True, anim_soupir(m), None),
+        ("Parade, entrée", "parade_entree", 0, False, *_combat(pa["entree"])),
+        ("Parade, tenue", "parade_tenue", 0, True, *_combat(pa["tenue"])),
+        ("Parade, choc", "parade_choc", 0, False, *_combat(pa["choc"])),
+        ("Parade, sortie", "parade_sortie", 0, False, *_combat(pa["sortie"])),
+        ("Soupir", "soupir", 8, False, anim_soupir(m), None),
     ]
     for *_, fr, _d in anims:
-        for p in fr:
-            p.yeux = p.yeux or "proches"
+        for q in fr:
+            q.yeux = q.yeux or "proches"
     return anims

@@ -1,0 +1,13 @@
+# Aperçu du jeu
+
+Bac à sable pour voir et tester le Vagabond dans une salle grise de 640×360
+(tuiles de 16 px). Ouvrir `project.godot` avec Godot 4.7, puis F5.
+
+Clavier : flèches ou Q/D marcher, Maj courir, Espace sauter (tenir en l'air :
+planer), X attaque, C parade (tenir ; V : recevoir un coup), 1 à 0 jouer une
+animation telle quelle, Tab ralenti ×0,25, G quadrillage, R retour au départ,
+F11 plein écran. Manette : A sauter, X attaque, B parade, Y coup reçu.
+
+Les images du personnage (`personnage/`) sont produites par
+`python3 tools/personnage/planche.py` ; ne pas les retoucher à la main.
+Plus tard : `parametres.gd` choisira la zone, la date du jeu, etc.

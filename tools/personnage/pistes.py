@@ -150,7 +150,7 @@ def armes():
 
 # ------------------------------------------------------------------ parapluies
 def parapluies():
-    """Six prototypes : fermé (sa canne), ouvert sur les cornes, en parade."""
+    """Six prototypes : dans le dos, ouvert sur les cornes, à bout de bras, en parade."""
     img = Image.new("RGBA", (BW, BH), FOND + (255,))
     d = ImageDraw.Draw(img)
     cw, ch = 206, 160
@@ -163,14 +163,14 @@ def parapluies():
         d.rectangle([x0, sol, x0 + cw - 1, y0 + 104], fill=(72, 72, 78))
         d.line([x0, sol, x0 + cw - 1, sol], fill=(98, 98, 104))
         ps, pal = P.poses(cle), P.palette(cle)
-        coller(img, ps["canne"], x0 + 26, sol, autres=pal)
+        coller(img, ps["dos"], x0 + 26, sol, autres=pal)
         coller(img, ps["ouvert"], x0 + 72, sol, autres=pal)
         coller(img, ps["tenu"], x0 + 114, sol, autres=pal)
         coller(img, ps["parade"], x0 + 166, sol, autres=pal)
         d.rectangle([x0, y0, x0 + cw - 1, y0 + ch - 1], outline=TRAIT)
         cellules.append((x0, y0, m.nom + ("  (proposé)" if cle == P.MODELE_DEFAUT else ""), m.texte))
     img = img.resize((BW * K, BH * K), Image.NEAREST).convert("RGB")
-    d = entete(img, "Le parapluie : prototypes", "échelle du jeu 1:1 · canne · sur les cornes · à bout de bras · parade")
+    d = entete(img, "Le parapluie : prototypes", "échelle du jeu 1:1 · dans le dos · sur les cornes · à bout de bras · parade")
     for x0, y0, nom, txt in cellules:
         d.text(((x0 + 6) * K, (y0 + 108) * K), nom, font=font(F_TEXTE_M, 25), fill=CLAIR)
         _paragraphe(d, txt, (x0 + 6) * K, (y0 + 119) * K, (cw - 12) * K, font(F_TEXTE, 21), DOUX, 27)
@@ -201,8 +201,8 @@ def parapluie_en_jeu():
     d.rectangle([rx, 120, BW - 10, 230], outline=TRAIT)
     img = img.resize((BW * K, BH * K), Image.NEAREST).convert("RGB")
     d = entete(img, "Le parapluie en jeu", f"échelle du jeu 1:1 · modèle « {P.MODELES[P.MODELE_DEFAUT].nom} »")
-    noms = {"planer": "Planer", "attaque": "Attaque", "saut": "Saut, il l'ouvre", "marche": "Marche, sa canne",
-            "course": "Course", "repos": "Repos, appuyé"}
+    noms = {"planer": "Planer", "attaque": "Attaque", "saut": "Saut, il l'ouvre", "marche": "Marche",
+            "course": "Course", "repos": "Repos"}
     for r, (cle, n) in enumerate(lignes):
         y = ay + r * rh
         d.text((10 * K, (y + 18) * K), noms[cle], font=font(F_TEXTE_M, 24), fill=CLAIR)
@@ -278,7 +278,7 @@ def combat():
                fill=DOUX)
     _paragraphe(d, "Attaque : il soulève sa canne, la ramène et se tasse ; un temps suspendu ; le coup part en "
                 "deux images étirées ; au bout du geste le parapluie s'ouvre d'un coup sec (la bouffée), "
-                "retombe, se referme, et redevient sa canne. Parade : la toile claque en s'ouvrant, il la fait "
+                "retombe, se referme, et retourne dans son dos. Parade : la toile claque en s'ouvrant, il la fait "
                 "tourner (les baleines défilent) ; au choc il glisse d'un pas en arrière. La capuche suit "
                 "toujours le corps avec un temps de retard, la cape encore après.",
                 8 * K, (HB - 46) * K, (BW - 16) * K, font(F_TEXTE, 20), DOUX, 27)

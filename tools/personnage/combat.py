@@ -143,6 +143,13 @@ def _choc(x, y):
             (x + 2, y - 2, "S"), (x + 2, y + 2, "S"), (x - 2, y - 2, "S")]
 
 
+def _pose_dos(tete=(0, 0), corps=(0, 0), jambes=((0, 0), (0, 0)), pan="repos", balance=0, angle=0):
+    """Parapluie rangé dans le dos, main sur la cape."""
+    import parapluie as P
+    return V.Pose(tete=tete, corps=corps, jambes=jambes, pan=pan, balance=balance, yeux="proches",
+                  objets=P.dos(dx=corps[0], dy=corps[1], angle=angle))
+
+
 def _pose(main, angle, ouverture=0.0, tete=(0, 0), corps=(0, 0), jambes=((0, 0), (0, 0)),
           pan="repos", balance=0, traces=(), phase=0.0, etire=0.0, yeux="proches", poussiere=0,
           ruban=None, longueur=LONGUEUR):
@@ -158,21 +165,20 @@ def _pose(main, angle, ouverture=0.0, tete=(0, 0), corps=(0, 0), jambes=((0, 0),
 def attaque():
     """Estoc, en 11 images (environ 0,55 s).
 
-    Il part de sa canne, ramène le parapluie et se ramasse (anticipation tenue),
+    Il le dégaine par-dessus l'épaule, le ramène et se ramasse (anticipation tenue),
     puis se fend : le coup part en deux images à peine. Au bout du geste, le
     parapluie s'ouvre d'un coup sec (une « bouffée ») puis se referme : c'est la
     signature du coup. La capuche arrive après le corps, la cape encore après.
     Renvoie [(pose, durée en ms)].
     """
     L = LONGUEUR
-    C = CANNE             # la main sur la poignée quand c'est sa canne
     images = [
-        # 0. départ : appuyé sur sa canne
-        (_pose(C, 88), 60),
-        # 1. la pointe quitte le sol et part vers l'avant
-        (_pose((25, 34), 58), 45),
-        # 2. il ramène le parapluie, le corps commence à reculer
-        (_pose((21, 36), 18, tete=(0, 0), corps=(-1, 0), pan="repos_b", balance=0), 45),
+        # 0. départ : le parapluie dans le dos
+        (_pose_dos(), 50),
+        # 1. la main passe par-dessus l'épaule et tire le parapluie hors du dos
+        (_pose((15, 30), -118, tete=(0, 0), corps=(-1, 0)), 45),
+        # 2. il le fait passer au-dessus de lui vers l'avant ; le corps recule
+        (_pose((18, 33), -58, tete=(-1, 0), corps=(-1, 1), pan="repos_b", balance=0), 40),
         # 3. armé : parapluie ramené en arrière, pointe vers l'avant et un peu en haut ;
         #    le corps se tasse, la tête suit en retard
         (_pose((18, 37), -10, tete=(-1, 1), corps=(-1, 1), jambes=((-2, 0), (1, 0)),
@@ -202,14 +208,16 @@ def attaque():
         # 10. il le referme d'un geste sec en le ramenant
         (_pose((26, 37), 8, 0.2, tete=(2, 1), corps=(1, 0), jambes=((-3, 0), (2, 0)),
                pan="repos_b", balance=-2), 45),
-        # 11. la pointe redescend ; le pied avant revient
-        (_pose((25, 36), 30, tete=(2, 1), corps=(1, 0), jambes=((-2, 0), (1, 0)),
-               pan="repos", balance=-1), 55),
-        # 12. presque à la canne ; la capuche est encore en avant
-        (_pose((25, 34), 62, tete=(1, 1), corps=(0, 0)), 65),
-        # 13. de nouveau sa canne ; la tête se repose en dernier
-        (_pose(C, 86, tete=(1, 0)), 80),
-        (_pose(C, 88), 90),
+        # 11. il le relève d'un tour de poignet ; le pied avant revient
+        (_pose((23, 35), -40, tete=(2, 1), corps=(1, 0), jambes=((-2, 0), (1, 0)),
+               pan="repos", balance=-1), 50),
+        # 12. il le repasse par-dessus l'épaule
+        (_pose((16, 31), -112, tete=(1, 1), corps=(0, 0)), 55),
+        # 13. rangé dans le dos ; la capuche est encore en avant
+        (_pose_dos(tete=(1, 1), angle=-6), 70),
+        # 14. la tête se repose en dernier, le parapluie finit de se caler
+        (_pose_dos(tete=(1, 0), angle=2), 80),
+        (_pose_dos(), 90),
     ]
     return images
 
@@ -221,14 +229,13 @@ def parade():
     Renvoie un dict de séquences [(pose, durée en ms)] : entree, tenue (en
     boucle), choc, sortie.
     """
-    C = CANNE
     entree = [
-        # 0. sa canne
-        (_pose(C, 88), 50),
-        # 1. la pointe se lève
-        (_pose((25, 34), 62, tete=(0, 0)), 35),
-        # 2. le parapluie monte vers l'avant, la tête rentre dans les épaules
-        (_pose((24, 36), 32, 0.05, tete=(0, 1), corps=(0, 0)), 35),
+        # 0. rangé dans le dos
+        (_pose_dos(), 45),
+        # 1. tiré du dos par-dessus l'épaule
+        (_pose((15, 30), -118, tete=(0, 0)), 35),
+        # 2. il le rabat vers l'avant, la tête rentre dans les épaules
+        (_pose((21, 34), -40, 0.05, tete=(0, 1), corps=(0, 0)), 35),
         # 3. pointé devant lui, il commence à s'ouvrir ; le corps se met en garde
         (_pose((25, 36), 4, 0.45, tete=(0, 1), corps=(-1, 1), jambes=((-2, 0), (2, 0)),
                pan="repos_b", balance=1), 35),
@@ -259,12 +266,13 @@ def parade():
     sortie = [
         # 0. il le referme en le baissant
         (_pose((25, 36), 16, 0.55, tete=(-1, 1), corps=(0, 1), jambes=((-1, 0), (1, 0))), 45),
-        # 1. presque fermé, la pointe vers le sol
-        (_pose((24, 35), 48, 0.15, tete=(0, 1), corps=(0, 0)), 50),
-        # 2. la pointe touche le sol
-        (_pose((25, 33), 76, tete=(0, 1)), 60),
-        # 3. de nouveau sa canne ; la tête se relève en dernier
-        (_pose(C, 88, tete=(0, 0)), 90),
+        # 1. fermé, il le relève
+        (_pose((22, 34), -45, 0.12, tete=(0, 1), corps=(0, 0)), 50),
+        # 2. par-dessus l'épaule
+        (_pose((15, 30), -115, tete=(0, 1)), 55),
+        # 3. rangé dans le dos ; la tête se relève en dernier
+        (_pose_dos(tete=(0, 1), angle=-5), 70),
+        (_pose_dos(), 90),
     ]
     return {"entree": entree, "tenue": tenue, "choc": choc, "sortie": sortie}
 
