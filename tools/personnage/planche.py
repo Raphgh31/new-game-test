@@ -9,6 +9,7 @@ Sorties dans art/personnage/vagabond/ :
     sprites.json     découpage de la feuille (animations, images/s, boucle, axe et sol)
     apercu.gif       toutes les animations, agrandies ×4
     apercu-x1.gif    les mêmes, à la taille réelle du jeu
+    coloris.png      les coloris de cape et de capuche, et le test de silhouette
 """
 from __future__ import annotations
 
@@ -168,8 +169,8 @@ def planche():
     lignes = [
         ("Silhouette", "capuche en bloc penchée vers l'avant : il marche tête basse."),
         ("Mystère", "visage jamais visible ; le rebord avance, l'ombre fait le reste."),
-        ("Cornes", "en U : chacune s'écarte, remonte, et sa pointe se recourbe."),
-        ("Mendiant", "pièce cousue sur la capuche, écharpe, ourlet effiloché."),
+        ("Cornes", "effilées et striées ; l'une part en arrière, pointe recourbée."),
+        ("Jambes", "courtes et rondes, emmaillotées de chiffons ; la capuche cache."),
         ("Vie", "une pousse a germé sur sa corne ; elle frémit au vent."),
         ("Soupir", "il baisse la tête et un souffle pâle sort de l'ombre."),
     ]
@@ -214,6 +215,46 @@ def apercu(zoom, nom_fichier):
                    duration=durees, loop=0, disposal=1)
 
 
+def planche_coloris():
+    """Les coloris côte à côte à l'échelle du jeu, puis la silhouette en noir :
+    un bon personnage se reconnaît à sa seule ombre."""
+    img = Image.new("RGBA", (BW, BH), FOND + (255,))
+    d = ImageDraw.Draw(img)
+    sx, sy, sw, sh = 10, 30, 620, 120
+    fy, _ = salle(img, sx, sy, sw, sh)
+    noms = list(V.COLORIS)
+    pas = sw // len(noms)
+    repos = V.repos()[0]
+    for i, c in enumerate(noms):
+        img.alpha_composite(V.image(V.dessiner(repos), c), (sx + pas // 2 + i * pas - V.AXE_X, fy - V.SOL_Y))
+    d.rectangle([sx, sy, sx + sw - 1, sy + sh - 1], outline=TRAIT)
+    # nuanciers sous chaque coloris
+    for i, c in enumerate(noms):
+        for k, col in enumerate(V.COLORIS[c][1]):
+            x = sx + pas // 2 + i * pas - 17 + k * 7
+            d.rectangle([x, sy + sh + 16, x + 5, sy + sh + 21], fill=tuple(int(col[j:j + 2], 16) for j in (1, 3, 5)))
+    # test de silhouette, sur fond clair
+    ty = 262
+    d.rectangle([sx, ty, sx + sw - 1, BH - 10], fill=(196, 190, 176))
+    A = {cle: fr for _, cle, _, _, fr in anims()}
+    poses = [A["repos"][0], A["marche"][2], A["course"][1], A["saut"][2], A["saut"][4],
+             A["atterrissage"][0], A["soupir"][5]]
+    for i, p in enumerate(poses):
+        img.alpha_composite(V.silhouette(V.dessiner(p)), (sx + 50 + i * 86 - V.AXE_X, BH - 20 - V.SOL_Y))
+    img = img.resize((BW * K, BH * K), Image.NEAREST).convert("RGB")
+    d = ImageDraw.Draw(img)
+    d.text((10 * K, 6 * K), "Le Vagabond silencieux — coloris", font=font(F_TITRE, 50), fill=CLAIR)
+    d.text((BW * K - 8 * K, 10 * K), "échelle du jeu 1:1 · seule la cape et la capuche changent",
+           font=font(F_MONO, 22), fill=DOUX, anchor="ra")
+    for i, c in enumerate(noms):
+        nom = V.COLORIS[c][0] + ("  (défaut)" if c == V.COLORIS_DEFAUT else "")
+        d.text(((sx + pas // 2 + i * pas) * K, (sy + sh + 4) * K), nom, font=font(F_TEXTE_M, 22),
+               fill=CLAIR, anchor="ma")
+    d.text((sx * K, (ty - 14) * K), "Test de silhouette : en noir, il doit rester reconnaissable",
+           font=font(F_TEXTE_M, 24), fill=CLAIR)
+    img.save(os.path.join(SORTIE, "coloris.png"))
+
+
 def main():
     os.makedirs(SORTIE, exist_ok=True)
     img, h = planche()
@@ -221,6 +262,7 @@ def main():
     feuille()
     apercu(4, "apercu.gif")
     apercu(1, "apercu-x1.gif")
+    planche_coloris()
     print(f"Vagabond silencieux : {h} px → {os.path.relpath(SORTIE, RACINE)}")
 
 

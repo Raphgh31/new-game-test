@@ -17,27 +17,49 @@ autres sont mises de côté, pas abandonnées.
   géométriques. Il donnait une « créature ronde » sans charme.
 
 ## Morphologie (à l'échelle du jeu, 47 px cornes comprises)
+Retours de Raph du 1er décembre (version de référence : celle d'avant l'étude
+de la grande illustration).
 - **Capuche en bloc, penchée vers l'avant** : il marche tête basse
-  (mélancolie). Le rebord avance au-dessus de l'ouverture ; dessous, un vide
-  noir arrondi. **Aucun visage, jamais.**
-- **Cornes en U** : chacune s'écarte de la capuche, remonte, et sa pointe se
-  recourbe vers l'autre. Couleur os rosé, stries pour qu'elles se lisent comme
-  des cornes et pas comme des oreilles. (Variante « croissant » de CLAUDE.md.)
-- **Corps fin et sombre** (bleu nuit) sous la cape, jambes minces de 2 px,
-  bouts arrondis, une bande de chiffon sur la jambe avant.
+  (mélancolie). Elle est **longue et cache le haut du corps**. Le rebord avance
+  au-dessus de l'ouverture ; dessous, un grand vide noir. **Aucun visage, jamais.**
+- **Cornes effilées et striées** : l'une part vers l'arrière et recourbe sa
+  pointe, l'autre monte de l'avant de la capuche. Os rosé. La version « en U »
+  calquée sur la grande illustration a été écartée.
+- **Entre les bords de la cape** : dessous bleu nuit, écharpe sombre, petite
+  broche en os, main bandée qui retient le bord.
+- **Jambes courtes et rondes**, 3 px de large, emmaillotées de chiffons gris-brun :
+  pas des bâtons. On n'en voit que le bas, sous la cape.
 - **Pan de cape** qui tombe dans le dos et s'effiloche ; il flotte à
-  l'horizontale en course.
-- Détails de mendiant : pièce cousue sur la capuche, **écharpe** vert-de-gris,
-  **broche** en os, main bandée qui retient le bord de la cape, quelques points
-  de broderie dorée usée.
-- Touche de vie : une **pousse verte** a germé sur la corne arrière ; elle
-  frémit quand il bouge.
+  l'horizontale en course. Son bout a été raccourci de 2 px.
+- **Sobriété** : plus de broderie dorée ; une pièce rapiécée discrète sur la
+  capuche ; une pousse verte sur la corne arrière, seule touche de couleur vive.
 
-## Palette (16 couleurs)
-Tissu kaki (`#3e3a2f` → `#cbc2a0`), corne os rosé (`#8d6f69` → `#e3c9ba`),
-dessous bleu nuit (`#23242c`, `#363844`), écharpe (`#363a31` → `#6a705c`),
-broderie `#c4a458`, feuille `#5d6b3c` / `#8f9e5a`, contour `#110d10`, vide
-`#060508`. Le détail est dans `PALETTE` de `vagabond.py`.
+## Coloris
+La cape et la capuche changent de couleur ; le reste ne bouge pas. Planche
+`art/personnage/vagabond/coloris.png`. Le kaki du concept tirait trop vers le
+vert. Coloris proposés : toile écrue (défaut provisoire), gris cendre, bleu
+ardoise, rouille passée, prune fanée, brun de terre. **Choix à faire par Raph.**
+Les couleurs sont dans `COLORIS` de `vagabond.py`.
+
+## Test de silhouette
+Sur la planche des coloris, le personnage est aussi montré tout en noir. Ce que
+la silhouette garde : les cornes, le bloc de la capuche, le pan de cape. Ce
+qu'elle perd : le vide noir du visage, qui fait pourtant le mystère.
+
+## Pistes pour l'identité (à décider)
+1. **Une silhouette signature** : donner à la capuche une pointe qui retombe
+   dans le dos, ou un rebord plus pointu, pour qu'on le reconnaisse en ombre
+   chinoise même sans les cornes.
+2. **Proportions plus « mignonnes »** : capuche encore un peu plus grosse par
+   rapport au corps (tête ≈ la moitié de la hauteur hors cornes).
+3. **Un objet à lui** (comme l'aiguillon du chevalier de Hollow Knight) :
+   bâton noueux, clochette, lanterne éteinte, baluchon. Il servirait aussi en jeu.
+4. **Une seule touche de lumière** : un détail clair et unique (la broche, la
+   pousse, ou une petite flamme dans l'ombre de la capuche qui ne s'allume que
+   rarement) pour que l'œil le retrouve à l'écran.
+5. **Des gestes à lui** : il s'assoit si on ne le touche pas, regarde sa pousse,
+   secoue la poussière de sa cape après un atterrissage dur.
+6. **La pousse qui grandit** avec la progression du jeu : identité et récit en un seul détail.
 
 ## Animations
 | Animation | Images | Im/s | Notes |
@@ -64,6 +86,6 @@ broderie `#c4a458`, feuille `#5d6b3c` / `#8f9e5a`, contour `#110d10`, vide
 ## Questions ouvertes
 - Taille : 47 px. La comparaison 40 / 46 / 52 px dans une vraie salle reste à faire.
 - Capuche plus ou moins penchée ? Plus penchée = plus mélancolique, moins lisible.
-- Garder la broderie dorée, ou rester encore plus sobre ?
+- Quel coloris pour la cape et la capuche ?
 - Le saut du concept est plus acrobatique (corps basculé) ; à revoir une fois
   la physique du saut réglée en salle grise.
