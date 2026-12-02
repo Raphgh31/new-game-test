@@ -555,7 +555,7 @@ def planche_jambes(styles=None, nom="planche-H-jambes.png", numero="H.", titre="
                    sous_titre="Sans pied : un bout arrondi. Un peu plus larges (3 à 4 px) pour sortir du bonhomme "
                               "bâton. Pose de base, ×3 ; gros plan ×8."):
     """Essais de jambes : sans pied, bout arrondi, un peu plus larges."""
-    styles = styles or [s for s in ori.STYLES_JAMBES if not s.startswith("mollet_c")]
+    styles = styles or [s for s in ori.STYLES_JAMBES if not s.startswith(("mollet_c", "mollet_d"))]
     P = Planche(1920, 300 + 250 * len(styles), numero, titre, sous_titre)
     noms = ["heros", "enfant_pousses", "ado_eclats"]
     for i, st in enumerate(styles):
@@ -628,6 +628,9 @@ if __name__ == "__main__":
     planche_jambes(["mollet", "mollet_c1", "mollet_c2", "mollet_c3"], "planche-H2-jambes-C.png", "H2.",
                    "Variante C affinée", "Cuisse et genou à 3 px, 2 px sous le genou, bout arrondi. "
                    "La C d'origine en tête pour comparer. Pose de base, ×3 ; gros plan ×8.")
+    planche_jambes(["mollet", "mollet_d1", "mollet_d2", "mollet_d3"], "planche-H3-jambes-demi-pixel.png", "H3.",
+                   "Variante C, un demi-pixel plus fine", "Le demi-pixel n'existe pas : on le simule en alternant "
+                   "4 et 3 px, ou en assombrissant le pixel en trop. La C d'origine en tête. ×3 ; gros plan ×8.")
     planche_sprites()
     essai_echelle()
     print("planches écrites dans", DOS_PLANCHES)

@@ -15,7 +15,7 @@ Cellule 96 × 96 ; pieds sur y = 93.
 """
 import math
 import numpy as np
-from moteur import Toile, RAMPES
+from moteur import Toile, RAMPES, ASSOMBRIR
 import heros as hr
 import yeux as yx
 
@@ -361,6 +361,12 @@ STYLES_JAMBES = {
                       haut_jusqua=0.45, bout=[2], ecart=4.4),
     "mollet":    dict(titre="C. Mollet", desc="3 px, un léger galbe sous le genou", base=3, galbe=(0.3, 0.6, 4),
                       bout=[3, 2], ecart=4.4),
+    "mollet_d1": dict(titre="C½ a. Lignes alternées", desc="le galbe alterne 4 et 3 px : 3,5 px à l'œil",
+                      base=3, galbe=(0.3, 0.6, 4), demi="alterne", bout=[3, 2], ecart=4.4),
+    "mollet_d2": dict(titre="C½ b. Pixel éteint", desc="le pixel du galbe, côté extérieur, prend un ton plus sombre",
+                      base=3, galbe=(0.3, 0.6, 4), demi="ombre", bout=[3, 2], ecart=4.4),
+    "mollet_d3": dict(titre="C½ c. Galbe court", desc="4 px sur deux lignes seulement, juste sous le genou",
+                      base=3, galbe=(0.3, 0.45, 4), bout=[3, 2], ecart=4.4),
     "mollet_c1": dict(titre="C1. Genou haut", desc="cuisse et genou 3 px (40 % du haut), puis 2 px", base=2, haut=3,
                       haut_jusqua=0.4, bout=[2], ecart=4.0),
     "mollet_c2": dict(titre="C2. Genou au milieu", desc="cuisse et genou 3 px (55 %), puis 2 px", base=2, haut=3,
@@ -391,8 +397,11 @@ def une_jambe(t, xc, haut, rampe, st, sens_genou, haut_visible=None):
         if st.get("haut") and tt < st.get("haut_jusqua", 0.4):
             w = st["haut"]
         g = st.get("galbe")
-        if g and g[0] <= tt <= g[1]:
+        en_galbe = bool(g and g[0] <= tt <= g[1])
+        if en_galbe:
             w = g[2]
+            if st.get("demi") == "alterne" and (y % 2):
+                w = st.get("base", 3)
         r = rampe
         gu = st.get("guetre")
         if gu and i >= n - gu[0]:
@@ -409,7 +418,14 @@ def une_jambe(t, xc, haut, rampe, st, sens_genou, haut_visible=None):
             dx = sens_genou * st["evasement"] * tt
         if st.get("aligne_ext") and w < st.get("haut", w):
             dx = 0.5 * sens_genou
-        x0 = round(xc - w / 2 + dx)
+        bombe = en_galbe and not (gu and i >= n - gu[0]) and w > st.get("base", 3)
+        if bombe:
+            # le galbe ajoute un pixel côté extérieur de la jambe, jamais au hasard de l'arrondi
+            wb = st.get("base", 3)
+            xb = round(xc - wb / 2 + dx)
+            x0 = xb - 1 if sens_genou < 0 else xb
+        else:
+            x0 = round(xc - w / 2 + dx)
         o, b_, l = RAMPES[r]
         for j in range(w):
             col = b_
@@ -419,6 +435,16 @@ def une_jambe(t, xc, haut, rampe, st, sens_genou, haut_visible=None):
                 col = l
             if st.get("bandes") and r == rampe and (n - 1 - i) % st["bandes"] == 1 and (n - 1 - i) < 10:
                 col = RAMPES["bandage"][0] if j == w - 1 else RAMPES["bandage"][1]
+            if bombe:
+                exterieur = 0 if sens_genou < 0 else w - 1
+                if j == exterieur:
+                    # pixel du galbe : clair à gauche (lumière), ombré à droite ;
+                    # « demi » : on l'éteint d'un ton pour qu'il ne compte qu'à moitié
+                    col = l if sens_genou < 0 else o
+                    if st.get("demi") == "ombre":
+                        col = o if sens_genou < 0 else ASSOMBRIR.get(o, o)
+                elif sens_genou < 0 and j == 1:
+                    col = b_
             t.c[y, x0 + j] = col
 
 
