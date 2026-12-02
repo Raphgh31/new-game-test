@@ -23,7 +23,9 @@ W = H = 96
 SOL = 93
 CX = 48
 LUMIERE = (-0.55, -0.85)
-ANGLE_FACE = 18
+ANGLE_FACE = 18      # la tête de la pose de base (validée par Raph : ne plus toucher)
+ANGLE_CORPS = 28     # pose de base : le corps tourne un peu plus que la tête…
+ANGLE_JAMBES = 36    # … et les jambes encore plus (pieds tournés vers où il va)
 ANGLES = [(ANGLE_FACE, "face"), (45, "trois-quarts"), (90, "profil"), (135, "trois-quarts dos"), (172, "dos")]
 
 RAMPES.setdefault("peau_peuple", ("ivoire_fr_o", "ivoire_fr", "reflet"))
@@ -388,17 +390,20 @@ def baton(t, S, V, devant):
 
 def dessiner(S, a, expr=None):
     V = Vue(a)
+    # pose de base : tête à 18°, corps et jambes un peu plus tournés (pose plus naturelle)
+    Vc = Vue(ANGLE_CORPS) if a == ANGLE_FACE else V
+    Vj = Vue(ANGLE_JAMBES) if a == ANGLE_FACE else V
     S = dict(S)
     if expr:
         S["expr"] = expr
     t = Toile(W, H)
     if S.get("baton"):
-        baton(t, S, V, devant=False)
-    jambes(t, S, V)
-    manteau(t, S, V)
-    col(t, S, V)
+        baton(t, S, Vc, devant=False)
+    jambes(t, S, Vj)
+    manteau(t, S, Vc)
+    col(t, S, Vc)
     if S["forme"] == "heros":
-        capuche_rabattue(t, S, V)
+        capuche_rabattue(t, S, Vc)
     zc = S.get("voute", 0)
     hx = S["cx"] + S.get("dx_tete", 0) + V.x(0, zc + S.get("avance_tete", 0))
     hy = S["hy"]
@@ -406,7 +411,7 @@ def dessiner(S, a, expr=None):
               "brun_f" if S["forme"] == "heros" else "anthracite")
     tete(t, S, V, hx, hy)
     if S.get("baton"):
-        baton(t, S, V, devant=True)
+        baton(t, S, Vc, devant=True)
     t.contour()
     return t
 

@@ -64,7 +64,7 @@ Dessinées à la main d'après la référence : panneau de droite pour le peuple
 Deux jeux de grilles : 6 px de large (héros, enfants, adolescents, adultes) et 5 px (anciens). Voir `outils/yeux.py`.
 
 ## Orientations de la pose de base (planche G)
-- **La « face » n'est jamais tout à fait de face** : comme sur la référence, la pose de base est tournée de **18°** vers la droite (décidé avec Raph : 5° ne se voyait pas assez ; la fourchette voulue est 15 à 20°, réglable par `ANGLE_FACE` dans `outils/orientation.py`). C'est la pose de référence de chaque personnage.
+- **La « face » n'est jamais tout à fait de face** : comme sur la référence, la pose de base est tournée de **18°** vers la droite (décidé avec Raph : 5° ne se voyait pas assez ; la fourchette voulue est 15 à 20°, réglable par `ANGLE_FACE` dans `outils/orientation.py`). C'est la pose de référence de chaque personnage. **Dans cette pose, le corps tourne un peu plus que la tête (manteau et col à 28°) et les jambes plus encore (36°)** : les pieds pointent vers où il se tourne (`ANGLE_CORPS`, `ANGLE_JAMBES`). La tête à 18° est validée : ne plus y toucher.
 - Cinq orientations, toujours tournées vers la droite (pour la gauche, on retourne l'image) : face 18°, trois-quarts 45°, profil 90°, trois-quarts dos 135°, dos 172°.
 - Chaque personnage est décrit une seule fois « en volume » (`outils/orientation.py`) puis pivote d'un bloc, ce qui garde tout cohérent :
   - les **yeux** sont posés à ±30° du milieu du visage ; l'œil lointain se raccourcit puis disparaît ; de profil, un seul œil près du bord avant ;
