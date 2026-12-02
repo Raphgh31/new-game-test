@@ -1,6 +1,6 @@
 extends Node2D
 ## Aperçu du jeu : une salle grise de 640×360 quadrillée en tuiles de 16 px,
-## le Vagabond en bas, et de quoi regarder ses animations de près.
+## le héros en bas, et de quoi regarder ses animations de près.
 ##
 ## Clavier                       Manette
 ##   ← → / Q D     marcher         stick / croix

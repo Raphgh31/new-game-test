@@ -45,6 +45,42 @@ créatures), jambes courtes bandées. Pistes à explorer en planches :
 Ensuite : animations (repos, marche, course, saut, plané, attaque, parade)
 avec le nouveau personnage, et mise à jour de l'aperçu (`apercu-jeu/`).
 
+## Avancement (1er décembre, suite)
+Neuf coupes nouvelles, le bas du corps et le petit détail sont en planches
+(`habits-*.png`, voir `personnage.md`). Reste : le choix de Raph, puis affiner.
+Le 2 décembre, Raph a demandé un grand manteau noir des années 1980, trop grand,
+mal mis, aux manches qui cachent les mains et traînent en course :
+`manteau-noir.png` (voir `personnage.md`).
+
+## Point du 2 décembre (fin de conversation)
+- **Habit retenu en cours : le grand manteau noir trop grand** (troisième
+  version, `manteau3()` dans `tools/personnage/manteau.py`) : mêmes quatre
+  noirs que le chapeau, étroit (≈ 18 px), tenu par l'épaule arrière (col
+  relevé), glisse de l'épaule avant, ouvert avec une ouverture en diagonale
+  (vers l'intérieur jusqu'à la taille puis vers l'extérieur), petite tunique
+  ocre sombre dedans, manches vides plus longues que les bras, jambes en
+  bandes de lin usé. Planche : `art/personnage/peuple/manteau-noir.png`.
+- **Aperçu jouable** mis à jour avec ce héros (artefact « Aperçu du Vagabond »,
+  https://claude.ai/artifact/Qz2CaKGeKHy9BZDLJ3Trqw ; on republie
+  `apercu-jeu/web/index.html` et `apercu-jeu/personnage/sprites.*`). Feuille
+  produite par `python3 tools/personnage/heros_anim.py` (17 animations,
+  mêmes noms que l'ancienne feuille ; l'aperçu Godot la lit aussi).
+- **Validé par Raph** : marche (10 images à 55 ms, pas de 12 px, pied planté,
+  MARCHE = 44 px/s, jambes fines) et course (8 images à 55 ms, corps penché,
+  manteau plaqué, deux manches qui partent des épaules, presque horizontales,
+  la lointaine en partie cachée sous la proche, ondulation légère ;
+  COURSE = 90 px/s). Physique : élan progressif, animations jouées à la
+  vitesse réelle du corps (pieds qui ne patinent pas).
+- **À faire ensuite** : saut et plané (jugés « pas assez poussés »), puis
+  attaque, parade, repos, soupir à reprendre dans le même esprit. Raph veut
+  du naturel, de la cohérence, de la fluidité ; il juge en jouant à
+  l'artefact : publier après chaque réglage.
+- Leçons de la conversation : pas de petits traits décoratifs, des volumes par
+  grandes masses ; mesurer les manches depuis l'épaule (sinon elles
+  s'allongent quand le corps penche) ; éviter l'onde forte (« effet
+  écharpe ») ; deux manches doivent rester lisibles (décalées, l'une un peu
+  cachée par l'autre).
+
 ## Fichiers utiles
 - `tools/personnage/peuple.py` : dessin du peuple et du héros (tête, oreille,
   chapeau, habits, ombrelle).

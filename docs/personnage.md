@@ -25,7 +25,120 @@ dessin dans `tools/personnage/peuple.py` (`planches_peuple.py` pour les planches
     nuque, crinière, frange épaisse, duvet ras, pour le héros et pour le peuple.
   **Décision** : feutre penché retenu tel quel (`reference-heros-chapeau.png`), toujours porté ; coiffures abandonnées (cheveux courts cachés sous le chapeau) ; les gens d'en bas toujours voilés ou capuchés. Habits encore à revoir : voir `passation-personnage.md`.
 
-# Ancienne piste : le Vagabond silencieux
+### Les habits (1er décembre, propositions)
+Raph : l'ancienne forme (manteau-bloc) est « trop peu travaillée » ; on repart
+de zéro. Dessin dans `tools/personnage/habits.py` (le corps seul : la tête, le
+chapeau et l'ombrelle validés ne bougent pas), planches par
+`tools/personnage/planches_habits.py` :
+- `habits-coupes.png` : l'actuel et neuf coupes, chacune avec son idée :
+  1 manteau taillé au couteau (pans dans le dos), 2 gros tricot (manches qui
+  pendent), 3 couverture rayée drapée, 4 pèlerine de cocher (la coupe des
+  siens, en drap chaud), 5 ciré à capuche rabattue (les siens se cachent
+  dessous, lui la laisse tomber), 6 gilet et culotte bouffante, 7 manteau de
+  jonc tressé par ses amis, 8 salopette rapiécée, 9 tunique et ceinture dont
+  les bouts flottent ;
+- `habits-en-situation.png` : toutes à l'échelle du jeu, à la surface, sous
+  terre, et en ombre chinoise ;
+- `habits-bas-details.png` : jambes et chaussures (bandes, genoux nus,
+  chaussettes tombantes, bottes trop grandes, pieds nus, sabots, mocassins) et
+  détail au cou (écharpe d'herbes, **lange du berceau bleu nuit au sceau du
+  père** : seule touche froide, qui le relie aux siens, collier, besace, grelot).
+Proportions tenues : corps jusqu'à y = 41, jambes courtes (5 px), 40 px en tout.
+**Choix à faire par Raph** (coupe, bas, détail), puis on affine la coupe
+retenue (couleurs, plis) avant les animations.
+
+### Le grand manteau noir (2 décembre, demande de Raph)
+Piste demandée par Raph : un grand manteau noir des années 1980, beaucoup trop
+grand, « à la manière du chapeau ». Dessin dans `tools/personnage/manteau.py`,
+planche `manteau-noir.png` (repos, surface et sous terre, silhouette, loupe,
+une esquisse de course, sept variantes).
+- **Coupe** (d'après les références : manteau long noir, trench sur cintre) :
+  col relevé qui ressort entre l'oreille et la mâchoire, revers crantés en V,
+  double rangée de boutons, épaulettes, coupe droite en boîte.
+- **Trop grand** : les coutures d'épaule tombent loin de ses épaules, d'où des
+  épaules carrées qui débordent des deux côtés ; manches vides plus longues que
+  ses bras, tassées en plis au poignet, doublure bordeaux passé au bout ; on ne
+  voit jamais ses mains.
+- **De travers** : boutonné dans la mauvaise boutonnière (une rangée de boutons
+  plus haute que l'autre) ; l'épaule avant tombe, l'ourlet penche, sous le
+  genou derrière, au genou devant.
+- **Course** : bras en arrière, les manches vides traînent à l'horizontale
+  derrière lui, le pan s'ouvre (esquisse d'une image).
+- **Couleur** : noir chaud (brun-noir), qui se détache du noir froid du feutre.
+- **Retour de Raph (2 décembre)** : s'inspirer surtout de la première
+  référence ; **manteau ouvert**, et **penché aux épaules** pour qu'on comprenne
+  qu'il flotte dedans. Version proposée (`PENCHE` dans `manteau.py`) : le
+  manteau glisse de l'épaule avant (épaule arrière haute à y = 27, avant
+  tombée à y = 31), l'ourlet penche du même côté ; ouvert du col à l'ourlet, on
+  voit sa petite tunique ocre et le vide sombre de l'intérieur, où ses jambes
+  apparaissent. Variantes : penché léger, penché fort (même dessin, cisaillé),
+  lange du berceau, ceinture défaite, bottes ; l'ancienne version boutonnée de
+  travers reste pour comparer.
+- **Troisième version, repartie de zéro (2 décembre)**, après le retour de
+  Raph (« trop large, posé sans naturel, petits traits inutiles, pas assez
+  noir, un bloc au lieu d'un habit qui respire ») : `manteau3()` dans
+  `manteau.py`, dessiné par contours rangée par rangée.
+  - mêmes quatre noirs que le chapeau, même lumière en haut à gauche ;
+    volumes par grandes masses, aucun trait ;
+  - étroit (≈ 18 px contre 25) : en trois quarts, la manche du bras proche
+    pend devant le corps, la lointaine dépasse à peine ; il flotte dedans par
+    la longueur et le vide ;
+  - tenu par l'épaule arrière (col relevé derrière la mâchoire), il glisse de
+    l'épaule avant ; dos qui se gonfle puis s'évase, coins avant qui pendent ;
+  - ouverture en diagonale vers l'intérieur jusqu'à la taille puis vers
+    l'extérieur ; dedans, sa petite tunique puis le vide noir où passent ses
+    jambes ;
+  - manches vides plus longues que l'ourlet ; en course (`course3()`), elles
+    flottent loin derrière lui.
+- **Animations provisoires** (`tools/personnage/heros_anim.py`, 2 décembre) :
+  les 17 animations de l'aperçu refaites pour ce héros, assemblées à partir de
+  pièces (tête validée, manteau dont le bas suit le mouvement, jambes, manches
+  en tubes qui flottent, ombrelle à tout angle), mêmes noms et durées que
+  l'ancienne feuille. Aperçu web et Godot mis à jour ; à affiner à la main.
+- **Marche retravaillée** (2 décembre, demande de Raph : « pas naturel, pas
+  bizarres ») : 10 images à 50 ms (deux pas en 0,5 s, il trottine) ; jambes à
+  genou (cuisse et tibia de 5 px), petit pied vers l'avant ; le pied d'appui
+  reste planté et recule de 10 px par pas, soit exactement la vitesse de marche
+  (**MARCHE = 40 px/s**, au lieu de 58) ; le pied qui passe monte en arc ;
+  rebond calculé par les jambes (bas quand elles s'écartent), tête en retard
+  d'une image, bas du manteau qui traîne et ondule, manche vide à contretemps.
+  Bandes des jambes éclaircies (lin usé, chaud) pour qu'elles se lisent sous le
+  manteau noir. Physique : élan progressif (accélération 300, freinage 420,
+  demi-tour 900 px/s²) ; marche et course jouées à la vitesse réelle du corps,
+  pour que les pieds ne patinent jamais.
+- **Retours suivants (2 décembre)** : marche un peu plus vive (45 ms par image,
+  **MARCHE = 44 px/s**). **Course** retravaillée (« le manteau pendouille trop,
+  trop loin et trop haut ; on doit plus voir les manches derrière les épaules
+  que le dos ») : 8 images à 55 ms, appui court puis phase en l'air, jambes à
+  genou ; le manteau reste sur lui (le vent plaque le dos, seul l'ourlet bat) ;
+  les deux manches vides partent des épaules et pendent en biais derrière lui,
+  une onde les parcourt jusqu'au bout vide (proche claire, lointaine plus
+  sombre et plus basse). Pour que les pieds restent plantés avec des jambes de
+  10 px : **COURSE = 90 px/s** (au lieu de 120).
+- Puis (« manches beaucoup trop longues, pas assez à l'horizontale ; marche
+  trop rapide, jambes trop lourdes ») : en course, manches raccourcies
+  (≈ 14 px) et presque horizontales derrière les épaules ; marche à 55 ms par
+  image avec des pas de 12 px (même vitesse, 44 px/s, cadence plus calme),
+  jambes fines (2 px, pied de 3), pied levé moins haut, rebond d'un pixel.
+  Manches ensuite rallongées d'environ 3 px (« un peu trop courtes »).
+  Corps penché vers l'avant à la course : le manteau s'incline depuis les
+  hanches (pente 0,4 px par rangée), tête, épaules, manches et ombrelle suivent.
+  Longueur des manches mesurée depuis l'épaule (≈ 17 px pour la proche, 14 pour
+  la lointaine) : on lit qu'elles sont trop grandes, sans exagération.
+  Puis relevées (« un poil trop basses, ça fait écharpe ») : elles partent du
+  haut de l'épaule, racine épaisse fondue dans l'épaule du manteau, tube
+  horizontal. Ensuite (« ça ondule trop, ça fait écharpe ; on ne voit qu'une
+  manche ») : plus d'onde, les tubes restent droits et seul le bout vide
+  bouge d'un pixel ; la manche lointaine passe trois rangs sous la proche (une
+  ligne de fond entre leurs contours), plus courte, avec un bord éclairé.
+  Enfin (« elle ressort trop bas ; un peu trop rigide ») : la manche lointaine
+  remonte juste sous la proche, qui la cache en partie par le haut ; une onde
+  légère revient, plus faible près de l'épaule (entre-deux), puis adoucie
+  d'un tiers.
+  Restent : saut, plané.
+- Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
+  avec le lange du berceau, bottes trop grandes, gris anthracite.
+
 
 Travail en cours (1er décembre 2026). Sur les quatre pistes du concept
 (`art/personnage/references/concepts-prototypes.webp`), Raph a demandé de se

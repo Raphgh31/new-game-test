@@ -1,10 +1,14 @@
 extends CharacterBody2D
-## Le Vagabond, pour tester ses animations : marche, course, saut, plané,
+## Le héros, pour tester ses animations : marche, course, saut, plané,
 ## attaque et parade. Les images viennent de personnage/sprites.png, découpées
 ## selon personnage/sprites.json (durée propre à chaque image).
 
-const MARCHE := 58.0
-const COURSE := 120.0
+const MARCHE := 44.0     # le pied d'appui recule de 10 px par pas en 0,225 s
+const ACCEL := 300.0
+const FREIN := 420.0
+const DEMI_TOUR := 900.0
+const ACCEL_AIR := 380.0
+const COURSE := 90.0     # 14 px par appui en 0,155 s
 const IMPULSION := -255.0
 const GRAVITE := 760.0
 const CHUTE_PLANEE := 26.0
@@ -66,6 +70,8 @@ func _charger_images() -> void:
 
 
 func jouer(nom: String, depuis_le_debut := false) -> void:
+	if nom != "marche" and nom != "course":
+		anim.speed_scale = 1.0
 	if depuis_le_debut or anim.animation != nom or not anim.is_playing():
 		anim.play(nom)
 		if depuis_le_debut:
@@ -125,7 +131,16 @@ func _physics_process(delta: float) -> void:
 
 
 func _deplacements(dir: float, court: bool) -> void:
-	velocity.x = dir * (COURSE if court else MARCHE)
+	var cible := dir * (COURSE if court else MARCHE)
+	var a := ACCEL_AIR if not is_on_floor() else (FREIN if dir == 0.0 else (DEMI_TOUR if velocity.x * dir < 0.0 else ACCEL))
+	velocity.x = move_toward(velocity.x, cible, a * get_physics_process_delta_time())
+	# les pieds ne patinent pas : la marche et la course suivent la vitesse réelle
+	if anim.animation == "marche":
+		anim.speed_scale = clampf(absf(velocity.x) / MARCHE, 0.35, 1.25)
+	elif anim.animation == "course":
+		anim.speed_scale = clampf(absf(velocity.x) / COURSE, 0.35, 1.25)
+	else:
+		anim.speed_scale = 1.0
 	if dir != 0.0:
 		visuel.scale.x = signf(dir)
 
@@ -159,6 +174,10 @@ func _deplacements(dir: float, court: bool) -> void:
 
 	if etat == "atterrissage":
 		return
+	if dir == 0.0 and absf(velocity.x) > 6.0:
+		attente = 0.0
+		jouer("course" if absf(velocity.x) > MARCHE * 1.2 else "marche")
+		return
 	if dir == 0.0:
 		attente += get_physics_process_delta_time()
 		if attente > ATTENTE_SOUPIR and anim.animation != "soupir":
@@ -168,7 +187,7 @@ func _deplacements(dir: float, court: bool) -> void:
 			jouer("repos")
 	else:
 		attente = 0.0
-		jouer("course" if court else "marche")
+		jouer("course" if court and absf(velocity.x) > MARCHE * 1.2 else "marche")
 
 
 func _fin_animation() -> void:
