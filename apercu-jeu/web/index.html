@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aperçu du Vagabond</title>
+<title>Aperçu du héros</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ button[aria-pressed=true]{background:var(--bone);color:#1b1715;border-color:var(
 </head>
 <body>
 <main class="band">
-  <h1>Le Vagabond — aperçu</h1>
+  <h1>L’enfant de la surface — aperçu</h1>
   <p class="sous">Salle grise de 640×360, tuiles de 16 px, à l'échelle exacte du jeu. Clique dans l'écran puis joue au clavier.</p>
   <div class="ecran" id="cadre"><canvas id="jeu" width="640" height="360" tabindex="0" aria-label="Écran de jeu"></canvas></div>
   <div class="etat"><span>Animation : <b id="nom">chargement…</b></span><span>Image <b id="img">–</b></span><span id="lent"></span><span id="echelle"></span></div>
@@ -144,7 +144,7 @@ function avancer(ms) {
   }
 }
 
-// ---- le Vagabond
+// ---- le héros
 const perso = {x: DEPART.x, y: DEPART.y, vx: 0, vy: 0, sens: 1, sol: true, etat: "libre", plane: false, attente: 0};
 const LARG = 12, HAUT = 30;
 function boite(x, y) { return {x: x - LARG / 2, y: y - HAUT, w: LARG, h: HAUT}; }

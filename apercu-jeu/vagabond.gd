@@ -1,5 +1,5 @@
 extends CharacterBody2D
-## Le Vagabond, pour tester ses animations : marche, course, saut, plané,
+## Le héros, pour tester ses animations : marche, course, saut, plané,
 ## attaque et parade. Les images viennent de personnage/sprites.png, découpées
 ## selon personnage/sprites.json (durée propre à chaque image).
 

@@ -90,6 +90,11 @@ une esquisse de course, sept variantes).
     jambes ;
   - manches vides plus longues que l'ourlet ; en course (`course3()`), elles
     flottent loin derrière lui.
+- **Animations provisoires** (`tools/personnage/heros_anim.py`, 2 décembre) :
+  les 17 animations de l'aperçu refaites pour ce héros, assemblées à partir de
+  pièces (tête validée, manteau dont le bas suit le mouvement, jambes, manches
+  en tubes qui flottent, ombrelle à tout angle), mêmes noms et durées que
+  l'ancienne feuille. Aperçu web et Godot mis à jour ; à affiner à la main.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.
 

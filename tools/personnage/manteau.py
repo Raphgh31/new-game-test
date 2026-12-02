@@ -336,7 +336,7 @@ def _epaule(x):
     return _interp(EPAULE, x)
 
 
-def manteau3(t, ouverture=OUVERTURE, manche=MANCHE, tunique=True, penche=0):
+def manteau3(t, ouverture=OUVERTURE, manche=MANCHE, tunique=True, penche=0, loin=True):
     """Dessine le manteau dans la toile t (avant la tête). penche : décalage
     vertical de l'épaule avant (0 = proposé, +1 = glisse davantage)."""
     def put(x, y, ch):
@@ -346,7 +346,7 @@ def manteau3(t, ouverture=OUVERTURE, manche=MANCHE, tunique=True, penche=0):
         return _epaule(x) + (penche if x >= 22 else 0)
 
     # 1. manche lointaine (derrière), dans l'ombre
-    for y in range(32, 46):
+    for y in (range(32, 46) if loin else ()):
         a, b = _interp(MANCHE_LOIN, y)
         if y > 44:
             break
@@ -394,7 +394,7 @@ def manteau3(t, ouverture=OUVERTURE, manche=MANCHE, tunique=True, penche=0):
             put(x, y + penche, "m2" if x == b else "m3")
     # 4. manche du bras proche : pend devant le corps jusqu'au sol. Elle est
     #    devant, elle prend la lumière : un ton au-dessus du corps.
-    for y in range(30, 45):
+    for y in (range(30, 45) if manche else ()):
         a, b = _interp(manche, y)
         for x in range(a, b + 1):
             ch = "m3"
