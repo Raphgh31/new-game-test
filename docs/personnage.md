@@ -127,7 +127,10 @@ une esquisse de course, sept variantes).
   la lointaine) : on lit qu'elles sont trop grandes, sans exagération.
   Puis relevées (« un poil trop basses, ça fait écharpe ») : elles partent du
   haut de l'épaule, racine épaisse fondue dans l'épaule du manteau, tube
-  horizontal, ondulation plus discrète.
+  horizontal. Ensuite (« ça ondule trop, ça fait écharpe ; on ne voit qu'une
+  manche ») : plus d'onde, les tubes restent droits et seul le bout vide
+  bouge d'un pixel ; la manche lointaine passe trois rangs sous la proche (une
+  ligne de fond entre leurs contours), plus courte, avec un bord éclairé.
   Restent : saut, plané.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.
