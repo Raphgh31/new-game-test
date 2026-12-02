@@ -123,6 +123,8 @@ une esquisse de course, sept variantes).
   Manches ensuite rallongées d'environ 3 px (« un peu trop courtes »).
   Corps penché vers l'avant à la course : le manteau s'incline depuis les
   hanches (pente 0,4 px par rangée), tête, épaules, manches et ombrelle suivent.
+  Longueur des manches mesurée depuis l'épaule (≈ 17 px pour la proche, 14 pour
+  la lointaine) : on lit qu'elles sont trop grandes, sans exagération.
   Restent : saut, plané.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.
