@@ -149,7 +149,7 @@ def planche_bas_details():
 def planche_manteau():
     img = Image.new("RGBA", (BW, BH), FOND + (255,))
     d = ImageDraw.Draw(img)
-    heros = M.heros()
+    heros = M.heros3()
     g, pal = heros
     # repos : surface et caverne à l'échelle du jeu, silhouette, loupe ×3
     s1 = surface(img, 10, 30, 70, 84)
@@ -162,20 +162,20 @@ def planche_manteau():
     d.rectangle([194, 30, 238, 76], fill=(196, 190, 176))
     img.alpha_composite(silhouette(g), (216 - 22, 74 - (bas(g) + 1)))
     # course (esquisse) : échelle du jeu et loupe ×2
-    gc, pc = M.course()
+    gc, pc = M.course3()
     d.rectangle([244, 30, 630, 201], fill=(40, 40, 44))
     s3 = surface(img, 248, 34, 74, 70)
-    coller(img, (gc, pc), 283, s3)
+    coller(img, (gc, pc), 287, s3)
     imc = P.image(gc, pc).crop((0, 8, 60, 50))
     img.alpha_composite(imc.resize((120, 84), Image.NEAREST), (330, 30))
     # variantes : loupe ×2 et échelle du jeu
-    n = len(M.VARIANTES)
+    n = len(M.VARIANTES3)
     cw = (620 - (n - 1) * 3) // n
-    for k, (_, v) in enumerate(M.VARIANTES):
+    for k, (_, v) in enumerate(M.VARIANTES3):
         x0, y0 = 10 + k * (cw + 3), 206
         d.rectangle([x0, y0, x0 + cw - 1, y0 + 120], fill=(40, 40, 44))
         d.rectangle([x0, y0 + 112, x0 + cw - 1, y0 + 120], fill=(72, 72, 78))
-        p = M.heros(**v)
+        p = M.heros3(**v)
         im = P.image(*p).crop((4, 16, 38, 48))
         img.alpha_composite(im.resize((68, 64), Image.NEAREST), (x0 + (cw - 68) // 2, y0 + 3))
         coller(img, p, x0 + cw // 2, y0 + 112)
@@ -186,24 +186,25 @@ def planche_manteau():
     d.text((14 * K, 33 * K), "Surface", font=font(F_TEXTE_M, 15), fill=(40, 40, 44))
     d.text((14 * K, 121 * K), "Sous terre", font=font(F_TEXTE_M, 15), fill=CLAIR)
     d.text((334 * K, 116 * K), "Course, esquisse · loupe ×2", font=font(F_MONO, 17), fill=DOUX)
-    _paragraphe(d, "Bras en arrière, les manches vides traînent à l'horizontale derrière lui ; le pan "
-                "s'ouvre. Une seule image, pour juger l'idée avant d'animer.", 252 * K, 128 * K, 72 * K * 1,
-                font(F_TEXTE, 14), DOUX, 18)
+    _paragraphe(d, "Bras en arrière : les deux manches vides flottent loin derrière lui, le pan arrière "
+                "s'envole. Une seule image, pour juger l'idée avant d'animer.", 252 * K, 128 * K, 190 * K,
+                font(F_TEXTE, 15), DOUX, 19)
     notes = [
-        ("Coupe", "long manteau noir des années 1980 (première référence) : col relevé, grands revers, "
-                  "épaulettes, coupe droite, porté ouvert."),
-        ("Penché, ouvert", "il flotte dedans : le manteau glisse de l'épaule avant (épaule arrière haute, "
-                           "avant tombée, ourlet penché du même côté) ; ouvert du col à l'ourlet, on voit son "
-                           "petit corps et le vide sombre autour, ses jambes en bas."),
-        ("Trop grand", "les coutures d'épaule tombent loin de ses épaules : épaules carrées qui débordent ; "
-                       "manches vides plus longues que ses bras, plissées au poignet, doublure bordeaux au bout."),
-        ("Couleur", "noir chaud (brun-noir) contre le noir froid du feutre ; reste du côté de la surface."),
+        ("Noir du chapeau", "les mêmes quatre noirs, la même lumière en haut à gauche ; des volumes par "
+                            "grandes masses, aucun trait."),
+        ("Étroit, mais trop grand", "il flotte dedans par la longueur et le vide, pas par la largeur : la "
+                                    "manche proche pend devant le corps, la lointaine dépasse à peine."),
+        ("Posé", "tenu par l'épaule arrière (col relevé), il glisse de l'épaule avant ; le pan arrière "
+                 "s'évase, les coins avant pendent à l'ouverture."),
+        ("Ouverture", "en diagonale vers l'intérieur jusqu'à la taille, puis vers l'extérieur : sa petite "
+                      "tunique, puis le vide noir où passent ses jambes."),
+        ("Manches", "plus longues que l'ourlet, vides au bout ; en course, elles traînent derrière lui."),
     ]
     y = 34 * K
     for t1, t2 in notes:
         d.text((458 * K, y), t1, font=font(F_TEXTE_M, 17), fill=CLAIR)
-        y = _paragraphe(d, t2, 458 * K, y + 22, 168 * K, font(F_TEXTE, 15), DOUX, 19) + 8
-    for k, (nom, _) in enumerate(M.VARIANTES):
+        y = _paragraphe(d, t2, 458 * K, y + 22, 168 * K, font(F_TEXTE, 15), DOUX, 19) + 6
+    for k, (nom, _) in enumerate(M.VARIANTES3):
         _paragraphe(d, nom, (10 + k * (cw + 3) + 4) * K, (206 + 123) * K, (cw - 8) * K, font(F_TEXTE_M, 15),
                     CLAIR, 19)
     img.save(os.path.join(SORTIE, "manteau-noir.png"))

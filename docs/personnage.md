@@ -74,6 +74,22 @@ une esquisse de course, sept variantes).
   apparaissent. Variantes : penché léger, penché fort (même dessin, cisaillé),
   lange du berceau, ceinture défaite, bottes ; l'ancienne version boutonnée de
   travers reste pour comparer.
+- **Troisième version, repartie de zéro (2 décembre)**, après le retour de
+  Raph (« trop large, posé sans naturel, petits traits inutiles, pas assez
+  noir, un bloc au lieu d'un habit qui respire ») : `manteau3()` dans
+  `manteau.py`, dessiné par contours rangée par rangée.
+  - mêmes quatre noirs que le chapeau, même lumière en haut à gauche ;
+    volumes par grandes masses, aucun trait ;
+  - étroit (≈ 18 px contre 25) : en trois quarts, la manche du bras proche
+    pend devant le corps, la lointaine dépasse à peine ; il flotte dedans par
+    la longueur et le vide ;
+  - tenu par l'épaule arrière (col relevé derrière la mâchoire), il glisse de
+    l'épaule avant ; dos qui se gonfle puis s'évase, coins avant qui pendent ;
+  - ouverture en diagonale vers l'intérieur jusqu'à la taille puis vers
+    l'extérieur ; dedans, sa petite tunique puis le vide noir où passent ses
+    jambes ;
+  - manches vides plus longues que l'ourlet ; en course (`course3()`), elles
+    flottent loin derrière lui.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.
 
