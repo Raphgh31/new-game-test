@@ -25,7 +25,7 @@ Proportions relevées sur l'image de référence (vue de face mesurée à 169 px
 | Tête | 22 × 22 px | ≈ 34 % de la hauteur ; avec les pétales ≈ 40 px de large |
 | Yeux | 6 × 8 px | écart de 5 px, dans le bas du crâne (remontés d'un cran à la demande de Raph) |
 | Col + cape | ≈ 26 px | col épais = la capuche rabattue, jamais portée |
-| Jambes visibles | ≈ 8 px | cuisse 3 px jusqu'au genou, mollet 2 px, sans pied |
+| Jambes visibles | ≈ 8 px | cuisse et genou 4 px, 3 px dessous, bout resserré à 2 px (petit pied) |
 
 - **Pétales décolorés par le soleil** : 8 en éventail, partant de derrière le crâne ; **dorés à la racine, crème à la pointe**. La référence les montre dorés, le brief les veut presque blancs : ce dégradé garde les deux et les détache du crâne clair.
 - **Rousseurs discrètes** : cinq ou six points à peine plus foncés que l'ombre de la peau, sur le haut du crâne et les joues (trop visibles dans la première version).
@@ -76,8 +76,10 @@ Deux jeux de grilles : 6 px de large (héros, enfants, adolescents, adultes) et 
 - Adulte « oignon » : tête reposée sur un col plus clair, **ouvert en V** sur le dessous sombre, pour qu'on ne confonde plus le col et l'évasement de la tête.
 
 ## Jambes (planches H à H4)
-- **Retenue (2 décembre 2026)** pour tous les personnages et toutes les orientations : **cuisse et genou à 3 px, mollet à 2 px** (la colonne intérieure s'arrête au genou), donc une jambe légèrement triangulaire, **sans genou saillant et sans pied**. Style `triangle` dans `outils/orientation.py` (`STYLE_JAMBES`) ; même dessin dans les poses (`heros.jambe`) et les études (`peuple.py`).
-- **Enfants** : même règle 3 px / 2 px, mais la pèlerine descend un peu plus bas et le genou est placé plus bas (`genou=0.6`) : la jambe visible est courte (3 à 4 lignes), elle paraît trapue, presque aussi large que longue. Héros et adolescents : 8 à 10 lignes. Adultes et anciens : les manteaux longs ne laissent voir que le bas.
+- **Retenue (2 décembre 2026)**, pour toutes les orientations et toutes les poses, jambes légèrement triangulaires, sans genou saillant :
+  - **héros, adolescents, adultes, anciens** : cuisse et genou **4 px**, **3 px** sous le genou, dernière ligne resserrée à **2 px** (un petit pied lisible, comme la première option C) — style `triangle4` ;
+  - **enfants** : la même forme un pixel plus fine (**3 px / 2 px**) et une jambe visible plus courte (pèlerine plus basse, genou plus bas) : elle paraît trapue — style `triangle`.
+  - Réglages dans `outils/orientation.py` (`STYLES_JAMBES`, `STYLE_JAMBES`, `style_jambes` par personnage) ; même dessin dans les poses (`heros.jambe`) et les études (`peuple.py`).
 - Essais écartés (planches H à H4 gardées pour mémoire) : capsule, fuseau, mollet galbé, genou souple, bandées, en A, guêtres ; cuisse affinée d'un « demi-pixel » (impossible proprement sur la grille).
 
 ## L'ombrelle du père (planche E)

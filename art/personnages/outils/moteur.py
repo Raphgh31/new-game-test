@@ -97,7 +97,8 @@ class Toile:
         """Ligne brisée sans lissage ; ep = épaisseur (1, 2 ou 3)."""
         im = Image.new("L", (self.w, self.h), 0)
         d = ImageDraw.Draw(im)
-        decal = {1: [(0, 0)], 2: [(0, 0), (1, 0)], 3: [(0, 0), (1, 0), (-1, 0)]}[ep]
+        decal = {1: [(0, 0)], 2: [(0, 0), (1, 0)], 3: [(0, 0), (1, 0), (-1, 0)],
+                 4: [(0, 0), (1, 0), (-1, 0), (2, 0)]}[ep]
         for dx, dy in decal:
             d.line([(p[0] + dx, p[1] + dy) for p in pts], fill=1, width=1)
         return np.array(im, bool)

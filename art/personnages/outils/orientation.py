@@ -358,7 +358,13 @@ STYLES_JAMBES = {
     "actuelles": dict(titre="Actuelles", desc="2 px, petit pied pointu"),
     # RETENUE : cuisse et genou à 3 px, mollet à 2 px (la colonne intérieure s'arrête),
     # jambe légèrement triangulaire, sans genou saillant, sans pied.
-    "triangle":  dict(titre="Retenue", desc="cuisse 3 px jusqu'au genou, mollet 2 px, sans pied", base=2, haut=3,
+    # RETENUE pour le héros, les adolescents, les adultes et les anciens : cuisse et genou 4 px,
+    # 3 px sous le genou, un dernier pixel qui se resserre à 2 px (petit pied, comme la 1re option C).
+    "triangle4": dict(titre="Retenue (héros, ados, adultes)", desc="cuisse et genou 4 px, 3 px dessous, "
+                      "bout resserré à 2 px", base=3, haut=4, haut_jusqua=0.5, aligne_ext=True, bout=[3, 2],
+                      ecart=4.8),
+    # RETENUE pour les enfants : la même forme, un pixel plus fine (3 px / 2 px), jambes courtes.
+    "triangle":  dict(titre="Retenue (enfants)", desc="cuisse 3 px jusqu'au genou, mollet 2 px, sans pied", base=2, haut=3,
                       haut_jusqua=0.5, aligne_ext=True, bout=[2], ecart=4.2),
     "capsule":   dict(titre="A. Capsule", desc="3 px réguliers, bout arrondi", base=3, bout=[2], ecart=4.0),
     "fuseau":    dict(titre="B. Fuseau", desc="4 px en haut, s'affine à 3, bout arrondi", base=3, haut=4,
@@ -395,7 +401,7 @@ STYLES_JAMBES = {
     "guetres":   dict(titre="F. Guêtres de chiffon", desc="3 px, bas emmailloté de 4 px, bout rond", base=3,
                       guetre=(5, 4), bout=[3, 2], ecart=4.4),
 }
-STYLE_JAMBES = "triangle"   # retenu par Raph le 2 décembre 2026 (C sans galbe, cuisse 3 px, mollet 2 px)
+STYLE_JAMBES = "triangle4"   # retenu par Raph le 2 décembre 2026 ; les enfants prennent "triangle"
 
 
 def une_jambe(t, xc, haut, rampe, st, sens_genou, haut_visible=None, genou=None):
@@ -557,10 +563,11 @@ HEROS = dict(titre="Le héros", forme="heros", cx=CX, hy=hr.HY, rx=hr.RX, ry=hr.
 PEUPLE = {
     "enfant_pousses": dict(titre="Enfant", sous_titre="tête ronde à pousses", forme="pousses", cx=CX, hy=60,
                            rx=11, ry=10, yeux="G", ecart=5, y_yeux=-3, epaules=(71, 87), larg_epaules=11,
-                           larg_bas=20, manteau="manteau_taupe", genou=0.6),
+                           larg_bas=20, manteau="manteau_taupe", genou=0.6, style_jambes="triangle"),
     "enfant_goutte": dict(titre="Enfant", sous_titre="tête en goutte", forme="goutte", cx=CX, hy=63, rx=10, ry=9,
                           yeux="G", ecart=4, y_yeux=-3, epaules=(73, 88), larg_epaules=10, larg_bas=18,
-                          manteau="manteau_beige", expr="curieux", ecart_jambes=3, genou=0.6),
+                          manteau="manteau_beige", expr="curieux", ecart_jambes=3, genou=0.6,
+                          style_jambes="triangle"),
     "ado_frange": dict(titre="Adolescente", sous_titre="mèche balayée", forme="frange", cx=CX, hy=46, rx=10,
                        ry=9.5, sens=1, yeux="G", ecart=4, y_yeux=-2, epaules=(57, 82), larg_epaules=11,
                        larg_bas=19, manteau="manteau_gris", jambes="dessous", expr="triste"),

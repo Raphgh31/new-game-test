@@ -15,7 +15,7 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 - **Le peuple** : tête nue et pâle, comme les Silencieux et les variations d'âge (les capuches ont été abandonnées) ; **la silhouette de la tête distingue chacun** (ronde, goutte, flamme, pousses, mèche balayée, éclats, oignon, pointe tombante) ; un seul patron de manteau à col roulé ouvert devant. Huit individus types : 2 enfants, 2 adolescents, 2 adultes, 2 anciens.
 - **Expressions** (12) : dessinées à la main d'après la référence ; l'œil change de forme (ovale, goutte, demi-lune, arc) ; jamais de bouche ni de sourcil.
 - **Pose de base** : tête tournée de **18°** (validée, ne plus y toucher), corps à 28°, jambes à 36°. Orientations : 18°, 45°, 90°, 135°, 172° (vers la droite ; retourner l'image pour la gauche). Gabarit : `outils/orientation.py`.
-- **Jambes** : cuisse et genou 3 px, mollet 2 px (colonne intérieure qui s'arrête), légèrement triangulaires, sans pied ; les enfants ont des jambes visibles plus courtes, donc trapues.
+- **Jambes** : héros, adolescents, adultes et anciens : cuisse et genou 4 px, 3 px sous le genou, bout resserré à 2 px (petit pied) ; enfants : 3 px / 2 px et jambe visible plus courte (trapue). Légèrement triangulaires, sans genou saillant.
 - Adulte « oignon » : col ouvert en V, plus clair que la tête.
 
 ## En suspens (Raph a demandé de ne pas s'en occuper pour l'instant)
