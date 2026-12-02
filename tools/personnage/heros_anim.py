@@ -195,14 +195,14 @@ def _pas(k, n, amp, lever):
 
 
 # ------------------------------------------------------------------ marche
-# Un cycle de 10 images à 50 ms (deux pas en 0,5 s : il trottine, ses jambes
+# Un cycle de 10 images à 45 ms (deux pas en 0,45 s : il trottine, ses jambes
 # sont courtes). Le pied d'appui reste planté au sol : il recule de 10 px par
-# pas, exactement la vitesse du corps (40 px/s, MARCHE dans l'aperçu). Le pied
+# pas, exactement la vitesse du corps (44 px/s, MARCHE dans l'aperçu). Le pied
 # qui passe décolle, monte en arc (2 px) et se repose en douceur. Le corps est
 # au plus bas quand les jambes sont écartées, au plus haut quand elles se
 # croisent ; la tête suit avec un temps de retard, le bas du manteau traîne
 # derrière et ondule à chaque pas, la manche vide balance à contretemps.
-MARCHE_N, MARCHE_MS, PAS = 10, 50, 5          # images, durée, demi-pas (px)
+MARCHE_N, MARCHE_MS, PAS = 10, 45, 5          # images, durée, demi-pas (px)
 CUISSE, TIBIA = 5, 5
 HANCHES = ((18, 37), (22, 37))                # jambe arrière, jambe avant
 
@@ -286,17 +286,78 @@ def marche():
     return out
 
 
+# ------------------------------------------------------------------ course
+# 8 images à 55 ms (deux foulées en 0,44 s). Appui court (35 % du cycle), puis
+# une phase en l'air : le pied d'appui recule de 14 px pendant l'appui, soit
+# la vitesse de course (90 px/s, COURSE dans l'aperçu) ; le genou remonte au
+# passage. Le manteau reste sur lui : il traîne à peine, seul l'ourlet bat.
+# Ce sont les manches vides qui dessinent la vitesse : deux tubes qui partent
+# des épaules et pendent derrière lui en ondulant (l'onde part de l'épaule et
+# fouette le bout vide), la manche proche claire, la lointaine plus sombre et
+# plus basse.
+COURSE_N, COURSE_MS, FOULEE = 8, 55, 7
+APPUI = 0.35
+
+
+def _pied_course(phi):
+    if phi < APPUI:
+        s = phi / APPUI
+        return FOULEE - 2 * FOULEE * s, 0.0
+    s = (phi - APPUI) / (1 - APPUI)
+    e = s * s * (3 - 2 * s)
+    return -FOULEE + 2 * FOULEE * e, 3.5 * math.sin(math.pi * s)
+
+
+def _manche_au_vent(depart, chemin, phi, decal, amp):
+    """Un tube qui part de l'épaule et pend derrière ; une onde le parcourt."""
+    pts = [depart]
+    for i, (x, y) in enumerate(chemin, start=1):
+        w = amp * (0.35 + 0.45 * i) * math.sin(4 * math.pi * phi - i * 0.95 + decal)
+        pts.append((x, round(y + w)))
+    return pts
+
+
 def course():
     out = []
-    for k in range(8):
-        av, la, lr, a = _pas(k, 8, 4.5, 2)
-        bob = 1 if k % 4 in (0, 1) else 0
-        w = [round(1.2 * math.sin(a + i * 1.3)) for i in range(5)]
-        pres = [(23, 31), (17, 32 + w[0]), (11, 31 + w[1]), (6, 32 + w[2]), (1, 31 + w[3])]
-        loin = [(22, 35), (16, 36 + w[1]), (10, 35 + w[2]), (5, 36 + w[3])]
-        out.append(image(corps=(2, bob), tete_d=(4, bob), sway=-3 - math.sin(a),
-                         hanches=((18, 41), (23, 41)), pieds=((18 - av, 46 - lr), (23 + av, 46 - la)),
-                         manche=None, loin=False, manches_flottent=(pres, loin), dos=(2, 0, -6)))
+    corps_dx = 2
+    hanches = ((19, 37), (23, 37))
+    for k in range(COURSE_N):
+        phi = k / COURSE_N
+        pieds, au_sol = [], False
+        for j, (hx, hy) in enumerate(hanches):
+            p = (phi + (0.5 if j == 0 else 0.0)) % 1.0
+            dx, lev = _pied_course(p)
+            pieds.append((hx + corps_dx + dx, 46 - lev))
+            au_sol |= lev < 0.5
+        # amorti à l'appui, plus haut pendant la phase en l'air
+        dy = 1 if au_sol else -1 if k % 4 == 2 else 0
+        dy_tete = dy if k % 4 != 0 else dy - 1
+        sway = -1.2 - 0.6 * math.sin(4 * math.pi * phi - 0.8)
+        g = np.full((H, W), ".", dtype="<U3")
+        _poser(g, ombrelle((16 + corps_dx, 27 + dy), 100 + round(3 * math.sin(4 * math.pi * phi))))
+        # manche du bras lointain : derrière le corps, plus basse, plus sombre, en retard
+        loin = _manche_au_vent((21 + corps_dx, 33 + dy), [(16, 36 + dy), (11, 39 + dy), (7, 41 + dy)],
+                               phi, 1.6, 0.9)
+        _poser(g, tube(loin, 3, ("m2", "m2", "m1")))
+        jb = P.Toile(W, H)
+        for j, ((hx, hy), pied) in enumerate(zip(hanches, pieds)):
+            jambe_genou(jb, (hx + corps_dx, hy + dy), pied, arriere=(j == 0))
+        _poser(g, jb.g)
+        mt = manteau(corps_dx, dy, sway, None, 0, loin=False)
+        # le vent plaque le dos du manteau : il ne déborde presque pas derrière lui
+        for y in range(33 + dy, H):
+            bord = 14 + corps_dx - (1 if y > 41 + dy and k % 2 else 0)
+            mt[y, :max(0, bord)] = "."
+        _poser(g, mt, sauf_sur=(jb.g != "."))
+        # manche du bras proche : part de l'épaule, pend derrière, le bout fouette
+        pres = _manche_au_vent((22 + corps_dx, 31 + dy), [(16, 33 + dy), (11, 35 + dy), (7, 37 + dy),
+                                                          (3, 38 + dy)], phi, 0.0, 1.0)
+        _poser(g, tube(pres, 3, ("m4", "m3", "m2")))
+        _poser(g, tete(4, dy_tete))
+        t = P.Toile(W, H)
+        t.g = g
+        t.contour()
+        out.append(t.g)
     return out
 
 
@@ -468,6 +529,8 @@ def main():
         d = durees.get(nom)
         if nom == "marche":
             d = [MARCHE_MS] * MARCHE_N
+        if nom == "course":
+            d = [COURSE_MS] * COURSE_N
         durees[nom] = d
         assert len(d) == len(frames), (nom, len(d), len(frames))
         for k, g in enumerate(frames):

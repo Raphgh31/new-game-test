@@ -75,8 +75,8 @@ button[aria-pressed=true]{background:var(--bone);color:#1b1715;border-color:var(
 {
 const L = 640, H = 360, TUILE = 16, SOL = 328, DEPART = {x: 160, y: SOL};
 const REBORDS = [{x: 32, y: 280, w: 80, h: 16}, {x: 448, y: 232, w: 112, h: 16}];
-const MARCHE = 40, COURSE = 120, IMPULSION = -255, GRAVITE = 760, CHUTE_PLANEE = 26, ATTENTE = 6;
-// marche : le pied d'appui recule de 10 px par pas en 0,25 s, soit 40 px/s ; l'élan se prend et se perd
+const MARCHE = 44, COURSE = 90, IMPULSION = -255, GRAVITE = 760, CHUTE_PLANEE = 26, ATTENTE = 6;
+// pieds plantés : marche 10 px par pas en 0,225 s (44 px/s), course 14 px par appui en 0,155 s (90 px/s)
 const ACCEL = 300, FREIN = 420, DEMI_TOUR = 900, ACCEL_AIR = 380;
 const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
 const VITRINE = [["repos","Repos"],["marche","Marche"],["course","Course"],["saut","Saut"],["planer","Planer"],

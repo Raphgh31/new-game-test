@@ -105,7 +105,16 @@ une esquisse de course, sept variantes).
   Bandes des jambes éclaircies (lin usé, chaud) pour qu'elles se lisent sous le
   manteau noir. Physique : élan progressif (accélération 300, freinage 420,
   demi-tour 900 px/s²) ; marche et course jouées à la vitesse réelle du corps,
-  pour que les pieds ne patinent jamais. Restent : course, saut, plané.
+  pour que les pieds ne patinent jamais.
+- **Retours suivants (2 décembre)** : marche un peu plus vive (45 ms par image,
+  **MARCHE = 44 px/s**). **Course** retravaillée (« le manteau pendouille trop,
+  trop loin et trop haut ; on doit plus voir les manches derrière les épaules
+  que le dos ») : 8 images à 55 ms, appui court puis phase en l'air, jambes à
+  genou ; le manteau reste sur lui (le vent plaque le dos, seul l'ourlet bat) ;
+  les deux manches vides partent des épaules et pendent en biais derrière lui,
+  une onde les parcourt jusqu'au bout vide (proche claire, lointaine plus
+  sombre et plus basse). Pour que les pieds restent plantés avec des jambes de
+  10 px : **COURSE = 90 px/s** (au lieu de 120). Restent : saut, plané.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.
 

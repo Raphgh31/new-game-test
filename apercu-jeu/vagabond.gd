@@ -3,12 +3,12 @@ extends CharacterBody2D
 ## attaque et parade. Les images viennent de personnage/sprites.png, découpées
 ## selon personnage/sprites.json (durée propre à chaque image).
 
-const MARCHE := 40.0     # le pied d'appui recule de 10 px par pas en 0,25 s
+const MARCHE := 44.0     # le pied d'appui recule de 10 px par pas en 0,225 s
 const ACCEL := 300.0
 const FREIN := 420.0
 const DEMI_TOUR := 900.0
 const ACCEL_AIR := 380.0
-const COURSE := 120.0
+const COURSE := 90.0     # 14 px par appui en 0,155 s
 const IMPULSION := -255.0
 const GRAVITE := 760.0
 const CHUTE_PLANEE := 26.0
