@@ -120,6 +120,7 @@ une esquisse de course, sept variantes).
   (≈ 14 px) et presque horizontales derrière les épaules ; marche à 55 ms par
   image avec des pas de 12 px (même vitesse, 44 px/s, cadence plus calme),
   jambes fines (2 px, pied de 3), pied levé moins haut, rebond d'un pixel.
+  Manches ensuite rallongées d'environ 3 px (« un peu trop courtes »).
   Restent : saut, plané.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.

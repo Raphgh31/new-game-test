@@ -338,7 +338,7 @@ def course():
         g = np.full((H, W), ".", dtype="<U3")
         _poser(g, ombrelle((16 + corps_dx, 27 + dy), 100 + round(3 * math.sin(4 * math.pi * phi))))
         # manche du bras lointain : derrière le corps, plus basse, plus sombre, en retard
-        loin = _manche_au_vent((21 + corps_dx, 34 + dy), [(16, 35 + dy), (11, 35 + dy)],
+        loin = _manche_au_vent((21 + corps_dx, 34 + dy), [(16, 35 + dy), (11, 35 + dy), (8, 35 + dy)],
                                phi, 1.6, 0.6)
         _poser(g, tube(loin, 3, ("m2", "m2", "m1")))
         jb = P.Toile(W, H)
@@ -352,7 +352,7 @@ def course():
             mt[y, :max(0, bord)] = "."
         _poser(g, mt, sauf_sur=(jb.g != "."))
         # manche du bras proche : part de l'épaule, pend derrière, le bout fouette
-        pres = _manche_au_vent((22 + corps_dx, 31 + dy), [(17, 32 + dy), (12, 32 + dy), (8, 32 + dy)],
+        pres = _manche_au_vent((22 + corps_dx, 31 + dy), [(17, 32 + dy), (12, 32 + dy), (8, 32 + dy), (5, 32 + dy)],
                                phi, 0.0, 0.7)
         _poser(g, tube(pres, 3, ("m4", "m3", "m2")))
         _poser(g, tete(4, dy_tete))
