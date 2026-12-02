@@ -347,17 +347,87 @@ def col(t, S, V):
     return m
 
 
+# --- Jambes : styles à l'essai (planche H) -------------------------------------------
+# Chaque style donne la largeur de chaque ligne de la jambe (du haut vers le sol),
+# un éventuel décalage (genou), des bandes ou des guêtres, et l'écart entre les jambes.
+# Plus de pied : la jambe finit par un bout arrondi.
+RAMPES["bandage"] = ("ivoire_fr_o", "beige", "ivoire_fr")
+RAMPES["guetre"] = ("brun_f", "brun_cl", "taupe")
+
+STYLES_JAMBES = {
+    "actuelles": dict(titre="Actuelles", desc="2 px, petit pied pointu"),
+    "capsule":   dict(titre="A. Capsule", desc="3 px réguliers, bout arrondi", base=3, bout=[2], ecart=4.0),
+    "fuseau":    dict(titre="B. Fuseau", desc="4 px en haut, s'affine à 3, bout arrondi", base=3, haut=4,
+                      haut_jusqua=0.45, bout=[2], ecart=4.4),
+    "mollet":    dict(titre="C. Mollet", desc="3 px, un léger galbe sous le genou", base=3, galbe=(0.3, 0.6, 4),
+                      bout=[3, 2], ecart=4.4),
+    "flechies":  dict(titre="D. Genou souple", desc="3 px, genou qui fléchit d'un pixel", base=3, bout=[2],
+                      flexion=(0.35, 0.7), ecart=4.2),
+    "bandes":    dict(titre="E. Bandées", desc="3 px, bandes de chiffon, bout arrondi", base=3, bout=[2],
+                      bandes=3, ecart=4.0),
+    "en_a":      dict(titre="G. En A", desc="3 px, les jambes s'écartent vers le sol", base=3, bout=[2],
+                      evasement=2, ecart=3.6),
+    "guetres":   dict(titre="F. Guêtres de chiffon", desc="3 px, bas emmailloté de 4 px, bout rond", base=3,
+                      guetre=(5, 4), bout=[3, 2], ecart=4.4),
+}
+STYLE_JAMBES = "actuelles"
+
+
+def une_jambe(t, xc, haut, rampe, st, sens_genou):
+    n = SOL - haut + 1
+    bout = st.get("bout", [2])
+    for i in range(n):
+        tt = i / max(1, n - 1)
+        y = haut + i
+        w = st.get("base", 3)
+        if st.get("haut") and tt < st.get("haut_jusqua", 0.4):
+            w = st["haut"]
+        g = st.get("galbe")
+        if g and g[0] <= tt <= g[1]:
+            w = g[2]
+        r = rampe
+        gu = st.get("guetre")
+        if gu and i >= n - gu[0]:
+            w = gu[1]
+            r = "guetre"
+        k = i - (n - len(bout))
+        if k >= 0:
+            w = min(w, bout[k]) if not (gu and i >= n - gu[0]) else bout[k] + (1 if k < len(bout) - 1 else 0)
+        dx = 0
+        fl = st.get("flexion")
+        if fl and fl[0] <= tt <= fl[1]:
+            dx = sens_genou
+        if st.get("evasement"):
+            dx = sens_genou * st["evasement"] * tt
+        x0 = round(xc - w / 2 + dx)
+        o, b_, l = RAMPES[r]
+        for j in range(w):
+            col = b_
+            if j == w - 1 and w >= 2:
+                col = o
+            elif j == 0 and w >= 3:
+                col = l
+            if st.get("bandes") and r == rampe and (n - 1 - i) % st["bandes"] == 1 and (n - 1 - i) < 10:
+                col = RAMPES["bandage"][0] if j == w - 1 else RAMPES["bandage"][1]
+            t.c[y, x0 + j] = col
+
+
 def jambes(t, S, V):
     cx = S["cx"]
     y1 = S["epaules"][1]
     rampe = S.get("jambes", "jambe_peuple")
-    e = S.get("ecart_jambes", 3.5)
+    style = S.get("style_jambes", STYLE_JAMBES)
+    st = STYLES_JAMBES[style]
+    e = st.get("ecart", S.get("ecart_jambes", 3.5)) if style != "actuelles" else S.get("ecart_jambes", 3.5)
     lst = []
     for x3, z3 in ((-e, 1.8), (e, -1.8)):
         lst.append((V.z(x3, z3), cx + V.x(x3, z3), x3))
     lst.sort()
     haut = min(y1 - 2, SOL - 1)
     for _, x, x3 in lst:
+        if style != "actuelles":
+            une_jambe(t, x, haut, rampe, st, -1 if x3 < 0 else 1)
+            continue
         x = round(x - 0.5)
         mm = t.trait([(x, haut), (x, SOL)], 2)
         if abs(V.s) > 0.45:            # les pieds pointent vers où il regarde
@@ -453,7 +523,9 @@ PEUPLE = {
 ORDRE = list(PEUPLE)
 
 
-def personnage(nom, a=None, expr=None):
+def personnage(nom, a=None, expr=None, jambes=None):
     a = ANGLE_FACE if a is None else a
     S = HEROS if nom == "heros" else PEUPLE[nom]
+    if jambes:
+        S = dict(S, style_jambes=jambes)
     return dessiner(S, a, expr)

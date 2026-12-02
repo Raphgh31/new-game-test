@@ -551,6 +551,38 @@ def essai_echelle():
     agrandir(zoom, 4).save(os.path.join(DOS_PLANCHES, "essai-steam-deck-detail.png"))
 
 
+def planche_jambes():
+    """Essais de jambes : sans pied, bout arrondi, un peu plus larges."""
+    styles = list(ori.STYLES_JAMBES)
+    P = Planche(1920, 300 + 250 * len(styles), "H.", "Essais de jambes", "Sans pied : un bout arrondi. "
+                "Un peu plus larges (3 à 4 px) pour sortir du bonhomme bâton. Pose de base, ×3 ; gros plan ×8.")
+    noms = ["heros", "enfant_pousses", "ado_eclats"]
+    for i, st in enumerate(styles):
+        y = 170 + i * 250
+        S = ori.STYLES_JAMBES[st]
+        P.d.text((64, y + 60), S["titre"], font=police("titre", 26), fill=ENCRE)
+        P.d.text((64, y + 100), S["desc"], font=police("texte", 15), fill=GRIS)
+        x = 420
+        for n in noms:
+            t = ori.personnage(n, jambes=st)
+            im = agrandir(recadrer(t, 28, 94), 3)
+            P.im.paste(im, (x, y + 230 - im.height), im)
+            x += im.width + 30
+        t = ori.personnage("heros", jambes=st)
+        zoom = agrandir(t.image().crop((34, 76, 62, 96)), 8)
+        P.d.rectangle([1150, y, 1150 + zoom.width - 1, y + zoom.height - 1], fill=(232, 225, 211))
+        P.im.paste(zoom, (1150, y), zoom)
+        x = 1150 + zoom.width + 40
+        for n in noms:
+            t = ori.personnage(n, jambes=st)
+            im = recadrer(t, 28, 94)
+            P.im.paste(im, (x, y + 230 - im.height), im)
+            x += im.width + 14
+        if i:
+            P.filet(64, y - 10, 1856, y - 10)
+    P.enregistrer("planche-H-jambes.png")
+
+
 def comparaison_face():
     """La pose de base comparée au strict face et au trois-quarts."""
     a = ori.ANGLE_FACE
@@ -591,6 +623,7 @@ if __name__ == "__main__":
     planche_ombrelle()
     planche_orientations()
     comparaison_face()
+    planche_jambes()
     planche_sprites()
     essai_echelle()
     print("planches écrites dans", DOS_PLANCHES)
