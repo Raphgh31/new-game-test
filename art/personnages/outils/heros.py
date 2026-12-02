@@ -57,11 +57,12 @@ PETALES = {
 }
 
 ROUSSEURS = {
-    # (dx, dy) par rapport au centre de la tête
-    "face": [(-4, -7), (-1, -8), (2, -6), (5, -7), (-6, -4), (1, -3), (-9, 3), (-10, 5), (9, 2), (10, 4), (-3, -5)],
-    "tq":   [(-3, -7), (0, -8), (3, -6), (-6, -5), (1, -3), (-8, 3), (-9, 5), (9, 2), (-4, -2)],
-    "profil": [(-1, -7), (2, -8), (4, -5), (-4, -5), (1, -3), (2, 3), (3, 5), (0, 4)],
-    "dos":  [(-3, -7), (1, -8), (4, -6), (-6, -3), (6, -2)],
+    # (dx, dy) par rapport au centre de la tête : peu nombreuses, à peine plus
+    # foncées que l'ombre de la peau (discrètes à la demande de Raph)
+    "face": [(-4, -7), (1, -8), (4, -6), (-9, 2), (9, 1), (-1, -5)],
+    "tq":   [(-3, -7), (1, -8), (3, -6), (-8, 2), (9, 1)],
+    "profil": [(0, -7), (3, -8), (-3, -5), (3, 2)],
+    "dos":  [(-3, -7), (2, -8), (5, -5)],
 }
 
 
@@ -130,7 +131,7 @@ def tete(t, vue, hx, hy, expr="neutre", yeux=True, vent=0, petales_on=True, rega
             t.c[y, x] = "rousseur"
     if yeux:
         avant = t.c.copy()
-        y = round(hy) + regard[1]
+        y = round(hy) - 1 + regard[1]
         ex = round(hx) + regard[0]
         if vue == "face":
             poser_yeux(t, ex - 8, ex + 3, y, expr)
@@ -275,11 +276,29 @@ def corps_profil(t, expr, vent=0):
     tete(t, "profil", cx, HY, expr)
 
 
-def vue(nom, expr="neutre"):
+def incliner(t, penche, y_cou=HY + 11, haut=HY - 13):
+    """Penche la tête : décale les lignes au-dessus du cou, d'autant plus qu'elles sont hautes."""
+    if not penche:
+        return t
+    c = t.c.copy()
+    for y in range(0, y_cou):
+        d = round(penche * (y_cou - y) / (y_cou - haut))
+        if d:
+            ligne = c[y].copy()
+            c[y] = None
+            if d > 0:
+                c[y, d:] = ligne[:-d]
+            else:
+                c[y, :d] = ligne[-d:]
+    t.c = c
+    return t
+
+
+def vue(nom, expr="neutre", penche=0):
     t = Toile(W, H)
     {"face": lambda: corps_face(t, expr),
      "dos": lambda: corps_face(t, expr, dos=True),
      "tq": lambda: corps_tq(t, expr),
      "profil": lambda: corps_profil(t, expr)}[nom]()
     t.contour()
-    return t
+    return incliner(t, penche)

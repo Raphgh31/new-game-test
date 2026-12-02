@@ -78,6 +78,7 @@
         "fatigue",
         "determine",
         "concentre",
+        "content",
         "endormi"
       ],
       "images_par_seconde": null
@@ -85,14 +86,14 @@
     "peuple": {
       "fichier": "peuple.png",
       "images": [
-        "enfant_rond",
-        "enfant_graine",
-        "ado_tombante",
-        "ado_rabattue",
-        "adulte_pointue",
-        "adulte_asym",
-        "vieux_baton",
-        "vieille_voile"
+        "enfant_pousses",
+        "enfant_goutte",
+        "ado_frange",
+        "ado_eclats",
+        "adulte_flamme",
+        "adulte_oignon",
+        "ancien_goutte",
+        "ancienne_tombante"
       ],
       "images_par_seconde": null
     }

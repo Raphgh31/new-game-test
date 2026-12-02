@@ -25,7 +25,7 @@ PALETTE = {
     "ivoire_ch_o": "#cfb28b",  # ivoire chaud, ombre
     "ivoire_ch":   "#ebd9b6",  # ivoire chaud (peau du héros)
     "creme":       "#f9f1df",  # crème : mèches décolorées, lumières
-    "rousseur":    "#a8733f",  # taches de rousseur
+    "rousseur":    "#d1a473",  # taches de rousseur, volontairement discrètes
     "or":          "#c99a5c",  # or éteint : racines des mèches, fermoir
     "reflet":      "#e3e6e3",  # doublure réfléchissante de l'ombrelle
     "gris_doux":   "#a4a6a3",  # doublure, ombre

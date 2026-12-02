@@ -14,7 +14,7 @@ import heros as h
 import poses as p
 import peuple as pp
 import ombrelle as omb
-from yeux import NOMS_FR, ORDRE as EXPR
+from yeux import NOMS_FR, ORDRE as EXPR, PENCHE
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
@@ -128,7 +128,7 @@ def planche_bible():
         P.d.text((x0 + im.width + 48, Y - 10), txt, font=police("texte", 15), fill=GRIS)
     ligne_y(b[1], "0 · haut des pétales")
     ligne_y(37, "6 · haut du crâne")
-    ligne_y(59, "28 · menton — tête 22 × 22 px, yeux 6 × 9")
+    ligne_y(59, "28 · menton — tête 22 × 22 px, yeux 6 × 8")
     ligne_y(64, "33 · col (la capuche rabattue)")
     ligne_y(86, "55 · bas de la cape et de la tunique")
     ligne_y(b[3], "64 · sol")
@@ -157,12 +157,12 @@ def planche_bible():
     regles = [
         "Lumière unique en haut à gauche ; trois tons par matière (ombre, base, lumière), sans dégradé ni anticrénelage.",
         "Contour extérieur d'un pixel (contour #262027) ; à l'intérieur, les formes se séparent par leur ton d'ombre.",
-        "Les yeux : deux ovales noirs, sans pupille, posés bas sur le crâne. L'expression ne passe que par la coupe",
-        "  de la paupière, la taille, l'écart et la hauteur des yeux. Jamais de bouche, de nez ni de sourcil.",
-        "Le crâne-bulbe est l'identité de l'espèce : la capuche du peuple en épouse toujours la forme.",
+        "Les yeux : deux formes noires sans pupille, dans la moitié basse du crâne. L'expression passe par leur forme",
+        "  (ovale, goutte, demi-lune, arc), leur taille, leur écart, leur hauteur. Jamais de bouche, de nez ni de sourcil.",
+        "La tête nue et pâle est l'identité de l'espèce ; sa silhouette (goutte, flamme, éclats…) distingue chacun.",
         "Le héros ne porte jamais de capuche (elle reste rabattue en col) ; pétales décolorés et rousseurs = la surface.",
-        "Le peuple : peau ivoire froid, vêtements plus sombres que la peau, ourlets effilochés, aucun décor.",
-        "Tailles : héros 64 px (enfant) ; peuple de 50 px (enfant) à 74 px (adulte). Tuiles de 16 px.",
+        "Le peuple : peau ivoire froid ; un seul patron de manteau à col roulé, ouvert devant, sans décor.",
+        "Tailles : héros 64 px (enfant) ; peuple de 51 px (enfant) à 71 px (adulte). Tuiles de 16 px.",
         "Agrandir uniquement en nombre entier et au plus proche (×2 en 1080p, ×4 en 4K).",
     ]
     P.texte(xs, yr + 48, regles, taille=16, inter=26)
@@ -172,7 +172,7 @@ def planche_bible():
 # --- Planche A : le héros ---------------------------------------------------------------
 def planche_heros():
     P = Planche(1920, 1400, "A.", "Le héros", "Enfant du peuple souterrain, élevé à la surface. 64 px. "
-                "Pétales décolorés par le soleil, rousseurs, col qui est la capuche jamais portée.")
+                "Pétales décolorés par le soleil, rousseurs discrètes, col qui est la capuche jamais portée.")
     k = 4
     vues = [(h.vue("face"), "face"), (h.vue("tq"), "trois-quarts"), (h.vue("profil"), "profil"),
             (h.vue("dos"), "dos"), (h.vue("tq").silhouette("contour"), "silhouette")]
@@ -209,8 +209,8 @@ def planche_heros():
 
 # --- Planche B : le peuple -------------------------------------------------------------
 def planche_peuple():
-    P = Planche(1920, 1180, "B.", "Le peuple souterrain", "Même espèce que le héros : tête-bulbe, deux yeux noirs, "
-                "corps compact. Trois siècles sous terre : capuches, voiles, gris et terre.")
+    P = Planche(1920, 1180, "B.", "Le peuple souterrain", "Même espèce que le héros : tête nue et pâle, deux yeux noirs, "
+                "manteau simple à col roulé. Ce qui les distingue d'abord : la silhouette de la tête.")
     k = 4
     items = [(h.vue("tq"), "le héros\n64 px")]
     for n in pp.ORDRE:
@@ -219,7 +219,7 @@ def planche_peuple():
         items.append((t, f"{I['titre']}\n{I['sous_titre']} · {hauteur(t)} px"))
     P.rang(64, 190, items, k, ecart=12, col_min=180)
     P.filet(64, 650, 1856, 650)
-    P.titre_section(64, 680, "Silhouettes", "chaque âge a sa propre forme, pas une copie agrandie")
+    P.titre_section(64, 680, "Silhouettes", "on reconnaît chacun à sa tête, même en ombre chinoise")
     P.rang(64, 730, [(t.silhouette("contour"), None) for t, _ in items], 2, ecart=40, legende=False,
            fond=(232, 225, 211))
     P.titre_section(64, 930, "Taille réelle", "×1")
@@ -228,56 +228,17 @@ def planche_peuple():
         im = recadrer(t, 14, 94)
         P.im.paste(im, (x, 990), im)
         x += im.width + 8
-    P.texte(900, 990, ["Enfants : tête énorme, capuche disproportionnée, corps minuscule (50–53 px).",
-                       "Adolescents : corps plus long, capuche moins enveloppante (61–64 px).",
-                       "Adultes : silhouette verticale, tête plus étroite, capuche structurée (70–73 px).",
-                       "Anciens : voûtés, crâne allongé ou de travers, vêtements longs (64–69 px)."], taille=16, inter=26)
+    P.texte(900, 990, ["Enfants : tête énorme, corps minuscule, pèlerine courte (51 px).",
+                       "Adolescents : corps plus long, manteau aux genoux (60–61 px).",
+                       "Adultes : silhouette verticale, manteau long à pointes (68–71 px).",
+                       "Anciens : voûtés, tête étirée ou qui retombe, manteau qui traîne, bâton (65–70 px)."],
+            taille=16, inter=26)
     P.enregistrer("planche-B-peuple.png")
 
 
 # --- Planche C : expressions -------------------------------------------------------------
-def tete_heros(expr):
-    t = h.vue("face", expr)
-    return t.image().crop((24, 26, 72, 66))
-
-
-def tete_peuple(nom, expr):
-    I = pp.INDIVIDUS[nom]
-    t = pp.individu(nom, expr=expr)
-    hx, hy = round(I["hx"]), round(I["hy"])
-    return t.image().crop((hx - 24, hy - 24, hx + 24, hy + 16))
-
-
-def planche_expressions():
-    P = Planche(1920, 1160, "C.", "Expressions", "Sans bouche ni sourcil : la paupière coupe l'œil, "
-                "l'œil grandit, rétrécit, s'écarte ou se décale. ×3, puis taille réelle dessous.")
-    k = 4
-    lignes = [("Le héros", lambda e: tete_heros(e)),
-              ("Enfant", lambda e: tete_peuple("enfant_rond", e)),
-              ("Adulte", lambda e: tete_peuple("adulte_asym", e)),
-              ("Ancienne", lambda e: tete_peuple("vieille_voile", e))]
-    x0, y0 = 200, 170
-    cw = 152
-    for j, e in enumerate(EXPR):
-        lab = NOMS_FR[e]
-        lw = P.d.textlength(lab, font=police("texte_m", 16))
-        P.d.text((x0 + j * cw + (cw - 8 - lw) / 2, y0), lab, font=police("texte_m", 16), fill=ENCRE)
-    for i, (nom, f) in enumerate(lignes):
-        y = y0 + 40 + i * 225
-        P.d.text((64, y + 60), nom, font=police("titre", 24), fill=ENCRE)
-        for j, e in enumerate(EXPR):
-            im = f(e)
-            big = agrandir(im, 3)
-            P.im.paste(big, (x0 + j * cw + (cw - 8 - big.width) // 2, y), big)
-            P.im.paste(im, (x0 + j * cw + (cw - 8 - im.width) // 2, y + big.height + 8), im)
-    P.enregistrer("planche-C-expressions.png")
-
-
-# --- Planche D : variations anatomiques --------------------------------------------------
-BASE = dict(hx=pp.CX, hy=52, rx=10, ry=10, forme="bulbe", coupe="enveloppante", epaisseur=2,
-            epaules=(63, 86), larg_epaules=12, larg_bas=20, capuche="capuche_pierre", robe="pierre",
-            ouverture=(1, 2, 0.88, 0.84), ombre_rebord=2, yeux=(6, 8), pos_yeux=(1, 0), ecart=3,
-            pieds=(-4, 3))
+BASE = dict(hx=pp.CX, hy=54, rx=10.5, ry=10, forme="rond", yeux="G", ecart=4, pos_yeux=(0, 0),
+            epaules=(65, 86), larg_epaules=11, larg_bas=19, manteau="manteau_gris", pieds=(-4, 3))
 
 
 def var(**k):
@@ -286,51 +247,95 @@ def var(**k):
     return pp.personne(P)
 
 
-def planche_variations():
-    P = Planche(1920, 1360, "D.", "Grammaire anatomique", "Ce qui reste fixe : le crâne-bulbe, deux yeux noirs bas, "
-                "le corps compact. Ce qui varie : forme, proportions, coupe, asymétrie.")
+def tete_heros(expr, vue="face"):
+    t = h.vue(vue, expr, penche=PENCHE.get(expr, 0))
+    return t.image().crop((24, 26, 72, 66))
+
+
+# Comme le panneau de droite de la référence : chaque expression sur une autre tête.
+PANNEAU_PEUPLE = [("goutte", "neutre"), ("flamme", "curieux"), ("oignon", "intrigue"), ("tombante", "triste"),
+                  ("goutte", "inquiet"), ("rond", "effraye"), ("pousses", "etonne"), ("frange", "fatigue"),
+                  ("eclats", "determine"), ("oignon", "concentre"), ("rond", "content"), ("tombante", "endormi")]
+
+
+def tete_peuple(forme, expr):
+    t = var(forme=forme, expr=expr, sens=-1 if forme in ("tombante", "frange") else 1)
+    t = h.incliner(t, PENCHE.get(expr, 0), y_cou=BASE["hy"] + 10, haut=BASE["hy"] - 18)
+    return t.image().crop((24, 28, 72, 68))
+
+
+def planche_expressions():
+    P = Planche(1920, 1240, "C.", "Expressions", "Sans bouche ni sourcil, comme sur la référence : l'œil devient "
+                "ovale, goutte, demi-lune ou arc ; il grandit, rétrécit, se décale ; la tête penche. ×3.")
     k = 3
-    P.titre_section(64, 160, "Formes de crâne", "tête nue, même corps")
-    formes = [("rond", "rond"), ("bulbe", "bulbe (comme le héros)"), ("allonge", "allongé"),
-              ("graine", "graine, pointe molle"), ("large", "large"), ("bulbe", "penché")]
-    items = []
-    for i, (f, lab) in enumerate(formes):
-        items.append((var(forme=f, coupe="aucune", penche=2 if lab == "penché" else 0, robe="beige"), lab))
-    P.rang(64, 210, items, k, ecart=8, col_min=170)
-    P.titre_section(1180, 160, "Yeux", "taille et écart")
-    yeux = [((4, 6), 3, "petits"), ((5, 7), 3, "adulte"), ((6, 9), 3, "enfant"), ((6, 9), 6, "écartés")]
-    P.rang(1180, 210, [(var(coupe="aucune", forme="rond", yeux=y, ecart=e, robe="beige"), lab)
-                       for y, e, lab in yeux], k, ecart=30)
-    P.filet(64, 540, 1856, 540)
-    P.titre_section(64, 570, "Capuches", "elles épousent le crâne")
-    caps = [("enveloppante", "ronde, enveloppante"), ("pointue", "structurée, pointe couchée"),
-            ("tombante", "longue, tombante"), ("asymetrique", "asymétrique"), ("voile", "voilée"),
-            ("rabattue", "rabattue")]
-    P.rang(64, 620, [(var(coupe=c, forme="allonge" if c == "pointue" else "bulbe",
-                          capuche="capuche_anthracite" if c in ("pointue", "tombante") else "capuche_pierre"), lab)
-                     for c, lab in caps], k, ecart=8, col_min=170)
-    P.titre_section(1180, 570, "Rebord et ombre", "plus ou moins de visage")
-    P.rang(1180, 620, [(var(ombre_rebord=1), "visage découvert"), (var(ombre_rebord=3), "à demi"),
-                       (var(ombre_rebord=4, visage_clair=False, ouverture=(1, 2, 0.8, 0.76)), "dans l'ombre")],
-           k, ecart=30)
-    P.filet(64, 950, 1856, 950)
-    P.titre_section(64, 980, "Proportions", "indépendantes de l'âge")
+    cw = 150
+    # à gauche : le héros, de face puis de trois-quarts
+    P.titre_section(64, 160, "Le héros", "de face, puis de trois-quarts (comme en jeu)")
+    for i, e in enumerate(EXPR):
+        col, bloc = i % 6, i // 6
+        for j, v in enumerate(("face", "tq")):
+            x = 64 + col * cw
+            y = 220 + bloc * 500 + j * 200
+            im = tete_heros(e, v)
+            big = agrandir(im, k)
+            P.im.paste(big, (x, y), big)
+            P.im.paste(im, (x + big.width - im.width, y + big.height + 4), im)
+            if j == 0:
+                lw = P.d.textlength(NOMS_FR[e], font=police("texte_m", 16))
+                P.d.text((x + (big.width - lw) / 2, y - 26), NOMS_FR[e], font=police("texte_m", 16), fill=ENCRE)
+    P.filet(1000, 160, 1000, 1200)
+    # à droite : le peuple, une tête différente par expression
+    P.titre_section(1040, 160, "Le peuple", "une silhouette de tête par case")
+    for i, (forme, e) in enumerate(PANNEAU_PEUPLE):
+        x = 1040 + (i % 4) * 205
+        y = 220 + (i // 4) * 330
+        im = tete_peuple(forme, e)
+        big = agrandir(im, 4)
+        P.im.paste(big, (x, y), big)
+        P.im.paste(im, (x + big.width - im.width, y + big.height + 4), im)
+        lw = P.d.textlength(NOMS_FR[e], font=police("texte_m", 16))
+        P.d.text((x + (big.width - lw) / 2, y - 26), NOMS_FR[e], font=police("texte_m", 16), fill=ENCRE)
+    P.enregistrer("planche-C-expressions.png")
+
+
+# --- Planche D : variations anatomiques --------------------------------------------------
+def planche_variations():
+    P = Planche(1920, 1400, "D.", "Grammaire anatomique", "Ce qui reste fixe : tête nue et pâle, deux yeux noirs, "
+                "corps compact, manteau à col. Ce qui varie : la silhouette de la tête d'abord.")
+    k = 3
+    P.titre_section(64, 160, "Silhouettes de tête", "le premier signe qui distingue deux individus")
+    formes = [("rond", "ronde"), ("goutte", "goutte d'eau"), ("flamme", "flamme"), ("tombante", "pointe tombante"),
+              ("pousses", "pousses"), ("frange", "mèche balayée"), ("eclats", "éclats"), ("oignon", "oignon")]
+    P.rang(64, 220, [(var(forme=f, sens=-1 if f in ("tombante", "frange") else 1), lab) for f, lab in formes],
+           k, ecart=8, col_min=200)
+    P.filet(64, 560, 1856, 560)
+    P.titre_section(64, 590, "Yeux", "taille, écart, hauteur")
+    yeux = [(dict(yeux="P"), "petits (5 px)"), (dict(), "grands (6 px)"), (dict(ecart=7), "écartés"),
+            (dict(ecart=2), "rapprochés"), (dict(pos_yeux=(0, 2)), "bas"), (dict(pos_yeux=(0, -2)), "hauts")]
+    P.rang(64, 640, [(var(**d), lab) for d, lab in yeux], k, ecart=8, col_min=150)
+    P.titre_section(1000, 590, "Manteaux", "un seul patron, quatre longueurs")
+    mant = [(var(epaules=(65, 80), larg_bas=20, manteau="manteau_taupe"), "pèlerine"),
+            (var(epaules=(65, 86), manteau="manteau_beige"), "aux genoux"),
+            (var(epaules=(65, 92), larg_bas=24, pointe=3, manteau="manteau_pierre"), "long"),
+            (var(epaules=(65, 92), larg_bas=28, pointe=5, voute=2, manteau="manteau_gris"), "qui traîne")]
+    P.rang(1000, 640, mant, k, ecart=8, col_min=200)
+    P.filet(64, 960, 1856, 960)
+    P.titre_section(64, 990, "Proportions", "indépendantes de l'âge")
     props = [
-        (var(hy=58, epaules=(69, 88), larg_bas=26, larg_epaules=14), "corps très compact"),
-        (var(hy=46, epaules=(57, 78), larg_bas=16), "membres longs"),
-        (var(hy=42, rx=8.5, ry=10.5, forme="allonge", epaules=(53, 92), larg_bas=22, robe="anthracite",
-             capuche="capuche_anthracite"), "vertical"),
-        (var(forme="rond", rx=12, ry=11.5, hy=56, epaules=(68, 86), larg_bas=22, yeux=(6, 9), ecart=4), "tête très ronde"),
+        (var(hy=60, rx=12, ry=11, epaules=(72, 88), larg_bas=24), "tête énorme, corps compact"),
+        (var(hy=46, rx=9, ry=9, epaules=(56, 76), larg_bas=16), "membres longs"),
+        (var(hy=40, rx=9.5, ry=10, forme="goutte", epaules=(51, 92), larg_bas=24, pointe=4,
+             manteau="manteau_pierre", jambes="dessous"), "vertical"),
     ]
-    P.rang(64, 1030, props, k, ecart=8, col_min=170)
-    P.titre_section(1000, 980, "Asymétries", "légères, jamais monstrueuses")
+    P.rang(64, 1040, props, k, ecart=8, col_min=220)
+    P.titre_section(1000, 990, "Asymétries", "légères, jamais monstrueuses")
     asy = [
-        (var(penche=2), "crâne penché"),
-        (var(penche=-2, expr="curieux"), "un œil plus haut"),
-        (var(coupe="asymetrique", capuche="capuche_taupe"), "capuche de travers"),
-        (var(forme="graine", penche=1, capuche="capuche_beige"), "pointe qui retombe"),
+        (h.incliner(var(forme="goutte"), 2, y_cou=64, haut=36), "tête penchée"),
+        (var(expr="curieux"), "un œil plus haut"),
+        (var(forme="flamme", sens=-1), "pointe à gauche"),
+        (var(forme="flamme", sens=1), "pointe à droite"),
     ]
-    P.rang(1000, 1030, asy, k, ecart=8, col_min=170)
+    P.rang(1000, 1040, asy, k, ecart=8, col_min=200)
     P.enregistrer("planche-D-variations.png")
 
 
@@ -457,9 +462,9 @@ def salle():
     bloc(26, 26, 5, 4)
     # repère : une tuile, une hauteur de 64 px
     sol = 30 * 16
-    persos = [(h.vue("tq"), 160), (pp.individu("enfant_rond"), 260), (pp.individu("ado_tombante"), 320),
-              (pp.individu("adulte_pointue"), 610), (pp.individu("vieux_baton"), 690),
-              (pp.individu("vieille_voile"), 770)]
+    persos = [(h.vue("tq"), 160), (pp.individu("enfant_pousses"), 250), (pp.individu("ado_frange"), 310),
+              (pp.individu("adulte_flamme"), 600), (pp.individu("ancien_goutte"), 690),
+              (pp.individu("ancienne_tombante"), 780)]
     for t, x in persos:
         s = t.image()
         im.paste(s, (x - h.CX, sol - h.SOL - 1), s)

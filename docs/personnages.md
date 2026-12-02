@@ -1,6 +1,6 @@
 # Personnages : bible graphique
 
-*Première version, 2 décembre 2026. Planches dans `art/personnages/planches/`, sprites dans `art/personnages/sprites/`, générateur dans `art/personnages/outils/`.*
+*Version 2, 2 décembre 2026 (retours de Raph : rousseurs discrètes, yeux remontés, expressions d'après la référence, peuple simplifié). Planches dans `art/personnages/planches/`, sprites dans `art/personnages/sprites/`, générateur dans `art/personnages/outils/`.*
 
 ## Cadre technique
 - Image de jeu **960 × 540**, agrandie en nombre entier, au plus proche (×2 en 1080p, ×4 en 4K).
@@ -23,32 +23,45 @@ Proportions relevées sur l'image de référence (vue de face mesurée à 169 px
 |---|---|---|
 | Pétales au-dessus du crâne | 6 px | ils rayonnent aussi de 6 à 8 px sur les côtés |
 | Tête | 22 × 22 px | ≈ 34 % de la hauteur ; avec les pétales ≈ 40 px de large |
-| Yeux | 6 × 9 px | écart de 5 px, presque au ras du menton |
+| Yeux | 6 × 8 px | écart de 5 px, dans le bas du crâne (remontés d'un cran à la demande de Raph) |
 | Col + cape | ≈ 26 px | col épais = la capuche rabattue, jamais portée |
 | Jambes visibles | ≈ 9 px | 2 px de large, petit pied pointu |
 
 - **Pétales décolorés par le soleil** : 8 en éventail, partant de derrière le crâne ; **dorés à la racine, crème à la pointe**. La référence les montre dorés, le brief les veut presque blancs : ce dégradé garde les deux et les détache du crâne clair.
-- **Rousseurs** brun doré, irrégulières, surtout sur le haut du crâne et les joues.
+- **Rousseurs discrètes** : cinq ou six points à peine plus foncés que l'ombre de la peau, sur le haut du crâne et les joues (trop visibles dans la première version).
 - **Cape courte brune**, croisée, ouverte sur une **tunique claire** ; **médaillon doré** pendu au col (l'unique détail précieux).
 - On n'a **pas repris la fine « queue »** visible derrière le grand dessin de la référence : le brief exclut les traits animaux évidents.
 
 ## Le peuple
-- Même crâne, mêmes yeux ; **la capuche épouse le crâne**, donc sa silhouette raconte la forme de la tête.
-- **Visage dans l'ombre du rebord** : une bande d'ombre qui suit l'arc de l'ouverture ; plus le rebord est profond, plus le visage s'assombrit (jusqu'au gris pierre, yeux toujours lisibles).
-- Vêtements en **cloche** (étroits au cou, larges en bas), **ourlets effilochés**, plus sombres que la peau ; gris pierre, anthracite, taupe, beige ; aucun décor.
+D'après les « Silencieux » et les « Variations d'âge et de silhouette » de la référence (les capuches de la première version ont été abandonnées : trop chargées).
+- **Tête nue et pâle**, deux yeux noirs. **La silhouette de la tête distingue chaque individu** : ronde, goutte d'eau, flamme (pointe qui file sur le côté), pointe tombante, pousses, mèche balayée, éclats, oignon (évasé à la base). On reconnaît chacun en ombre chinoise.
+- **Un seul patron de manteau** : col roulé, deux pans ouverts devant sur un dessous sombre, pointes à l'ourlet. Il varie seulement en longueur (pèlerine, aux genoux, long, qui traîne) et en couleur (taupe, beige, pierre, gris).
 - Âges (planche B), chacun avec sa silhouette :
-  - **enfants** (50–53 px) : tête énorme, capuche disproportionnée, corps minuscule, yeux 6 × 9 ;
-  - **adolescents** (61–64 px) : corps plus long, capuche moins enveloppante, capuche rabattue possible ;
-  - **adultes** (70–73 px) : silhouette verticale, tête plus étroite, capuche structurée, robe jusqu'au sol, yeux 5 × 8 ;
-  - **anciens** (64–69 px) : voûtés, crâne allongé ou de travers, vêtements longs, bâton, voile.
-- Grammaire (planche D) : crânes rond / bulbe / allongé / graine / large ; capuches ronde, structurée à pointe couchée, tombante, asymétrique, voilée, rabattue ; asymétries légères (crâne penché, œil plus haut, capuche de travers).
+  - **enfants** (51 px) : tête énorme, corps minuscule, pèlerine courte, grands yeux ;
+  - **adolescents** (60–61 px) : corps plus long, manteau aux genoux ;
+  - **adultes** (68–71 px) : silhouette verticale, manteau long à pointes ;
+  - **anciens** (65–70 px) : voûtés, tête étirée ou qui retombe, manteau qui traîne, bâton ou hampe, yeux plus petits.
+- Grammaire (planche D) : silhouettes de tête, taille / écart / hauteur des yeux, longueurs de manteau, proportions, asymétries (tête penchée, un œil plus haut, pointe à gauche ou à droite).
 
 ## Expressions (planche C)
-Onze expressions : neutre, curieux, intrigué, triste, inquiet, effrayé, étonné, fatigué, déterminé, concentré, endormi. Elles passent uniquement par :
-- la **coupe de la paupière** (droite = fatigue, inclinée vers l'extérieur = tristesse, vers l'intérieur = détermination) ;
-- la **taille** de l'œil (étroit et haut = peur, grand = étonnement) ;
-- l'**écart** et la **hauteur relative** (un œil plus haut = tête inclinée, curiosité) ;
-- l'œil fermé en arc (sommeil).
+Dessinées à la main d'après la référence : panneau de droite pour le peuple, têtes sous le héros pour le héros. Douze expressions : neutre, curieux, intrigué, triste, inquiet, effrayé, étonné, fatigué, déterminé, concentré, content, endormi.
+
+| Expression | Forme des yeux | Comme sur la référence |
+|---|---|---|
+| neutre | deux ovales | — |
+| curieux | ronds, levés, tête penchée | yeux ronds qui montent |
+| intrigué | un œil grand ouvert, l'autre plissé | — |
+| triste | paupière qui tombe vers l'extérieur, yeux plus bas | — |
+| inquiet | gouttes pointées vers le haut, rapprochées | yeux en goutte |
+| effrayé | petits points écartés | — |
+| étonné | deux yeux de tailles différentes, levés | yeux ronds inégaux |
+| fatigué | demi-lunes (paupière à plat) | têtes du héros |
+| déterminé | ovales coupés en biais vers l'intérieur | yeux inclinés |
+| concentré | fentes coupées en biais | — |
+| content | arcs vers le haut ^ ^ | arcs |
+| endormi | arcs vers le bas ‿ ‿, tête penchée | arcs fermés |
+
+Deux jeux de grilles : 6 px de large (héros, enfants, adolescents, adultes) et 5 px (anciens). Voir `outils/yeux.py`.
 
 ## L'ombrelle du père (planche E)
 - Un **vrai parapluie** compact : toile ivoire, baleines et crosse en bois brun, embout gris chaud ; fermée 33 px, ouverte 38 px de large.
@@ -57,10 +70,10 @@ Onze expressions : neutre, curieux, intrigué, triste, inquiet, effrayé, étonn
 
 ## Sprites (planche F)
 - Cellules **96 × 96**, origine aux pieds **(48, 93)**, fond transparent, une rangée par feuille.
-- Feuilles : `heros_vues`, `heros_marche` (4 images, 8 im/s), `heros_course` (4 images, 12 im/s), `heros_attitudes`, `heros_ombrelle`, `heros_expressions`, `peuple`. Détail dans `sprites/feuilles.json` ; chaque image existe aussi seule dans `sprites/individuels/`.
+- Feuilles : `heros_vues`, `heros_marche` (4 images, 8 im/s), `heros_course` (4 images, 12 im/s), `heros_attitudes`, `heros_ombrelle`, `heros_expressions` (12), `peuple`. Les poses d'attaque et de vol plané sont des ébauches, mises de côté pour l'instant. Détail dans `sprites/feuilles.json` ; chaque image existe aussi seule dans `sprites/individuels/`.
 - Les cycles de marche et de course sont des **propositions** : ils se règlent en salle grise, avec les sensations de jeu.
 
 ## Points à surveiller
-- **Peuple sombre sur fond sombre** : dans la salle d'essai, les robes anthracite se perdent sur un mur gris foncé. Les décors souterrains devront garder des valeurs distinctes (ou une lumière de contour).
+- **Valeurs des décors** : les têtes pâles ressortent partout, mais les manteaux pierre se fondent dans un mur gris moyen. Les décors souterrains devront garder des valeurs distinctes.
 - **Steam Deck (1280 × 800)** : 960 × 540 n'y tombe pas juste (voir `essai-steam-deck.png`). À trancher dans Godot : ×1 avec bandes, ou léger zoom de caméra.
 - Nombre de pétales et de rousseurs : à valider en jeu, en mouvement.

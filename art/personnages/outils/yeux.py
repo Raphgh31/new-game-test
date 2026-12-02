@@ -1,83 +1,110 @@
-"""Yeux de l'espèce : deux ovales noirs, sans pupille, sans sourcil, sans bouche.
+"""Yeux de l'espèce : deux formes noires, sans pupille, sans sourcil, sans bouche.
 
-Un œil est un ovale plein que l'on « coupe » par une paupière (ligne droite en
-haut, plus ou moins inclinée) et éventuellement par le bas. L'expression ne
-passe que par : la forme de la coupe, la taille, l'écart entre les yeux et leur
-hauteur relative (inclinaison de la tête). Les grilles sont construites pour
-l'œil gauche de l'image ; l'œil droit est son miroir.
+Dessinés à la main d'après le panneau « Expressions » de l'image de référence :
+l'expression passe par la FORME de chaque œil (ovale, goutte, demi-lune, arc),
+sa taille, l'écart entre les deux et leur hauteur relative.
+
+Deux jeux : « G » (6 px de large, le héros et les enfants) et « P » (5 px, les
+autres). Les grilles sont celles de l'œil GAUCHE de l'image ; l'œil droit est
+son miroir, sauf quand une grille droite est donnée (expressions asymétriques).
 """
 
 
-def oeil(w=6, h=9, ext=0.0, int_=0.0, bas=0, carre=1.12):
-    """Ovale w×h ; ext/int_ = hauteur de la paupière côté extérieur/intérieur
-    (en pixels retirés depuis le haut) ; bas = lignes retirées en bas."""
-    g = []
-    for j in range(h):
-        ligne = ""
-        for i in range(w):
-            nx = (i + 0.5 - w / 2) / (w / 2)
-            ny = (j + 0.5 - h / 2) / (h / 2)
-            dedans = nx * nx + ny * ny <= carre
-            # œil gauche : extérieur à gauche (i = 0), intérieur à droite
-            lim = ext + (int_ - ext) * (i + 0.5) / w
-            if j + 0.5 < lim or j >= h - bas:
-                dedans = False
-            ligne += "X" if dedans else "."
-        g.append(ligne)
-    return g
+def m(g):
+    return [l[::-1] for l in g]
 
 
-def miroir(g):
-    return [ligne[::-1] for ligne in g]
+G = {
+    "O":       [".XXXX.", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", ".XXXX."],
+    "rond":    [".XXXX.", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", ".XXXX."],
+    "grand":   [".XXXXX.", "XXXXXXX", "XXXXXXX", "XXXXXXX", "XXXXXXX", "XXXXXXX", "XXXXXXX", "XXXXXXX", ".XXXXX."],
+    "petit":   [".XX.", "XXXX", "XXXX", "XXXX", ".XX."],
+    # paupière qui tombe vers l'extérieur
+    "triste":  ["....XX", "..XXXX", ".XXXXX", "XXXXXX", "XXXXXX", "XXXXXX", ".XXXX."],
+    # goutte : pointe en haut, côté intérieur (sourcils levés au milieu)
+    "inquiet": ["....X.", "...XX.", "..XXXX", ".XXXXX", "XXXXXX", "XXXXXX", "XXXXXX", ".XXXX."],
+    # demi-lune : paupière à plat, à mi-hauteur
+    "las":     ["XXXXXX", "XXXXXX", "XXXXXX", ".XXXX."],
+    # ovale coupé en biais : la paupière plonge vers l'intérieur
+    "decide":  ["XX....", "XXXX..", "XXXXXX", "XXXXXX", "XXXXXX", ".XXXX."],
+    "plisse":  ["XXX...", "XXXXXX", "XXXXXX", ".XXXX."],
+    "mi":      ["XXXXXX", "XXXXXX", ".XXXX."],
+    # arcs : fermé apaisé (vers le bas) et fermé content (vers le haut)
+    "dort":    ["X....X", "XX..XX", ".XXXX."],
+    "content": [".XXXX.", "XX..XX", "X....X"],
+}
 
+P = {
+    "O":       [".XXX.", "XXXXX", "XXXXX", "XXXXX", "XXXXX", "XXXXX", ".XXX."],
+    "rond":    [".XXX.", "XXXXX", "XXXXX", "XXXXX", ".XXX."],
+    "grand":   [".XXXX.", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", "XXXXXX", ".XXXX."],
+    "petit":   [".XX.", "XXXX", "XXXX", ".XX."],
+    "triste":  ["...XX", "..XXX", ".XXXX", "XXXXX", "XXXXX", ".XXX."],
+    "inquiet": ["...X.", "..XX.", ".XXXX", "XXXXX", "XXXXX", "XXXXX", ".XXX."],
+    "las":     ["XXXXX", "XXXXX", ".XXX."],
+    "decide":  ["XX...", "XXXX.", "XXXXX", "XXXXX", ".XXX."],
+    "plisse":  ["XXX..", "XXXXX", ".XXX."],
+    "mi":      ["XXXXX", ".XXX."],
+    "dort":    ["X...X", ".XXX."],
+    "content": [".XXX.", "X...X"],
+}
 
-def ferme(w=6):
-    """Œil fermé : un arc tourné vers le bas (paupière close)."""
-    return ["X" + "." * (w - 2) + "X", "." + "X" * (w - 2) + "."]
-
-
-# nom : (œil gauche, œil droit, dy gauche, dy droit, écart supplémentaire, dx tête)
-def expressions(w=6, h=9):
-    O = oeil(w, h)
-    return {
-        "neutre":    (O, O, 0, 0, 0),
-        "curieux":   (O, oeil(w, h + 1), 0, -2, 0),
-        "intrigue":  (O, oeil(w, h, 3.5, 3.5), 0, 0, 0),
-        "triste":    (oeil(w, h, 4.5, 0.5), oeil(w, h, 4.5, 0.5), 1, 1, 0),
-        "inquiet":   (oeil(w - 1, h - 1, 3.5, 0.5), oeil(w - 1, h - 1, 3.5, 0.5), 0, 0, -1),
-        "effraye":   (oeil(w - 2, h + 1), oeil(w - 2, h + 1), -2, -2, 2),
-        "etonne":    (oeil(w, h + 1, carre=0.98), oeil(w, h + 1, carre=0.98), -3, -3, 1),
-        "fatigue":   (oeil(w, h, 4.6, 4.6), oeil(w, h, 4.6, 4.6), 0, 0, 0),
-        "determine": (oeil(w, h, 0.5, 4), oeil(w, h, 0.5, 4), 0, 0, -1),
-        "concentre": (oeil(w, h, 3, 5, bas=1), oeil(w, h, 3, 5, bas=1), 0, 0, -1),
-        "endormi":   (ferme(w), ferme(w), h - 3, h - 3, 0),
-    }
-
+# nom : (forme gauche, forme droite, place gauche, place droite, écart en plus)
+# place : un entier = décalage du haut de l'œil par rapport à l'œil neutre ;
+# « bas » = calé sur le bas de l'œil neutre ; « mi » / « haut » = arcs centrés
+# un peu sous / au-dessus du milieu de l'œil neutre.
+EXPR = {
+    "neutre":    ("O", "O", 0, 0, 0),
+    "curieux":   ("rond", "rond", -1, -2, 0),        # yeux ronds, levés, tête qui penche
+    "intrigue":  ("O", "mi", -1, "bas", 0),          # un œil grand ouvert, l'autre plissé
+    "triste":    ("triste", "triste", 2, 2, 0),
+    "inquiet":   ("inquiet", "inquiet", 0, 0, -1),   # gouttes pointées vers le haut
+    "effraye":   ("petit", "petit", -1, -1, 2),      # les yeux rétrécissent et s'écartent
+    "etonne":    ("grand", "O", -2, -1, 0),          # deux yeux de tailles différentes
+    "fatigue":   ("las", "las", "bas", "bas", 0),    # demi-lunes
+    "determine": ("decide", "decide", "bas", "bas", -1),
+    "concentre": ("plisse", "plisse", "bas", "bas", -1),
+    "content":   ("content", "content", "haut", "haut", 0),  # arcs vers le haut
+    "endormi":   ("dort", "dort", "mi", "mi", 0),            # arcs vers le bas
+}
 
 NOMS_FR = {
-    "neutre": "neutre", "curieux": "curieux", "intrigue": "intrigué",
-    "triste": "triste", "inquiet": "inquiet", "effraye": "effrayé",
-    "etonne": "étonné", "fatigue": "fatigué", "determine": "déterminé",
-    "concentre": "concentré", "endormi": "endormi",
+    "neutre": "neutre", "curieux": "curieux", "intrigue": "intrigué", "triste": "triste",
+    "inquiet": "inquiet", "effraye": "effrayé", "etonne": "étonné", "fatigue": "fatigué",
+    "determine": "déterminé", "concentre": "concentré", "content": "content", "endormi": "endormi",
 }
 ORDRE = list(NOMS_FR)
+# inclinaison de la tête qui accompagne l'expression (planche C), en pixels au sommet
+PENCHE = {"curieux": 2, "intrigue": -1, "triste": 1, "inquiet": -1, "content": 1, "endormi": 2}
 
 
-def poser_yeux(t, xg, xd, y, expr="neutre", couleur="noir", seul=None, w=6, h=9,
-               rogner_d=0):
-    """xg/xd = colonne gauche de chaque œil neutre ; y = haut de l'œil neutre.
+def poser_yeux(t, xg, xd, y, expr="neutre", couleur="noir", seul=None, jeu="G",
+               rogner_d=0, larg=None):
+    """xg / xd = colonne gauche de chaque œil neutre ; y = haut de l'œil neutre.
 
     seul = 'g' ou 'd' : un seul œil (profil). rogner_d : colonnes retirées à
     droite de l'œil droit (œil lointain vu de trois-quarts).
     """
-    g, d, dyg, dyd, ecart = expressions(w, h)[expr]
+    J = G if jeu == "G" else P
+    w = larg or len(J["O"][0])
+    h0 = len(J["O"])
+    fg, fd, dyg, dyd, ecart = EXPR[expr]
+    gg, gd = J[fg], m(J[fd])
     leg = {"X": couleur}
+
+    def y_de(g, place):
+        if place == "bas":
+            return y + h0 - len(g)
+        if place == "mi":
+            return y + round(h0 * 0.62) - len(g) // 2
+        if place == "haut":
+            return y + round(h0 * 0.45) - len(g) // 2
+        return y + place
     if seul != "d":
-        x = xg + (w - len(g[0])) // 2 - (ecart + 1) // 2
-        t.grille(g, x, y + dyg, leg)
+        x = xg + (w - len(gg[0])) // 2 - (ecart + 1) // 2
+        t.grille(gg, x, y_de(gg, dyg), leg)
     if seul != "g":
-        dd = miroir(d)
         if rogner_d:
-            dd = [l[:len(l) - rogner_d] for l in dd]
-        x = xd + (w - len(d[0]) + 1) // 2 + ecart // 2
-        t.grille(dd, x, y + dyd, leg)
+            gd = [l[:len(l) - rogner_d] for l in gd]
+        x = xd + (w - len(J[fd][0]) + 1) // 2 + ecart // 2
+        t.grille(gd, x, y_de(gd, dyd), leg)
