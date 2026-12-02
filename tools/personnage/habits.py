@@ -27,7 +27,8 @@ SOL = 46                 # dernière rangée des pieds
 JAMBES = (17, 22)        # x de la jambe arrière et de la jambe avant
 
 LETTRES = {"D": "vD", "A": "vA", "B": "vB", "C": "vC", "E": "vE", "F": "vF", "G": "vG",
-           "H": "vH", "I": "vI", "J": "vJ", "q": "1", "s": "2", "S": "3", "k": "o"}
+           "H": "vH", "I": "vI", "J": "vJ", "q": "1", "s": "2", "S": "3", "k": "o",
+           "K": "vK", "R": "vR"}
 
 
 def _dessin(t, txt, x0=X0, y0=Y0, lettres=LETTRES):
@@ -46,10 +47,10 @@ def _hex(*cs):
 COUPES = {}
 
 
-def coupe(nom, titre, idee, haut_jambes, couleurs, bas="bandes", dessous=None):
+def coupe(nom, titre, idee, haut_jambes, couleurs, bas="bandes", dessous=None, xy=(X0, Y0)):
     def deco(txt):
         COUPES[nom] = dict(titre=titre, idee=idee, dessin=txt, haut_jambes=haut_jambes,
-                           couleurs=couleurs, bas=bas, dessous=dessous)
+                           couleurs=couleurs, bas=bas, dessous=dessous, xy=xy)
         return txt
     return deco
 
@@ -302,7 +303,8 @@ def jambe(t, x, haut, sorte, arriere):
         for i, ch in enumerate(r):
             if arriere and ch in "nS":
                 ch = {"n": "m", "S": "s"}[ch]
-            t.put(x + i, y, {"l": "b1", "m": "b2", "n": "b3", "q": "1", "s": "2", "S": "3", "k": "o"}[ch])
+            t.put(x + i, y, {"l": "b1", "m": "b2", "n": "b3", "q": "1", "s": "2", "S": "3", "k": "o",
+           "K": "vK", "R": "vR"}[ch])
 
 
 # ======================================================================= détails
@@ -375,7 +377,7 @@ def tenue(coupe_nom, bas=None, detail_nom="aucun"):
     def dessiner(t):
         for k, x in enumerate(JAMBES):
             jambe(t, x, c["haut_jambes"], bas, arriere=(k == 0))
-        _dessin(t, c["dessin"])
+        _dessin(t, c["dessin"], *c["xy"])
         if detail_nom != "aucun":
             detail(t, detail_nom)
         pal = dict(c["couleurs"])

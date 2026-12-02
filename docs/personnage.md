@@ -47,7 +47,27 @@ Proportions tenues : corps jusqu'à y = 41, jambes courtes (5 px), 40 px en tout
 **Choix à faire par Raph** (coupe, bas, détail), puis on affine la coupe
 retenue (couleurs, plis) avant les animations.
 
-# Ancienne piste : le Vagabond silencieux
+### Le grand manteau noir (2 décembre, demande de Raph)
+Piste demandée par Raph : un grand manteau noir des années 1980, beaucoup trop
+grand, « à la manière du chapeau ». Dessin dans `tools/personnage/manteau.py`,
+planche `manteau-noir.png` (repos, surface et sous terre, silhouette, loupe,
+une esquisse de course, sept variantes).
+- **Coupe** (d'après les références : manteau long noir, trench sur cintre) :
+  col relevé qui ressort entre l'oreille et la mâchoire, revers crantés en V,
+  double rangée de boutons, épaulettes, coupe droite en boîte.
+- **Trop grand** : les coutures d'épaule tombent loin de ses épaules, d'où des
+  épaules carrées qui débordent des deux côtés ; manches vides plus longues que
+  ses bras, tassées en plis au poignet, doublure bordeaux passé au bout ; on ne
+  voit jamais ses mains.
+- **De travers** : boutonné dans la mauvaise boutonnière (une rangée de boutons
+  plus haute que l'autre) ; l'épaule avant tombe, l'ourlet penche, sous le
+  genou derrière, au genou devant.
+- **Course** : bras en arrière, les manches vides traînent à l'horizontale
+  derrière lui, le pan s'ouvre (esquisse d'une image).
+- **Couleur** : noir chaud (brun-noir), qui se détache du noir froid du feutre.
+- Variantes : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
+  avec le lange du berceau, bottes trop grandes, gris anthracite.
+
 
 Travail en cours (1er décembre 2026). Sur les quatre pistes du concept
 (`art/personnage/references/concepts-prototypes.webp`), Raph a demandé de se

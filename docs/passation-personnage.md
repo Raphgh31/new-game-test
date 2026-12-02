@@ -48,6 +48,9 @@ avec le nouveau personnage, et mise à jour de l'aperçu (`apercu-jeu/`).
 ## Avancement (1er décembre, suite)
 Neuf coupes nouvelles, le bas du corps et le petit détail sont en planches
 (`habits-*.png`, voir `personnage.md`). Reste : le choix de Raph, puis affiner.
+Le 2 décembre, Raph a demandé un grand manteau noir des années 1980, trop grand,
+mal mis, aux manches qui cachent les mains et traînent en course :
+`manteau-noir.png` (voir `personnage.md`).
 
 ## Fichiers utiles
 - `tools/personnage/peuple.py` : dessin du peuple et du héros (tête, oreille,
