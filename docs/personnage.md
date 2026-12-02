@@ -125,6 +125,9 @@ une esquisse de course, sept variantes).
   hanches (pente 0,4 px par rangée), tête, épaules, manches et ombrelle suivent.
   Longueur des manches mesurée depuis l'épaule (≈ 17 px pour la proche, 14 pour
   la lointaine) : on lit qu'elles sont trop grandes, sans exagération.
+  Puis relevées (« un poil trop basses, ça fait écharpe ») : elles partent du
+  haut de l'épaule, racine épaisse fondue dans l'épaule du manteau, tube
+  horizontal, ondulation plus discrète.
   Restent : saut, plané.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.

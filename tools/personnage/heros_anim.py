@@ -352,9 +352,9 @@ def course():
         _poser(g, ombrelle((16 + corps_dx + pen(27), 27 + dy), 100 + round(3 * math.sin(4 * math.pi * phi))))
         # manche du bras lointain : derrière le corps, plus basse, plus sombre, en retard
         # longueurs mesurées depuis l'épaule (≈ 17 px) : le bras et une bonne main de tissu vide
-        ex = 21 + corps_dx + pen(34)
-        loin = _manche_au_vent((ex, 34 + dy), [(ex - 4, 35 + dy), (ex - 9, 35 + dy), (ex - 14, 35 + dy)],
-                               phi, 1.6, 0.6)
+        ex = 20 + corps_dx + pen(32)
+        loin = _manche_au_vent((ex, 32 + dy), [(ex - 4, 32 + dy), (ex - 9, 33 + dy), (ex - 14, 33 + dy)],
+                               phi, 1.6, 0.45)
         _poser(g, tube(loin, 3, ("m2", "m2", "m1")))
         jb = P.Toile(W, H)
         for j, ((hx, hy), pied) in enumerate(zip(hanches, pieds)):
@@ -367,9 +367,13 @@ def course():
             mt[y, :max(0, bord)] = "."
         _poser(g, pencher(mt), sauf_sur=(jb.g != "."))
         # manche du bras proche : part de l'épaule, pend derrière, le bout fouette
-        ep = 22 + corps_dx + pen(31)
-        pres = _manche_au_vent((ep, 31 + dy), [(ep - 5, 32 + dy), (ep - 10, 32 + dy), (ep - 14, 32 + dy), (ep - 17, 32 + dy)],
-                               phi, 0.0, 0.7)
+        # la manche part de l'épaule (couture tombée, en haut du dos) : racine
+        # épaisse qui se fond dans l'épaule, puis le tube vide, presque horizontal
+        ep = 20 + corps_dx + pen(30)
+        pres = _manche_au_vent((ep, 30 + dy), [(ep - 5, 30 + dy), (ep - 10, 30 + dy), (ep - 14, 30 + dy),
+                                               (ep - 17, 30 + dy)], phi, 0.0, 0.45)
+        racine = tube([(ep + 2, 30 + dy), (ep - 4, 30 + dy)], 4, ("m4", "m3", "m2"), fin=False)
+        _poser(g, racine)
         _poser(g, tube(pres, 3, ("m4", "m3", "m2")))
         _poser(g, tete(corps_dx + pen(27), dy_tete))
         t = P.Toile(W, H)
