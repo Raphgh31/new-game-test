@@ -195,19 +195,19 @@ def _pas(k, n, amp, lever):
 
 
 # ------------------------------------------------------------------ marche
-# Un cycle de 10 images à 45 ms (deux pas en 0,45 s : il trottine, ses jambes
+# Un cycle de 10 images à 55 ms (deux pas en 0,55 s ; ses jambes
 # sont courtes). Le pied d'appui reste planté au sol : il recule de 10 px par
-# pas, exactement la vitesse du corps (44 px/s, MARCHE dans l'aperçu). Le pied
+# pas (12 px en 0,275 s), exactement la vitesse du corps (44 px/s, MARCHE). Le pied
 # qui passe décolle, monte en arc (2 px) et se repose en douceur. Le corps est
 # au plus bas quand les jambes sont écartées, au plus haut quand elles se
 # croisent ; la tête suit avec un temps de retard, le bas du manteau traîne
 # derrière et ondule à chaque pas, la manche vide balance à contretemps.
-MARCHE_N, MARCHE_MS, PAS = 10, 45, 5          # images, durée, demi-pas (px)
+MARCHE_N, MARCHE_MS, PAS = 10, 55, 6          # images, durée, demi-pas (px)
 CUISSE, TIBIA = 5, 5
 HANCHES = ((18, 37), (22, 37))                # jambe arrière, jambe avant
 
 
-def jambe_genou(t, hanche, pied, arriere=False, leve=0):
+def jambe_genou(t, hanche, pied, arriere=False, leve=0, fine=False):
     """Une jambe à genou (cuisse + tibia), pied tourné vers l'avant."""
     (hx, hy), (fx, fy) = hanche, pied
     d = math.hypot(fx - hx, fy - hy)
@@ -219,6 +219,8 @@ def jambe_genou(t, hanche, pied, arriere=False, leve=0):
         nx, ny = -nx, -ny
     kx, ky = mx + nx * h, my + ny * h
     cols = ("b1", "b2", "b2") if arriere else ("b1", "b2", "b3")
+    if fine:
+        cols = ("b1", "b2") if arriere else ("b2", "b3")
     for (x0, y0), (x1, y1) in (((hx, hy), (kx, ky)), ((kx, ky), (fx, fy))):
         n = max(1, round(abs(y1 - y0)))
         for j in range(n + 1):
@@ -228,7 +230,7 @@ def jambe_genou(t, hanche, pied, arriere=False, leve=0):
                 t.put(x + i, y, ch)
     # le pied : une rangée qui dépasse d'un pixel vers l'avant
     x, y = round(fx - 1), round(fy)
-    for i, ch in enumerate(("b1", "b2", "b2", "b1")):
+    for i, ch in enumerate(("b1", "b2", "b1") if fine else ("b1", "b2", "b2", "b1")):
         t.put(x + i, y, ch)
 
 
@@ -239,7 +241,7 @@ def _phase_pied(phi):
         return PAS - 2 * PAS * s, 0.0
     s = (phi - 0.5) / 0.5                       # passage : arc, départ et arrivée doux
     e = s * s * (3 - 2 * s)
-    return -PAS + 2 * PAS * e, 2.2 * math.sin(math.pi * s)
+    return -PAS + 2 * PAS * e, 1.6 * math.sin(math.pi * s)
 
 
 def image_marche(phi):
@@ -253,7 +255,7 @@ def image_marche(phi):
     # hauteur des hanches imposée par la jambe d'appui la plus écartée
     L = CUISSE + TIBIA - 0.4
     h = min(math.sqrt(max(0.0, L * L - dx * dx)) for dx in appui) if appui else L
-    bas_corps = round((L - h) * 0.9)
+    bas_corps = 1 if (L - h) > 1.2 else 0          # un seul pixel de rebond, pas plus
     return pieds, bas_corps
 
 
@@ -275,7 +277,7 @@ def marche():
         _poser(g, ombrelle((15, 28 + dy), 118 + round(2 * math.sin(4 * math.pi * phi - 1.6))))
         jb = P.Toile(W, H)
         for j, ((hx, hy), pied) in enumerate(zip(HANCHES, poses[k])):
-            jambe_genou(jb, (hx, hy + dy), pied, arriere=(j == 0))
+            jambe_genou(jb, (hx, hy + dy), pied, arriere=(j == 0), fine=True)
         _poser(g, jb.g)
         _poser(g, manteau(0, dy, sway, "pend", balance), sauf_sur=(jb.g != "."))
         _poser(g, tete(0, dy_tete))
@@ -336,8 +338,8 @@ def course():
         g = np.full((H, W), ".", dtype="<U3")
         _poser(g, ombrelle((16 + corps_dx, 27 + dy), 100 + round(3 * math.sin(4 * math.pi * phi))))
         # manche du bras lointain : derrière le corps, plus basse, plus sombre, en retard
-        loin = _manche_au_vent((21 + corps_dx, 33 + dy), [(16, 36 + dy), (11, 39 + dy), (7, 41 + dy)],
-                               phi, 1.6, 0.9)
+        loin = _manche_au_vent((21 + corps_dx, 34 + dy), [(16, 35 + dy), (11, 35 + dy)],
+                               phi, 1.6, 0.6)
         _poser(g, tube(loin, 3, ("m2", "m2", "m1")))
         jb = P.Toile(W, H)
         for j, ((hx, hy), pied) in enumerate(zip(hanches, pieds)):
@@ -350,8 +352,8 @@ def course():
             mt[y, :max(0, bord)] = "."
         _poser(g, mt, sauf_sur=(jb.g != "."))
         # manche du bras proche : part de l'épaule, pend derrière, le bout fouette
-        pres = _manche_au_vent((22 + corps_dx, 31 + dy), [(16, 33 + dy), (11, 35 + dy), (7, 37 + dy),
-                                                          (3, 38 + dy)], phi, 0.0, 1.0)
+        pres = _manche_au_vent((22 + corps_dx, 31 + dy), [(17, 32 + dy), (12, 32 + dy), (8, 32 + dy)],
+                               phi, 0.0, 0.7)
         _poser(g, tube(pres, 3, ("m4", "m3", "m2")))
         _poser(g, tete(4, dy_tete))
         t = P.Toile(W, H)

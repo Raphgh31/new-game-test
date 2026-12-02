@@ -114,7 +114,13 @@ une esquisse de course, sept variantes).
   les deux manches vides partent des épaules et pendent en biais derrière lui,
   une onde les parcourt jusqu'au bout vide (proche claire, lointaine plus
   sombre et plus basse). Pour que les pieds restent plantés avec des jambes de
-  10 px : **COURSE = 90 px/s** (au lieu de 120). Restent : saut, plané.
+  10 px : **COURSE = 90 px/s** (au lieu de 120).
+- Puis (« manches beaucoup trop longues, pas assez à l'horizontale ; marche
+  trop rapide, jambes trop lourdes ») : en course, manches raccourcies
+  (≈ 14 px) et presque horizontales derrière les épaules ; marche à 55 ms par
+  image avec des pas de 12 px (même vitesse, 44 px/s, cadence plus calme),
+  jambes fines (2 px, pied de 3), pied levé moins haut, rebond d'un pixel.
+  Restent : saut, plané.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.
 
