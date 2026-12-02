@@ -322,6 +322,19 @@ def _manche_au_vent(depart, chemin, phi, decal, amp):
 def course():
     out = []
     corps_dx = 2
+    PENTE, PIVOT = 0.4, 42                         # le haut du corps penche vers l'avant
+
+    def pen(y):
+        return round((PIVOT - y) * PENTE)
+
+    def pencher(grille):
+        out = np.full_like(grille, ".")
+        for y in range(grille.shape[0]):
+            d = pen(y)
+            for x in range(grille.shape[1]):
+                if grille[y, x] != "." and 0 <= x + d < grille.shape[1]:
+                    out[y, x + d] = grille[y, x]
+        return out
     hanches = ((19, 37), (23, 37))
     for k in range(COURSE_N):
         phi = k / COURSE_N
@@ -336,26 +349,26 @@ def course():
         dy_tete = dy if k % 4 != 0 else dy - 1
         sway = -1.2 - 0.6 * math.sin(4 * math.pi * phi - 0.8)
         g = np.full((H, W), ".", dtype="<U3")
-        _poser(g, ombrelle((16 + corps_dx, 27 + dy), 100 + round(3 * math.sin(4 * math.pi * phi))))
+        _poser(g, ombrelle((16 + corps_dx + pen(27), 27 + dy), 100 + round(3 * math.sin(4 * math.pi * phi))))
         # manche du bras lointain : derrière le corps, plus basse, plus sombre, en retard
-        loin = _manche_au_vent((21 + corps_dx, 34 + dy), [(16, 35 + dy), (11, 35 + dy), (8, 35 + dy)],
+        loin = _manche_au_vent((21 + corps_dx + pen(34), 34 + dy), [(16, 35 + dy), (11, 35 + dy), (8, 35 + dy)],
                                phi, 1.6, 0.6)
         _poser(g, tube(loin, 3, ("m2", "m2", "m1")))
         jb = P.Toile(W, H)
         for j, ((hx, hy), pied) in enumerate(zip(hanches, pieds)):
-            jambe_genou(jb, (hx + corps_dx, hy + dy), pied, arriere=(j == 0))
+            jambe_genou(jb, (hx + corps_dx + pen(hy), hy + dy), pied, arriere=(j == 0))
         _poser(g, jb.g)
         mt = manteau(corps_dx, dy, sway, None, 0, loin=False)
         # le vent plaque le dos du manteau : il ne déborde presque pas derrière lui
         for y in range(33 + dy, H):
             bord = 14 + corps_dx - (1 if y > 41 + dy and k % 2 else 0)
             mt[y, :max(0, bord)] = "."
-        _poser(g, mt, sauf_sur=(jb.g != "."))
+        _poser(g, pencher(mt), sauf_sur=(jb.g != "."))
         # manche du bras proche : part de l'épaule, pend derrière, le bout fouette
-        pres = _manche_au_vent((22 + corps_dx, 31 + dy), [(17, 32 + dy), (12, 32 + dy), (8, 32 + dy), (5, 32 + dy)],
+        pres = _manche_au_vent((22 + corps_dx + pen(31), 31 + dy), [(17, 32 + dy), (12, 32 + dy), (8, 32 + dy), (5, 32 + dy)],
                                phi, 0.0, 0.7)
         _poser(g, tube(pres, 3, ("m4", "m3", "m2")))
-        _poser(g, tete(4, dy_tete))
+        _poser(g, tete(corps_dx + pen(27), dy_tete))
         t = P.Toile(W, H)
         t.g = g
         t.contour()

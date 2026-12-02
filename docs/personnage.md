@@ -121,6 +121,8 @@ une esquisse de course, sept variantes).
   image avec des pas de 12 px (même vitesse, 44 px/s, cadence plus calme),
   jambes fines (2 px, pied de 3), pied levé moins haut, rebond d'un pixel.
   Manches ensuite rallongées d'environ 3 px (« un peu trop courtes »).
+  Corps penché vers l'avant à la course : le manteau s'incline depuis les
+  hanches (pente 0,4 px par rangée), tête, épaules, manches et ombrelle suivent.
   Restent : saut, plané.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.
