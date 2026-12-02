@@ -361,6 +361,12 @@ STYLES_JAMBES = {
                       haut_jusqua=0.45, bout=[2], ecart=4.4),
     "mollet":    dict(titre="C. Mollet", desc="3 px, un léger galbe sous le genou", base=3, galbe=(0.3, 0.6, 4),
                       bout=[3, 2], ecart=4.4),
+    "mollet_c1": dict(titre="C1. Genou haut", desc="cuisse et genou 3 px (40 % du haut), puis 2 px", base=2, haut=3,
+                      haut_jusqua=0.4, bout=[2], ecart=4.0),
+    "mollet_c2": dict(titre="C2. Genou au milieu", desc="cuisse et genou 3 px (55 %), puis 2 px", base=2, haut=3,
+                      haut_jusqua=0.55, bout=[2], ecart=4.0),
+    "mollet_c3": dict(titre="C3. Genou marqué", desc="3 px puis 2 px côté extérieur : l'écart s'ouvre sous le genou",
+                      base=2, haut=3, haut_jusqua=0.5, aligne_ext=True, bout=[2], ecart=4.0),
     "flechies":  dict(titre="D. Genou souple", desc="3 px, genou qui fléchit d'un pixel", base=3, bout=[2],
                       flexion=(0.35, 0.7), ecart=4.2),
     "bandes":    dict(titre="E. Bandées", desc="3 px, bandes de chiffon, bout arrondi", base=3, bout=[2],
@@ -373,12 +379,14 @@ STYLES_JAMBES = {
 STYLE_JAMBES = "actuelles"
 
 
-def une_jambe(t, xc, haut, rampe, st, sens_genou):
+def une_jambe(t, xc, haut, rampe, st, sens_genou, haut_visible=None):
     n = SOL - haut + 1
+    hv = haut if haut_visible is None else max(haut, min(haut_visible, SOL - 4))
+    nv = SOL - hv + 1
     bout = st.get("bout", [2])
     for i in range(n):
-        tt = i / max(1, n - 1)
         y = haut + i
+        tt = max(0.0, (y - hv) / max(1, nv - 1))   # 0 = là où la jambe sort du vêtement
         w = st.get("base", 3)
         if st.get("haut") and tt < st.get("haut_jusqua", 0.4):
             w = st["haut"]
@@ -399,6 +407,8 @@ def une_jambe(t, xc, haut, rampe, st, sens_genou):
             dx = sens_genou
         if st.get("evasement"):
             dx = sens_genou * st["evasement"] * tt
+        if st.get("aligne_ext") and w < st.get("haut", w):
+            dx = 0.5 * sens_genou
         x0 = round(xc - w / 2 + dx)
         o, b_, l = RAMPES[r]
         for j in range(w):
@@ -426,7 +436,7 @@ def jambes(t, S, V):
     haut = min(y1 - 2, SOL - 1)
     for _, x, x3 in lst:
         if style != "actuelles":
-            une_jambe(t, x, haut, rampe, st, -1 if x3 < 0 else 1)
+            une_jambe(t, x, haut, rampe, st, -1 if x3 < 0 else 1, haut_visible=S.get("bas_vetement", y1 + 2))
             continue
         x = round(x - 0.5)
         mm = t.trait([(x, haut), (x, SOL)], 2)
@@ -490,7 +500,7 @@ def dessiner(S, a, expr=None):
 HEROS = dict(titre="Le héros", forme="heros", cx=CX, hy=hr.HY, rx=hr.RX, ry=hr.RY, yeux="G", ecart=5,
              y_yeux=-1, epaules=(60, 84), larg_epaules=17, larg_bas=27, pointe=2, profondeur=0.75, traine=4,
              manteau="cape_heros", col="col", dessous="tunique", jambes="jambe", medaillon=True,
-             ecart_jambes=3.5)
+             ecart_jambes=3.5, bas_vetement=86)
 
 PEUPLE = {
     "enfant_pousses": dict(titre="Enfant", sous_titre="tête ronde à pousses", forme="pousses", cx=CX, hy=60,

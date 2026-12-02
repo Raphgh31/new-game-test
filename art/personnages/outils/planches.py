@@ -551,11 +551,12 @@ def essai_echelle():
     agrandir(zoom, 4).save(os.path.join(DOS_PLANCHES, "essai-steam-deck-detail.png"))
 
 
-def planche_jambes():
+def planche_jambes(styles=None, nom="planche-H-jambes.png", numero="H.", titre="Essais de jambes",
+                   sous_titre="Sans pied : un bout arrondi. Un peu plus larges (3 à 4 px) pour sortir du bonhomme "
+                              "bâton. Pose de base, ×3 ; gros plan ×8."):
     """Essais de jambes : sans pied, bout arrondi, un peu plus larges."""
-    styles = list(ori.STYLES_JAMBES)
-    P = Planche(1920, 300 + 250 * len(styles), "H.", "Essais de jambes", "Sans pied : un bout arrondi. "
-                "Un peu plus larges (3 à 4 px) pour sortir du bonhomme bâton. Pose de base, ×3 ; gros plan ×8.")
+    styles = styles or [s for s in ori.STYLES_JAMBES if not s.startswith("mollet_c")]
+    P = Planche(1920, 300 + 250 * len(styles), numero, titre, sous_titre)
     noms = ["heros", "enfant_pousses", "ado_eclats"]
     for i, st in enumerate(styles):
         y = 170 + i * 250
@@ -580,7 +581,7 @@ def planche_jambes():
             x += im.width + 14
         if i:
             P.filet(64, y - 10, 1856, y - 10)
-    P.enregistrer("planche-H-jambes.png")
+    P.enregistrer(nom)
 
 
 def comparaison_face():
@@ -624,6 +625,9 @@ if __name__ == "__main__":
     planche_orientations()
     comparaison_face()
     planche_jambes()
+    planche_jambes(["mollet", "mollet_c1", "mollet_c2", "mollet_c3"], "planche-H2-jambes-C.png", "H2.",
+                   "Variante C affinée", "Cuisse et genou à 3 px, 2 px sous le genou, bout arrondi. "
+                   "La C d'origine en tête pour comparer. Pose de base, ×3 ; gros plan ×8.")
     planche_sprites()
     essai_echelle()
     print("planches écrites dans", DOS_PLANCHES)
