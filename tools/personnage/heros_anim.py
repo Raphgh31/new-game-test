@@ -311,14 +311,13 @@ def _pied_course(phi):
 
 
 def _manche_au_vent(depart, chemin, phi, decal, amp):
-    """Un tube qui part de l'épaule : il reste droit, seul le bout vide bouge
-    d'un pixel, à contretemps (pas d'onde, sinon on dirait une écharpe)."""
-    pts = [depart] + list(chemin)
-    x, y = pts[-1]
-    pts[-1] = (x, y + (1 if math.sin(4 * math.pi * phi + decal) > 0.3 else 0))
-    if amp > 0.5 and len(pts) > 3:
-        x, y = pts[-2]
-        pts[-2] = (x, y + (1 if math.sin(4 * math.pi * phi + decal - 1.2) > 0.6 else 0))
+    """Un tube qui part de l'épaule : une onde légère le parcourt (de moins en
+    moins forte vers l'épaule), et le bout vide fouette d'un pixel."""
+    pts = [depart]
+    n = len(chemin)
+    for i, (x, y) in enumerate(chemin, start=1):
+        w = amp * (i / n) * math.sin(4 * math.pi * phi - i * 0.9 + decal)
+        pts.append((x, round(y + w)))
     return pts
 
 
@@ -355,12 +354,11 @@ def course():
         _poser(g, ombrelle((16 + corps_dx + pen(27), 27 + dy), 100 + round(3 * math.sin(4 * math.pi * phi))))
         # manche du bras lointain : derrière le corps, plus basse, plus sombre, en retard
         # longueurs mesurées depuis l'épaule (≈ 17 px) : le bras et une bonne main de tissu vide
-        # manche du bras lointain : sous la proche (un pixel de vide entre les
-        # deux : une ligne de fond passe entre leurs contours), plus courte, plus
-        # sombre, avec un bord éclairé pour se lire sur le fond
-        ex = 19 + corps_dx + pen(36)
-        loin = _manche_au_vent((ex, 36 + dy), [(ex - 4, 36 + dy), (ex - 8, 36 + dy), (ex - 11, 36 + dy)],
-                               phi, 2.4, 0.3)
+        # manche du bras lointain : juste sous la proche, qui la cache en partie
+        # par le haut ; plus courte, plus sombre, bord éclairé
+        ex = 19 + corps_dx + pen(33)
+        loin = _manche_au_vent((ex, 33 + dy), [(ex - 4, 33 + dy), (ex - 8, 33 + dy), (ex - 12, 33 + dy)],
+                               phi, 2.4, 1.0)
         _poser(g, tube(loin, 3, ("m3", "m2", "m1")))
         jb = P.Toile(W, H)
         for j, ((hx, hy), pied) in enumerate(zip(hanches, pieds)):
@@ -377,7 +375,7 @@ def course():
         # épaisse qui se fond dans l'épaule, puis le tube vide, presque horizontal
         ep = 20 + corps_dx + pen(30)
         pres = _manche_au_vent((ep, 30 + dy), [(ep - 5, 30 + dy), (ep - 10, 30 + dy), (ep - 14, 30 + dy),
-                                               (ep - 17, 30 + dy)], phi, 0.0, 0.8)
+                                               (ep - 17, 30 + dy)], phi, 0.0, 1.3)
         racine = tube([(ep + 2, 30 + dy), (ep - 4, 30 + dy)], 4, ("m4", "m3", "m2"), fin=False)
         _poser(g, racine)
         _poser(g, tube(pres, 3, ("m4", "m3", "m2")))
