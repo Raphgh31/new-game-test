@@ -41,7 +41,7 @@ TETE = [(x, y, _g0[y, x]) for y in range(29) for x in range(_g0.shape[1]) if _g0
 
 PAL = dict(_pal0)
 PAL.update(M.CHAPEAU_NOIRS, m0=M.CHAPEAU_NOIRS["m1"], vH="#4a3b2a", vI="#64513a")
-PAL.update(zip(("b1", "b2", "b3"), Hb.BAS["bandes"][1]))
+PAL.update(b1="#4f4640", b2="#6f645a", b3="#8c8072")      # bandes de lin usé, chaudes
 PAL.update(n=CB.COULEURS["n"], tr0="#f2ead6", tr1="#c9c1ae", tr2="#8f887b")
 
 EPAULE = (22, 31)                  # d'où part la manche du bras proche
@@ -194,13 +194,95 @@ def _pas(k, n, amp, lever):
     return av, lev_av, lev_ar, a
 
 
+# ------------------------------------------------------------------ marche
+# Un cycle de 10 images à 50 ms (deux pas en 0,5 s : il trottine, ses jambes
+# sont courtes). Le pied d'appui reste planté au sol : il recule de 10 px par
+# pas, exactement la vitesse du corps (40 px/s, MARCHE dans l'aperçu). Le pied
+# qui passe décolle, monte en arc (2 px) et se repose en douceur. Le corps est
+# au plus bas quand les jambes sont écartées, au plus haut quand elles se
+# croisent ; la tête suit avec un temps de retard, le bas du manteau traîne
+# derrière et ondule à chaque pas, la manche vide balance à contretemps.
+MARCHE_N, MARCHE_MS, PAS = 10, 50, 5          # images, durée, demi-pas (px)
+CUISSE, TIBIA = 5, 5
+HANCHES = ((18, 37), (22, 37))                # jambe arrière, jambe avant
+
+
+def jambe_genou(t, hanche, pied, arriere=False, leve=0):
+    """Une jambe à genou (cuisse + tibia), pied tourné vers l'avant."""
+    (hx, hy), (fx, fy) = hanche, pied
+    d = math.hypot(fx - hx, fy - hy)
+    mx, my = (hx + fx) / 2, (hy + fy) / 2
+    h = math.sqrt(max(0.0, CUISSE ** 2 - (d / 2) ** 2))
+    # le genou plie toujours vers l'avant (+x)
+    nx, ny = (fy - hy) / d, -(fx - hx) / d
+    if nx < 0:
+        nx, ny = -nx, -ny
+    kx, ky = mx + nx * h, my + ny * h
+    cols = ("b1", "b2", "b2") if arriere else ("b1", "b2", "b3")
+    for (x0, y0), (x1, y1) in (((hx, hy), (kx, ky)), ((kx, ky), (fx, fy))):
+        n = max(1, round(abs(y1 - y0)))
+        for j in range(n + 1):
+            x = round(x0 + (x1 - x0) * j / n - 1)
+            y = round(y0 + (y1 - y0) * j / n)
+            for i, ch in enumerate(cols):
+                t.put(x + i, y, ch)
+    # le pied : une rangée qui dépasse d'un pixel vers l'avant
+    x, y = round(fx - 1), round(fy)
+    for i, ch in enumerate(("b1", "b2", "b2", "b1")):
+        t.put(x + i, y, ch)
+
+
+def _phase_pied(phi):
+    """Position du pied par rapport à la hanche (dx, levée) pour une phase 0..1."""
+    if phi < 0.5:                               # appui : le pied recule, planté
+        s = phi / 0.5
+        return PAS - 2 * PAS * s, 0.0
+    s = (phi - 0.5) / 0.5                       # passage : arc, départ et arrivée doux
+    e = s * s * (3 - 2 * s)
+    return -PAS + 2 * PAS * e, 2.2 * math.sin(math.pi * s)
+
+
+def image_marche(phi):
+    pieds, appui = [], []
+    for k, (hx, hy) in enumerate(HANCHES):
+        p = (phi + (0.5 if k == 0 else 0.0)) % 1.0
+        dx, lev = _phase_pied(p)
+        pieds.append((hx + dx, 46 - lev))
+        if lev < 0.5:
+            appui.append(abs(dx))
+    # hauteur des hanches imposée par la jambe d'appui la plus écartée
+    L = CUISSE + TIBIA - 0.4
+    h = min(math.sqrt(max(0.0, L * L - dx * dx)) for dx in appui) if appui else L
+    bas_corps = round((L - h) * 0.9)
+    return pieds, bas_corps
+
+
 def marche():
     out = []
-    for k in range(8):
-        av, la, lr, a = _pas(k, 8, 2.5, 1)
-        bob = 1 if k % 4 == 0 else 0
-        out.append(image(corps=(0, bob), tete_d=(0, bob), sway=-0.8 * math.sin(a) - 0.5,
-                         pieds=((17 - av, 46 - lr), (22 + av, 46 - la)), balance=round(-math.sin(a))))
+    bob = []
+    poses = []
+    for k in range(MARCHE_N):
+        pieds, dy = image_marche(k / MARCHE_N)
+        poses.append(pieds)
+        bob.append(dy)
+    for k in range(MARCHE_N):
+        phi = k / MARCHE_N
+        dy = bob[k]
+        dy_tete = bob[(k - 1) % MARCHE_N]       # la tête arrive une image après le corps
+        sway = -1.0 - 0.7 * math.sin(4 * math.pi * phi - 1.2)
+        balance = round(1.6 * math.sin(2 * math.pi * phi - 0.9)) - 1
+        g = np.full((H, W), ".", dtype="<U3")
+        _poser(g, ombrelle((15, 28 + dy), 118 + round(2 * math.sin(4 * math.pi * phi - 1.6))))
+        jb = P.Toile(W, H)
+        for j, ((hx, hy), pied) in enumerate(zip(HANCHES, poses[k])):
+            jambe_genou(jb, (hx, hy + dy), pied, arriere=(j == 0))
+        _poser(g, jb.g)
+        _poser(g, manteau(0, dy, sway, "pend", balance), sauf_sur=(jb.g != "."))
+        _poser(g, tete(0, dy_tete))
+        t = P.Toile(W, H)
+        t.g = g
+        t.contour()
+        out.append(t.g)
     return out
 
 
@@ -383,7 +465,10 @@ def main():
     sheet = Image.new("RGBA", (FW * cols, FH * len(anims)), (0, 0, 0, 0))
     meta = {"taille_image": [FW, FH], "axe_x": AXE, "sol_y": SOL, "animations": []}
     for ligne, (nom, frames, boucle) in enumerate(anims):
-        d = durees[nom]
+        d = durees.get(nom)
+        if nom == "marche":
+            d = [MARCHE_MS] * MARCHE_N
+        durees[nom] = d
         assert len(d) == len(frames), (nom, len(d), len(frames))
         for k, g in enumerate(frames):
             sheet.alpha_composite(rendu(g), (k * FW, ligne * FH))

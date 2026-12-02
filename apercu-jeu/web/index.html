@@ -75,7 +75,10 @@ button[aria-pressed=true]{background:var(--bone);color:#1b1715;border-color:var(
 {
 const L = 640, H = 360, TUILE = 16, SOL = 328, DEPART = {x: 160, y: SOL};
 const REBORDS = [{x: 32, y: 280, w: 80, h: 16}, {x: 448, y: 232, w: 112, h: 16}];
-const MARCHE = 58, COURSE = 120, IMPULSION = -255, GRAVITE = 760, CHUTE_PLANEE = 26, ATTENTE = 6;
+const MARCHE = 40, COURSE = 120, IMPULSION = -255, GRAVITE = 760, CHUTE_PLANEE = 26, ATTENTE = 6;
+// marche : le pied d'appui recule de 10 px par pas en 0,25 s, soit 40 px/s ; l'élan se prend et se perd
+const ACCEL = 300, FREIN = 420, DEMI_TOUR = 900, ACCEL_AIR = 380;
+const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
 const VITRINE = [["repos","Repos"],["marche","Marche"],["course","Course"],["saut","Saut"],["planer","Planer"],
   ["atterrissage","Atterrissage"],["attaque","Attaque"],["parade","Parade"],["soupir","Soupir"],["chute","Chute"]];
 
@@ -133,6 +136,9 @@ function jouer(nom, depuisDebut) {
 }
 function avancer(ms) {
   const a = A[lecteur.nom]; if (!a || !lecteur.joue) return;
+  // les pieds ne patinent pas : la marche et la course suivent la vitesse réelle
+  if (perso.etat !== "vitrine" && (lecteur.nom === "marche" || lecteur.nom === "course"))
+    ms *= Math.min(1.25, Math.max(0.35, Math.abs(perso.vx) / (lecteur.nom === "marche" ? MARCHE : COURSE)));
   lecteur.t += ms;
   while (lecteur.joue && lecteur.t >= a.durees_ms[lecteur.image]) {
     lecteur.t -= a.durees_ms[lecteur.image];
@@ -166,7 +172,9 @@ function fin(nom) {
 }
 
 function deplacements(dir, court, dt) {
-  perso.vx = dir * (court ? COURSE : MARCHE);
+  const cible = dir * (court ? COURSE : MARCHE);
+  const a = !perso.sol ? ACCEL_AIR : !dir ? FREIN : (perso.vx * dir < 0 ? DEMI_TOUR : ACCEL);
+  perso.vx = vers(perso.vx, cible, a * dt);
   if (dir) perso.sens = Math.sign(dir);
   if (juste("attaque")) { perso.etat = "attaque"; perso.plane = false; jouer("attaque", true); return; }
   if (juste("parade") && perso.sol) { perso.etat = "parade"; jouer("parade_entree", true); return; }
@@ -180,18 +188,18 @@ function deplacements(dir, court, dt) {
     return;
   }
   if (perso.etat === "atterrissage") return;
+  if (!dir && Math.abs(perso.vx) > 6) { perso.attente = 0; jouer(Math.abs(perso.vx) > MARCHE * 1.2 ? "course" : "marche"); return; }
   if (!dir) {
     perso.attente += dt;
     if (perso.attente > ATTENTE && lecteur.nom !== "soupir") { perso.attente = -4; jouer("soupir", true); }
     else if (lecteur.nom !== "soupir" || !lecteur.joue) jouer("repos");
-  } else { perso.attente = 0; jouer(court ? "course" : "marche"); }
+  } else { perso.attente = 0; jouer(court && Math.abs(perso.vx) > MARCHE * 1.2 ? "course" : "marche"); }
 }
 
 function physique(dt) {
   const dir = (tenu.has("droite") ? 1 : 0) - (tenu.has("gauche") ? 1 : 0);
   const court = tenu.has("courir");
   if (!perso.sol) { perso.vy += GRAVITE * dt; if (perso.plane) perso.vy = Math.min(perso.vy, CHUTE_PLANEE); }
-  const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
   switch (perso.etat) {
     case "vitrine":
       perso.vx = 0;

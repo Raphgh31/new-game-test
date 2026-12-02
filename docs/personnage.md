@@ -95,6 +95,17 @@ une esquisse de course, sept variantes).
   pièces (tête validée, manteau dont le bas suit le mouvement, jambes, manches
   en tubes qui flottent, ombrelle à tout angle), mêmes noms et durées que
   l'ancienne feuille. Aperçu web et Godot mis à jour ; à affiner à la main.
+- **Marche retravaillée** (2 décembre, demande de Raph : « pas naturel, pas
+  bizarres ») : 10 images à 50 ms (deux pas en 0,5 s, il trottine) ; jambes à
+  genou (cuisse et tibia de 5 px), petit pied vers l'avant ; le pied d'appui
+  reste planté et recule de 10 px par pas, soit exactement la vitesse de marche
+  (**MARCHE = 40 px/s**, au lieu de 58) ; le pied qui passe monte en arc ;
+  rebond calculé par les jambes (bas quand elles s'écartent), tête en retard
+  d'une image, bas du manteau qui traîne et ondule, manche vide à contretemps.
+  Bandes des jambes éclaircies (lin usé, chaud) pour qu'elles se lisent sous le
+  manteau noir. Physique : élan progressif (accélération 300, freinage 420,
+  demi-tour 900 px/s²) ; marche et course jouées à la vitesse réelle du corps,
+  pour que les pieds ne patinent jamais. Restent : course, saut, plané.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.
 
