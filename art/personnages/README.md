@@ -18,7 +18,7 @@ cd art/personnages/outils && python3 planches.py
 | Fichier | Rôle |
 |---|---|
 | `moteur.py` | palette de 20 couleurs, masques, ombrage en bandes, contour, agrandissement au plus proche |
-| `yeux.py` | yeux de l'espèce et les 11 expressions |
+| `yeux.py` | yeux de l'espèce et les 12 expressions |
 | `heros.py` | le héros : tête, pétales, rousseurs, col, cape, vues face / ¾ / profil / dos |
 | `poses.py` | poses de côté (marche, course, attitudes, ombrelle) |
 | `ombrelle.py` | l'ombrelle, fermée ou ouverte, à n'importe quel angle |
@@ -27,4 +27,4 @@ cd art/personnages/outils && python3 planches.py
 | `planches.py` | planches, feuilles de sprites, vérification de la palette |
 | `apercu.py` | aperçu de travail sur fond sombre et clair |
 
-Pour modifier un personnage, changer ses paramètres dans `heros.py`, `poses.py` ou `peuple.py`, puis relancer `planches.py`. Ne jamais retoucher les PNG à la main : ils seraient écrasés.
+Pour modifier un personnage, changer ses paramètres dans `orientation.py` (pose de base), `poses.py` (poses) ou `peuple.py` (études), puis relancer `planches.py`. Ne jamais retoucher les PNG à la main : ils seraient écrasés.
