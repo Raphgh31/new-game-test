@@ -147,13 +147,8 @@ def tete(t, vue, hx, hy, expr="neutre", yeux=True, vent=0, petales_on=True, rega
 
 # --- Corps ------------------------------------------------------------------------------
 def jambe(t, hanche, genou, pied, sens=1):
-    """Cuisse de 3 px, tibia de 2 px, petit pied pointu dans le sens `sens`."""
+    """Jambe retenue (2 décembre 2026) : cuisse 3 px jusqu'au genou, mollet 2 px, sans pied."""
     m = t.trait([hanche, genou], 3) | t.trait([genou, pied], 2)
-    px, py = pied
-    if sens > 0:
-        m |= t.points([(px + 2, py), (px + 3, py), (px + 2, py - 1)])
-    else:
-        m |= t.points([(px - 1, py), (px - 2, py), (px - 1, py - 1)])
     t.tissu(m, "jambe", part_ombre=0.45, lisiere=False)
     return m
 

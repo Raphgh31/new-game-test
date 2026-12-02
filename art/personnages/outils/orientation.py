@@ -356,6 +356,10 @@ RAMPES["guetre"] = ("brun_f", "brun_cl", "taupe")
 
 STYLES_JAMBES = {
     "actuelles": dict(titre="Actuelles", desc="2 px, petit pied pointu"),
+    # RETENUE : cuisse et genou à 3 px, mollet à 2 px (la colonne intérieure s'arrête),
+    # jambe légèrement triangulaire, sans genou saillant, sans pied.
+    "triangle":  dict(titre="Retenue", desc="cuisse 3 px jusqu'au genou, mollet 2 px, sans pied", base=2, haut=3,
+                      haut_jusqua=0.5, aligne_ext=True, bout=[2], ecart=4.2),
     "capsule":   dict(titre="A. Capsule", desc="3 px réguliers, bout arrondi", base=3, bout=[2], ecart=4.0),
     "fuseau":    dict(titre="B. Fuseau", desc="4 px en haut, s'affine à 3, bout arrondi", base=3, haut=4,
                       haut_jusqua=0.45, bout=[2], ecart=4.4),
@@ -391,10 +395,11 @@ STYLES_JAMBES = {
     "guetres":   dict(titre="F. Guêtres de chiffon", desc="3 px, bas emmailloté de 4 px, bout rond", base=3,
                       guetre=(5, 4), bout=[3, 2], ecart=4.4),
 }
-STYLE_JAMBES = "actuelles"
+STYLE_JAMBES = "triangle"   # retenu par Raph le 2 décembre 2026 (C sans galbe, cuisse 3 px, mollet 2 px)
 
 
-def une_jambe(t, xc, haut, rampe, st, sens_genou, haut_visible=None):
+def une_jambe(t, xc, haut, rampe, st, sens_genou, haut_visible=None, genou=None):
+    genou_t = genou if genou is not None else st.get("haut_jusqua", 0.4)
     n = SOL - haut + 1
     hv = haut if haut_visible is None else max(haut, min(haut_visible, SOL - 4))
     nv = SOL - hv + 1
@@ -403,7 +408,7 @@ def une_jambe(t, xc, haut, rampe, st, sens_genou, haut_visible=None):
         y = haut + i
         tt = max(0.0, (y - hv) / max(1, nv - 1))   # 0 = là où la jambe sort du vêtement
         w = st.get("base", 3)
-        if st.get("haut") and tt < st.get("haut_jusqua", 0.4):
+        if st.get("haut") and tt < genou_t:
             w = st["haut"]
         g = st.get("galbe")
         en_galbe = bool(g and g[0] <= tt <= g[1])
@@ -482,7 +487,8 @@ def jambes(t, S, V):
     haut = min(y1 - 2, SOL - 1)
     for _, x, x3 in lst:
         if style != "actuelles":
-            une_jambe(t, x, haut, rampe, st, -1 if x3 < 0 else 1, haut_visible=S.get("bas_vetement", y1 + 2))
+            une_jambe(t, x, haut, rampe, st, -1 if x3 < 0 else 1, haut_visible=S.get("bas_vetement", y1 + 2),
+                      genou=S.get("genou"))
             continue
         x = round(x - 0.5)
         mm = t.trait([(x, haut), (x, SOL)], 2)
@@ -550,11 +556,11 @@ HEROS = dict(titre="Le héros", forme="heros", cx=CX, hy=hr.HY, rx=hr.RX, ry=hr.
 
 PEUPLE = {
     "enfant_pousses": dict(titre="Enfant", sous_titre="tête ronde à pousses", forme="pousses", cx=CX, hy=60,
-                           rx=11, ry=10, yeux="G", ecart=5, y_yeux=-3, epaules=(71, 85), larg_epaules=11,
-                           larg_bas=20, manteau="manteau_taupe"),
+                           rx=11, ry=10, yeux="G", ecart=5, y_yeux=-3, epaules=(71, 87), larg_epaules=11,
+                           larg_bas=20, manteau="manteau_taupe", genou=0.6),
     "enfant_goutte": dict(titre="Enfant", sous_titre="tête en goutte", forme="goutte", cx=CX, hy=63, rx=10, ry=9,
-                          yeux="G", ecart=4, y_yeux=-3, epaules=(73, 86), larg_epaules=10, larg_bas=18,
-                          manteau="manteau_beige", expr="curieux", ecart_jambes=3),
+                          yeux="G", ecart=4, y_yeux=-3, epaules=(73, 88), larg_epaules=10, larg_bas=18,
+                          manteau="manteau_beige", expr="curieux", ecart_jambes=3, genou=0.6),
     "ado_frange": dict(titre="Adolescente", sous_titre="mèche balayée", forme="frange", cx=CX, hy=46, rx=10,
                        ry=9.5, sens=1, yeux="G", ecart=4, y_yeux=-2, epaules=(57, 82), larg_epaules=11,
                        larg_bas=19, manteau="manteau_gris", jambes="dessous", expr="triste"),

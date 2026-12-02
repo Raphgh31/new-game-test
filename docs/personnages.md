@@ -25,7 +25,7 @@ Proportions relevées sur l'image de référence (vue de face mesurée à 169 px
 | Tête | 22 × 22 px | ≈ 34 % de la hauteur ; avec les pétales ≈ 40 px de large |
 | Yeux | 6 × 8 px | écart de 5 px, dans le bas du crâne (remontés d'un cran à la demande de Raph) |
 | Col + cape | ≈ 26 px | col épais = la capuche rabattue, jamais portée |
-| Jambes visibles | ≈ 9 px | 2 px de large, petit pied pointu |
+| Jambes visibles | ≈ 8 px | cuisse 3 px jusqu'au genou, mollet 2 px, sans pied |
 
 - **Pétales décolorés par le soleil** : 8 en éventail, partant de derrière le crâne ; **dorés à la racine, crème à la pointe**. La référence les montre dorés, le brief les veut presque blancs : ce dégradé garde les deux et les détache du crâne clair.
 - **Rousseurs discrètes** : cinq ou six points à peine plus foncés que l'ombre de la peau, sur le haut du crâne et les joues (trop visibles dans la première version).
@@ -64,16 +64,21 @@ Dessinées à la main d'après la référence : panneau de droite pour le peuple
 Deux jeux de grilles : 6 px de large (héros, enfants, adolescents, adultes) et 5 px (anciens). Voir `outils/yeux.py`.
 
 ## Orientations de la pose de base (planche G)
-- **La « face » n'est jamais tout à fait de face** : comme sur la référence, la pose de base est tournée de **18°** vers la droite (décidé avec Raph : 5° ne se voyait pas assez ; la fourchette voulue est 15 à 20°, réglable par `ANGLE_FACE` dans `outils/orientation.py`). C'est la pose de référence de chaque personnage. **Dans cette pose, le corps tourne un peu plus que la tête (manteau et col à 28°) et les jambes plus encore (36°)** : les pieds pointent vers où il se tourne (`ANGLE_CORPS`, `ANGLE_JAMBES`). La tête à 18° est validée : ne plus y toucher.
+- **La « face » n'est jamais tout à fait de face** : comme sur la référence, la pose de base est tournée de **18°** vers la droite (décidé avec Raph : 5° ne se voyait pas assez ; la fourchette voulue est 15 à 20°, réglable par `ANGLE_FACE` dans `outils/orientation.py`). C'est la pose de référence de chaque personnage. **Dans cette pose, le corps tourne un peu plus que la tête (manteau et col à 28°) et les jambes plus encore (36°)** (`ANGLE_CORPS`, `ANGLE_JAMBES`). La tête à 18° est validée : ne plus y toucher.
 - Cinq orientations, toujours tournées vers la droite (pour la gauche, on retourne l'image) : face 18°, trois-quarts 45°, profil 90°, trois-quarts dos 135°, dos 172°.
 - Chaque personnage est décrit une seule fois « en volume » (`outils/orientation.py`) puis pivote d'un bloc, ce qui garde tout cohérent :
   - les **yeux** sont posés à ±30° du milieu du visage ; l'œil lointain se raccourcit puis disparaît ; de profil, un seul œil près du bord avant ;
   - les **pétales** du héros forment une couronne inclinée vers l'arrière : soleil de face, éventail qui fuit derrière la tête de profil, couronne de dos ; ils passent toujours derrière le crâne ;
   - les **pointes** du peuple tournent avec la tête (la flamme et la mèche filent vers l'arrière de profil) ; l'évasement de la tête en oignon, en anneau, ne tourne pas ;
   - le **manteau** est un cône qui traîne un peu derrière ; son ouverture suit le devant ; le **col** garde son rabat en V ; de dos, on voit la capuche rabattue du héros ;
-  - les **jambes** se décalent (l'une devant l'autre de profil) et les pieds pointent vers où il regarde ;
+  - les **jambes** se décalent (l'une devant l'autre de profil) ;
   - la **canne** de l'ancien reste dans sa main droite : devant lui de profil, derrière lui de dos.
 - Adulte « oignon » : tête reposée sur un col plus clair, **ouvert en V** sur le dessous sombre, pour qu'on ne confonde plus le col et l'évasement de la tête.
+
+## Jambes (planches H à H4)
+- **Retenue (2 décembre 2026)** pour tous les personnages et toutes les orientations : **cuisse et genou à 3 px, mollet à 2 px** (la colonne intérieure s'arrête au genou), donc une jambe légèrement triangulaire, **sans genou saillant et sans pied**. Style `triangle` dans `outils/orientation.py` (`STYLE_JAMBES`) ; même dessin dans les poses (`heros.jambe`) et les études (`peuple.py`).
+- **Enfants** : même règle 3 px / 2 px, mais la pèlerine descend un peu plus bas et le genou est placé plus bas (`genou=0.6`) : la jambe visible est courte (3 à 4 lignes), elle paraît trapue, presque aussi large que longue. Héros et adolescents : 8 à 10 lignes. Adultes et anciens : les manteaux longs ne laissent voir que le bas.
+- Essais écartés (planches H à H4 gardées pour mémoire) : capsule, fuseau, mollet galbé, genou souple, bandées, en A, guêtres ; cuisse affinée d'un « demi-pixel » (impossible proprement sur la grille).
 
 ## L'ombrelle du père (planche E)
 - Un **vrai parapluie** compact : toile ivoire, baleines et crosse en bois brun, embout gris chaud ; fermée 33 px, ouverte 38 px de large.

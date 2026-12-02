@@ -12,9 +12,10 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 
 ## Univers et personnages (détail dans `docs/`)
 - Univers : surface végétale et presque déserte ; sous terre, un peuple non humain réfugié depuis trois siècles à cause d'un virus mortel sensible à la lumière → `docs/univers.md`.
-- Le héros : enfant de ce peuple, abandonné à la surface par son père médecin, résistant au virus. Tête-bulbe, deux yeux noirs, ni bouche ni nez, rousseurs, pétales décolorés par le soleil ; cape courte brune, pas de capuche portée ; l'ombrelle du père (doublure réfléchissante) → `docs/personnages.md`.
+- Le héros : enfant de ce peuple, abandonné à la surface par son père médecin, résistant au virus. Tête-bulbe, deux yeux noirs, ni bouche ni nez, rousseurs discrètes, pétales décolorés par le soleil ; cape courte brune, pas de capuche portée ; l'ombrelle du père (doublure réfléchissante) → `docs/personnages.md`.
 - Ce design remplace celui du « petit humain mendiant à cornes » (abandonné le 2 décembre 2026).
 - Bible graphique (proportions, palette de 20 couleurs, règles) : `docs/personnages.md` ; sprites et générateur : `art/personnages/`.
+- **Reprendre le travail sur les personnages : lire d'abord `docs/reprise-personnages.md`** (état, décisions validées, en suspens, image de référence).
 
 ## Façon de travailler
 - **Décider avant de produire** : sur le jeu précédent, trop de décisions ont été prises trop vite. On fixe l'univers, l'histoire, les piliers, les capacités et la carte du monde avant de coder ; on règle les sensations de jeu dans des salles grises avant le dessin.

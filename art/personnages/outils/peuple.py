@@ -127,11 +127,12 @@ def jambes(t, P):
     cx = P["hx"] + P.get("dx_corps", 0)
     y0, y1 = P["epaules"]
     rampe = P.get("jambes", "jambe_peuple")
+    import orientation as ori       # même jambe que partout : variante C
+    st = ori.STYLES_JAMBES[ori.STYLE_JAMBES]
     for dx in P.get("pieds", (-4, 3)):
         haut = min(y1 - 2, SOL - 1)
-        mm = t.trait([(cx + dx, haut), (cx + dx, SOL)], 2)
-        mm |= t.points([(cx + dx + 2 if dx > 0 else cx + dx - 1, SOL)])
-        t.tissu(mm, rampe, part_ombre=0.5, lisiere=False)
+        ori.une_jambe(t, cx + dx + 0.5 * (1 if dx > 0 else -1), haut, rampe, st, 1 if dx > 0 else -1,
+                      haut_visible=y1 + 2)
 
 
 def baton(t, x, y_haut, pique=False):
