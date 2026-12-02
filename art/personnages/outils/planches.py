@@ -13,6 +13,7 @@ from moteur import Toile, PALETTE, NOMS, rgb, agrandir, couleurs_utilisees
 import heros as h
 import poses as p
 import peuple as pp
+import orientation as ori
 import ombrelle as omb
 from yeux import NOMS_FR, ORDRE as EXPR, PENCHE
 
@@ -174,10 +175,10 @@ def planche_heros():
     P = Planche(1920, 1400, "A.", "Le héros", "Enfant du peuple souterrain, élevé à la surface. 64 px. "
                 "Pétales décolorés par le soleil, rousseurs discrètes, col qui est la capuche jamais portée.")
     k = 4
-    vues = [(h.vue("face"), "face"), (h.vue("tq"), "trois-quarts"), (h.vue("profil"), "profil"),
-            (h.vue("dos"), "dos"), (h.vue("tq").silhouette("contour"), "silhouette")]
-    P.titre_section(64, 160, "Vues", "×4")
-    P.rang(64, 210, vues, k, ecart=48,
+    vues = [(ori.personnage("heros", a), lab) for a, lab in ori.ANGLES]
+    vues.append((ori.personnage("heros", 45).silhouette("contour"), "silhouette"))
+    P.titre_section(64, 160, "Vues", "×4 — la face est tournée de 5°, comme sur la référence")
+    P.rang(64, 210, vues, k, ecart=20,
            fond=lambda t: (232, 225, 211) if t.c[t.occ][0] == "contour" and len(set(t.c[t.occ])) == 1 else None)
     # ombrelle : sans / fermée / ouverte
     P.titre_section(1360, 160, "Avec l'ombrelle", "×3")
@@ -191,7 +192,7 @@ def planche_heros():
     P.rang(64, 640, [(p.pose(n), l) for n, l in att], 3, ecart=22)
     P.filet(64, 1000, 1856, 1000)
     P.titre_section(64, 1030, "Taille réelle", "×1 puis ×2 — c'est ainsi qu'on le voit en 1080p")
-    tout = [t for t, _ in vues[:4]] + [p.pose(n) for n, _ in att]
+    tout = [t for t, _ in vues[:5]] + [p.pose(n) for n, _ in att]
     x = 64
     for t in tout:
         im = recadrer(t, 28, 94)
@@ -212,10 +213,10 @@ def planche_peuple():
     P = Planche(1920, 1180, "B.", "Le peuple souterrain", "Même espèce que le héros : tête nue et pâle, deux yeux noirs, "
                 "manteau simple à col roulé. Ce qui les distingue d'abord : la silhouette de la tête.")
     k = 4
-    items = [(h.vue("tq"), "le héros\n64 px")]
-    for n in pp.ORDRE:
-        t = pp.individu(n)
-        I = pp.INDIVIDUS[n]
+    items = [(ori.personnage("heros"), "le héros\n64 px")]
+    for n in ori.ORDRE:
+        t = ori.personnage(n)
+        I = ori.PEUPLE[n]
         items.append((t, f"{I['titre']}\n{I['sous_titre']} · {hauteur(t)} px"))
     P.rang(64, 190, items, k, ecart=12, col_min=180)
     P.filet(64, 650, 1856, 650)
@@ -248,8 +249,13 @@ def var(**k):
 
 
 def tete_heros(expr, vue="face"):
-    t = h.vue(vue, expr, penche=PENCHE.get(expr, 0))
+    t = ori.personnage("heros", ori.ANGLE_FACE if vue == "face" else 45, expr)
+    t = h.incliner(t, PENCHE.get(expr, 0))
     return t.image().crop((24, 26, 72, 66))
+
+
+GABARIT = dict(cx=ori.CX, hy=54, rx=10.5, ry=10, yeux="G", ecart=4, y_yeux=-2, epaules=(65, 86),
+               larg_epaules=11, larg_bas=19, manteau="manteau_gris")
 
 
 # Comme le panneau de droite de la référence : chaque expression sur une autre tête.
@@ -259,18 +265,19 @@ PANNEAU_PEUPLE = [("goutte", "neutre"), ("flamme", "curieux"), ("oignon", "intri
 
 
 def tete_peuple(forme, expr):
-    t = var(forme=forme, expr=expr, sens=-1 if forme in ("tombante", "frange") else 1)
-    t = h.incliner(t, PENCHE.get(expr, 0), y_cou=BASE["hy"] + 10, haut=BASE["hy"] - 18)
+    S = dict(GABARIT, forme=forme, sens=-1 if forme == "tombante" else 1)
+    t = ori.dessiner(S, ori.ANGLE_FACE, expr)
+    t = h.incliner(t, PENCHE.get(expr, 0), y_cou=GABARIT["hy"] + 10, haut=GABARIT["hy"] - 18)
     return t.image().crop((24, 28, 72, 68))
 
 
 def planche_expressions():
     P = Planche(1920, 1240, "C.", "Expressions", "Sans bouche ni sourcil, comme sur la référence : l'œil devient "
-                "ovale, goutte, demi-lune ou arc ; il grandit, rétrécit, se décale ; la tête penche. ×3.")
+                "ovale, goutte, demi-lune ou arc ; il grandit, rétrécit, se décale ; la tête penche.")
     k = 3
     cw = 150
     # à gauche : le héros, de face puis de trois-quarts
-    P.titre_section(64, 160, "Le héros", "de face, puis de trois-quarts (comme en jeu)")
+    P.titre_section(64, 160, "Le héros", "×3 — de face (tourné de 5°), puis de trois-quarts")
     for i, e in enumerate(EXPR):
         col, bloc = i % 6, i // 6
         for j, v in enumerate(("face", "tq")):
@@ -285,7 +292,7 @@ def planche_expressions():
                 P.d.text((x + (big.width - lw) / 2, y - 26), NOMS_FR[e], font=police("texte_m", 16), fill=ENCRE)
     P.filet(1000, 160, 1000, 1200)
     # à droite : le peuple, une tête différente par expression
-    P.titre_section(1040, 160, "Le peuple", "une silhouette de tête par case")
+    P.titre_section(1040, 160, "Le peuple", "×4 — une silhouette de tête par case")
     for i, (forme, e) in enumerate(PANNEAU_PEUPLE):
         x = 1040 + (i % 4) * 205
         y = 220 + (i // 4) * 330
@@ -339,6 +346,39 @@ def planche_variations():
     P.enregistrer("planche-D-variations.png")
 
 
+# --- Planche G : orientations --------------------------------------------------------
+def planche_orientations():
+    P = Planche(1920, 2100, "G.", "Orientations de la pose de base", "Chacun pivote d'un seul bloc : yeux, pointes "
+                "de la tête, pétales, ouverture du manteau, col et jambes tournent ensemble. Héros ×4, peuple ×3.")
+    noms = ["heros"] + ori.ORDRE
+    k = 3
+    for i, n in enumerate(noms):
+        S = ori.HEROS if n == "heros" else ori.PEUPLE[n]
+        col, ligne = i % 2, i // 2
+        if n == "heros":
+            x, y = 64, 170
+        else:
+            j = i - 1
+            col, ligne = j % 2, j // 2
+            x, y = 64 + col * 920, 640 + ligne * 365
+        titre = S["titre"] + ("" if n == "heros" else f" — {S['sous_titre']}")
+        P.d.text((x, y), titre, font=police("titre", 24), fill=ENCRE)
+        items = [(ori.personnage(n, a), lab if i < 3 else None) for a, lab in ori.ANGLES]
+        if n == "heros":
+            P.rang(x, y + 40, items, 4, ecart=16, col_min=220)
+            P.texte(1250, y + 120, ["La face n'est jamais tout à fait de face :",
+                                    "tournée de 5°, comme sur la référence,",
+                                    "la pose de base paraît plus naturelle.",
+                                    "",
+                                    "Les pétales forment une couronne inclinée",
+                                    "vers l'arrière : de profil, ils fuient derrière.",
+                                    "De dos, la capuche jamais portée pend au col."], taille=16, inter=26)
+            continue
+        P.rang(x, y + 40, items, k, ecart=8, col_min=170, legende=(i < 3))
+    P.filet(64, 610, 1856, 610)
+    P.enregistrer("planche-G-orientations.png")
+
+
 # --- Planche E : l'ombrelle --------------------------------------------------------------
 def ombrelle_seule(f, w=72, hh=72):
     t = Toile(w, hh)
@@ -374,8 +414,7 @@ def planche_ombrelle():
 
 # --- Planche F + feuilles de sprites ------------------------------------------------------
 FEUILLES = {
-    "heros_vues": [("face", lambda: h.vue("face")), ("trois_quarts", lambda: h.vue("tq")),
-                   ("profil", lambda: h.vue("profil")), ("dos", lambda: h.vue("dos"))],
+    "heros_orientations": [(f"{a:03d}", (lambda a=a: ori.personnage("heros", a))) for a, _ in ori.ANGLES],
     "heros_marche": [(f"marche_{i}", (lambda i=i: p.pose(f"marche_{i}"))) for i in range(1, 5)],
     "heros_course": [(f"course_{i}", (lambda i=i: p.pose(f"course_{i}"))) for i in range(1, 5)],
     "heros_attitudes": [(n, (lambda n=n: p.pose(n))) for n in
@@ -383,17 +422,27 @@ FEUILLES = {
     "heros_ombrelle": [(n, (lambda n=n: p.pose(n))) for n in
                        ["ombrelle_fermee", "ombrelle_epaule", "ombrelle_ouverte", "parade", "attaque",
                         "eblouir", "vol_plane"]],
-    "heros_expressions": [(e, (lambda e=e: h.vue("face", e))) for e in EXPR],
-    "peuple": [(n, (lambda n=n: pp.individu(n))) for n in pp.ORDRE],
+    "heros_expressions": [(e, (lambda e=e: ori.personnage("heros", None, e))) for e in EXPR],
+    "peuple": [(n, (lambda n=n: ori.personnage(n))) for n in ori.ORDRE],
+    **{f"{n}_orientations": [(f"{a:03d}", (lambda n=n, a=a: ori.personnage(n, a))) for a, _ in ori.ANGLES]
+       for n in ori.ORDRE},
 }
 VITESSES = {"heros_marche": 8, "heros_course": 12}
 
 
 def exporter_sprites():
+    import shutil
+    for d in (os.path.join(DOS_SPRITES, "individuels"),):
+        shutil.rmtree(d, ignore_errors=True)
+    for f in os.listdir(DOS_SPRITES) if os.path.isdir(DOS_SPRITES) else []:
+        if f.endswith(".png"):
+            os.remove(os.path.join(DOS_SPRITES, f))
     os.makedirs(os.path.join(DOS_SPRITES, "individuels"), exist_ok=True)
     doc = {"cellule": [h.W, h.H], "origine": [h.CX, h.SOL],
            "note": "Origine = point des pieds (x = 48, y = 93) dans chaque cellule de 96 × 96. "
-                   "Feuilles en une rangée, de gauche à droite. Transparence = fond.",
+                   "Feuilles en une rangée, de gauche à droite. Transparence = fond. Les images "
+                   "« orientations » sont nommées par l'angle en degrés (005 = face tournée de 5°, "
+                   "090 = profil vers la droite, 172 = dos) ; pour regarder à gauche, retourner l'image.",
            "feuilles": {}}
     toutes = []
     for nom, cadres in FEUILLES.items():
@@ -417,6 +466,8 @@ def planche_sprites():
                 "Fichiers dans art/personnages/sprites/ ; description dans feuilles.json.")
     y = 170
     for nom, cadres in FEUILLES.items():
+        if nom.endswith("_orientations") and nom != "heros_orientations":
+            continue
         feuille = Image.open(os.path.join(DOS_SPRITES, f"{nom}.png"))
         k = 2 if len(cadres) <= 8 else 1
         big = agrandir(feuille, k)
@@ -437,6 +488,8 @@ def planche_sprites():
                  font=police("texte", 14), fill=DISCRET)
         P.im.paste(dam, (300, y))
         y += dam.height + 14
+    P.texte(64, P.h - 60, ["Plus une feuille « <habitant>_orientations.png » par habitant (5 orientations, "
+                           "comme heros_orientations) : voir la planche G."], taille=16)
     P.enregistrer("planche-F-sprites.png")
 
 
@@ -462,9 +515,9 @@ def salle():
     bloc(26, 26, 5, 4)
     # repère : une tuile, une hauteur de 64 px
     sol = 30 * 16
-    persos = [(h.vue("tq"), 160), (pp.individu("enfant_pousses"), 250), (pp.individu("ado_frange"), 310),
-              (pp.individu("adulte_flamme"), 600), (pp.individu("ancien_goutte"), 690),
-              (pp.individu("ancienne_tombante"), 780)]
+    persos = [(ori.personnage("heros", 45), 160), (ori.personnage("enfant_pousses"), 250),
+              (ori.personnage("ado_frange", 90), 310), (ori.personnage("adulte_flamme"), 600),
+              (ori.personnage("ancien_goutte", 135), 690), (ori.personnage("ancienne_tombante"), 780)]
     for t, x in persos:
         s = t.image()
         im.paste(s, (x - h.CX, sol - h.SOL - 1), s)
@@ -515,6 +568,7 @@ if __name__ == "__main__":
     planche_expressions()
     planche_variations()
     planche_ombrelle()
+    planche_orientations()
     planche_sprites()
     essai_echelle()
     print("planches écrites dans", DOS_PLANCHES)

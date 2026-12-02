@@ -1,0 +1,454 @@
+"""Pose de base sous toutes les orientations, pour le héros et le peuple.
+
+Chaque personnage est décrit une seule fois, en « volume » : un crâne, des
+éléments posés autour (yeux, pétales, pointes), un manteau en cône, un col,
+deux jambes, un éventuel bâton. On le fait pivoter d'un angle `a` :
+  0° = face, 90° = profil tourné vers la droite, 180° = dos.
+Comme sur la référence, la « face » de base n'est jamais tout à fait de face
+(on la tourne de 5° environ) : la pose paraît plus naturelle.
+
+Repère du personnage : x3 vers sa gauche (à droite de l'image quand il nous
+fait face), y vers le bas, z3 vers l'avant (vers nous quand a = 0).
+Quand il pivote vers la droite de l'image : x' = x3·cos a + z3·sin a,
+profondeur (vers nous) z' = −x3·sin a + z3·cos a.
+Cellule 96 × 96 ; pieds sur y = 93.
+"""
+import math
+import numpy as np
+from moteur import Toile, RAMPES
+import heros as hr
+import yeux as yx
+
+W = H = 96
+SOL = 93
+CX = 48
+LUMIERE = (-0.55, -0.85)
+ANGLE_FACE = 5
+ANGLES = [(ANGLE_FACE, "face"), (45, "trois-quarts"), (90, "profil"), (135, "trois-quarts dos"), (172, "dos")]
+
+RAMPES.setdefault("peau_peuple", ("ivoire_fr_o", "ivoire_fr", "reflet"))
+RAMPES["jambe_peuple"] = ("pierre_cl", "ivoire_fr_o", "ivoire_fr")
+RAMPES["manteau_taupe"] = ("brun_f", "brun_cl", "taupe")
+RAMPES["manteau_beige"] = ("taupe", "beige", "ivoire_fr")
+RAMPES["manteau_pierre"] = ("ardoise", "pierre", "pierre_cl")
+RAMPES["manteau_gris"] = ("pierre", "pierre_cl", "ivoire_fr_o")
+RAMPES["dessous"] = ("contour", "anthracite", "ardoise")
+RAMPES["col_pierre"] = ("anthracite", "ardoise", "pierre")
+
+
+class Vue:
+    def __init__(self, a):
+        self.a = math.radians(a)
+        self.c, self.s = math.cos(self.a), math.sin(self.a)
+
+    def x(self, x3, z3):
+        return x3 * self.c + z3 * self.s
+
+    def z(self, x3, z3):
+        return -x3 * self.s + z3 * self.c
+
+    def dir(self, d):
+        """Direction 3D (x3, y, z3) → direction à l'écran (X, Y), raccourci, profondeur."""
+        x3, y, z3 = d
+        n = math.sqrt(x3 * x3 + y * y + z3 * z3)
+        x3, y, z3 = x3 / n, y / n, z3 / n
+        X, Z = self.x(x3, z3), self.z(x3, z3)
+        f = math.hypot(X, y)
+        return X, y, f, Z
+
+
+# --- Têtes ----------------------------------------------------------------------------
+def corne(t, hx, hy, rx, ry, X, Y, f, L, Wd, courbe=0.0, base=0.55):
+    """Une excroissance (pointe, pousse, éclat) qui part du crâne dans la direction (X, Y)."""
+    if f < 0.2:
+        return t.vide()
+    f = 0.45 + 0.55 * f          # raccourci adouci : une pointe reste lisible de profil
+    n = math.hypot(X, Y)
+    ux, uy = X / n, Y / n
+    px, py = -uy, ux
+    bx, by = hx + rx * base * ux, hy + ry * base * uy
+    Lp = L * f
+    pts_g, pts_d = [], []
+    for tt, wf in [(0, 1.0), (0.4, 0.75), (0.75, 0.4), (1.0, 0.0)]:
+        off = courbe * Lp * tt * tt
+        ax = bx + ux * Lp * tt + px * off
+        ay = by + uy * Lp * tt + py * off
+        pts_g.append((ax + px * Wd / 2 * wf, ay + py * Wd / 2 * wf))
+        pts_d.append((ax - px * Wd / 2 * wf, ay - py * Wd / 2 * wf))
+    return t.poly(pts_g + pts_d[::-1])
+
+
+def masque_tete(t, S, V, hx, hy):
+    rx, ry = S["rx"], S["ry"]
+    forme = S["forme"]
+    s = S.get("sens", 1)
+    # crâne : un peu plus long vers l'arrière quand on le voit de profil
+    m = t.ellipse(hx - rx * 0.12 * V.s, hy, rx * (1 + 0.05 * abs(V.s)), ry)
+    if forme == "heros":
+        bx = V.x(-1, -1.5)
+        return m | t.ellipse(hx + bx, hy - 2, 10.5, 9.5)
+    if forme == "rond":
+        return m
+    if forme == "goutte":
+        dx = V.x(0, -0.18) * rx
+        return m | t.poly([(hx - rx * 0.78, hy - ry * 0.45), (hx - rx * 0.2 + dx * 0.5, hy - ry * 1.4),
+                           (hx + rx * 0.05 + dx, hy - ry * 1.95), (hx + rx * 0.35 + dx * 0.5, hy - ry * 1.35),
+                           (hx + rx * 0.78, hy - ry * 0.45)])
+    if forme == "flamme":
+        X, Y, f, _ = V.dir((0.85 * s, -0.42, -0.45))
+        return m | corne(t, hx, hy, rx, ry, X, Y, f, rx * 1.35, 9, courbe=-0.25 * s * (1 if V.c > -0.2 else -1),
+                         base=0.45)
+    if forme == "tombante":
+        X, Y, f, _ = V.dir((0.75 * s, -0.45, -0.55))
+        return m | corne(t, hx, hy, rx, ry, X, Y, f, rx * 0.95, 10, courbe=0.45 * (1 if X > 0 else -1), base=0.5)
+    if forme == "pousses":
+        for d in [(-0.45, -1, -0.2), (0.05, -1, -0.3), (0.5, -0.9, -0.2)]:
+            X, Y, f, _ = V.dir(d)
+            m |= corne(t, hx, hy, rx, ry, X, Y, f, 6.5, 3.2, base=0.8)
+        return m
+    if forme == "frange":
+        X, Y, f, _ = V.dir((-0.8 * s, 0.4, -0.7))
+        m |= t.ellipse(hx + V.x(-s, -0.5), hy - ry * 0.25, rx * 1.05, ry * 0.85)
+        return m | corne(t, hx, hy, rx, ry, X, Y, f, rx * 1.0, 11, base=0.65)
+    if forme == "eclats":
+        for ang, L in [(-150, 7), (-112, 7), (-70, 6), (-30, 6.5), (190, 6)]:
+            r = math.radians(ang)
+            X, Y, f, _ = V.dir((math.cos(r), math.sin(r), -0.35))
+            m |= corne(t, hx, hy, rx, ry, X, Y, f, L, 6, base=0.72)
+        return m
+    if forme == "oignon":
+        # évasement en anneau à la base : symétrique autour de l'axe, il ne tourne pas
+        for sx in (-1, 1):
+            m |= t.poly([(hx + sx * rx * 0.85, hy + ry * 0.55), (hx + sx * rx * 1.3, hy + ry * 1.0),
+                         (hx + sx * rx * 0.6, hy + ry * 0.95)])
+        dx = V.x(0, -0.1) * rx
+        return m | t.poly([(hx - 2, hy - ry * 0.95), (hx + 0.5 + dx, hy - ry * 1.5), (hx + 2.5, hy - ry * 0.95)])
+    raise ValueError(forme)
+
+
+def petales_heros(t, V, hx, hy, tete_m, devant):
+    """Les pétales du héros : une couronne posée sur l'arrière du crâne, inclinée vers l'arrière."""
+    lx, ly = LUMIERE
+    liste = [(-158, 11, 6.5, -0.15), (-120, 10, 6.5, -0.2), (-62, 10, 6.5, 0.2), (-24, 10, 6, 0.2),
+             (8, 10, 6, 0.15), (36, 8, 5, 0.15), (178, 12, 6.5, -0.15), (148, 9, 5.5, -0.2)]
+    for phi, L, Wd, k in liste:
+        r = math.radians(phi)
+        X, Y, f, Z = V.dir((math.cos(r), math.sin(r), -0.75))
+        # toujours derrière le crâne : seules dépassent les parties hors de la tête
+        if devant or f < 0.15:
+            continue
+        f = (0.5 + 0.5 * f / 0.8)    # même longueur qu'avant de face, raccourci doux de côté
+        ang = math.degrees(math.atan2(Y, X))
+        n = math.hypot(X, Y)
+        bx = hx + math.cos(math.radians(ang)) * hr.RX * 0.55
+        by = hy + math.sin(math.radians(ang)) * hr.RY * 0.55
+        m, (bx, by, dx, dy, px, py, Lp, Wp) = hr.masque_petale(t, bx, by, ang, (L + 3) * f, Wd, k)
+        if not devant:
+            m &= ~tete_m
+        cote = 1 if (px * lx + py * ly) > 0 else -1
+        for y, x in zip(*np.nonzero(m)):
+            rx_, ry_ = x + 0.5 - bx, y + 0.5 - by
+            u = (rx_ * dx + ry_ * dy) / Lp
+            sd = (rx_ * px + ry_ * py) * cote
+            if u < 0.52:
+                col = "or" if sd < 0.5 else "ivoire_ch_o"
+            elif u < 0.74:
+                col = "ivoire_ch_o" if sd < -0.4 else "ivoire_ch"
+            else:
+                col = "ivoire_ch" if sd < -0.6 else "creme"
+            t.c[y, x] = col
+        bord = m & ~np.roll(m, -1, axis=1) | m & ~np.roll(m, -1, axis=0)
+        for y, x in zip(*np.nonzero(bord)):
+            if t.c[y, x] in ("ivoire_ch", "creme"):
+                if ((x + 0.5 - bx) * px + (y + 0.5 - by) * py) * cote < 0:
+                    t.c[y, x] = "ivoire_ch_o"
+        if devant:
+            # la racine plonge dans le crâne : un liseré doré la sépare de la peau
+            for y, x in zip(*np.nonzero(m & tete_m)):
+                if ((x + 0.5 - bx) * dx + (y + 0.5 - by) * dy) / Lp < 0.25:
+                    t.c[y, x] = "or"
+
+
+def tete(t, S, V, hx, hy):
+    heros = S["forme"] == "heros"
+    m = masque_tete(t, S, V, hx, hy)
+    t.assombrir_sous(m, dy=2)
+    if heros:
+        petales_heros(t, V, hx, hy, m, devant=False)
+        t.ombrer(m, "peau_heros", lumiere=LUMIERE, haut=0.62, bas=-0.05, spherique=True,
+                 centre=(hx, hy), rayons=(hr.RX, hr.RY))
+        voisin = np.zeros_like(m)
+        for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            voisin |= np.roll(np.roll(m, ddx, axis=1), ddy, axis=0)
+        for y, x in zip(*np.nonzero(voisin & ~m & t.occ)):
+            if t.c[y, x] in ("creme", "ivoire_ch", "ivoire_ch_o") and y < hy + 2:
+                t.c[y, x] = "or"
+        # rousseurs : quelques points sur le crâne, visibles seulement du côté qui nous fait face
+        for x3, y3, z3 in [(-0.35, -0.65, 0.65), (0.1, -0.75, 0.62), (0.4, -0.55, 0.7), (-0.8, 0.15, 0.55),
+                           (0.82, 0.08, 0.55), (-0.05, -0.45, 0.88)]:
+            if V.z(x3, z3) > 0.35:
+                x, y = round(hx + hr.RX * V.x(x3, z3)), round(hy + hr.RY * y3)
+                if m[y, x]:
+                    t.c[y, x] = "rousseur"
+    else:
+        t.ombrer(m, "peau_peuple", lumiere=LUMIERE, haut=0.86, bas=-0.02, spherique=True,
+                 centre=(hx, hy), rayons=(S["rx"], S["ry"]))
+    yeux(t, S, V, hx, hy, m)
+    if heros:
+        petales_heros(t, V, hx, hy, m, devant=True)
+    return m
+
+
+def yeux(t, S, V, hx, hy, m):
+    """Deux yeux posés sur le crâne à ±φ0 du milieu du visage ; raccourcis quand ils tournent."""
+    jeu = S.get("yeux", "G")
+    J = yx.G if jeu == "G" else yx.P
+    expr = S.get("expr", "neutre")
+    fg, fd, pg, pd, ecart = yx.EXPR[expr]
+    rx = S["rx"] if S["forme"] != "heros" else hr.RX
+    w0 = len(J["O"][0])
+    h0 = len(J["O"])
+    phi0 = math.asin(min(0.9, (w0 + S.get("ecart", 5) + ecart) / 2 / rx))
+    y0 = round(hy) + S.get("y_yeux", -1)
+    avant = t.c.copy()
+    for cote, forme, place in ((-1, fg, pg), (1, fd, pd)):
+        th = V.a + cote * phi0
+        if math.cos(th) < 0.1:
+            continue
+        g = J[forme] if cote < 0 else yx.m(J[forme])
+        w = len(g[0])
+        we = max(2, round(w * math.cos(th) ** 0.55))
+        while len(g[0]) > we:            # raccourci : on retire une colonne au milieu
+            k = len(g[0]) // 2
+            g = [l[:k] + l[k + 1:] for l in g]
+        xc = hx + rx * 0.78 * math.sin(th) + S.get("dx_yeux", 0)
+        if place == "bas":
+            yy = y0 + h0 - len(g)
+        elif place == "mi":
+            yy = y0 + round(h0 * 0.62) - len(g) // 2
+        elif place == "haut":
+            yy = y0 + round(h0 * 0.45) - len(g) // 2
+        else:
+            yy = y0 + place
+        t.grille(g, round(xc - len(g[0]) / 2), yy, {"X": "noir"})
+    hors = (t.c == "noir") & ~m
+    t.c[hors] = avant[hors]
+
+
+# --- Corps ----------------------------------------------------------------------------
+def manteau(t, S, V):
+    cx = S["cx"]
+    y0, y1 = S["epaules"]
+    wh, wb = S["larg_epaules"] / 2, S["larg_bas"] / 2
+    kz = S.get("profondeur", 0.85)
+    traine = S.get("traine", 2)        # le bas du manteau traîne un peu derrière
+    p = S.get("pointe", 2)
+    voute = S.get("voute", 0)
+    r = S["manteau"]
+    N, NY = 64, 8
+
+    def coupe(y):
+        tt = (y - y0) / (y1 - y0)
+        wx = wh + (wb - wh) * tt ** 0.85
+        zc = voute * (1 - tt) ** 1.5 - traine * tt ** 1.5
+        return wx, wx * kz, zc
+
+    def ourlet(th):
+        sn, cs = math.sin(th), math.cos(th)
+        o = p * abs(sn) ** 6 + p * 0.6 * max(0.0, -cs) ** 4
+        if abs(math.atan2(sn, cs)) < 0.35:
+            o -= 1
+        return o
+
+    def pt(th, y, bas=False):
+        wx, wz, zc = coupe(y)
+        x3, z3 = wx * math.sin(th), wz * math.cos(th) + zc
+        yy = y + (ourlet(th) if bas else 0)
+        return cx + V.x(x3, z3), yy, V.z(x3, z3)
+
+    ys = [y0 + (y1 - y0) * i / NY for i in range(NY + 1)]
+    m = t.vide()
+    for i in range(N):
+        a0, a1 = 2 * math.pi * i / N, 2 * math.pi * (i + 1) / N
+        for j in range(NY):
+            bas = j == NY - 1
+            p00, p10 = pt(a0, ys[j]), pt(a1, ys[j])
+            p01, p11 = pt(a0, ys[j + 1], bas), pt(a1, ys[j + 1], bas)
+            m |= t.poly([p00[:2], p10[:2], p11[:2], p01[:2]])
+    t.tissu(m, r, part_ombre=0.36)
+    o, _, _ = r, None, None
+    ombre = RAMPES[r][0]
+    # plis, visibles seulement sur la face qui nous regarde
+    for th in (-1.0, 1.0, 2.3, -2.3):
+        a_ = pt(th, y0 + 5)
+        b_ = pt(th, y1 - 2)
+        if min(a_[2], b_[2]) > 0.5:
+            t.c[t.trait([(round(a_[0]), round(a_[1])), (round(b_[0]), round(b_[1]))]) & m] = ombre
+    # l'ouverture devant, sur le dessous sombre (ou la tunique du héros)
+    if V.c > -0.15:
+        dessous = S.get("dessous", "dessous")
+        od = t.vide()
+        for j in range(NY):
+            ya, yb = ys[j], ys[j + 1]
+            da = 0.06 + 0.32 * (ya - y0) / (y1 - y0)
+            db = 0.06 + 0.32 * (yb - y0) / (y1 - y0)
+            if ya < y0 + 4:
+                continue
+            q = [pt(-da, ya)[:2], pt(da, ya)[:2], pt(db, yb, j == NY - 1)[:2], pt(-db, yb, j == NY - 1)[:2]]
+            od |= t.poly(q)
+        od &= m
+        t.tissu(od, dessous, part_ombre=0.45, lisiere=False)
+        # le pan avant droit recouvre un peu : liseré d'ombre sur son bord
+        bord = [pt(0.06 + 0.32 * (y - y0) / (y1 - y0), y) for y in (y0 + 4, y1)]
+        if bord[0][2] > -0.2:
+            t.c[t.trait([(round(bord[0][0]) + 1, round(bord[0][1])), (round(bord[1][0]) + 1, round(bord[1][1]))]) & m
+                & ~od] = ombre
+        if S.get("medaillon") and V.z(0, 1) > 0.25:
+            x, _, _ = pt(0, y0 + 6)
+            hr.medaillon(t, round(x) - 1, y0 + 6)
+    return m
+
+
+def capuche_rabattue(t, S, V):
+    """Le col du héros vu de dos : la capuche jamais portée pend entre les épaules."""
+    if V.z(0, -1) < 0.15:
+        return
+    cx, (y0, _) = S["cx"], S["epaules"]
+    wz = S["larg_epaules"] / 2 * S.get("profondeur", 0.72)
+    x = cx + V.x(0, -wz) * 0.9
+    m = t.poly([(x - 6, y0 + 1), (x + 6, y0 + 1), (x + 4, y0 + 8), (x, y0 + 10), (x - 4, y0 + 8)])
+    t.ombrer(m, "col", lumiere=LUMIERE, haut=0.75, bas=-0.1)
+    t.c[t.trait([(round(x - 4), y0 + 5), (round(x), y0 + 8), (round(x + 4), y0 + 5)]) & m] = "brun"
+
+
+def col(t, S, V):
+    cx, (y0, _) = S["cx"], S["epaules"]
+    wh = S["larg_epaules"] / 2 + 1.5
+    wz = wh * 0.8
+    zc = S.get("voute", 0)
+    E = math.sqrt((wh * V.c) ** 2 + (wz * V.s) ** 2)
+    xc = cx + V.x(0, zc)
+    m = t.ellipse(xc, y0, E, 3.4)
+    t.assombrir_sous(m, dy=1)
+    rc = S.get("col", S["manteau"])
+    t.ombrer(m, rc, lumiere=LUMIERE, haut=0.7, bas=-0.1)
+    # le rabat du col : un V qui suit le devant
+    if V.c > -0.3:
+        xv = xc + V.x(0, wz)
+        g = [(round(xc - E + 1), y0 + 1), (round(xv), y0 + 3), (round(xc + E - 1), y0 + 1)]
+        t.c[t.trait(g) & m] = RAMPES[rc][0]
+        # col ouvert : l'encolure en V laisse voir le dessous sombre
+        if V.c > 0.2 and S.get("col_ouvert"):
+            v = t.poly([(xv - 2.5, y0 - 1), (xv + 2.5, y0 - 1), (xv + 0.5, y0 + 4)]) & m
+            t.remplir(v, "anthracite")
+            t.c[t.trait([(round(xv - 3), y0 - 1), (round(xv), y0 + 4)]) & m & ~v] = RAMPES[rc][2]
+    return m
+
+
+def jambes(t, S, V):
+    cx = S["cx"]
+    y1 = S["epaules"][1]
+    rampe = S.get("jambes", "jambe_peuple")
+    e = S.get("ecart_jambes", 3.5)
+    lst = []
+    for x3, z3 in ((-e, 1.8), (e, -1.8)):
+        lst.append((V.z(x3, z3), cx + V.x(x3, z3), x3))
+    lst.sort()
+    haut = min(y1 - 2, SOL - 1)
+    for _, x, x3 in lst:
+        x = round(x - 0.5)
+        mm = t.trait([(x, haut), (x, SOL)], 2)
+        if abs(V.s) > 0.45:            # les pieds pointent vers où il regarde
+            pied = [(x + 2, SOL), (x + 3, SOL)] if V.s > 0 else [(x - 1, SOL), (x - 2, SOL)]
+        else:
+            pied = [(x + 2, SOL)] if x3 > 0 else [(x - 1, SOL)]
+        mm |= t.points(pied)
+        t.tissu(mm, rampe, part_ombre=0.5, lisiere=False)
+
+
+def baton(t, S, V, devant):
+    x3, z3, y_haut, pique = S["baton"]
+    if (V.z(x3, z3) > 0) != devant:
+        return
+    x = round(S["cx"] + V.x(x3, z3))
+    m = t.trait([(x, y_haut), (x, SOL)], 1)
+    t.remplir(m, "brun_cl")
+    if not pique:     # canne : pommeau recourbé, du côté où il regarde
+        sens = 1 if V.s >= 0 else -1
+        t.remplir(t.points([(x, y_haut - 1), (x + sens, y_haut - 2), (x + 2 * sens, y_haut - 2),
+                            (x + 2 * sens, y_haut - 1)]), "brun")
+    if pique:
+        t.remplir(t.points([(x, y_haut - 1), (x, y_haut - 2), (x, y_haut - 3), (x - 1, y_haut - 1),
+                            (x + 1, y_haut - 1)]), "ardoise")
+        t.remplir(t.points([(x - 1, y_haut + 24), (x + 1, y_haut + 24), (x, y_haut + 24)]), "brun")
+    if devant:
+        yh = y_haut + 1
+        t.remplir(t.points([(x - 1, yh), (x, yh), (x - 1, yh + 1), (x, yh + 1)]), "ivoire_fr")
+
+
+def dessiner(S, a, expr=None):
+    V = Vue(a)
+    S = dict(S)
+    if expr:
+        S["expr"] = expr
+    t = Toile(W, H)
+    if S.get("baton"):
+        baton(t, S, V, devant=False)
+    jambes(t, S, V)
+    manteau(t, S, V)
+    col(t, S, V)
+    if S["forme"] == "heros":
+        capuche_rabattue(t, S, V)
+    zc = S.get("voute", 0)
+    hx = S["cx"] + S.get("dx_tete", 0) + V.x(0, zc + S.get("avance_tete", 0))
+    hy = S["hy"]
+    t.remplir(t.trait([(round(hx - 1), S["epaules"][0] - 2), (round(hx + 1), S["epaules"][0] - 2)]),
+              "brun_f" if S["forme"] == "heros" else "anthracite")
+    tete(t, S, V, hx, hy)
+    if S.get("baton"):
+        baton(t, S, V, devant=True)
+    t.contour()
+    return t
+
+
+# --- Le casting -------------------------------------------------------------------------
+HEROS = dict(titre="Le héros", forme="heros", cx=CX, hy=hr.HY, rx=hr.RX, ry=hr.RY, yeux="G", ecart=5,
+             y_yeux=-1, epaules=(60, 84), larg_epaules=17, larg_bas=27, pointe=2, profondeur=0.75, traine=4,
+             manteau="cape_heros", col="col", dessous="tunique", jambes="jambe", medaillon=True,
+             ecart_jambes=3.5)
+
+PEUPLE = {
+    "enfant_pousses": dict(titre="Enfant", sous_titre="tête ronde à pousses", forme="pousses", cx=CX, hy=60,
+                           rx=11, ry=10, yeux="G", ecart=5, y_yeux=-3, epaules=(71, 85), larg_epaules=11,
+                           larg_bas=20, manteau="manteau_taupe"),
+    "enfant_goutte": dict(titre="Enfant", sous_titre="tête en goutte", forme="goutte", cx=CX, hy=63, rx=10, ry=9,
+                          yeux="G", ecart=4, y_yeux=-3, epaules=(73, 86), larg_epaules=10, larg_bas=18,
+                          manteau="manteau_beige", expr="curieux", ecart_jambes=3),
+    "ado_frange": dict(titre="Adolescente", sous_titre="mèche balayée", forme="frange", cx=CX, hy=46, rx=10,
+                       ry=9.5, sens=1, yeux="G", ecart=4, y_yeux=-2, epaules=(57, 82), larg_epaules=11,
+                       larg_bas=19, manteau="manteau_gris", jambes="dessous", expr="triste"),
+    "ado_eclats": dict(titre="Adolescent", sous_titre="tête en éclats", forme="eclats", cx=CX, hy=49, rx=9.5,
+                       ry=9.5, yeux="G", ecart=4, y_yeux=-2, epaules=(59, 83), larg_epaules=11, larg_bas=18,
+                       manteau="manteau_pierre", expr="determine"),
+    "adulte_flamme": dict(titre="Adulte", sous_titre="tête en flamme", forme="flamme", cx=CX, hy=41, rx=11, ry=10,
+                          yeux="G", ecart=5, y_yeux=-2, epaules=(52, 88), larg_epaules=13, larg_bas=26,
+                          pointe=4, manteau="manteau_beige", jambes="dessous"),
+    "adulte_oignon": dict(titre="Adulte", sous_titre="tête en oignon, col ouvert", forme="oignon", cx=CX, hy=40,
+                          rx=10, ry=9.5, yeux="G", ecart=5, y_yeux=-3, epaules=(53, 89), larg_epaules=13,
+                          larg_bas=24, manteau="manteau_pierre", col="manteau_gris", col_ouvert=True,
+                          jambes="dessous", expr="neutre"),
+    "ancien_goutte": dict(titre="Ancien", sous_titre="goutte étirée, voûté", forme="goutte", cx=CX - 2, hy=46,
+                          rx=9, ry=8.5, yeux="P", ecart=3, y_yeux=-2, epaules=(56, 92), larg_epaules=12,
+                          larg_bas=26, pointe=3, voute=5, avance_tete=2, manteau="manteau_taupe",
+                          expr="fatigue", baton=(-13, 3, 60, False)),
+    "ancienne_tombante": dict(titre="Ancienne", sous_titre="pointe tombante", forme="tombante", cx=CX, hy=45,
+                              rx=10, ry=9.5, sens=-1, yeux="P", ecart=4, y_yeux=-1, epaules=(56, 92),
+                              larg_epaules=13, larg_bas=24, voute=1, manteau="manteau_gris", expr="content"),
+}
+ORDRE = list(PEUPLE)
+
+
+def personnage(nom, a=None, expr=None):
+    a = ANGLE_FACE if a is None else a
+    S = HEROS if nom == "heros" else PEUPLE[nom]
+    return dessiner(S, a, expr)

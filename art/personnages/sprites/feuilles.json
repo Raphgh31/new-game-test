@@ -7,15 +7,16 @@
     48,
     93
   ],
-  "note": "Origine = point des pieds (x = 48, y = 93) dans chaque cellule de 96 × 96. Feuilles en une rangée, de gauche à droite. Transparence = fond.",
+  "note": "Origine = point des pieds (x = 48, y = 93) dans chaque cellule de 96 × 96. Feuilles en une rangée, de gauche à droite. Transparence = fond. Les images « orientations » sont nommées par l'angle en degrés (005 = face tournée de 5°, 090 = profil vers la droite, 172 = dos) ; pour regarder à gauche, retourner l'image.",
   "feuilles": {
-    "heros_vues": {
-      "fichier": "heros_vues.png",
+    "heros_orientations": {
+      "fichier": "heros_orientations.png",
       "images": [
-        "face",
-        "trois_quarts",
-        "profil",
-        "dos"
+        "005",
+        "045",
+        "090",
+        "135",
+        "172"
       ],
       "images_par_seconde": null
     },
@@ -94,6 +95,94 @@
         "adulte_oignon",
         "ancien_goutte",
         "ancienne_tombante"
+      ],
+      "images_par_seconde": null
+    },
+    "enfant_pousses_orientations": {
+      "fichier": "enfant_pousses_orientations.png",
+      "images": [
+        "005",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "enfant_goutte_orientations": {
+      "fichier": "enfant_goutte_orientations.png",
+      "images": [
+        "005",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "ado_frange_orientations": {
+      "fichier": "ado_frange_orientations.png",
+      "images": [
+        "005",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "ado_eclats_orientations": {
+      "fichier": "ado_eclats_orientations.png",
+      "images": [
+        "005",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "adulte_flamme_orientations": {
+      "fichier": "adulte_flamme_orientations.png",
+      "images": [
+        "005",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "adulte_oignon_orientations": {
+      "fichier": "adulte_oignon_orientations.png",
+      "images": [
+        "005",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "ancien_goutte_orientations": {
+      "fichier": "ancien_goutte_orientations.png",
+      "images": [
+        "005",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "ancienne_tombante_orientations": {
+      "fichier": "ancienne_tombante_orientations.png",
+      "images": [
+        "005",
+        "045",
+        "090",
+        "135",
+        "172"
       ],
       "images_par_seconde": null
     }

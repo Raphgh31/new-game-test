@@ -63,6 +63,18 @@ Dessinées à la main d'après la référence : panneau de droite pour le peuple
 
 Deux jeux de grilles : 6 px de large (héros, enfants, adolescents, adultes) et 5 px (anciens). Voir `outils/yeux.py`.
 
+## Orientations de la pose de base (planche G)
+- **La « face » n'est jamais tout à fait de face** : comme sur la référence, la pose de base est tournée de **5°** vers la droite (8° paraissait trop marqué). C'est la pose de référence de chaque personnage.
+- Cinq orientations, toujours tournées vers la droite (pour la gauche, on retourne l'image) : face 5°, trois-quarts 45°, profil 90°, trois-quarts dos 135°, dos 172°.
+- Chaque personnage est décrit une seule fois « en volume » (`outils/orientation.py`) puis pivote d'un bloc, ce qui garde tout cohérent :
+  - les **yeux** sont posés à ±30° du milieu du visage ; l'œil lointain se raccourcit puis disparaît ; de profil, un seul œil près du bord avant ;
+  - les **pétales** du héros forment une couronne inclinée vers l'arrière : soleil de face, éventail qui fuit derrière la tête de profil, couronne de dos ; ils passent toujours derrière le crâne ;
+  - les **pointes** du peuple tournent avec la tête (la flamme et la mèche filent vers l'arrière de profil) ; l'évasement de la tête en oignon, en anneau, ne tourne pas ;
+  - le **manteau** est un cône qui traîne un peu derrière ; son ouverture suit le devant ; le **col** garde son rabat en V ; de dos, on voit la capuche rabattue du héros ;
+  - les **jambes** se décalent (l'une devant l'autre de profil) et les pieds pointent vers où il regarde ;
+  - la **canne** de l'ancien reste dans sa main droite : devant lui de profil, derrière lui de dos.
+- Adulte « oignon » : tête reposée sur un col plus clair, **ouvert en V** sur le dessous sombre, pour qu'on ne confonde plus le col et l'évasement de la tête.
+
 ## L'ombrelle du père (planche E)
 - Un **vrai parapluie** compact : toile ivoire, baleines et crosse en bois brun, embout gris chaud ; fermée 33 px, ouverte 38 px de large.
 - **Doublure claire et réfléchissante** (gris très clair, éclats crème) : elle renvoie la lumière.
@@ -70,7 +82,7 @@ Deux jeux de grilles : 6 px de large (héros, enfants, adolescents, adultes) et 
 
 ## Sprites (planche F)
 - Cellules **96 × 96**, origine aux pieds **(48, 93)**, fond transparent, une rangée par feuille.
-- Feuilles : `heros_vues`, `heros_marche` (4 images, 8 im/s), `heros_course` (4 images, 12 im/s), `heros_attitudes`, `heros_ombrelle`, `heros_expressions` (12), `peuple`. Les poses d'attaque et de vol plané sont des ébauches, mises de côté pour l'instant. Détail dans `sprites/feuilles.json` ; chaque image existe aussi seule dans `sprites/individuels/`.
+- Feuilles : `heros_orientations` (5 angles), une feuille `<habitant>_orientations` par habitant, `heros_marche` (4 images, 8 im/s), `heros_course` (4 images, 12 im/s), `heros_attitudes`, `heros_ombrelle`, `heros_expressions` (12), `peuple`. Les poses d'attaque et de vol plané sont des ébauches, mises de côté pour l'instant. Détail dans `sprites/feuilles.json` ; chaque image existe aussi seule dans `sprites/individuels/`.
 - Les cycles de marche et de course sont des **propositions** : ils se règlent en salle grise, avec les sensations de jeu.
 
 ## Points à surveiller
