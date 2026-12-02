@@ -5,7 +5,7 @@ Chaque personnage est décrit une seule fois, en « volume » : un crâne, des
 deux jambes, un éventuel bâton. On le fait pivoter d'un angle `a` :
   0° = face, 90° = profil tourné vers la droite, 180° = dos.
 Comme sur la référence, la « face » de base n'est jamais tout à fait de face
-(on la tourne de 5° environ) : la pose paraît plus naturelle.
+(on la tourne de 18° environ) : la pose paraît plus naturelle.
 
 Repère du personnage : x3 vers sa gauche (à droite de l'image quand il nous
 fait face), y vers le bas, z3 vers l'avant (vers nous quand a = 0).
@@ -23,7 +23,7 @@ W = H = 96
 SOL = 93
 CX = 48
 LUMIERE = (-0.55, -0.85)
-ANGLE_FACE = 5
+ANGLE_FACE = 18
 ANGLES = [(ANGLE_FACE, "face"), (45, "trois-quarts"), (90, "profil"), (135, "trois-quarts dos"), (172, "dos")]
 
 RAMPES.setdefault("peau_peuple", ("ivoire_fr_o", "ivoire_fr", "reflet"))

@@ -177,7 +177,7 @@ def planche_heros():
     k = 4
     vues = [(ori.personnage("heros", a), lab) for a, lab in ori.ANGLES]
     vues.append((ori.personnage("heros", 45).silhouette("contour"), "silhouette"))
-    P.titre_section(64, 160, "Vues", "×4 — la face est tournée de 5°, comme sur la référence")
+    P.titre_section(64, 160, "Vues", "×4 — la face est tournée de 18°, comme sur la référence")
     P.rang(64, 210, vues, k, ecart=20,
            fond=lambda t: (232, 225, 211) if t.c[t.occ][0] == "contour" and len(set(t.c[t.occ])) == 1 else None)
     # ombrelle : sans / fermée / ouverte
@@ -277,7 +277,7 @@ def planche_expressions():
     k = 3
     cw = 150
     # à gauche : le héros, de face puis de trois-quarts
-    P.titre_section(64, 160, "Le héros", "×3 — de face (tourné de 5°), puis de trois-quarts")
+    P.titre_section(64, 160, "Le héros", "×3 — de face (tourné de 18°), puis de trois-quarts")
     for i, e in enumerate(EXPR):
         col, bloc = i % 6, i // 6
         for j, v in enumerate(("face", "tq")):
@@ -367,7 +367,7 @@ def planche_orientations():
         if n == "heros":
             P.rang(x, y + 40, items, 4, ecart=16, col_min=220)
             P.texte(1250, y + 120, ["La face n'est jamais tout à fait de face :",
-                                    "tournée de 5°, comme sur la référence,",
+                                    "tournée de 18°, comme sur la référence,",
                                     "la pose de base paraît plus naturelle.",
                                     "",
                                     "Les pétales forment une couronne inclinée",
@@ -441,7 +441,7 @@ def exporter_sprites():
     doc = {"cellule": [h.W, h.H], "origine": [h.CX, h.SOL],
            "note": "Origine = point des pieds (x = 48, y = 93) dans chaque cellule de 96 × 96. "
                    "Feuilles en une rangée, de gauche à droite. Transparence = fond. Les images "
-                   "« orientations » sont nommées par l'angle en degrés (005 = face tournée de 5°, "
+                   "« orientations » sont nommées par l'angle en degrés (018 = face tournée de 18°, "
                    "090 = profil vers la droite, 172 = dos) ; pour regarder à gauche, retourner l'image.",
            "feuilles": {}}
     toutes = []
@@ -551,6 +551,27 @@ def essai_echelle():
     agrandir(zoom, 4).save(os.path.join(DOS_PLANCHES, "essai-steam-deck-detail.png"))
 
 
+def comparaison_face():
+    """La pose de base comparée au strict face et au trois-quarts."""
+    a = ori.ANGLE_FACE
+    P = Planche(1920, 760, "", f"La pose « de face » : 0°, {a}° et 45°",
+                f"À {a}°, le personnage reste lisible de face mais n'est plus figé : les yeux glissent vers la droite, "
+                "l'œil lointain s'affine, l'ouverture du manteau se décale.")
+    x = 64
+    for n in ("heros", "adulte_flamme"):
+        for ang, lab in ((0, "0° — strictement de face"), (a, f"{a}° — la pose de base retenue"),
+                         (45, "45° — trois-quarts")):
+            t = ori.personnage(n, ang)
+            im = agrandir(t.image().crop((20, 14, 76, 96)), 5)
+            P.im.paste(im, (x, 190), im)
+            lw = P.d.textlength(lab, font=police("texte_m", 16))
+            P.d.text((x + (im.width - lw) / 2, 190 + im.height + 12), lab, font=police("texte_m", 16),
+                     fill=ENCRE if ang == a else DISCRET)
+            x += im.width + 20
+        x += 40
+    P.enregistrer("comparaison-face.png")
+
+
 def verifier_palette(toiles):
     utilisees = couleurs_utilisees(toiles)
     hors = utilisees - set(NOMS)
@@ -569,6 +590,7 @@ if __name__ == "__main__":
     planche_variations()
     planche_ombrelle()
     planche_orientations()
+    comparaison_face()
     planche_sprites()
     essai_echelle()
     print("planches écrites dans", DOS_PLANCHES)
