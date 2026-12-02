@@ -358,7 +358,7 @@ def course():
         # par le haut ; plus courte, plus sombre, bord éclairé
         ex = 19 + corps_dx + pen(33)
         loin = _manche_au_vent((ex, 33 + dy), [(ex - 4, 33 + dy), (ex - 8, 33 + dy), (ex - 12, 33 + dy)],
-                               phi, 2.4, 1.0)
+                               phi, 2.4, 0.7)
         _poser(g, tube(loin, 3, ("m3", "m2", "m1")))
         jb = P.Toile(W, H)
         for j, ((hx, hy), pied) in enumerate(zip(hanches, pieds)):
@@ -375,7 +375,7 @@ def course():
         # épaisse qui se fond dans l'épaule, puis le tube vide, presque horizontal
         ep = 20 + corps_dx + pen(30)
         pres = _manche_au_vent((ep, 30 + dy), [(ep - 5, 30 + dy), (ep - 10, 30 + dy), (ep - 14, 30 + dy),
-                                               (ep - 17, 30 + dy)], phi, 0.0, 1.3)
+                                               (ep - 17, 30 + dy)], phi, 0.0, 0.9)
         racine = tube([(ep + 2, 30 + dy), (ep - 4, 30 + dy)], 4, ("m4", "m3", "m2"), fin=False)
         _poser(g, racine)
         _poser(g, tube(pres, 3, ("m4", "m3", "m2")))

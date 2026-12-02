@@ -133,7 +133,8 @@ une esquisse de course, sept variantes).
   ligne de fond entre leurs contours), plus courte, avec un bord éclairé.
   Enfin (« elle ressort trop bas ; un peu trop rigide ») : la manche lointaine
   remonte juste sous la proche, qui la cache en partie par le haut ; une onde
-  légère revient, plus faible près de l'épaule (entre-deux).
+  légère revient, plus faible près de l'épaule (entre-deux), puis adoucie
+  d'un tiers.
   Restent : saut, plané.
 - Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.
