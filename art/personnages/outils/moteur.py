@@ -123,7 +123,7 @@ class Toile:
         self.c[masque] = couleur
 
     def ombrer(self, masque, rampe, lumiere=(-0.55, -0.85), bas=-0.32, haut=0.62,
-               bord=True, centre=None, rayons=None):
+               bord=True, centre=None, rayons=None, spherique=False):
         """Ombrage en trois bandes nettes, lumière venant d'en haut à gauche."""
         if not masque.any():
             return
@@ -137,7 +137,14 @@ class Toile:
         n = (lx * lx + ly * ly) ** 0.5
         for y, x in zip(ys, xs):
             nx, ny = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
-            v = (nx * lx + ny * ly) / n
+            if spherique:
+                # normale d'une sphère ; lumière venant d'en haut à gauche et de face
+                r2 = min(nx * nx + ny * ny, 1.0)
+                nz = (1 - r2) ** 0.5
+                L = (lx / n * 0.75, ly / n * 0.75, 0.66)
+                v = (nx * L[0] + ny * L[1] + nz * L[2]) * 2 - 1
+            else:
+                v = (nx * lx + ny * ly) / n
             col = b
             if v < bas:
                 col = o

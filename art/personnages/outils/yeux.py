@@ -1,40 +1,58 @@
 """Yeux de l'espèce : deux ovales noirs, sans pupille, sans sourcil, sans bouche.
 
-L'expression ne passe que par la forme de chaque œil (paupière coupée en haut
-ou en bas), sa taille, l'écart entre les yeux et leur hauteur relative.
-Chaque expression donne : (œil gauche, œil droit, dy gauche, dy droit, écart).
-Les grilles sont écrites pour l'œil gauche de l'image ; l'œil droit est son miroir.
+Un œil est un ovale plein que l'on « coupe » par une paupière (ligne droite en
+haut, plus ou moins inclinée) et éventuellement par le bas. L'expression ne
+passe que par : la forme de la coupe, la taille, l'écart entre les yeux et leur
+hauteur relative (inclinaison de la tête). Les grilles sont construites pour
+l'œil gauche de l'image ; l'œil droit est son miroir.
 """
 
-O = [".XXX.", "XXXXX", "XXXXX", "XXXXX", "XXXXX", "XXXXX", ".XXX."]
-GRAND = [".XXX.", "XXXXX", "XXXXX", "XXXXX", "XXXXX", "XXXXX", "XXXXX", ".XXX."]
-PLISSE = ["XXXXX", "XXXXX", "XXXXX", ".XXX."]
-MI_CLOS = ["XXXXX", "XXXXX", ".XXX."]
-TRISTE = ["...XX", "..XXX", ".XXXX", "XXXXX", "XXXXX", ".XXX."]   # tombe vers l'extérieur
-INQUIET = ["..XX", ".XXX", "XXXX", "XXXX", ".XX."]
-DETERMINE = ["XX...", "XXXX.", "XXXXX", "XXXXX", "XXXXX", ".XXX."]  # plonge vers l'intérieur
-CONCENTRE = ["XXX..", "XXXXX", "XXXXX", ".XXX."]
-ETROIT = [".X.", "XXX", "XXX", "XXX", "XXX", "XXX", ".X."]
-FERME = ["X...X", ".XXX."]
+
+def oeil(w=6, h=9, ext=0.0, int_=0.0, bas=0, carre=1.12):
+    """Ovale w×h ; ext/int_ = hauteur de la paupière côté extérieur/intérieur
+    (en pixels retirés depuis le haut) ; bas = lignes retirées en bas."""
+    g = []
+    for j in range(h):
+        ligne = ""
+        for i in range(w):
+            nx = (i + 0.5 - w / 2) / (w / 2)
+            ny = (j + 0.5 - h / 2) / (h / 2)
+            dedans = nx * nx + ny * ny <= carre
+            # œil gauche : extérieur à gauche (i = 0), intérieur à droite
+            lim = ext + (int_ - ext) * (i + 0.5) / w
+            if j + 0.5 < lim or j >= h - bas:
+                dedans = False
+            ligne += "X" if dedans else "."
+        g.append(ligne)
+    return g
+
 
 def miroir(g):
     return [ligne[::-1] for ligne in g]
 
 
-# nom : (gauche, droit, dy gauche, dy droit, écart supplémentaire)
-EXPRESSIONS = {
-    "neutre":    (O, O, 0, 0, 0),
-    "curieux":   (O, GRAND, 0, -2, 0),
-    "intrigue":  (O, PLISSE, 0, 2, 0),
-    "triste":    (TRISTE, TRISTE, 1, 1, 0),
-    "inquiet":   (INQUIET, INQUIET, 0, 0, -1),
-    "effraye":   (ETROIT, ETROIT, -1, -1, 2),
-    "etonne":    (GRAND, GRAND, -2, -2, 1),
-    "fatigue":   (MI_CLOS, MI_CLOS, 4, 4, 0),
-    "determine": (DETERMINE, DETERMINE, 1, 1, -1),
-    "concentre": (CONCENTRE, CONCENTRE, 3, 3, -1),
-    "endormi":   (FERME, FERME, 5, 5, 0),
-}
+def ferme(w=6):
+    """Œil fermé : un arc tourné vers le bas (paupière close)."""
+    return ["X" + "." * (w - 2) + "X", "." + "X" * (w - 2) + "."]
+
+
+# nom : (œil gauche, œil droit, dy gauche, dy droit, écart supplémentaire, dx tête)
+def expressions(w=6, h=9):
+    O = oeil(w, h)
+    return {
+        "neutre":    (O, O, 0, 0, 0),
+        "curieux":   (O, oeil(w, h + 1), 0, -2, 0),
+        "intrigue":  (O, oeil(w, h, 3.5, 3.5), 0, 0, 0),
+        "triste":    (oeil(w, h, 4.5, 0.5), oeil(w, h, 4.5, 0.5), 1, 1, 0),
+        "inquiet":   (oeil(w - 1, h - 1, 3.5, 0.5), oeil(w - 1, h - 1, 3.5, 0.5), 0, 0, -1),
+        "effraye":   (oeil(w - 2, h + 1), oeil(w - 2, h + 1), -2, -2, 2),
+        "etonne":    (oeil(w, h + 1, carre=0.98), oeil(w, h + 1, carre=0.98), -3, -3, 1),
+        "fatigue":   (oeil(w, h, 4.6, 4.6), oeil(w, h, 4.6, 4.6), 0, 0, 0),
+        "determine": (oeil(w, h, 0.5, 4), oeil(w, h, 0.5, 4), 0, 0, -1),
+        "concentre": (oeil(w, h, 3, 5, bas=1), oeil(w, h, 3, 5, bas=1), 0, 0, -1),
+        "endormi":   (ferme(w), ferme(w), h - 3, h - 3, 0),
+    }
+
 
 NOMS_FR = {
     "neutre": "neutre", "curieux": "curieux", "intrigue": "intrigué",
@@ -42,16 +60,24 @@ NOMS_FR = {
     "etonne": "étonné", "fatigue": "fatigué", "determine": "déterminé",
     "concentre": "concentré", "endormi": "endormi",
 }
+ORDRE = list(NOMS_FR)
 
 
-def poser_yeux(t, xg, xd, y, expr="neutre", couleur="noir", seul=None, larg=5):
-    """Pose les yeux ; xg/xd = colonne gauche de chaque œil neutre, y = haut de l'œil neutre.
+def poser_yeux(t, xg, xd, y, expr="neutre", couleur="noir", seul=None, w=6, h=9,
+               rogner_d=0):
+    """xg/xd = colonne gauche de chaque œil neutre ; y = haut de l'œil neutre.
 
-    seul = 'g' ou 'd' pour ne poser qu'un œil (vue de profil).
+    seul = 'g' ou 'd' : un seul œil (profil). rogner_d : colonnes retirées à
+    droite de l'œil droit (œil lointain vu de trois-quarts).
     """
-    g, d, dyg, dyd, ecart = EXPRESSIONS[expr]
+    g, d, dyg, dyd, ecart = expressions(w, h)[expr]
     leg = {"X": couleur}
     if seul != "d":
-        t.grille(g, xg + (larg - len(g[0])) // 2 - (ecart + 1) // 2, y + dyg, leg)
+        x = xg + (w - len(g[0])) // 2 - (ecart + 1) // 2
+        t.grille(g, x, y + dyg, leg)
     if seul != "g":
-        t.grille(miroir(d), xd + (larg - len(d[0]) + 1) // 2 + ecart // 2, y + dyd, leg)
+        dd = miroir(d)
+        if rogner_d:
+            dd = [l[:len(l) - rogner_d] for l in dd]
+        x = xd + (w - len(d[0]) + 1) // 2 + ecart // 2
+        t.grille(dd, x, y + dyd, leg)

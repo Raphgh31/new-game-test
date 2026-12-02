@@ -1,0 +1,100 @@
+{
+  "cellule": [
+    96,
+    96
+  ],
+  "origine": [
+    48,
+    93
+  ],
+  "note": "Origine = point des pieds (x = 48, y = 93) dans chaque cellule de 96 × 96. Feuilles en une rangée, de gauche à droite. Transparence = fond.",
+  "feuilles": {
+    "heros_vues": {
+      "fichier": "heros_vues.png",
+      "images": [
+        "face",
+        "trois_quarts",
+        "profil",
+        "dos"
+      ],
+      "images_par_seconde": null
+    },
+    "heros_marche": {
+      "fichier": "heros_marche.png",
+      "images": [
+        "marche_1",
+        "marche_2",
+        "marche_3",
+        "marche_4"
+      ],
+      "images_par_seconde": 8
+    },
+    "heros_course": {
+      "fichier": "heros_course.png",
+      "images": [
+        "course_1",
+        "course_2",
+        "course_3",
+        "course_4"
+      ],
+      "images_par_seconde": 12
+    },
+    "heros_attitudes": {
+      "fichier": "heros_attitudes.png",
+      "images": [
+        "debout",
+        "accroupi",
+        "assis",
+        "regard_haut",
+        "tete_inclinee",
+        "surprise",
+        "triste"
+      ],
+      "images_par_seconde": null
+    },
+    "heros_ombrelle": {
+      "fichier": "heros_ombrelle.png",
+      "images": [
+        "ombrelle_fermee",
+        "ombrelle_epaule",
+        "ombrelle_ouverte",
+        "parade",
+        "attaque",
+        "eblouir",
+        "vol_plane"
+      ],
+      "images_par_seconde": null
+    },
+    "heros_expressions": {
+      "fichier": "heros_expressions.png",
+      "images": [
+        "neutre",
+        "curieux",
+        "intrigue",
+        "triste",
+        "inquiet",
+        "effraye",
+        "etonne",
+        "fatigue",
+        "determine",
+        "concentre",
+        "endormi"
+      ],
+      "images_par_seconde": null
+    },
+    "peuple": {
+      "fichier": "peuple.png",
+      "images": [
+        "enfant_rond",
+        "enfant_graine",
+        "ado_tombante",
+        "ado_rabattue",
+        "adulte_pointue",
+        "adulte_asym",
+        "vieux_baton",
+        "vieille_voile"
+      ],
+      "images_par_seconde": null
+    }
+  }
+}
