@@ -361,6 +361,15 @@ STYLES_JAMBES = {
                       haut_jusqua=0.45, bout=[2], ecart=4.4),
     "mollet":    dict(titre="C. Mollet", desc="3 px, un léger galbe sous le genou", base=3, galbe=(0.3, 0.6, 4),
                       bout=[3, 2], ecart=4.4),
+    # Variante C, cuisse et genou (le haut de la jambe, au-dessus du galbe) un demi-pixel plus fins
+    "c_ext": dict(titre="C-1. Colonne extérieure éteinte", desc="genou et cuisse : la colonne extérieure prend "
+                  "un ton sombre, elle ne compte qu'à moitié", base=3, galbe=(0.3, 0.6, 4), cuisse="ext",
+                  bout=[3, 2], ecart=4.4),
+    "c_int": dict(titre="C-2. Colonne intérieure éteinte", desc="genou et cuisse : c'est la colonne intérieure "
+                  "(entre les jambes) qui s'éteint", base=3, galbe=(0.3, 0.6, 4), cuisse="int",
+                  bout=[3, 2], ecart=4.4),
+    "c_2px": dict(titre="C-3. Un pixel entier en moins", desc="genou et cuisse à 2 px pleins, pour comparer",
+                  base=3, galbe=(0.3, 0.6, 4), cuisse="2px", bout=[3, 2], ecart=4.4),
     "mollet_d1": dict(titre="C½ a. Lignes alternées", desc="le galbe alterne 4 et 3 px : 3,5 px à l'œil",
                       base=3, galbe=(0.3, 0.6, 4), demi="alterne", bout=[3, 2], ecart=4.4),
     "mollet_d2": dict(titre="C½ b. Pixel éteint", desc="le pixel du galbe, côté extérieur, prend un ton plus sombre",
@@ -398,6 +407,9 @@ def une_jambe(t, xc, haut, rampe, st, sens_genou, haut_visible=None):
             w = st["haut"]
         g = st.get("galbe")
         en_galbe = bool(g and g[0] <= tt <= g[1])
+        en_cuisse = bool(st.get("cuisse") and g and tt < g[0])
+        if en_cuisse and st["cuisse"] == "2px":
+            w = 2
         if en_galbe:
             w = g[2]
             if st.get("demi") == "alterne" and (y % 2):
@@ -435,6 +447,14 @@ def une_jambe(t, xc, haut, rampe, st, sens_genou, haut_visible=None):
                 col = l
             if st.get("bandes") and r == rampe and (n - 1 - i) % st["bandes"] == 1 and (n - 1 - i) < 10:
                 col = RAMPES["bandage"][0] if j == w - 1 else RAMPES["bandage"][1]
+            if en_cuisse and st["cuisse"] in ("ext", "int") and w == 3:
+                cote = 0 if (sens_genou < 0) == (st["cuisse"] == "ext") else w - 1
+                if j == cote:
+                    col = ASSOMBRIR.get(o, o)
+                elif j == 1:
+                    col = b_
+                elif j != cote:
+                    col = l if j == 0 else o
             if bombe:
                 exterieur = 0 if sens_genou < 0 else w - 1
                 if j == exterieur:

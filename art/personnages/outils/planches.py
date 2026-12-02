@@ -9,7 +9,7 @@ import json
 import os
 from PIL import Image, ImageDraw, ImageFont
 
-from moteur import Toile, PALETTE, NOMS, rgb, agrandir, couleurs_utilisees
+from moteur import Toile, PALETTE, NOMS, rgb, agrandir, couleurs_utilisees, RAMPES
 import heros as h
 import poses as p
 import peuple as pp
@@ -584,6 +584,82 @@ def planche_jambes(styles=None, nom="planche-H-jambes.png", numero="H.", titre="
     P.enregistrer(nom)
 
 
+RAMPES_JAMBES = [c for r in ("jambe", "jambe_peuple") for c in RAMPES[r]]
+
+
+def vrai_demi_pixel(t, lignes, couleurs_jambe):
+    """Démonstration HORS GRILLE : image doublée où la cuisse perd une demi-colonne côté extérieur."""
+    im = agrandir(t.image(), 2)
+    px = im.load()
+    cx = t.w / 2
+    for y in lignes:
+        x = 0
+        while x < t.w:
+            if t.c[y, x] in couleurs_jambe:
+                x2 = x
+                while x2 + 1 < t.w and t.c[y, x2 + 1] in couleurs_jambe:
+                    x2 += 1
+                if x2 - x + 1 == 3:
+                    gauche = (x + x2) / 2 < cx
+                    # la demi-colonne extérieure devient contour, la demi-colonne de contour au-delà devient vide
+                    sx = 2 * x if gauche else 2 * x2 + 1
+                    sc = sx - 1 if gauche else sx + 1
+                    sv = sx - 2 if gauche else sx + 2
+                    for yy in (2 * y, 2 * y + 1):
+                        px[sx, yy] = px[sc, yy]
+                        px[sv, yy] = (0, 0, 0, 0)
+                x = x2 + 1
+            else:
+                x += 1
+    return im
+
+
+def planche_jambes_cuisse():
+    """La C de base, genou et cuisse un demi-pixel plus fins (dans la largeur)."""
+    lignes = [("mollet", "C de base", "genou et cuisse à 3 px"),
+              ("c_ext", ori.STYLES_JAMBES["c_ext"]["titre"], ori.STYLES_JAMBES["c_ext"]["desc"]),
+              ("c_int", ori.STYLES_JAMBES["c_int"]["titre"], ori.STYLES_JAMBES["c_int"]["desc"]),
+              ("c_2px", ori.STYLES_JAMBES["c_2px"]["titre"], ori.STYLES_JAMBES["c_2px"]["desc"]),
+              ("vrai", "C-4. Vrai demi-pixel (hors grille)", "2,5 px exacts, mais avec des pixels deux fois plus "
+               "petits que le reste : impossible à 960 × 540 sans mélanger deux tailles de pixel")]
+    P = Planche(1920, 300 + 270 * len(lignes), "H4.", "Variante C : genou et cuisse un demi-pixel plus fins",
+                "Un pixel ne se coupe pas sur la grille de jeu : on l'imite en éteignant une colonne d'un ton, "
+                "ou on montre le vrai demi-pixel hors grille. ×4 ; gros plan ×8.")
+    noms = ["heros", "enfant_pousses", "ado_eclats"]
+    couleurs = set(RAMPES_JAMBES)
+    for i, (st, titre, desc) in enumerate(lignes):
+        y = 170 + i * 270
+        P.d.text((64, y + 50), titre, font=police("titre", 24), fill=ENCRE)
+        mots, ligne, yy = desc.split(" "), "", y + 90
+        for mot in mots:
+            if P.d.textlength(ligne + " " + mot, font=police("texte", 15)) > 360:
+                P.d.text((64, yy), ligne, font=police("texte", 15), fill=GRIS)
+                ligne, yy = mot, yy + 22
+            else:
+                ligne = (ligne + " " + mot).strip()
+        P.d.text((64, yy), ligne, font=police("texte", 15), fill=GRIS)
+        x = 470
+        for n in noms:
+            t = ori.personnage(n, jambes="mollet" if st == "vrai" else st)
+            S = ori.HEROS if n == "heros" else ori.PEUPLE[n]
+            if st == "vrai":
+                bas = S.get("bas_vetement", S["epaules"][1] + 2)
+                im2 = vrai_demi_pixel(t, range(bas, bas + 3), couleurs)
+            else:
+                im2 = agrandir(t.image(), 2)
+            b = t.boite()
+            im = agrandir(im2.crop((2 * b[0] - 4, 2 * 28, 2 * b[2] + 6, 2 * 95)), 2)
+            P.im.paste(im, (x, y + 250 - im.height), im)
+            x += im.width + 24
+            if n == "heros":
+                zoom = agrandir(im2.crop((2 * 33, 2 * 78, 2 * 63, 2 * 95)), 4)
+        P.d.rectangle([1250, y, 1250 + zoom.width - 1, y + zoom.height - 1], fill=(232, 225, 211))
+        P.im.paste(zoom, (1250, y), zoom)
+        if i:
+            P.filet(64, y - 12, 1856, y - 12)
+    P.enregistrer("planche-H4-jambes-cuisse.png")
+
+
 def comparaison_face():
     """La pose de base comparée au strict face et au trois-quarts."""
     a = ori.ANGLE_FACE
@@ -631,6 +707,7 @@ if __name__ == "__main__":
     planche_jambes(["mollet", "mollet_d1", "mollet_d2", "mollet_d3"], "planche-H3-jambes-demi-pixel.png", "H3.",
                    "Variante C, un demi-pixel plus fine", "Le demi-pixel n'existe pas : on le simule en alternant "
                    "4 et 3 px, ou en assombrissant le pixel en trop. La C d'origine en tête. ×3 ; gros plan ×8.")
+    planche_jambes_cuisse()
     planche_sprites()
     essai_echelle()
     print("planches écrites dans", DOS_PLANCHES)
