@@ -65,7 +65,16 @@ une esquisse de course, sept variantes).
 - **Course** : bras en arrière, les manches vides traînent à l'horizontale
   derrière lui, le pan s'ouvre (esquisse d'une image).
 - **Couleur** : noir chaud (brun-noir), qui se détache du noir froid du feutre.
-- Variantes : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
+- **Retour de Raph (2 décembre)** : s'inspirer surtout de la première
+  référence ; **manteau ouvert**, et **penché aux épaules** pour qu'on comprenne
+  qu'il flotte dedans. Version proposée (`PENCHE` dans `manteau.py`) : le
+  manteau glisse de l'épaule avant (épaule arrière haute à y = 27, avant
+  tombée à y = 31), l'ourlet penche du même côté ; ouvert du col à l'ourlet, on
+  voit sa petite tunique ocre et le vide sombre de l'intérieur, où ses jambes
+  apparaissent. Variantes : penché léger, penché fort (même dessin, cisaillé),
+  lange du berceau, ceinture défaite, bottes ; l'ancienne version boutonnée de
+  travers reste pour comparer.
+- Variantes de la première version : ouvert col relevé, épaule qui glisse, ceinture défaite qui pend,
   avec le lange du berceau, bottes trop grandes, gris anthracite.
 
 

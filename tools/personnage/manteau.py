@@ -34,7 +34,7 @@ XY = (8, 24)    # coin haut-gauche du dessin : col derrière la nuque
 
 NOIR = dict(vK="#0f0b0c", vD="#171213", vA="#221a1a", vB="#2f2523", vC="#43372f", vR="#5c4b40",
             vE="#3e1c20", vF="#5c2a2d", vG="#7a3a3a",            # doublure bordeaux passé
-            vH="#6e6352", vI="#958a73", vJ="#b4a98e")            # chemise écrue, sale
+            vH="#58482f", vI="#77633f", vJ="#957d52")            # sa propre tunique, ocre chaud
 
 # Les rangées vont de y = 26 (col) à y = 44 (bas du pan arrière).
 # Colonne 0 = x 8 ; manche arrière x 8-11, corps x 13-26, manche avant x 27-31.
@@ -116,6 +116,55 @@ KEFFKDABBBBBBBBBKKKDRRRC
 """
 
 
+# Ouvert et penché (retenu le 2 décembre, d'après la première référence) :
+# le manteau glisse de l'épaule avant. L'épaule arrière reste haute (y 27),
+# l'avant tombe (y 31) ; l'ourlet penche du même côté. Ouvert du col à
+# l'ourlet : on voit son petit corps (tunique chaude) et, autour, le vide
+# sombre de l'intérieur du manteau ; ses jambes y apparaissent en bas.
+# Colonnes : manche arrière x 8-11, pan arrière x 13-16, tunique x 18-22,
+# pan avant x 24-25, manche avant x 27-32.
+PENCHE = """
+....DA...................
+....DAB..................
+...DAABC.................
+.RRRDAABC................
+RBBBBDAABC...........R...
+DABBBDAABKHIIJKCRR..BCK..
+DABBKDAABKHIIJKBBBRRBCK..
+DABBKDARBKHIIJKBBBBBRRRR.
+DABBKDARBEHIIIJKBBBBBBBBR
+DABBKDARBEHIIIJEBBKDAABBC
+DABBKDABBEHIIIJEBBKDABBBC
+DABBKDABBEHIIIJEBRKDABBBC
+DRRRKDABBEHIIIJEBRKDABBBC
+DABBKDABBEHHIIJEBRKDABBBC
+DRRRKDAABEHHIIJEBBKDRRRRC
+DABBKDABBEKKKKKEBBKDABBBC
+KEFFKDABBEKKKKKEBBKDRRRRC
+.KKK.DABBEKKKKKEBBKDABBBC
+.....DAABEKKKKKEBBKKEFFFK
+.......KKKEKKKKEBBK.KKKK.
+...........KKKKEBBK......
+................DBK......
+"""
+
+
+def _cisaille(txt, k, pivot=12):
+    """Penche davantage (k > 0) ou moins (k < 0) : chaque colonne descend de
+    round((i - pivot) * k) rangées. La tunique, près du pivot, ne bouge pas."""
+    rows = txt.strip("\n").split("\n")
+    w = max(len(r) for r in rows)
+    grille = [list(r.ljust(w, ".")) for r in rows]
+    h = len(grille) + 4
+    out = [["."] * w for _ in range(h)]
+    for i in range(w):
+        d = round((i - pivot) * k)
+        for j in range(len(grille)):
+            if grille[j][i] != "." and 0 <= j + d + 2 < h:
+                out[j + d + 2][i] = grille[j][i]
+    return "\n".join("".join(r) for r in out), -2
+
+
 def ceinture(t):
     """La ceinture défaite : passée dans un seul passant, elle pend au côté."""
     Hb._dessin(t, """
@@ -129,11 +178,22 @@ CRRC
 """, 12, 37)
 
 
-def manteau(forme=BOUTONNE, avec_ceinture=False, couleurs=NOIR, bas="bandes"):
+def manteau(forme=PENCHE, avec_ceinture=False, couleurs=NOIR, bas="bandes", penche=0.0):
     def dessiner(t):
+        dy = 0
+        txt = forme
+        if penche:
+            txt, dy = _cisaille(forme, penche)
+        Hb._dessin(t, txt, XY[0], XY[1] + dy)
+        # les jambes passent devant l'intérieur sombre du manteau, derrière les pans
+        interieur = ("vK", "vE", "vF", ".")
         for k, x in enumerate(Hb.JAMBES):
-            Hb.jambe(t, x, 40, bas, arriere=(k == 0))
-        Hb._dessin(t, forme, *XY)
+            j = P.Toile(t.w, t.h)
+            Hb.jambe(j, x, 40, bas, arriere=(k == 0))
+            ys, xs = (j.g != ".").nonzero()
+            for y, xx in zip(ys, xs):
+                if t.g[y, xx] in interieur:
+                    t.g[y, xx] = j.g[y, xx]
         if avec_ceinture:
             ceinture(t)
         pal = dict(couleurs)
@@ -142,8 +202,8 @@ def manteau(forme=BOUTONNE, avec_ceinture=False, couleurs=NOIR, bas="bandes"):
     return dessiner
 
 
-def heros(forme=BOUTONNE, avec_ceinture=False, couleurs=NOIR, bas="bandes", detail_nom="aucun"):
-    tenue = manteau(forme, avec_ceinture, couleurs, bas)
+def heros(forme=PENCHE, avec_ceinture=False, couleurs=NOIR, bas="bandes", detail_nom="aucun", penche=0.0):
+    tenue = manteau(forme, avec_ceinture, couleurs, bas, penche)
 
     def avec_detail(t):
         pal = tenue(t)
@@ -161,15 +221,15 @@ def heros(forme=BOUTONNE, avec_ceinture=False, couleurs=NOIR, bas="bandes", deta
 # repos, avancés de 5 px. Coordonnées absolues (toile de 60 px).
 COURSE = """
 ..................DAABRCCKHIKCRBBCK.....
-................RRRRRBBBCCKIJKCBBBBC....
-...............RBBBBBBBBBCKIKCBBBBBBC...
-.KKKK..KKKDDDAAABBBBBBBBBBCKKBBBBBBBC...
-KEFFKDDAAAABBBBRRRBBBBBBBBBBBBBBBBBBC...
-KFFFKAABBBRRRBBBBBBBBBBBBBBBKRBBBBBBC...
-.KKKKDDDAAAABBBBBBKKKBBBBBBBBBBBBBBC....
-....KKKK..KKKDDAAABBBBBBBBBBBBKRBBBC....
-...KKKK...KKDDAABBBBBBBBBBBBBBBBBBBC....
-..KEFFKDDAAABBBRRBBBBBBBBBBBBBBKRBBC....
+................RRRRRBBBCKIJKKCBBBBC....
+...............RBBBBBBBBBKIJKCBBBBBBC...
+.KKKK..KKKDDDAAABBBBBBBBBKHIKBBBBBBBC...
+KEFFKDDAAAABBBBRRRBBBBBBBKHIKBBBBBBBC...
+KFFFKAABBBRRRBBBBBBBBBBBBKHIKRBBBBBBC...
+.KKKKDDDAAAABBBBBBKKKBBBBKHIKBBBBBBC....
+....KKKK..KKKDDAAABBBBBBBKHIKBKRBBBC....
+...KKKK...KKDDAABBBBBBBBBKKKKBBBBBBC....
+..KEFFKDDAAABBBRRBBBBBBBBKKKKBBKRBBC....
 ..KFFFKAABBRRBBBBBBBBBBBBBBBBBBBBBC.....
 ...KKKKDDDAAAAKKK..DAABBBBBBBBBBBC......
 ..............DDDAABBBBBBBBBBBBC........
@@ -212,12 +272,11 @@ def course(dx=5):
 
 
 VARIANTES = [
-    ("Boutonné de travers (proposé)", dict()),
-    ("Ouvert, col relevé", dict(forme=OUVERT)),
-    ("Épaule qui glisse", dict(forme=GLISSE)),
-    ("Ceinture défaite qui pend", dict(avec_ceinture=True)),
+    ("Ouvert, penché (proposé)", dict()),
+    ("Penché léger", dict(penche=-0.12)),
+    ("Penché fort", dict(penche=0.12)),
     ("Avec le lange du berceau", dict(detail_nom="lange")),
+    ("Ceinture défaite qui pend", dict(avec_ceinture=True)),
     ("Bottes trop grandes", dict(bas="bottes")),
-    ("Gris anthracite (comparaison)", dict(couleurs=dict(NOIR, vD="#24211f", vA="#322e2b", vB="#45403b",
-                                                         vC="#5d5650", vR="#776f66"))),
+    ("Avant : boutonné de travers", dict(forme=BOUTONNE)),
 ]

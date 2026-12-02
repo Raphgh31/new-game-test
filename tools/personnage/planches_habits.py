@@ -190,12 +190,13 @@ def planche_manteau():
                 "s'ouvre. Une seule image, pour juger l'idée avant d'animer.", 252 * K, 128 * K, 72 * K * 1,
                 font(F_TEXTE, 14), DOUX, 18)
     notes = [
-        ("Coupe", "trench des années 1980 : col relevé, revers crantés en V, double rangée de boutons, "
-                  "épaulettes, coupe droite en boîte."),
+        ("Coupe", "long manteau noir des années 1980 (première référence) : col relevé, grands revers, "
+                  "épaulettes, coupe droite, porté ouvert."),
+        ("Penché, ouvert", "il flotte dedans : le manteau glisse de l'épaule avant (épaule arrière haute, "
+                           "avant tombée, ourlet penché du même côté) ; ouvert du col à l'ourlet, on voit son "
+                           "petit corps et le vide sombre autour, ses jambes en bas."),
         ("Trop grand", "les coutures d'épaule tombent loin de ses épaules : épaules carrées qui débordent ; "
                        "manches vides plus longues que ses bras, plissées au poignet, doublure bordeaux au bout."),
-        ("De travers", "boutonné dans la mauvaise boutonnière : une rangée de boutons plus haute, l'épaule "
-                       "avant plus basse, l'ourlet en biais, sous le genou derrière, au genou devant."),
         ("Couleur", "noir chaud (brun-noir) contre le noir froid du feutre ; reste du côté de la surface."),
     ]
     y = 34 * K
