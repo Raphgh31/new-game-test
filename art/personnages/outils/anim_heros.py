@@ -1,0 +1,252 @@
+"""Animations de déplacement du héros : repos, marche, course, saut, réception, transitions.
+
+Chaque image est une pose écrite à la main (dictionnaire lu par mouvement.dessiner) :
+  x, bob      : décalage du corps (bob > 0 : plus bas) ;
+  penche      : le haut du corps (col et tête) avance de n pixels ;
+  incline     : le vêtement penche avec lui (le bas reste au-dessus des hanches) ;
+  cou_dy      : écrasement (+) ou étirement (−) du buste ;
+  tete        : retard de la tête sur le corps (dx, dy), d'un pixel au plus ;
+  pieds       : (x, y) du pied lointain puis du pied proche, depuis (48, 93) ;
+  genoux      : genou imposé (sinon il se place seul, vers l'avant) ;
+  jambe_devant: la jambe proche passe devant la cape (genou levé du saut) ;
+  angle_tete  : angle de la tête (50° par défaut ; 30° au demi-tour, quand il se tourne vers nous) ;
+  cape        : forme de la cape (voir mouvement.cape) ;
+  vent        : (degrés, direction) pour coucher à peine les pétales.
+Le pied d'appui recule exactement de la distance que parcourt le corps : aucune glissade
+quand le jeu fait avancer l'image d'après la distance parcourue (px_par_image).
+"""
+
+# --- Repos ------------------------------------------------------------------------------------------------
+# Une respiration lente : le buste se soulève d'un pixel, la cape suit avec un temps de retard.
+REPOS = [
+    (dict(pieds=[(-2, 0), (3, 0)], cape=dict(leve=0)), 420),
+    (dict(pieds=[(-2, 0), (3, 0)], cou_dy=-1, cape=dict(leve=0, long=1)), 300),
+    (dict(pieds=[(-2, 0), (3, 0)], cou_dy=-1, cape=dict(leve=0)), 420),
+    (dict(pieds=[(-2, 0), (3, 0)], cape=dict(leve=1, long=-1)), 300),
+]
+
+# --- Marche ----------------------------------------------------------------------------------------------
+# 8 images, deux pas de 16 px : contact, recul (le plus bas), passage, élan (le plus haut).
+# Le pied d'appui recule de 4 px par image ; la jambe libre passe en se pliant.
+PAS_MARCHE = 4
+_appui = [(8, 0), (4, 0), (0, 0), (-4, 0), (-8, 0), (-6, -1), (0, -4), (6, -2)]
+_bob = [1, 2, 1, 0]
+_tete = [-1, -1, 0, 0]
+# la cape, image par image : le genou qui passe pousse le pan avant (la jambe proche plus que la
+# lointaine), l'arrière traîne et se balance avec un temps de retard sur le pas, l'ourlet remonte
+# quand le corps descend et redescend quand il remonte
+_cape_marche = [
+    dict(leve=24, devant=6, long=0, avant=(2, -1)),                    # contact, jambe proche devant
+    dict(leve=27, devant=7, long=-1, avant=(1, 0)),                    # recul : l'ourlet remonte
+    dict(leve=26, devant=6, long=0, avant=(0, 0), onde=0.5),           # passage
+    dict(leve=23, devant=5, long=1, avant=(1, -1), ourlet=(1, 0)),     # élan : l'ourlet retombe
+    dict(leve=24, devant=6, long=0, avant=(1, -1)),                    # contact, jambe lointaine devant
+    dict(leve=27, devant=7, long=-1, avant=(0, 0)),
+    dict(leve=26, devant=6, long=0, avant=(1, -1), onde=0.5),          # passage : le genou proche pousse le pan avant
+    dict(leve=23, devant=5, long=1, avant=(2, -2), ourlet=(1, 0)),     # la jambe proche file vers l'avant
+]
+MARCHE = []
+for i in range(8):
+    proche, loin = _appui[i], _appui[(i + 4) % 8]
+    MARCHE.append((dict(pieds=[loin, proche], bob=_bob[i % 4], tete=(0, _tete[i % 4]), penche=1,
+                        cape=_cape_marche[i]), 0))
+
+# --- Course ----------------------------------------------------------------------------------------------
+# 8 images, deux foulées de 28 px. Le buste penche franchement, la tête précède le corps ;
+# chaque pied ne touche le sol que trois images (contact, écrasement, poussée), puis vient une
+# image de suspension où aucun pied ne touche : c'est elle qui donne la vitesse.
+# La cape se couche derrière comme un drapeau : elle ondule (le creux court de l'épaule à l'ourlet),
+# ses pointes claquent, le pan avant s'envole sous l'effet de l'air.
+PAS_COURSE = 7
+_foulee = [(8, 0), (1, 0), (-6, 0), (-11, -3), (-9, -8), (-2, -9), (6, -7), (10, -3)]
+_bob_course = [1, 2, 0, -1]
+_cape_course = [
+    dict(leve=60, devant=12, long=1, onde=2.5, ourlet=(0, 1), gonfle=1, avant=(2, -1)),
+    dict(leve=64, devant=13, long=0, onde=0.5, ourlet=(-1, 0), gonfle=1, avant=(1, 0), pointes=(2, 1)),
+    dict(leve=67, devant=14, long=1, onde=-0.5, ourlet=(-1, -1), gonfle=2, avant=(1, -1)),
+    dict(leve=63, devant=12, long=2, onde=-1.5, ourlet=(0, -1), gonfle=1, avant=(2, -1), pointes=(1, 2)),
+    dict(leve=59, devant=11, long=1, onde=2.5, ourlet=(0, 1), gonfle=1, avant=(2, 0)),
+    dict(leve=63, devant=13, long=0, onde=0.5, ourlet=(-1, 0), gonfle=1, avant=(1, -1), pointes=(2, 1)),
+    dict(leve=67, devant=13, long=1, onde=-0.5, ourlet=(-1, -1), gonfle=2, avant=(1, -1)),
+    dict(leve=62, devant=12, long=2, onde=-1.5, ourlet=(0, -1), gonfle=1, avant=(2, -1), pointes=(1, 2)),
+]
+# en courant, la tunique remonte avec les cuisses : on ne voit qu'une bande sous la cape
+_tunique_course = [(-3, 3), (5, 3), (8, 9), (8, 19), (5, 21), (1, 21), (-4, 20), (-5, 10)]
+COURSE = []
+for i in range(8):
+    proche, loin = _foulee[i], _foulee[(i + 4) % 8]
+    COURSE.append((dict(pieds=[loin, proche], bob=_bob_course[i % 4], penche=5, incline=5,
+                        tete=(2, 1 if i % 4 == 1 else 0), cape=_cape_course[i], tunique=_tunique_course,
+                        vent=(14, 180)), 0))
+
+# --- Saut ------------------------------------------------------------------------------------------------
+# Le jeu donne l'impulsion à l'instant même où l'on appuie : l'élan (accroupi) ne dure qu'une image,
+# le corps décolle déjà. Puis l'étirement du décollage, la montée (la cape traîne vers le bas),
+# le sommet (jambes repliées, la cape flotte), la descente (la cape remonte au-dessus des épaules).
+_pieds_sol = [(-3, 0), (4, 0)]
+ELAN = [
+    (dict(pieds=[(-4, 0), (4, 0)], bob=3, cou_dy=1, hanche_dy=0, tete=(0, 1), penche=1,
+          cape=dict(leve=6, long=-1, avant=(1, 0))), 50),
+]
+DECOLLAGE = [
+    # étirement : jambes tendues, pointes vers le bas ; la cape, plus lente, est encore tirée vers le sol
+    (dict(pieds=[(-3, 1), (2, 2)], bob=-1, cou_dy=-1, tete=(0, 1), penche=1,
+          cape=dict(leve=4, devant=-2, long=2, avant=(0, 1), ourlet=(1, 1)), vent=(8, 90)), 70),
+    (dict(pieds=[(-3, -1), (3, -3)], bob=-1, cou_dy=-1, tete=(0, 1), penche=1,
+          cape=dict(leve=10, devant=-1, long=2, avant=(0, 1), ourlet=(1, 1)), vent=(10, 90)), 80),
+]
+MONTEE = [
+    # le genou proche monte devant la cape, la jambe lointaine traîne ; la cape pend en arrière, vers le bas
+    (dict(pieds=[(-3, -2), (5, -4)], genoux=[None, (10, -10)], jambe_devant=True, bob=-1, cou_dy=-1, penche=1,
+          cape=dict(leve=16, devant=2, long=2, onde=0.5, ourlet=(1, 1), avant=(0, 1)), vent=(10, 90)), 110),
+    (dict(pieds=[(-3, -2), (5, -4)], genoux=[None, (10, -10)], jambe_devant=True, bob=-1, cou_dy=-1, penche=1,
+          cape=dict(leve=19, devant=3, long=2, onde=-0.5, ourlet=(0, 1), avant=(1, 1)), vent=(10, 90)), 110),
+]
+SOMMET = [
+    # en apesanteur : les deux genoux remontent, la cape se gonfle et flotte autour du corps
+    (dict(pieds=[(0, -5), (6, -5)], genoux=[(4, -10), (11, -11)], jambe_devant=True, tete=(0, 0), penche=1,
+          cape=dict(leve=28, devant=5, long=0, onde=-1, gonfle=2, avant=(1, -1))), 90),
+    (dict(pieds=[(0, -4), (6, -5)], genoux=[(4, -10), (11, -11)], jambe_devant=True, tete=(0, -1), penche=1,
+          cape=dict(leve=36, devant=7, long=0, onde=-1.5, gonfle=3, avant=(1, -1), ourlet=(0, -1))), 90),
+]
+DESCENTE = [
+    # les jambes se déplient vers le sol ; la cape remonte derrière les épaules, les pétales se relèvent
+    (dict(pieds=[(-2, -3), (3, -2)], tete=(0, -1), penche=1,
+          cape=dict(leve=44, devant=8, long=0, onde=-1.5, gonfle=3, avant=(1, -2)), vent=(10, -90)), 100),
+    (dict(pieds=[(-3, -2), (3, -1)], tete=(0, -1), penche=1,
+          cape=dict(leve=54, devant=9, long=0, onde=1, gonfle=3, avant=(1, -2), ourlet=(0, -1)), vent=(12, -90)), 100),
+]
+CHUTE = [
+    # une chute qui dure : jambes pendantes un peu écartées, la cape claque au-dessus des épaules
+    (dict(pieds=[(-4, -1), (4, 0)], tete=(0, -1), cou_dy=1,
+          cape=dict(leve=74, devant=11, long=-1, onde=-3, gonfle=3, avant=(2, -2), pointes=(2, 1)), vent=(18, -90)), 90),
+    (dict(pieds=[(-4, 0), (4, -1)], tete=(0, -1), cou_dy=1,
+          cape=dict(leve=90, devant=12, long=0, onde=2.5, gonfle=2, avant=(1, -3), pointes=(1, 2)), vent=(20, -90)), 90),
+    (dict(pieds=[(-4, -1), (4, 0)], tete=(0, -1), cou_dy=1,
+          cape=dict(leve=86, devant=11, long=-1, onde=-1, gonfle=3, avant=(2, -2), ourlet=(1, 0)), vent=(18, -90)), 90),
+]
+
+# Le même saut, lancé en marchant ou en courant : la vitesse couche la cape vers l'arrière pendant
+# tout le vol (elle ne retombe pas d'un coup en passant de la course au saut), le buste reste penché.
+def _en_avant(images, leve_min, devant_min, penche=3, vent=(12, 180)):
+    sortie = []
+    for pose, duree in images:
+        p = dict(pose)
+        c = dict(p.get("cape", {}))
+        c["leve"] = max(c.get("leve", 0) * 0.5 + leve_min, leve_min)
+        c["devant"] = max(c.get("devant", 0), devant_min)
+        c["avant"] = (c.get("avant", (0, 0))[0] + 1, c.get("avant", (0, 0))[1])
+        p["cape"] = c
+        p["penche"] = max(p.get("penche", 0), penche)
+        p["incline"] = max(p.get("incline", 0), penche)
+        p["tete"] = (p.get("tete", (0, 0))[0] + 1, p.get("tete", (0, 0))[1])
+        if not p.get("vent"):
+            p["vent"] = vent
+        sortie.append((p, duree))
+    return sortie
+
+
+ELAN_C = [
+    # l'appui de la dernière foulée : le pied avant se plante, la cape garde son élan
+    (dict(pieds=[(-7, -2), (4, 0)], bob=3, cou_dy=1, penche=5, incline=5, tete=(2, 1), vent=(12, 180),
+          cape=dict(leve=58, devant=12, long=0, onde=-1, gonfle=1, avant=(2, -1))), 50),
+]
+DECOLLAGE_C = _en_avant(DECOLLAGE, 44, 8)
+MONTEE_C = _en_avant(MONTEE, 40, 8)
+SOMMET_C = _en_avant(SOMMET, 46, 10, penche=2)
+DESCENTE_C = _en_avant(DESCENTE, 38, 10, penche=2, vent=(12, -120))
+
+# --- Réception -------------------------------------------------------------------------------------------
+# L'impact écrase le corps (genoux pliés, buste tassé) ; la cape, encore en l'air, retombe après lui,
+# dépasse un peu vers le bas puis se pose. Les commandes restent libres : marcher ou sauter interrompt.
+RECEPTION = [
+    (dict(pieds=[(-5, 0), (5, 0)], bob=4, cou_dy=2, tete=(0, 1), penche=1,
+          cape=dict(leve=46, devant=10, long=-1, gonfle=1, avant=(1, -1))), 60),
+    (dict(pieds=[(-5, 0), (5, 0)], bob=3, cou_dy=1, tete=(0, 2), penche=1,
+          cape=dict(leve=16, devant=4, long=-1, onde=-1, avant=(1, 0))), 70),
+    (dict(pieds=[(-4, 0), (4, 0)], bob=1, cou_dy=0, tete=(0, 1), penche=1,
+          cape=dict(leve=2, devant=-1, long=2, ourlet=(1, 1), avant=(0, 1))), 90),
+    (dict(pieds=[(-3, 0), (4, 0)], bob=0, tete=(0, 0),
+          cape=dict(leve=4, devant=1, long=0)), 100),
+]
+# En pleine course, on n'arrête pas l'enfant : une seule image d'écrasement, puis la course reprend.
+RECEPTION_COURSE = [
+    (dict(pieds=[(-6, -2), (5, 0)], bob=3, cou_dy=1, penche=5, incline=5, tete=(2, 1), vent=(10, 180),
+          cape=dict(leve=58, devant=12, long=0, onde=-1, gonfle=1, avant=(2, -1))), 70),
+]
+
+# --- Arrêt après la course, demi-tour --------------------------------------------------------------------
+# L'enfant plante le pied avant et se redresse ; la cape, lancée, continue vers l'avant, le dépasse
+# un peu, puis revient pendre. Le demi-tour : on freine dans l'ancien sens, la cape passe devant,
+# puis on repart dans l'autre (l'image est retournée par le jeu).
+ARRET = [
+    (dict(pieds=[(-4, -1), (7, 0)], bob=2, cou_dy=1, penche=-1, incline=-2, tete=(1, 1),
+          cape=dict(leve=30, devant=4, long=0, onde=1, avant=(1, -1))), 70),
+    (dict(pieds=[(-3, 0), (6, 0)], bob=2, cou_dy=1, penche=-1, incline=-1, tete=(1, 0),
+          cape=dict(leve=6, devant=-6, long=1, avant=(3, -1), ourlet=(2, 0))), 80),
+    (dict(pieds=[(-3, 0), (5, 0)], bob=1, penche=0, tete=(0, 0),
+          cape=dict(leve=-6, devant=-10, long=1, avant=(4, -1), ourlet=(3, 0))), 90),
+    (dict(pieds=[(-3, 0), (4, 0)], bob=0, tete=(0, 0),
+          cape=dict(leve=-2, devant=-4, long=1, avant=(2, 0), ourlet=(1, 0))), 110),
+    (dict(pieds=[(-2, 0), (3, 0)], bob=0, tete=(0, 0),
+          cape=dict(leve=1, devant=0, long=0)), 120),
+]
+DEMI_TOUR = [
+    # encore tourné vers l'ancien sens : appui sur le pied avant, le buste se redresse, la cape file devant
+    (dict(pieds=[(-5, 0), (6, 0)], bob=2, penche=-2, incline=-2, tete=(0, 1),
+          cape=dict(leve=4, devant=-10, long=1, avant=(3, -1), ourlet=(3, 0))), 60),
+    # déjà retourné : la cape, restée en arrière du mouvement, s'enroule devant puis se rabat
+    (dict(pieds=[(-4, 0), (3, 0)], bob=1, penche=0, tete=(0, 0), angle_tete=30,
+          cape=dict(leve=34, devant=6, long=0, onde=1, avant=(1, -1))), 80),
+]
+
+ANIMATIONS = {
+    "repos": dict(images=REPOS, boucle=True),
+    "marche": dict(images=MARCHE, boucle=True, px_par_image=PAS_MARCHE),
+    "course": dict(images=COURSE, boucle=True, px_par_image=PAS_COURSE),
+    "elan": dict(images=ELAN, boucle=False),
+    "decollage": dict(images=DECOLLAGE, boucle=False),
+    "montee": dict(images=MONTEE, boucle=True),
+    "sommet": dict(images=SOMMET, boucle=False),
+    "descente": dict(images=DESCENTE, boucle=False),
+    "chute": dict(images=CHUTE, boucle=True),
+    "elan_c": dict(images=ELAN_C, boucle=False),
+    "decollage_c": dict(images=DECOLLAGE_C, boucle=False),
+    "montee_c": dict(images=MONTEE_C, boucle=True),
+    "sommet_c": dict(images=SOMMET_C, boucle=False),
+    "descente_c": dict(images=DESCENTE_C, boucle=False),
+    "reception": dict(images=RECEPTION, boucle=False),
+    "reception_course": dict(images=RECEPTION_COURSE, boucle=False),
+    "arret": dict(images=ARRET, boucle=False),
+    "demi_tour": dict(images=DEMI_TOUR, boucle=False),
+}
+
+
+# --- Export : une feuille (une rangée par animation) et sa description --------------------------------
+def exporter(dossier, nom="heros_deplacements"):
+    """Écrit <nom>.png et <nom>.json dans `dossier` ; rend les toiles (pour vérifier la palette)."""
+    import json
+    import os
+    from PIL import Image
+    import mouvement as mv
+    n = max(len(a["images"]) for a in ANIMATIONS.values())
+    feuille = Image.new("RGBA", (mv.W * n, mv.H * len(ANIMATIONS)), (0, 0, 0, 0))
+    doc = {"taille_image": [mv.W, mv.H], "axe_x": mv.CX, "sol_y": mv.SOL,
+           "note": "Une rangée par animation, le héros tourné vers la droite (retourner l'image pour la gauche). "
+                   "Pieds en (axe_x, sol_y). Quand px_par_image est donné, l'image avance d'après la distance "
+                   "parcourue (pas de glissade) ; sinon d'après durees_ms.",
+           "animations": []}
+    toiles = []
+    for ligne, (an, a) in enumerate(ANIMATIONS.items()):
+        for i, (pose, _) in enumerate(a["images"]):
+            t = mv.dessiner(pose)
+            toiles.append(t)
+            feuille.paste(t.image(), (i * mv.W, ligne * mv.H))
+        doc["animations"].append({"nom": an, "ligne": ligne, "images": len(a["images"]), "boucle": a["boucle"],
+                                  "durees_ms": [d or 70 for _, d in a["images"]],
+                                  "px_par_image": a.get("px_par_image", 0)})
+    os.makedirs(dossier, exist_ok=True)
+    feuille.save(os.path.join(dossier, nom + ".png"))
+    with open(os.path.join(dossier, nom + ".json"), "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, ensure_ascii=False, indent=1)
+    return toiles

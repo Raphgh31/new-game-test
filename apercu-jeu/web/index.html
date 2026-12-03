@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu du Vagabond</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE : calme, mélancolique, un objet de jeu bien tenu.
+   IDEA : une salle grise d'atelier, comme une console de test posée sur un établi.
+   PICTURE : la salle de jeu elle-même, 960×540, au pixel près, en grand.
+   COLOUR : charbon chaud, toile écrue, une touche d'os rosé.
+   TYPE : Cormorant pour le titre, Inter pour le reste.
+   LAYOUT : titre discret, l'écran de jeu en premier, commandes et animations dessous ; tout s'empile sur téléphone. */
+:root{color-scheme:light dark;--bg:light-dark(#e9e4d8,#141311);--panel:light-dark(#dcd5c5,#1d1b18);--ink:light-dark(#22201c,#e0d8c3);--soft:light-dark(#5d574b,#9a927f);--bone:#c4a091;--line:light-dark(#c7bfad,#2e2b26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px);max-width:1360px;margin:0 auto}
+h1{font:500 clamp(32px,4.4vw,48px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 4px;text-wrap:balance}
+.sous{color:var(--soft);margin:0 0 18px;font-size:15px;max-width:70ch}
+.ecran{background:#0c0b0a;border-radius:6px;padding:10px;display:flex;justify-content:center;align-items:center}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;outline:none;max-width:100%}
+.etat{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:10px 2px 0;font-size:14px;color:var(--soft)}
+.etat b{color:var(--ink);font-weight:500;white-space:nowrap}
+.grille{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:22px}
+h2{font:500 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap;padding-right:14px;width:40%}
+kbd{font:500 13px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--panel)}
+.anims{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--soft)}
+button:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
+button[aria-pressed=true]{background:var(--bone);color:#1b1715;border-color:var(--bone)}
+.tactile{display:none;gap:8px;margin-top:12px;justify-content:space-between;flex-wrap:wrap}
+.tactile div{display:flex;gap:8px}
+.tactile button{min-width:64px;min-height:56px;touch-action:none;user-select:none;-webkit-user-select:none}
+.note{color:var(--soft);font-size:14px;margin-top:14px}
+ul.etats{margin:0;padding-left:1.1em;font-size:15px}
+ul.etats li{margin:3px 0}
+@media(pointer:coarse){.tactile{display:flex}}
+@media(max-width:760px){.grille{grid-template-columns:minmax(0,1fr)}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>L’enfant de la surface — déplacements</h1>
+  <p class="sous">Salle grise de 960×540, tuiles de 16 px, à l'échelle exacte du jeu. Marche, course, saut, chute et réception, choisis d'après l'état physique réel. Clique dans l'écran puis joue au clavier.</p>
+  <div class="ecran" id="cadre"><canvas id="jeu" width="960" height="540" tabindex="0" aria-label="Écran de jeu"></canvas></div>
+  <div class="etat"><span>Animation : <b id="nom">chargement…</b></span><span>Image <b id="img">–</b></span><span>Vitesse <b id="vit">–</b></span><span><b id="zoom">gros plan ×2</b></span><span id="lent"></span><span id="echelle"></span></div>
+  <div class="tactile" id="tactile">
+    <div><button data-t="gauche" aria-label="Gauche">←</button><button data-t="droite" aria-label="Droite">→</button><button data-t="courir" aria-pressed="false">Courir</button></div>
+    <div><button data-t="saut">Saut</button><button data-t="ralenti" aria-pressed="false">Ralenti</button><button data-t="zoom">Zoom</button></div>
+  </div>
+  <div class="grille">
+    <section>
+      <h2>Commandes</h2>
+      <table>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd> ou <kbd>Q</kbd> <kbd>D</kbd></td><td>Marcher ; changer de sens en marchant ou en courant fait un demi-tour</td></tr>
+        <tr><td><kbd>Maj</kbd> (tenir)</td><td>Courir ; lâcher en pleine course : arrêt, la cape continue</td></tr>
+        <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>Ralenti ×0,25, pour juger la fluidité</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Gros plan ×2, ×3, puis la salle entière</td></tr>
+        <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
+        <tr><td><kbd>1</kbd> à <kbd>0</kbd></td><td>Jouer une animation telle quelle</td></tr>
+      </table>
+      <p class="note">À essayer : la marche haute à gauche pour une longue chute, un saut en pleine course, un demi-tour en courant.</p>
+    </section>
+    <section>
+      <h2>Regarder une animation</h2>
+      <div class="anims" id="anims"></div>
+      <p class="note">Elle se joue en boucle, telle quelle ; bouger reprend la main. Marche et course avancent d'après la distance parcourue : le pied d'appui ne glisse pas.</p>
+    </section>
+  </div>
+</main>
+<script>
+{
+const L = 960, H = 540, TUILE = 16, SOL = 496, DEPART = {x: 400, y: SOL};
+const REBORDS = [{x: 64, y: 448, w: 96, h: 16}, {x: 176, y: 400, w: 80, h: 16}, {x: 752, y: 448, w: 160, h: 16}];
+// physique : valeurs de l'ancien aperçu ×1,5 (même réglage que heros.gd)
+const MARCHE = 66, COURSE = 135, ACCEL = 450, FREIN = 630, DEMI_TOUR = 1350, ACCEL_AIR = 570;
+const IMPULSION = -382.5, GRAVITE = 1140, COUPE_SAUT = 0.45, LARG = 18, HAUT = 45;
+// animateur : mêmes seuils que animateur_heros.gd
+const SEUIL_COURSE = 76, SEUIL_SOMMET = 100, SEUIL_CHUTE = 400, SEUIL_IMPACT = 300, SEUIL_ELAN = 40;
+const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
+const VITRINE = [["repos","Repos"],["marche","Marche"],["course","Course"],["elan","Élan"],["montee","Montée"],
+  ["sommet","Sommet"],["descente","Descente"],["chute","Chute"],["reception","Réception"],["arret","Arrêt"]];
+
+const cv = document.getElementById("jeu"), ctx = cv.getContext("2d");
+const cadre = document.getElementById("cadre");
+const elNom = document.getElementById("nom"), elImg = document.getElementById("img"), elVit = document.getElementById("vit");
+const elLent = document.getElementById("lent"), elEch = document.getElementById("echelle");
+
+// ---- échelle : entière dès que la place le permet
+function ajuster() {
+  const w = cadre.clientWidth - 20, h = Math.max(240, innerHeight * 0.74);
+  let s = Math.min(w / L, h / H);
+  if (s >= 1) s = Math.floor(s);
+  cv.style.width = Math.round(L * s) + "px";
+  cv.style.height = Math.round(H * s) + "px";
+  elEch.textContent = Number.isInteger(s) ? "agrandi ×" + s : "réduit à " + Math.round(s * 100) + " %";
+}
+const obs = new ResizeObserver(ajuster); obs.observe(cadre); addEventListener("resize", ajuster);
+
+// ---- entrées
+const tenu = new Set(), appuye = new Set(), lache = new Set();
+const CARTE = {ArrowLeft:"gauche", KeyA:"gauche", KeyQ:"gauche", ArrowRight:"droite", KeyD:"droite",
+  ShiftLeft:"courir", ShiftRight:"courir", Space:"saut", KeyZ:"saut", KeyW:"saut", ArrowUp:"saut",
+  Tab:"ralenti", KeyG:"grille", KeyR:"retour", KeyF:"zoom"};
+function action(e) {
+  if (CARTE[e.code]) return CARTE[e.code];
+  return {q:"gauche", a:"gauche", d:"droite", z:"saut", w:"saut", g:"grille", r:"retour", f:"zoom"}[(e.key || "").toLowerCase()];
+}
+const presser = a => { if (!tenu.has(a)) appuye.add(a); tenu.add(a); };
+const relacher = a => { if (tenu.has(a)) lache.add(a); tenu.delete(a); };
+addEventListener("keydown", e => {
+  if (/^Digit[0-9]$/.test(e.code)) { const i = (+e.code.slice(5) + 9) % 10; if (VITRINE[i]) montrer(VITRINE[i][0]); return; }
+  const a = action(e); if (!a) return;
+  e.preventDefault(); presser(a);
+});
+addEventListener("keyup", e => { const a = action(e); if (a) relacher(a); });
+addEventListener("blur", () => { for (const a of [...tenu]) relacher(a); });
+for (const b of document.querySelectorAll("#tactile button")) {
+  const a = b.dataset.t, bascule = a === "courir" || a === "ralenti";
+  if (a === "zoom") { b.addEventListener("pointerdown", e => { e.preventDefault(); appuye.add("zoom"); }); continue; }
+  b.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (bascule) { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); if (a === "ralenti") { appuye.add(a); return; } on ? presser(a) : relacher(a); return; }
+    presser(a);
+  });
+  if (!bascule) for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => relacher(a));
+}
+
+// ---- le corps : physique seule
+const corps = {x: DEPART.x, y: DEPART.y, vx: 0, vy: 0, sol: true, dir: 0, enAir: 0};
+const boite = (x, y) => ({x: x - LARG / 2, y: y - HAUT, w: LARG, h: HAUT});
+const solides = [{x: 0, y: SOL, w: L, h: H - SOL}, {x: -16, y: 0, w: 16, h: H}, {x: L, y: 0, w: 16, h: H}, ...REBORDS];
+const touche = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+function physique(dt) {
+  corps.dir = (tenu.has("droite") ? 1 : 0) - (tenu.has("gauche") ? 1 : 0);
+  const court = tenu.has("courir");
+  if (!corps.sol) {
+    corps.vy += GRAVITE * dt;
+    if (corps.vy < 0 && lache.has("saut")) corps.vy *= COUPE_SAUT;
+  }
+  const cible = corps.dir * (court ? COURSE : MARCHE);
+  const a = !corps.sol ? ACCEL_AIR : !corps.dir ? FREIN : (corps.vx * corps.dir < 0 ? DEMI_TOUR : ACCEL);
+  corps.vx = vers(corps.vx, cible, a * dt);
+  if (appuye.has("saut") && corps.sol) { corps.vy = IMPULSION; corps.sol = false; anim.saute(); }
+  const vyAvant = corps.vy, avant = !corps.sol;
+  corps.x += corps.vx * dt;
+  for (const s of solides) { const b = boite(corps.x, corps.y); if (touche(b, s)) { corps.x = corps.vx > 0 ? s.x - LARG / 2 : s.x + s.w + LARG / 2; corps.vx = 0; } }
+  corps.y += corps.vy * dt; corps.sol = false;
+  for (const s of solides) {
+    const b = boite(corps.x, corps.y);
+    if (touche(b, s)) { if (corps.vy >= 0) { corps.y = s.y; corps.sol = true; } else corps.y = s.y + s.h + HAUT; corps.vy = 0; }
+  }
+  if (!corps.sol && corps.vy >= 0) { const b = boite(corps.x, corps.y + 1); corps.sol = solides.some(s => touche(b, s)); if (corps.sol) corps.vy = 0; }
+  corps.enAir = corps.sol ? 0 : corps.enAir + dt;
+  if (avant && corps.sol) anim.atterrit(vyAvant);
+}
+
+// ---- l'animateur : regarde le corps, choisit l'image, ne touche jamais aux commandes
+let meta, feuille, A = {};
+const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, enSaut: false, vitrine: "",
+  jouer(n, garderPhase = false, depart = 0) {
+    if (n === this.nom || !A[n]) return;
+    this.image = garderPhase ? this.image % A[n].images : depart;
+    if (!garderPhase) this.distance = 0;
+    this.nom = n; this.chrono = 0; this.fini = false;
+  },
+  vol(n) { return Math.abs(corps.vx) > SEUIL_ELAN && A[n + "_c"] ? n + "_c" : n; },
+  jouerVol(n) {
+    const v = this.vol(n);
+    if (this.nom.replace(/_c$/, "") === n && v !== this.nom) { const i = this.image, c = this.chrono; this.nom = ""; this.jouer(v); this.image = Math.min(i, A[v].images - 1); this.chrono = c; }
+    else this.jouer(v);
+  },
+  saute() { this.enSaut = true; this.vitrine = ""; this.nom = ""; this.jouer(this.vol("elan")); },
+  atterrit(vy) {
+    this.enSaut = false;
+    if (Math.abs(corps.vx) > SEUIL_COURSE && corps.dir) this.jouer("reception_course");
+    else if (vy > SEUIL_IMPACT) this.jouer("reception");
+    else this.jouer("reception", false, 2);
+  },
+  orienter(dir, vx) {
+    if (!dir || Math.sign(dir) === this.sens || this.nom === "demi_tour") return;
+    if (corps.sol && Math.abs(vx) > SEUIL_COURSE * 0.8 && ["marche", "course", "arret"].includes(this.nom)) this.jouer("demi_tour");
+    else this.sens = Math.sign(dir);
+  },
+  auSol(dir, v) {
+    switch (this.nom) {
+      case "demi_tour": if (this.image >= 1 && dir) this.sens = Math.sign(dir); if (!this.fini) return; break;
+      case "reception": if (!this.fini && (!dir || this.image === 0)) return; break;
+      case "reception_course": if (!this.fini) return; break;
+      case "arret": if (!this.fini && !dir) return; break;
+      case "elan": case "elan_c": return;
+    }
+    if (v < 4) this.jouer(this.nom === "course" ? "arret" : "repos");
+    else if (!dir && this.nom === "course") this.jouer("arret");
+    else if (!dir && ["arret", "repos"].includes(this.nom)) {}
+    else if (v > SEUIL_COURSE) this.jouer("course", this.nom === "marche");
+    else this.jouer("marche", this.nom === "course");
+  },
+  enLAir(vy) {
+    const b = this.nom.replace(/_c$/, "");
+    if (b === "elan") { if (this.fini) this.jouerVol("decollage"); return; }
+    if (b === "decollage" && !this.fini && vy < 0) { this.jouerVol("decollage"); return; }
+    if (this.enSaut && vy < -SEUIL_SOMMET) this.jouerVol("montee");
+    else if (this.enSaut && vy < SEUIL_SOMMET) this.jouerVol("sommet");
+    else if (vy > SEUIL_CHUTE) this.jouer("chute");
+    else if ((vy > 0 || !this.enSaut) && this.nom !== "chute") this.jouerVol("descente");
+  },
+  avancerTemps(dt, a, boucler) {
+    if (this.fini) return;
+    this.chrono += dt * 1000;
+    while (this.chrono >= a.durees_ms[this.image]) {
+      this.chrono -= a.durees_ms[this.image];
+      if (this.image < a.images - 1) this.image++;
+      else if (a.boucle || boucler) this.image = 0;
+      else { this.fini = true; return; }
+    }
+  },
+  avancer(dt, v) {
+    const a = A[this.nom];
+    if (a.px_par_image > 0) {
+      this.distance += v * dt;
+      while (this.distance >= a.px_par_image) { this.distance -= a.px_par_image; this.image = (this.image + 1) % a.images; }
+    } else this.avancerTemps(dt, a, false);
+  },
+  pas(dt) {
+    if (this.vitrine) {
+      if (corps.dir || appuye.has("saut")) this.vitrine = "";
+      else { const a = A[this.nom]; a.px_par_image > 0 ? this.avancer(dt, this.nom === "marche" ? MARCHE : COURSE) : this.avancerTemps(dt, a, true); return; }
+    }
+    this.orienter(corps.dir, corps.vx);
+    if (corps.sol) this.auSol(corps.dir, Math.abs(corps.vx)); else this.enLAir(corps.vy);
+    this.avancer(dt, Math.abs(corps.vx));
+  }
+};
+function montrer(n) { if (!A[n]) return; anim.vitrine = n; anim.nom = ""; anim.jouer(n); cv.focus(); }
+
+// ---- dessin
+let grille = true, lent = false, zoom = 2;
+const elZoom = document.getElementById("zoom");
+function dessiner() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#28282c"; ctx.fillRect(0, 0, L, H);
+  if (zoom > 1) {
+    // gros plan : une caméra entière qui suit le héros, bornée à la salle (×2 = la taille réelle sur un écran 1080p)
+    const w = L / zoom, h = H / zoom;
+    const cx = Math.round(Math.min(L - w, Math.max(0, corps.x - w / 2)));
+    const cy = Math.round(Math.min(H - h, Math.max(0, corps.y - 40 - h / 2)));
+    ctx.setTransform(zoom, 0, 0, zoom, -cx * zoom, -cy * zoom);
+  }
+  for (const r of REBORDS) { ctx.fillStyle = "#48484e"; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.fillStyle = "#68686e"; ctx.fillRect(r.x, r.y, r.w, 1); }
+  ctx.fillStyle = "#48484e"; ctx.fillRect(0, SOL, L, H - SOL); ctx.fillStyle = "#68686e"; ctx.fillRect(0, SOL, L, 1);
+  if (grille) {
+    ctx.fillStyle = "rgba(255,255,255,.07)";
+    for (let x = 0; x <= L; x += TUILE) ctx.fillRect(x, 0, 1, H);
+    for (let y = 0; y <= H; y += TUILE) ctx.fillRect(0, y, L, 1);
+    ctx.fillStyle = "rgba(214,206,186,.45)";   // repère : le héros fait 64 px, pétales compris
+    ctx.fillRect(DEPART.x - 48, SOL - 64, 1, 64); ctx.fillRect(DEPART.x - 50, SOL - 64, 5, 1);
+  }
+  const a = A[anim.nom];
+  if (a && feuille) {
+    const [w, h] = meta.taille_image;
+    ctx.save();
+    // pixel entier ; retourné vers la gauche autour de la colonne des pieds
+    ctx.translate(Math.round(corps.x) + (anim.sens < 0 ? 1 : 0), Math.round(corps.y));
+    if (anim.sens < 0) ctx.scale(-1, 1);
+    ctx.drawImage(feuille, anim.image * w, a.ligne * h, w, h, -meta.axe_x, -meta.sol_y, w, h);
+    ctx.restore();
+  }
+  elNom.textContent = anim.nom.replace(/_c$/, " (en mouvement)").replace("_", " ");
+  elImg.textContent = a ? (anim.image + 1) + " / " + a.images : "–";
+  elVit.textContent = Math.round(corps.vx) + " · " + Math.round(corps.vy) + " px/s";
+  elLent.textContent = lent ? "ralenti ×0,25" : "";
+  elZoom.textContent = zoom > 1 ? "gros plan ×" + zoom : "salle entière";
+}
+
+// ---- boucle à pas fixe (60 par seconde), comme la physique de Godot
+let derniere = performance.now(), reste = 0;
+function boucle(t) {
+  if (!A[anim.nom]) { derniere = t; requestAnimationFrame(boucle); return; }   // images pas encore chargées
+  const ecoule = Math.min(100, t - derniere) * (lent ? 0.25 : 1); derniere = t; reste += ecoule;
+  if (appuye.has("ralenti")) lent = !lent;
+  if (appuye.has("grille")) grille = !grille;
+  if (appuye.has("zoom")) zoom = zoom === 3 ? 1 : zoom + 1;
+  if (appuye.has("retour")) { corps.x = DEPART.x; corps.y = DEPART.y; corps.vx = corps.vy = 0; }
+  let premier = true;
+  while (reste >= 1000 / 60) {
+    physique(1 / 60); anim.pas(1 / 60); reste -= 1000 / 60;
+    if (premier) { appuye.clear(); lache.clear(); premier = false; }
+  }
+  if (premier) for (const a of ["ralenti", "grille", "retour", "zoom"]) appuye.delete(a);
+  dessiner();
+  requestAnimationFrame(boucle);
+}
+
+// ---- chargement : les images à côté de la page (artefact), sinon dans ../personnage/ (dépôt)
+document.getElementById("anims").innerHTML = VITRINE.map(([c, n], i) => `<button data-a="${c}">${(i + 1) % 10} · ${n}</button>`).join("");
+for (const b of document.querySelectorAll("#anims button")) b.addEventListener("click", () => montrer(b.dataset.a));
+ctx.imageSmoothingEnabled = false;
+const charger = base => fetch(base + "heros_deplacements.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(m => ({m, base}));
+charger("").catch(() => charger("../personnage/")).then(({m, base}) => {
+  meta = m; for (const a of m.animations) A[a.nom] = a;
+  const img = new Image();
+  img.onload = () => { feuille = img; anim.jouer("repos"); };
+  img.src = base + "heros_deplacements.png";
+}).catch(() => { elNom.textContent = "images introuvables"; });
+ajuster();
+cv.addEventListener("pointerdown", () => cv.focus());
+requestAnimationFrame(boucle);
+}
+</script>
+</body>
+</html>

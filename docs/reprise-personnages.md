@@ -21,8 +21,11 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 ## Fait le 3 décembre 2026 : expressions du héros
 - Les yeux du panneau « Expressions (yeux) » de la référence repris fidèlement sur le héros : **variante A retenue par Raph** (planche C2 ; B et C gardées pour mémoire). Neuf expressions : neutre, content, apaisé, inquiet, triste, curieux, surpris (« ! »), déterminé, émerveillé. Appliquées aux sprites (`heros_expressions`) et à la planche C. Détail dans `docs/personnages.md`.
 
+## Fait le 3 décembre 2026 : animations de déplacement
+- Repos, marche (8 images), course (8), saut en quatre temps (élan, décollage, montée, sommet, descente) en deux variantes (sur place, en mouvement), chute, réception, réception en courant, arrêt, demi-tour. Planche I ; aperçu jouable `apercu-jeu/` (Godot et web). Détail et points à juger en jouant : `docs/animations-heros.md`.
+
 ## En suspens (Raph a demandé de ne pas s'en occuper pour l'instant)
-- Poses d'action : marche, course, accroupi, assis, attaque, parade, vol plané, éblouir (planches A et E). Elles utilisent encore l'ancien dessin du héros (`heros.py`, `poses.py`) : **à refaire sur le gabarit `orientation.py`** quand on les reprendra, en s'appuyant sur la rangée « Poses et animations » de la référence (tête portée en avant, cape qui flotte derrière comme un drapeau, jambes fléchies ; accroupi en dôme ; allongé).
+- Poses d'action : accroupi, assis, attaque, parade, vol plané, éblouir (planches A et E). Elles utilisent encore l'ancien dessin du héros (`heros.py`, `poses.py`) : **à refaire sur le gabarit `orientation.py`** quand on les reprendra, en s'appuyant sur la rangée « Poses et animations » de la référence (tête portée en avant, cape qui flotte derrière comme un drapeau, jambes fléchies ; accroupi en dôme ; allongé).
 - Steam Deck (1280 × 800) : bandes ou zoom de caméra, à trancher dans Godot.
 - Valeurs des décors : les manteaux pierre se perdent sur un mur gris moyen.
 
@@ -35,5 +38,5 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 
 ## Pistes pour la suite
 1. Refaire les poses du héros sur le gabarit d'orientation, d'après la référence.
-2. Animations de base : marche et course (4 à 6 images), attente (respiration, pétales qui bougent).
-3. Intégration d'essai dans Godot : une salle grise 960 × 540 avec le héros en pose de base et quelques habitants.
+2. Jouer l'aperçu et régler les sensations (vitesses, saut) puis les animations qui en dépendent.
+3. Poses d'action sur le gabarit de mouvement (`mouvement.py`) : attaque, parade, ombrelle, vol plané.

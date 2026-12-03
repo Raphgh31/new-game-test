@@ -1,0 +1,83 @@
+# Animations de déplacement du héros (3 décembre 2026)
+
+Repos, marche, course, saut, chute, réception et leurs transitions. Planche **I**
+(`art/personnages/planches/planche-I-animations-heros.png`), aperçu jouable dans `apercu-jeu/`.
+
+## Principe
+- **Fidélité à la planche A** : la tête, les pétales, les yeux et les rousseurs viennent du gabarit
+  (`orientation.tete`) et ne sont jamais redessinés ni déformés, seulement placés. Col roulé et médaillon
+  de la pose de profil ; cape brune ; tunique claire ; jambes du style retenu (4 px, puis 3 px, bout à 2 px).
+  Palette de 20 couleurs vérifiée à chaque génération.
+- **Animation image par image** : chaque image est une pose écrite à la main (`outils/anim_heros.py`).
+  Le gabarit `outils/mouvement.py` la dessine au pixel près. Il n'y a ni rotation de sprite, ni oscillation
+  calculée, ni demi-pixel.
+- La tête reste tournée vers nous (50°), comme sur la rangée « Poses et animations » de la référence :
+  les yeux restent lisibles en mouvement. Elle a un pixel de retard sur le corps aux temps forts.
+- La **cape** porte le mouvement :
+  - elle traîne derrière les pas ;
+  - en course, elle se couche comme un drapeau, ondule et claque ;
+  - au décollage, elle est encore tirée vers le bas, puis elle flotte au sommet ;
+  - à la descente et dans la chute, elle remonte au-dessus des épaules ;
+  - à la réception, elle retombe après le corps ;
+  - à l'arrêt, elle continue vers l'avant puis revient.
+  Quand elle se soulève, on voit son revers, plus sombre.
+
+## Les animations (vers la droite ; le jeu retourne l'image pour la gauche)
+| Animation | Images | Cadence | Notes |
+|---|---|---|---|
+| repos | 4 | 420/300/420/300 ms | respiration d'un pixel ; la cape suit avec retard |
+| marche | 8 | 4 px par image | deux pas de 16 px ; contact, recul (le plus bas), passage, élan |
+| course | 8 | 7 px par image | buste penché, tête en avant ; trois images d'appui puis une suspension, pétales couchés par le vent |
+| elan | 1 | 50 ms | accroupi ; le corps décolle déjà (l'impulsion ne l'attend pas) |
+| decollage | 2 | 70/80 ms | étirement, jambes tendues |
+| montee | 2 (boucle) | 110 ms | genou proche levé devant la cape |
+| sommet | 2 | 90 ms | genoux repliés, cape gonflée |
+| descente | 2 | 100 ms | jambes qui se déplient, cape qui remonte |
+| `*_c` | idem | idem | le même saut lancé en marchant ou en courant : la cape reste couchée par la vitesse |
+| chute | 3 (boucle) | 90 ms | chute longue : jambes pendantes, cape qui claque au-dessus |
+| reception | 4 | 60/70/90/100 ms | impact écrasé, la cape retombe et dépasse vers le bas ; un petit saut ne joue que la fin |
+| reception_course | 1 | 70 ms | un seul tassement, la course reprend |
+| arret | 5 | 70 à 120 ms | après la course : pied planté, la cape file devant puis revient |
+| demi_tour | 2 | 60/80 ms | freinage dans l'ancien sens, puis retourné (tête vers nous) |
+
+## Dans le jeu (`apercu-jeu/`)
+- `heros.gd` : la **physique seule**. Elle reprend les valeurs de l'ancien aperçu ×1,5 (passage de 640×360 à 960×540) :
+  - marche 66 px/s, course 135 px/s ;
+  - impulsion −382,5, gravité 1140 (saut de 64 px, quatre tuiles) ;
+  - boîte de collision 18 × 45.
+- Seul ajout à la physique : **relâcher le saut pendant la montée la coupe** (×0,45). Ce saut à hauteur variable
+  est la seule façon de donner un sens à « relâcher la commande pendant un saut ».
+- `animateur_heros.gd` : choisit les images d'après l'état **réel** du corps (au sol, vitesse, vitesse verticale,
+  saut lancé ou non). Il ne modifie jamais la vitesse ni les commandes.
+  - Marche et course avancent d'après la **distance parcourue** : le pied d'appui recule d'autant que le corps
+    avance, sans glissade cumulée, au démarrage comme au freinage.
+  - Marche et course ont leurs contacts aux mêmes images : passer de l'une à l'autre garde la phase du pas.
+  - Toutes les animations non bouclées s'interrompent dès qu'une commande les contredit :
+    - réception : l'impact se voit toujours, marcher interrompt la suite ;
+    - arrêt : interrompu en repartant ;
+    - demi-tour : 140 ms au plus, pendant lesquelles la physique freine de toute façon.
+  - En l'air, l'animateur choisit la variante normale ou « en mouvement » d'après la vitesse horizontale. Il en
+    change en plein vol sans sauter d'image.
+- Images : `apercu-jeu/personnage/heros_deplacements.png` et `.json`, une rangée par animation, produites par
+  `python3 planches.py`. Ne pas les retoucher à la main.
+- `--demo` joue une démonstration (repos, marche, course, arrêt, demi-tour, sauts, saut court, saut en course,
+  longue chute) et `--journal` écrit l'état image par image : c'est ainsi que l'animation a été vérifiée
+  (films de Godot sous `xvfb-run`).
+
+## Vérifié
+- Boucles : la marche et la course se referment sans à-coup. Le repos respire.
+- Transitions, dans le film de Godot :
+  - marche ↔ course ;
+  - course → arrêt → repos ;
+  - demi-tour en courant ;
+  - saut sur place, saut court (commande relâchée), saut en pleine course (la cape ne retombe plus d'un coup) ;
+  - réception en courant ;
+  - chute depuis la marche haute.
+- Aucune couleur hors palette. Les autres planches et sprites sont inchangés.
+
+## En suspens, à juger en jouant
+- La glissade dans une image : entre deux images, le corps avance de 4 px (marche) ou 7 px (course) pendant que
+  le pied reste dessiné au même endroit. Si cela se voit en jeu, on peut caler le dessin sur les images.
+  Le corps avancerait alors par sauts de 4 ou 7 px.
+- Les poses d'action (attaque, parade, ombrelle, vol plané) restent à refaire sur le même gabarit.
+- Pas de bras visible : comme sur la planche A, ils restent sous la cape.

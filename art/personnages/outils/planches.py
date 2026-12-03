@@ -778,6 +778,59 @@ def comparaison_face():
     P.enregistrer("comparaison-face.png")
 
 
+# --- Animations de déplacement du héros (anim_heros.py) ------------------------------------
+TITRES_ANIM = {
+    "repos": "Repos", "marche": "Marche", "course": "Course", "elan": "Élan", "decollage": "Décollage",
+    "montee": "Montée", "sommet": "Sommet", "descente": "Descente", "chute": "Chute",
+    "elan_c": "Élan (en courant)", "decollage_c": "Décollage (en mouvement)", "montee_c": "Montée (en mouvement)",
+    "sommet_c": "Sommet (en mouvement)", "descente_c": "Descente (en mouvement)", "reception": "Réception",
+    "reception_course": "Réception en courant", "arret": "Arrêt après la course", "demi_tour": "Demi-tour",
+}
+
+
+def planche_animations():
+    import anim_heros as ah
+    import mouvement as mv
+    k = 3
+    groupes = [["repos", "demi_tour", "reception_course"], ["marche"], ["course"],
+               ["elan", "decollage", "montee", "sommet", "descente"],
+               ["elan_c", "decollage_c", "montee_c", "sommet_c", "descente_c"], ["chute", "reception"], ["arret"]]
+    cad = (6, 20, 90, 96)
+    cw, ch = (cad[2] - cad[0]) * k, (cad[3] - cad[1]) * k
+    P = Planche(2560, 170 + len(groupes) * (ch + 74) + 30, "I.", "Animations de déplacement du héros",
+                "Chaque image est une pose écrite à la main (anim_heros.py), dessinée par le gabarit "
+                "(mouvement.py). Tourné vers la droite ; ×3. Marche et course avancent d'après la distance.")
+    y = 170
+    for g in groupes:
+        x = 64
+        for nom in g:
+            a = ah.ANIMATIONS[nom]
+            P.d.text((x, y), TITRES_ANIM[nom], font=police("texte_m", 17), fill=ENCRE)
+            info = f"{len(a['images'])} im."
+            if a.get("px_par_image"):
+                info += f" · {a['px_par_image']} px par image"
+            else:
+                info += " · " + "/".join(str(d) for _, d in a["images"]) + " ms"
+            P.d.text((x, y + 22), info, font=police("texte", 14), fill=DISCRET)
+            for i, (pose, _) in enumerate(a["images"]):
+                im = agrandir(mv.dessiner(pose).image().crop(cad), k)
+                fond = Image.new("RGB", im.size, (36, 31, 34))
+                ImageDraw.Draw(fond).line([(0, (93 - cad[1] + 1) * k), (im.width, (93 - cad[1] + 1) * k)],
+                                          fill=(70, 62, 66), width=2)
+                fond.paste(im, (0, 0), im)
+                P.im.paste(fond, (x + i * (cw + 4), y + 46))
+            x += len(a["images"]) * (cw + 4) + 36
+        y += ch + 74
+    P.enregistrer("planche-I-animations-heros.png")
+
+
+def exporter_animations():
+    import anim_heros as ah
+    toiles = ah.exporter(DOS_SPRITES)
+    ah.exporter(os.path.join(os.path.dirname(os.path.dirname(RACINE)), "apercu-jeu", "personnage"))
+    return toiles
+
+
 def verifier_palette(toiles):
     utilisees = couleurs_utilisees(toiles)
     hors = utilisees - set(NOMS)
@@ -786,7 +839,7 @@ def verifier_palette(toiles):
 
 
 if __name__ == "__main__":
-    toutes = exporter_sprites()
+    toutes = exporter_sprites() + exporter_animations()
     utilisees = verifier_palette(toutes)
     print(f"{len(toutes)} sprites, {len(utilisees)} couleurs utilisées sur {len(NOMS)}")
     planche_bible()
@@ -807,5 +860,6 @@ if __name__ == "__main__":
                    "4 et 3 px, ou en assombrissant le pixel en trop. La C d'origine en tête. ×3 ; gros plan ×8.")
     planche_jambes_cuisse()
     planche_sprites()
+    planche_animations()
     essai_echelle()
     print("planches écrites dans", DOS_PLANCHES)

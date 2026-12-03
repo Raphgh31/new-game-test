@@ -94,6 +94,7 @@ Douze expressions dessinées d'après la référence (panneau de droite de la pl
 - Cellules **96 × 96**, origine aux pieds **(48, 93)**, fond transparent, une rangée par feuille.
 - Feuilles : `heros_orientations` (5 angles), une feuille `<habitant>_orientations` par habitant, `heros_marche` (4 images, 8 im/s), `heros_course` (4 images, 12 im/s), `heros_attitudes`, `heros_ombrelle`, `heros_expressions` (9, d'après la référence), `peuple`. Les poses d'attaque et de vol plané sont des ébauches, mises de côté pour l'instant. Détail dans `sprites/feuilles.json` ; chaque image existe aussi seule dans `sprites/individuels/`.
 - Les cycles de marche et de course sont des **propositions** : ils se règlent en salle grise, avec les sensations de jeu.
+- **Animations de déplacement (planche I)** : `heros_deplacements.png` et `.json` (repos, marche, course, saut, chute, réception, arrêt, demi-tour), dessinées par `mouvement.py` d'après `anim_heros.py`. Détail dans `docs/animations-heros.md`.
 
 ## Points à surveiller
 - **Valeurs des décors** : les têtes pâles ressortent partout, mais les manteaux pierre se fondent dans un mur gris moyen. Les décors souterrains devront garder des valeurs distinctes.

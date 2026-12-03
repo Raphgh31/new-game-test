@@ -1,0 +1,250 @@
+"""Le héros en mouvement, vu de côté (il va vers la droite ; on retourne l'image pour la gauche).
+
+Animation image par image : chaque image est une POSE écrite à la main (voir anim_heros.py),
+jamais une rotation de membres ni une oscillation calculée. Ce module ne fait que la dessiner,
+pixel par pixel, avec les pièces d'origine du héros :
+  - la TÊTE, les pétales, les yeux et les rousseurs viennent du gabarit (orientation.tete) :
+    la tête n'est jamais redessinée ni déformée, seulement placée (et ses pétales, à peine
+    couchés par le vent de la course ou du saut) ;
+  - le COL roulé et le médaillon sont ceux de la pose de profil ;
+  - la CAPE est un contour posé à la main pour chaque image (avec ses plis et, quand elle se
+    soulève, son revers), peinte comme la cape de la planche A ;
+  - les JAMBES suivent le style retenu (cuisse et genou 4 px, 3 px dessous, bout à 2 px),
+    articulées à la hanche et au genou ; la jambe lointaine prend un ton plus sombre.
+Cellule 96 × 96, pieds en (48, 93), comme les autres sprites.
+"""
+import math
+import numpy as np
+from moteur import Toile, RAMPES
+import heros as hr
+import orientation as ori
+
+W = H = 96
+SOL = 93
+CX = 48
+COU = (48, 60)          # centre du col, debout
+HANCHE_Y = 77           # hanches, debout (sous la cape)
+CUISSE, MOLLET = 8.0, 8.5
+ANGLE_TETE = 50         # en mouvement, la tête reste tournée vers nous (yeux lisibles), comme sur la référence
+ANGLE_CORPS = 90
+
+RAMPES["jambe_loin"] = ("brun_cl", "taupe", "ivoire_ch_o")
+RAMPES["cape_revers"] = ("brun_f", "brun_f", "brun")
+
+# La cape de la planche A, vue de profil, relevée au pixel (coordonnées depuis le centre du col).
+CAPE_REPOS = [(7, 1), (8, 12), (8, 25), (3, 25), (-3, 26), (-8, 25), (-12, 26), (-15, 25), (-13, 15),
+              (-10, 5), (-8, 1)]
+PLIS_REPOS = [[(-6, 4), (-9, 24)], [(1, 6), (0, 24)]]
+
+
+def _r(v):
+    return int(math.floor(v + 0.5))
+
+
+def genou(h, p, l1=CUISSE, l2=MOLLET, sens=1):
+    """Position du genou (sens = +1 : le genou pointe vers l'avant)."""
+    dx, dy = p[0] - h[0], p[1] - h[1]
+    d = math.hypot(dx, dy)
+    if d >= l1 + l2 - 0.01:
+        k = l1 / (l1 + l2)
+        return (h[0] + dx * k, h[1] + dy * k)
+    a = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
+    hh = math.sqrt(max(0.0, l1 * l1 - a * a))
+    mx, my = h[0] + dx * a / d, h[1] + dy * a / d
+    # perpendiculaire orientée vers l'avant (+x)
+    nx, ny = -dy / d, dx / d
+    if nx * sens < 0:
+        nx, ny = -nx, -ny
+    return (mx + nx * hh, my + ny * hh)
+
+
+def membre(t, pts, larg, rampe, bout=2):
+    """Jambe articulée : segments épais à largeur constante (4 px puis 3), bout resserré.
+
+    Balayage selon l'axe principal de chaque segment : la largeur reste exacte à chaque ligne,
+    sans pixels isolés. La lumière vient d'en haut à gauche (bord gauche ou haut clair, bord
+    opposé dans l'ombre).
+    """
+    o, b, l = RAMPES[rampe]
+    peint = {}
+    nseg = len(pts) - 1
+    for s in range(nseg):
+        (ax, ay), (bx, by) = pts[s], pts[s + 1]
+        w = larg[s]
+        dx, dy = bx - ax, by - ay
+        vertical = abs(dy) >= abs(dx)
+        n = max(1, _r(max(abs(dx), abs(dy))))
+        dernier = s == nseg - 1
+        if vertical:
+            y0, y1 = _r(min(ay, by)), _r(max(ay, by))
+            for y in range(y0, y1 + (0 if dernier else 1)):
+                u = (y + 0.5 - ay) / dy if dy else 0.0
+                u = min(1.0, max(0.0, u))
+                cx = ax + dx * u
+                ww = bout if (dernier and y == (y1 - 1 if by > ay else y0)) else w
+                x0 = _r(cx - ww / 2)
+                for j in range(ww):
+                    col = b
+                    if j == ww - 1 and ww >= 2:
+                        col = o
+                    elif j == 0 and ww >= 3:
+                        col = l
+                    peint[(y, x0 + j)] = col
+        else:
+            x0_, x1_ = _r(min(ax, bx)), _r(max(ax, bx))
+            for x in range(x0_, x1_ + (0 if dernier else 1)):
+                u = (x + 0.5 - ax) / dx if dx else 0.0
+                u = min(1.0, max(0.0, u))
+                cy = ay + dy * u
+                ww = bout if (dernier and x == (x1_ - 1 if bx > ax else x0_)) else w
+                y0 = _r(cy - ww / 2)
+                for j in range(ww):
+                    col = b
+                    if j == ww - 1 and ww >= 2:
+                        col = o
+                    elif j == 0 and ww >= 3:
+                        col = l
+                    peint[(y0 + j, x)] = col
+    m = t.vide()
+    for (y, x), col in peint.items():
+        if 0 <= y < H and 0 <= x < W:
+            t.c[y, x] = col
+            m[y, x] = True
+    return m
+
+
+def peindre_cape(t, poly, plis, revers=None):
+    m = t.poly(poly)
+    t.tissu(m, "cape_heros", part_ombre=0.28)
+    # liseré clair sur le haut et l'arrière (la lumière vient d'en haut à gauche)
+    _, _, clair = RAMPES["cape_heros"]
+    for y, x in zip(*np.nonzero(m)):
+        if (x == 0 or not m[y, x - 1]) and y > 0 and m[y - 1, x] and x + 2 < W and m[y, x + 2]:
+            t.c[y, x] = clair
+    ombre = RAMPES["cape_heros"][0]
+    for pli in plis:
+        t.c[t.trait([(_r(a), _r(b)) for a, b in pli]) & m] = ombre
+    if revers:
+        r = t.poly(revers) & m
+        t.tissu(r, "cape_revers", part_ombre=0.3, lisiere=False)
+    return m
+
+
+def _tourne(p, c, a):
+    ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+    x, y = p[0] - c[0], p[1] - c[1]
+    return (c[0] + x * ca - y * sa, c[1] + x * sa + y * ca)
+
+
+def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0), long=0, pointes=(1, 1)):
+    """Contour de la cape pour une pose (coordonnées depuis le centre du col).
+
+    leve   : soulèvement de l'arrière, en degrés (0 = elle pend, 90 = à l'horizontale derrière) ;
+    devant : soulèvement du pan avant (degrés, il part en arrière quand on court) ;
+    ourlet : décalage (x, y) de la pointe arrière, pour le retard ou l'élan de l'ourlet ;
+    onde   : creux (+) ou bosse (−) au milieu du bord arrière, en pixels ;
+    gonfle : la cape se gonfle sous l'ourlet (le vent s'y engouffre), en pixels ;
+    avant  : décalage (x, y) du bas du pan avant ;
+    long   : allonge (+) ou raccourcit (−) la cape, en pixels (étirement, écrasement).
+    Retourne (contour, plis, revers ou None).
+    """
+    pa, pf = (-8, 1), (7, 1)
+    L = 24 + long
+    dos = [(-10, 5), (-13, 14 + long // 2), (-15, 25 + long)]
+    dos = [_tourne(p, pa, leve) for p in dos]
+    # creux ou bosse du bord arrière, perpendiculaire à sa direction
+    (ax, ay), (bx, by) = pa, dos[-1]
+    nx, ny = (by - ay), -(bx - ax)
+    n = math.hypot(nx, ny) or 1
+    dos[1] = (dos[1][0] + nx / n * onde, dos[1][1] + ny / n * onde)
+    dos[-1] = (dos[-1][0] + ourlet[0], dos[-1][1] + ourlet[1])
+    av = [(8, 12), (8, 25 + long)]
+    av = [_tourne(p, pf, devant) for p in av]
+    av[-1] = (av[-1][0] + avant[0], av[-1][1] + avant[1])
+    # l'ourlet, de la pointe arrière au bas du pan avant, avec ses deux petites pointes
+    q, f = dos[-1], av[-1]
+    dx, dy = f[0] - q[0], f[1] - q[1]
+    d = math.hypot(dx, dy) or 1
+    hx, hy = -dy / d, dx / d          # normale de l'ourlet (vers le bas quand la cape pend)
+    ourl = []
+    for k, (u, creux) in enumerate([(0.13, pointes[0]), (0.3, 0), (0.52, pointes[1]), (0.75, 0)]):
+        b = gonfle * math.sin(math.pi * u)
+        ourl.append((q[0] + dx * u + hx * (creux + b), q[1] + dy * u + hy * (creux + b)))
+    contour = [pf] + av + ourl[::-1] + [q] + dos[::-1][1:] + [pa]
+    # deux plis qui descendent du col vers l'ourlet
+    plis = [[(-6, 4), ourl[1]], [(1, 6), ourl[3]]]
+    revers = None
+    if leve > 22:
+        # la cape se soulève : on voit l'envers, sombre, le long de l'ourlet
+        e = min(2.5, 0.5 + leve / 30)
+        bord = [q] + ourl + [f]
+        dedans = [(x - hx * e, y - hy * e) for x, y in bord]
+        revers = bord + dedans[::-1]
+    return contour, plis, revers
+
+
+def dessiner(P):
+    """Dessine une pose. Toutes les mesures sont des entiers de pixel (pas de demi-pixel)."""
+    t = Toile(W, H)
+    x0, bob = P.get("x", 0), P.get("bob", 0)
+    hx, hy = CX + x0, HANCHE_Y + bob + P.get("hanche_dy", 0)
+    nx = COU[0] + x0 + P.get("penche", 0)
+    ny = COU[1] + bob + P.get("cou_dy", 0)
+
+    # jambes : la lointaine d'abord, un ton plus sombre. Genou levé (saut) : la jambe proche passe
+    # devant la cape, qu'elle soulève, et se dessine après elle.
+    jambe_devant = P.get("jambe_devant", False)
+
+    def jambe(k, rampe, dxh):
+        fx, fy = P["pieds"][k]
+        pied = (CX + x0 + fx, SOL + fy)
+        hanche = (hx + dxh, hy)
+        g = P.get("genoux", [None, None])[k]
+        if g is None:
+            g = genou(hanche, pied, sens=P.get("sens_genou", [1, 1])[k])
+        else:
+            g = (CX + x0 + g[0], SOL + g[1])
+        return membre(t, [hanche, g, (pied[0], pied[1] + 0.5)], [4, 3], rampe)
+
+    jambe(0, "jambe_loin", -1)
+    if not jambe_devant:
+        jambe(1, "jambe", 1)
+
+    # incline : le buste penche, le col en avant et le bas du vêtement resté au-dessus des hanches
+    inc = P.get("incline", 0)
+
+    def rel(pts):
+        return [(nx + a - inc * b / 24, ny + b) for a, b in pts]
+
+    # tunique claire sous la cape, visible à l'avant et sous l'ourlet
+    # le buste, en tunique claire : on le voit à l'avant, sous l'ourlet, et dès que la cape se soulève
+    tun = P.get("tunique", [(-3, 3), (5, 3), (8, 9), (9, 23), (6, 25), (1, 24), (-4, 23), (-5, 10)])
+    mt = t.poly(rel(tun))
+    t.tissu(mt, "tunique", part_ombre=0.35, lisiere=False)
+    # la cape
+    contour, plis, revers = cape(**P.get("cape", {}))
+    peindre_cape(t, rel(contour), [rel(p) for p in plis], rel(revers) if revers else None)
+    if jambe_devant:
+        avant = t.occ.copy()
+        m = jambe(1, "jambe", 1)
+        # un trait sombre détache la jambe du tissu qu'elle recouvre
+        z = np.zeros_like(m)
+        z[1:, :] |= m[:-1, :]
+        z[:-1, :] |= m[1:, :]
+        z[:, 1:] |= m[:, :-1]
+        z[:, :-1] |= m[:, 1:]
+        t.c[z & ~m & avant] = "contour"
+    # le col roulé et le médaillon (pièces de la pose de profil)
+    S = dict(ori.HEROS, cx=nx, epaules=(ny, ny + 24))
+    ori.col(t, S, ori.Vue(ANGLE_CORPS))
+    if P.get("medaillon", True):
+        mx, my = P.get("medaillon_pos", (6, 6))
+        hr.medaillon(t, _r(nx + mx - inc * my / 24), ny + my)
+    # la tête, telle quelle, posée sur le col
+    tdx, tdy = P.get("tete", (0, 0))
+    thx, thy = nx + 1 + tdx, ny - 12 + tdy
+    t.remplir(t.trait([(nx - 1, ny - 2), (nx + 1, ny - 2)]), "brun_f")
+    S = dict(ori.HEROS, expr=P.get("expr", "neutre"), vent_petales=P.get("vent", (0, 0)))
+    ori.tete(t, S, ori.Vue(P.get("angle_tete", ANGLE_TETE)), thx, thy)
+    t.contour()
+    return t

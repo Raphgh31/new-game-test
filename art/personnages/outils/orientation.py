@@ -128,7 +128,7 @@ def masque_tete(t, S, V, hx, hy):
     raise ValueError(forme)
 
 
-def petales_heros(t, V, hx, hy, tete_m, devant):
+def petales_heros(t, V, hx, hy, tete_m, devant, vent=(0, 0)):
     """Les pétales du héros : une couronne posée sur l'arrière du crâne, inclinée vers l'arrière."""
     lx, ly = LUMIERE
     liste = [(-158, 11, 6.5, -0.15), (-120, 10, 6.5, -0.2), (-62, 10, 6.5, 0.2), (-24, 10, 6, 0.2),
@@ -141,6 +141,9 @@ def petales_heros(t, V, hx, hy, tete_m, devant):
             continue
         f = (0.5 + 0.5 * f / 0.8)    # même longueur qu'avant de face, raccourci doux de côté
         ang = math.degrees(math.atan2(Y, X))
+        if vent[0]:
+            # le vent (course, saut) couche à peine les pétales vers sa direction (degrés, à l'écran)
+            ang += vent[0] * math.sin(math.radians(vent[1] - ang))
         n = math.hypot(X, Y)
         bx = hx + math.cos(math.radians(ang)) * hr.RX * 0.55
         by = hy + math.sin(math.radians(ang)) * hr.RY * 0.55
@@ -176,7 +179,7 @@ def tete(t, S, V, hx, hy):
     m = masque_tete(t, S, V, hx, hy)
     t.assombrir_sous(m, dy=2)
     if heros:
-        petales_heros(t, V, hx, hy, m, devant=False)
+        petales_heros(t, V, hx, hy, m, devant=False, vent=S.get("vent_petales", (0, 0)))
         t.ombrer(m, "peau_heros", lumiere=LUMIERE, haut=0.62, bas=-0.05, spherique=True,
                  centre=(hx, hy), rayons=(hr.RX, hr.RY))
         voisin = np.zeros_like(m)
@@ -197,7 +200,7 @@ def tete(t, S, V, hx, hy):
                  centre=(hx, hy), rayons=(S["rx"], S["ry"]))
     yeux(t, S, V, hx, hy, m)
     if heros:
-        petales_heros(t, V, hx, hy, m, devant=True)
+        petales_heros(t, V, hx, hy, m, devant=True, vent=S.get("vent_petales", (0, 0)))
     return m
 
 

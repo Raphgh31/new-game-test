@@ -5,7 +5,7 @@ La bible graphique est dans [`docs/personnages.md`](../../docs/personnages.md).
 ```
 art/personnages/
   outils/     générateur Python (Pillow + NumPy)
-  planches/   planches de référence 0, A à G, essai d'échelle 960 × 540, aperçu Steam Deck
+  planches/   planches de référence 0, A à I, essai d'échelle 960 × 540, aperçu Steam Deck
   sprites/    feuilles de sprites (cellules 96 × 96), images seules, feuilles.json
 ```
 
@@ -22,6 +22,8 @@ cd art/personnages/outils && python3 planches.py
 | `heros.py` | le héros : tête, pétales, rousseurs, col, cape, vues face / ¾ / profil / dos |
 | `poses.py` | poses de côté (marche, course, attitudes, ombrelle) |
 | `ombrelle.py` | l'ombrelle, fermée ou ouverte, à n'importe quel angle |
+| `mouvement.py` | le héros en mouvement, vu de côté : dessine une pose (tête du gabarit, cape, jambes articulées) |
+| `anim_heros.py` | les animations de déplacement, pose par pose, et leur export (planche I, `heros_deplacements`) |
 | `orientation.py` | la pose de base de chacun « en volume », sous n'importe quel angle (planches A, B, C, G, sprites) |
 | `peuple.py` | gabarit de l'espèce pour les études (planche D) |
 | `planches.py` | planches, feuilles de sprites, vérification de la palette |
