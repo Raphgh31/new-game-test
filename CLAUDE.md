@@ -17,6 +17,7 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 - Bible graphique (proportions, palette de 20 couleurs, règles) : `docs/personnages.md` ; sprites et générateur : `art/personnages/`.
 - Animations de déplacement du héros et aperçu jouable (`apercu-jeu/`, Godot et web) → `docs/animations-heros.md`.
 - **Reprendre le travail sur les personnages : lire d'abord `docs/reprise-personnages.md`** (état, décisions validées, en suspens, image de référence).
+- Méthode et outils de vérification (variantes, relevé au pixel, film Godot, test web) : skill `atelier-personnages` (`.claude/skills/`), scripts dans `outils/`.
 
 ## Façon de travailler
 - **Décider avant de produire** : sur le jeu précédent, trop de décisions ont été prises trop vite. On fixe l'univers, l'histoire, les piliers, les capacités et la carte du monde avant de coder ; on règle les sensations de jeu dans des salles grises avant le dessin.

@@ -1,0 +1,54 @@
+// Test de la page web de l'aperçu (apercu-jeu/web) dans Chromium : fichiers lus sur le disque, aucun serveur.
+// node outils/test_web.js [dossier des captures, /tmp/verif par défaut]
+// Vérifie les états (marche, course, saut, arrêts, demi-tour, regard), les erreurs JS et la largeur mobile (390 px).
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const RACINE = path.join(__dirname, '..', 'apercu-jeu');
+const SORTIE = (process.argv[2] || '/tmp/verif') + '/'; fs.mkdirSync(SORTIE, { recursive: true });
+const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'image/png' };
+async function ouvrir(b, opts) {
+  const p = await b.newPage(opts);
+  await p.route('http://apercu.test/**', r => {
+    const f = path.join(RACINE, new URL(r.request().url()).pathname);
+    if (fs.existsSync(f)) r.fulfill({ status: 200, contentType: types[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) });
+    else r.fulfill({ status: 404, body: '' });
+  });
+  await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  return p;
+}
+(async () => {
+  const b = await chromium.launch();
+  const p = await ouvrir(b, { viewport: { width: 1440, height: 1000 } });
+  const err = [];
+  p.on('pageerror', e => err.push(e.message));
+  await p.goto('http://apercu.test/web/index.html');
+  await p.waitForTimeout(800);
+  await p.click('#jeu');
+  const etat = () => p.evaluate(() => ['nom', 'img', 'vit'].map(i => document.getElementById(i).textContent).join(' | '));
+  const log = [];
+  log.push('départ: ' + await etat());
+  await p.keyboard.down('ArrowRight'); await p.waitForTimeout(600); log.push('marche: ' + await etat());
+  await p.keyboard.down('Shift'); await p.waitForTimeout(700); log.push('course: ' + await etat());
+  await p.screenshot({ path: SORTIE + 'web_course.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
+  await p.keyboard.down('Space'); await p.waitForTimeout(120); log.push('saut: ' + await etat());
+  await p.waitForTimeout(150); log.push('saut 2: ' + await etat());
+  await p.keyboard.up('Space'); await p.waitForTimeout(500); log.push('après: ' + await etat());
+  await p.keyboard.up('Shift'); await p.keyboard.up('ArrowRight'); await p.waitForTimeout(80); log.push('arrêt: ' + await etat());
+  await p.waitForTimeout(800); log.push('repos: ' + await etat());
+  await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(400); await p.keyboard.down('Shift'); await p.waitForTimeout(500);
+  await p.keyboard.up('ArrowLeft'); await p.keyboard.down('ArrowRight'); await p.waitForTimeout(40); log.push('demi-tour: ' + await etat());
+  await p.keyboard.up('ArrowRight'); await p.keyboard.up('Shift');
+  await p.waitForTimeout(600);
+  log.push('repos: ' + await etat());
+  await p.waitForTimeout(3100); log.push('après 3,1 s: ' + await etat());
+  await p.screenshot({ path: SORTIE + 'web_regard.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
+  await p.keyboard.down('ArrowRight'); await p.waitForTimeout(200); log.push('interrompu: ' + await etat());
+  await p.keyboard.up('ArrowRight'); await p.waitForTimeout(60); log.push('arrêt marche: ' + await etat()); await p.waitForTimeout(600); log.push('de nouveau: ' + await etat());
+  await p.keyboard.press('Digit8'); await p.waitForTimeout(200); log.push('vitrine 8: ' + await etat());
+  console.log(log.join('\n')); console.log('erreurs', err);
+  const m = await ouvrir(b, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await m.goto('http://apercu.test/web/index.html'); await m.waitForTimeout(800);
+  await m.screenshot({ path: SORTIE + 'web_mobile.png' });
+  console.log('largeur mobile', await m.evaluate(() => document.documentElement.scrollWidth));
+  await b.close();
+})();
