@@ -78,13 +78,14 @@ ul.etats li{margin:3px 0}
 </main>
 <script>
 {
-const L = 960, H = 540, TUILE = 16, SOL = 496, DEPART = {x: 400, y: SOL};
+const L = 960, H = 540, TUILE = 16, SOL = 496, DEPART = {x: 320, y: SOL};
 const REBORDS = [{x: 64, y: 448, w: 96, h: 16}, {x: 176, y: 400, w: 80, h: 16}, {x: 752, y: 448, w: 160, h: 16}];
-// physique : valeurs de l'ancien aperçu ×1,5 (même réglage que heros.gd)
-const MARCHE = 66, COURSE = 135, ACCEL = 450, FREIN = 630, DEMI_TOUR = 1350, ACCEL_AIR = 570;
-const IMPULSION = -382.5, GRAVITE = 1140, COUPE_SAUT = 0.45, LARG = 18, HAUT = 45;
+// physique : même réglage que heros.gd (3 décembre : plus vif, saut plus haut et plus aérien)
+const MARCHE = 99, COURSE = 180, ACCEL = 800, FREIN = 1000, DEMI_TOUR = 2000, ACCEL_AIR = 760;
+const IMPULSION = -385, GRAVITE_MONTEE = 1000, GRAVITE_DESCENTE = 820, CHUTE_MAX = 520;
+const COUPE_SAUT = 0.45, LARG = 18, HAUT = 45;
 // animateur : mêmes seuils que animateur_heros.gd
-const SEUIL_COURSE = 76, SEUIL_SOMMET = 100, SEUIL_CHUTE = 400, SEUIL_IMPACT = 300, SEUIL_ELAN = 40;
+const SEUIL_COURSE = 115, SEUIL_SOMMET = 100, SEUIL_CHUTE = 380, SEUIL_IMPACT = 300, SEUIL_ELAN = 40;
 const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
 const VITRINE = [["repos","Repos"],["marche","Marche"],["course","Course"],["elan","Élan"],["montee","Montée"],
   ["sommet","Sommet"],["descente","Descente"],["chute","Chute"],["reception","Réception"],["arret","Arrêt"]];
@@ -144,7 +145,7 @@ function physique(dt) {
   corps.dir = (tenu.has("droite") ? 1 : 0) - (tenu.has("gauche") ? 1 : 0);
   const court = tenu.has("courir");
   if (!corps.sol) {
-    corps.vy += GRAVITE * dt;
+    corps.vy = Math.min(CHUTE_MAX, corps.vy + (corps.vy < 0 ? GRAVITE_MONTEE : GRAVITE_DESCENTE) * dt);
     if (corps.vy < 0 && lache.has("saut")) corps.vy *= COUPE_SAUT;
   }
   const cible = corps.dir * (court ? COURSE : MARCHE);
@@ -200,7 +201,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
       case "elan": case "elan_c": return;
     }
     if (v < 4) this.jouer(this.nom === "course" ? "arret" : "repos");
-    else if (!dir && this.nom === "course") this.jouer("arret");
+    else if (!dir && (this.nom === "course" || (this.nom === "marche" && v > MARCHE * 0.85))) this.jouer("arret");
     else if (!dir && ["arret", "repos"].includes(this.nom)) {}
     else if (v > SEUIL_COURSE) this.jouer("course", this.nom === "marche");
     else this.jouer("marche", this.nom === "course");

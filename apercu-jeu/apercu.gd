@@ -14,7 +14,7 @@ const LARGEUR := 960
 const HAUTEUR := 540
 const TUILE := 16
 const SOL := 496
-const DEPART := Vector2(400, SOL)
+const DEPART := Vector2(320, SOL)
 ## deux marches à gauche (la haute sert aux longues chutes), une à droite
 const REBORDS := [Rect2(64, 448, 96, 16), Rect2(176, 400, 80, 16), Rect2(752, 448, 160, 16)]
 

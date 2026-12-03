@@ -28,8 +28,11 @@ REPOS = [
 # --- Marche ----------------------------------------------------------------------------------------------
 # 8 images, deux pas de 16 px : contact, recul (le plus bas), passage, élan (le plus haut).
 # Le pied d'appui recule de 4 px par image ; la jambe libre passe en se pliant.
-PAS_MARCHE = 4
-_appui = [(8, 0), (4, 0), (0, 0), (-4, 0), (-8, 0), (-6, -1), (0, -4), (6, -2)]
+# Pas allongé (3 décembre, demande de Raph : 1,5 fois plus vite, cadence un peu plus lente) :
+# le pied d'appui recule de 6 px par image sur quatre images ; le jeu avance l'image tous les 6,5 px
+# (99 px/s : 15 images/s au lieu de 16,5). Le demi-pixel d'écart par image ne se cumule pas.
+PAS_MARCHE = 6.5
+_appui = [(9, 0), (3, 0), (-3, 0), (-9, 0), (-7, -2), (-1, -5), (5, -4), (10, -2)]
 _bob = [1, 2, 1, 0]
 _tete = [-1, -1, 0, 0]
 # la cape, image par image : le genou qui passe pousse le pan avant (la jambe proche plus que la
@@ -57,8 +60,9 @@ for i in range(8):
 # image de suspension où aucun pied ne touche : c'est elle qui donne la vitesse.
 # La cape se couche derrière comme un drapeau : elle ondule (le creux court de l'épaule à l'ourlet),
 # ses pointes claquent, le pan avant s'envole sous l'effet de l'air.
-PAS_COURSE = 7
-_foulee = [(8, 0), (1, 0), (-6, 0), (-11, -3), (-9, -8), (-2, -9), (6, -7), (10, -3)]
+# Foulée allongée : 9 px par image dessinés, une image tous les 10 px (180 px/s : 18 images/s au lieu de 19).
+PAS_COURSE = 10
+_foulee = [(9, 0), (0, 0), (-9, 0), (-13, -3), (-10, -8), (-2, -10), (6, -8), (11, -3)]
 _bob_course = [1, 2, 0, -1]
 _cape_course = [
     dict(leve=60, devant=12, long=1, onde=2.5, ourlet=(0, 1), gonfle=1, avant=(2, -1)),
@@ -91,39 +95,39 @@ ELAN = [
 DECOLLAGE = [
     # étirement : jambes tendues, pointes vers le bas ; la cape, plus lente, est encore tirée vers le sol
     (dict(pieds=[(-3, 1), (2, 2)], bob=-1, cou_dy=-1, tete=(0, 1), penche=1,
-          cape=dict(leve=4, devant=-2, long=2, avant=(0, 1), ourlet=(1, 1)), vent=(8, 90)), 70),
+          cape=dict(leve=4, devant=-2, long=2, avant=(0, 1), ourlet=(1, 1)), vent=(8, 90)), 85),
     (dict(pieds=[(-3, -1), (3, -3)], bob=-1, cou_dy=-1, tete=(0, 1), penche=1,
-          cape=dict(leve=10, devant=-1, long=2, avant=(0, 1), ourlet=(1, 1)), vent=(10, 90)), 80),
+          cape=dict(leve=10, devant=-1, long=2, avant=(0, 1), ourlet=(1, 1)), vent=(10, 90)), 95),
 ]
 MONTEE = [
     # le genou proche monte devant la cape, la jambe lointaine traîne ; la cape pend en arrière, vers le bas
     (dict(pieds=[(-3, -2), (5, -4)], genoux=[None, (10, -10)], jambe_devant=True, bob=-1, cou_dy=-1, penche=1,
-          cape=dict(leve=16, devant=2, long=2, onde=0.5, ourlet=(1, 1), avant=(0, 1)), vent=(10, 90)), 110),
+          cape=dict(leve=16, devant=2, long=2, onde=0.5, ourlet=(1, 1), avant=(0, 1)), vent=(10, 90)), 130),
     (dict(pieds=[(-3, -2), (5, -4)], genoux=[None, (10, -10)], jambe_devant=True, bob=-1, cou_dy=-1, penche=1,
-          cape=dict(leve=19, devant=3, long=2, onde=-0.5, ourlet=(0, 1), avant=(1, 1)), vent=(10, 90)), 110),
+          cape=dict(leve=19, devant=3, long=2, onde=-0.5, ourlet=(0, 1), avant=(1, 1)), vent=(10, 90)), 130),
 ]
 SOMMET = [
     # en apesanteur : les deux genoux remontent, la cape se gonfle et flotte autour du corps
     (dict(pieds=[(0, -5), (6, -5)], genoux=[(4, -10), (11, -11)], jambe_devant=True, tete=(0, 0), penche=1,
-          cape=dict(leve=28, devant=5, long=0, onde=-1, gonfle=2, avant=(1, -1))), 90),
+          cape=dict(leve=28, devant=5, long=0, onde=-1, gonfle=2, avant=(1, -1))), 110),
     (dict(pieds=[(0, -4), (6, -5)], genoux=[(4, -10), (11, -11)], jambe_devant=True, tete=(0, -1), penche=1,
-          cape=dict(leve=36, devant=7, long=0, onde=-1.5, gonfle=3, avant=(1, -1), ourlet=(0, -1))), 90),
+          cape=dict(leve=36, devant=7, long=0, onde=-1.5, gonfle=3, avant=(1, -1), ourlet=(0, -1))), 110),
 ]
 DESCENTE = [
     # les jambes se déplient vers le sol ; la cape remonte derrière les épaules, les pétales se relèvent
     (dict(pieds=[(-2, -3), (3, -2)], tete=(0, -1), penche=1,
-          cape=dict(leve=44, devant=8, long=0, onde=-1.5, gonfle=3, avant=(1, -2)), vent=(10, -90)), 100),
+          cape=dict(leve=44, devant=8, long=0, onde=-1.5, gonfle=3, avant=(1, -2)), vent=(10, -90)), 120),
     (dict(pieds=[(-3, -2), (3, -1)], tete=(0, -1), penche=1,
-          cape=dict(leve=54, devant=9, long=0, onde=1, gonfle=3, avant=(1, -2), ourlet=(0, -1)), vent=(12, -90)), 100),
+          cape=dict(leve=54, devant=9, long=0, onde=1, gonfle=3, avant=(1, -2), ourlet=(0, -1)), vent=(12, -90)), 120),
 ]
 CHUTE = [
     # une chute qui dure : jambes pendantes un peu écartées, la cape claque au-dessus des épaules
     (dict(pieds=[(-4, -1), (4, 0)], tete=(0, -1), cou_dy=1,
-          cape=dict(leve=74, devant=11, long=-1, onde=-3, gonfle=3, avant=(2, -2), pointes=(2, 1)), vent=(18, -90)), 90),
+          cape=dict(leve=74, devant=11, long=-1, onde=-3, gonfle=3, avant=(2, -2), pointes=(2, 1)), vent=(18, -90)), 110),
     (dict(pieds=[(-4, 0), (4, -1)], tete=(0, -1), cou_dy=1,
-          cape=dict(leve=90, devant=12, long=0, onde=2.5, gonfle=2, avant=(1, -3), pointes=(1, 2)), vent=(20, -90)), 90),
+          cape=dict(leve=90, devant=12, long=0, onde=2.5, gonfle=2, avant=(1, -3), pointes=(1, 2)), vent=(20, -90)), 110),
     (dict(pieds=[(-4, -1), (4, 0)], tete=(0, -1), cou_dy=1,
-          cape=dict(leve=86, devant=11, long=-1, onde=-1, gonfle=3, avant=(2, -2), ourlet=(1, 0)), vent=(18, -90)), 90),
+          cape=dict(leve=86, devant=11, long=-1, onde=-1, gonfle=3, avant=(2, -2), ourlet=(1, 0)), vent=(18, -90)), 110),
 ]
 
 # Le même saut, lancé en marchant ou en courant : la vitesse couche la cape vers l'arrière pendant

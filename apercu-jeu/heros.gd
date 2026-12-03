@@ -4,22 +4,24 @@ extends CharacterBody2D
 ## Il ne sait rien de ses images : l'animateur (animateur_heros.gd) le regarde
 ## et choisit quoi montrer. Aucune animation ne bloque jamais une commande.
 ##
-## Valeurs de l'ancien aperçu (640×360), multipliées par 1,5 pour l'image de 960×540 :
-## mêmes sensations, à la nouvelle échelle.
+## Réglage du 3 décembre (retour de Raph : trop lourd, saut laborieux) :
+## marche ×1,5 et course plus rapide, accélérations plus vives ; saut un peu plus haut
+## (74 px au lieu de 64) et surtout plus aérien : la gravité est plus douce à la descente.
 
 signal a_saute
 signal a_atterri(vitesse_chute: float)
 
-const MARCHE := 66.0        # le pied d'appui recule de 4 px par image : 16,5 images/s
-const COURSE := 135.0       # 7 px par image : 19 images/s
-const ACCEL := 450.0
-const FREIN := 630.0
-const DEMI_TOUR := 1350.0
-const ACCEL_AIR := 570.0
-const IMPULSION := -382.5   # 64 px de haut, quatre tuiles
-const GRAVITE := 1140.0
-## Seul ajout à la physique : relâcher le saut pendant la montée la coupe (saut à hauteur
-## variable). Sans lui, « relâcher la commande pendant un saut » ne changerait rien.
+const MARCHE := 99.0        # le pied d'appui recule de 6 px par image : 15 images/s
+const COURSE := 180.0       # 9 à 10 px par image : 18 images/s
+const ACCEL := 800.0        # vitesse de marche atteinte en 0,12 s
+const FREIN := 1000.0
+const DEMI_TOUR := 2000.0
+const ACCEL_AIR := 760.0
+const IMPULSION := -385.0
+const GRAVITE_MONTEE := 1000.0   # 74 px de haut, en 0,39 s
+const GRAVITE_DESCENTE := 820.0  # on redescend plus lentement qu'on ne monte (0,42 s)
+const CHUTE_MAX := 520.0         # vitesse de chute plafonnée : on garde la main dans les longues chutes
+## Relâcher le saut pendant la montée le coupe (saut à hauteur variable).
 const COUPE_SAUT := 0.45
 
 var direction := 0.0        # commande gauche/droite (-1, 0, 1)
@@ -31,7 +33,7 @@ var _en_l_air := false
 func _ready() -> void:
 	var forme := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(18, 45)          # 12×30 de l'ancien aperçu, ×1,5
+	rect.size = Vector2(18, 45)          # 12×30 de l'ancien aperçu, ×1,5 (inchangé)
 	forme.shape = rect
 	forme.position = Vector2(0, -22.5)
 	add_child(forme)
@@ -42,7 +44,8 @@ func _physics_process(delta: float) -> void:
 	court = Input.is_action_pressed("courir")
 
 	if not is_on_floor():
-		velocity.y += GRAVITE * delta
+		velocity.y += (GRAVITE_MONTEE if velocity.y < 0.0 else GRAVITE_DESCENTE) * delta
+		velocity.y = minf(velocity.y, CHUTE_MAX)
 		if velocity.y < 0.0 and Input.is_action_just_released("saut"):
 			velocity.y *= COUPE_SAUT
 

@@ -12,9 +12,9 @@ extends Node2D
 
 const FEUILLE := "res://personnage/heros_deplacements.png"
 const DESCRIPTION := "res://personnage/heros_deplacements.json"
-const SEUIL_COURSE := 76.0     # au-delà de la marche (66 px/s) : on court
+const SEUIL_COURSE := 115.0    # au-delà de la marche (99 px/s) : on court
 const SEUIL_SOMMET := 100.0    # |vitesse verticale| sous laquelle on est « au sommet »
-const SEUIL_CHUTE := 400.0     # vitesse de chute au-delà de laquelle on tombe pour de bon
+const SEUIL_CHUTE := 380.0     # vitesse de chute au-delà de laquelle on tombe pour de bon
 const SEUIL_ELAN := 40.0       # au-delà, on saute « en mouvement » : la cape reste couchée par la vitesse
 const SEUIL_IMPACT := 300.0    # réception complète au-delà (saut entier, chute) ; en dessous, juste un tassement
 
@@ -130,8 +130,8 @@ func _au_sol(dir: float, v: float) -> void:
 			return
 	if v < 4.0:
 		jouer("arret" if nom == "course" else "repos")
-	elif dir == 0.0 and nom == "course":
-		jouer("arret")                   # on lâche la course : le pied se plante, la cape continue
+	elif dir == 0.0 and (nom == "course" or (nom == "marche" and v > Heros.MARCHE * 0.85)):
+		jouer("arret")                   # on lâche en pleine allure : le pied se plante, la cape continue
 	elif dir == 0.0 and nom in ["arret", "repos"]:
 		pass
 	elif v > SEUIL_COURSE:
@@ -233,7 +233,7 @@ func _avancer_vitrine(delta: float) -> void:
 	var a: Dictionary = anims[nom]
 	if a["px"] > 0.0:
 		# en vitrine, marche et course avancent à leur vitesse nominale
-		var vitesse := 66.0 if nom == "marche" else 135.0
+		var vitesse := Heros.MARCHE if nom == "marche" else Heros.COURSE
 		_avancer(delta, vitesse)
 	else:
 		_avancer_temps(delta, a)

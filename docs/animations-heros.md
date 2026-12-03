@@ -26,27 +26,31 @@ Repos, marche, course, saut, chute, réception et leurs transitions. Planche **I
 | Animation | Images | Cadence | Notes |
 |---|---|---|---|
 | repos | 4 | 420/300/420/300 ms | respiration d'un pixel ; la cape suit avec retard |
-| marche | 8 | 4 px par image | deux pas de 16 px ; contact, recul (le plus bas), passage, élan |
-| course | 8 | 7 px par image | buste penché, tête en avant ; trois images d'appui puis une suspension, pétales couchés par le vent |
+| marche | 8 | une image tous les 6,5 px (15 im./s) | deux pas de 24 px ; contact, recul (le plus bas), passage, élan |
+| course | 8 | une image tous les 10 px (18 im./s) | buste penché, tête en avant ; trois images d'appui puis une suspension, pétales couchés par le vent |
 | elan | 1 | 50 ms | accroupi ; le corps décolle déjà (l'impulsion ne l'attend pas) |
-| decollage | 2 | 70/80 ms | étirement, jambes tendues |
-| montee | 2 (boucle) | 110 ms | genou proche levé devant la cape |
-| sommet | 2 | 90 ms | genoux repliés, cape gonflée |
-| descente | 2 | 100 ms | jambes qui se déplient, cape qui remonte |
+| decollage | 2 | 85/95 ms | étirement, jambes tendues |
+| montee | 2 (boucle) | 130 ms | genou proche levé devant la cape |
+| sommet | 2 | 110 ms | genoux repliés, cape gonflée |
+| descente | 2 | 120 ms | jambes qui se déplient, cape qui remonte |
 | `*_c` | idem | idem | le même saut lancé en marchant ou en courant : la cape reste couchée par la vitesse |
-| chute | 3 (boucle) | 90 ms | chute longue : jambes pendantes, cape qui claque au-dessus |
+| chute | 3 (boucle) | 110 ms | chute longue : jambes pendantes, cape qui claque au-dessus |
 | reception | 4 | 60/70/90/100 ms | impact écrasé, la cape retombe et dépasse vers le bas ; un petit saut ne joue que la fin |
 | reception_course | 1 | 70 ms | un seul tassement, la course reprend |
-| arret | 5 | 70 à 120 ms | après la course : pied planté, la cape file devant puis revient |
+| arret | 5 | 70 à 120 ms | on lâche en pleine course (ou en pleine marche) : pied planté, la cape file devant puis revient |
 | demi_tour | 2 | 60/80 ms | freinage dans l'ancien sens, puis retourné (tête vers nous) |
 
 ## Dans le jeu (`apercu-jeu/`)
-- `heros.gd` : la **physique seule**. Elle reprend les valeurs de l'ancien aperçu ×1,5 (passage de 640×360 à 960×540) :
-  - marche 66 px/s, course 135 px/s ;
-  - impulsion −382,5, gravité 1140 (saut de 64 px, quatre tuiles) ;
+- `heros.gd` : la **physique seule**. Réglage du 3 décembre, après le premier essai de Raph (« trop lourd, saut laborieux ») :
+  - marche **99 px/s** (×1,5), course **180 px/s** ; accélérations plus vives (vitesse de marche atteinte en 0,12 s) ;
+  - saut un peu plus haut (**74 px** au lieu de 64) et surtout plus aérien : gravité 1000 à la montée, **820 à la
+    descente** ; il dure 0,8 s au lieu de 0,67 s ; vitesse de chute plafonnée à 520 px/s ;
+  - relâcher le saut pendant la montée le coupe (×0,45) : saut à hauteur variable ;
   - boîte de collision 18 × 45.
-- Seul ajout à la physique : **relâcher le saut pendant la montée la coupe** (×0,45). Ce saut à hauteur variable
-  est la seule façon de donner un sens à « relâcher la commande pendant un saut ».
+- Vitesse, cadence et longueur du pas sont liées (vitesse = pixels par image × images par seconde). Pour aller
+  1,5 fois plus vite avec une cadence un peu plus lente, le pas dessiné est passé de 4 à 6 px par image (marche)
+  et de 7 à 9 px (course). Le jeu avance l'image tous les 6,5 et 10 px. L'écart d'un demi-pixel à un pixel par
+  image ne se cumule pas. On ne peut guère allonger davantage avec des jambes de 16 px.
 - `animateur_heros.gd` : choisit les images d'après l'état **réel** du corps (au sol, vitesse, vitesse verticale,
   saut lancé ou non). Il ne modifie jamais la vitesse ni les commandes.
   - Marche et course avancent d'après la **distance parcourue** : le pied d'appui recule d'autant que le corps
@@ -76,8 +80,8 @@ Repos, marche, course, saut, chute, réception et leurs transitions. Planche **I
 - Aucune couleur hors palette. Les autres planches et sprites sont inchangés.
 
 ## En suspens, à juger en jouant
-- La glissade dans une image : entre deux images, le corps avance de 4 px (marche) ou 7 px (course) pendant que
+- La glissade dans une image : entre deux images, le corps avance de 6,5 px (marche) ou 10 px (course) pendant que
   le pied reste dessiné au même endroit. Si cela se voit en jeu, on peut caler le dessin sur les images.
-  Le corps avancerait alors par sauts de 4 ou 7 px.
+  Le corps avancerait alors par sauts de 6 ou 9 px.
 - Les poses d'action (attaque, parade, ombrelle, vol plané) restent à refaire sur le même gabarit.
 - Pas de bras visible : comme sur la planche A, ils restent sous la cape.
