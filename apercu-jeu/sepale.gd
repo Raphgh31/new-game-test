@@ -157,7 +157,7 @@ func durees(c: String) -> Array:
 		"riposte":
 			return [R.anticipation_riposte, R.coup_riposte, R.recuperation_riposte, R.portee_riposte]
 		"plongeant":
-			return [R.anticipation_plongeant, R.coup_plongeant, R.recuperation_plongeant, R.portee_1]
+			return [R.anticipation_plongeant, R.coup_plongeant, R.recuperation_plongeant, R.portee_plongeant]
 	return [R.anticipation_1, R.coup_1, R.recuperation_1, R.portee_1]
 
 
@@ -210,12 +210,17 @@ func zone_active() -> Rect2:
 	return Rect2(minf(x0, x1), corps.position.y - haut - 4.0, absf(x1 - x0), 8.0 if coup != "plongeant" else 14.0)
 
 
+## Le coup en cours est-il un coup fort (fente, riposte, plongeant) ? Plus d'arrêt sur image, plus de secousse.
+func fort() -> bool:
+	return coup in ["2", "riposte", "plongeant"]
+
+
 ## La salle signale que le coup porté a touché (une fois par coup).
 func touche(lourd: bool) -> void:
 	if a_touche:
 		return
 	a_touche = true
-	arret_sur_image.emit(R.arret_sur_image)
+	arret_sur_image.emit(R.arret_sur_image_fort if fort() else R.arret_sur_image)
 	son.emit("touche")
 	if lourd and corps.is_on_floor():
 		corps.velocity.x = -corps.sens * 30.0

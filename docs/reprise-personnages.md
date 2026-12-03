@@ -66,6 +66,12 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
   salle d'essai, `--demo-sepale`) et page web. Tout est dans `docs/sepale-mecanique.md`, avec ce qui reste
   imparfait.
 - **À faire valider par Raph** : la piste A, la tenue de garde B, le port au dos, les sensations du planage.
+- **Premier retour de Raph (« C'est excellent »)**, appliqué le même soir (`docs/sepale-mecanique.md`,
+  section 11) : corolle ×1,5 en vol et ×1,3 en parade (nervures télescopiques, fermé inchangé) ; en vol, **le
+  même parapluie que la parade**, pivoté (plus de fouillis au centre) ; **balancier** lent en vol (boucle de
+  24 images, ~3 s) ; estocs différenciés (jab +66 px, fente +92 px) avec effets blancs ancrés sur la pointe
+  et effets d'impact (étoile, gerbe, éclair, secousse, arrêt sur image plus long au coup fort). Zone de dégâts
+  calée sur l'aiguille (`V` l'affiche). Cases de la feuille : 208 × 128.
 
 ## Outils (depuis le 3 décembre)
 - Skill `atelier-personnages` : règles, où sont les réglages, boucle de travail, pièges connus.

@@ -13,7 +13,7 @@ Manette : stick ou croix, gâchette droite pour courir, A pour sauter, X estoc, 
 - `personnage/heros_deplacements.png` et `.json` : produits par `python3 planches.py`
   (dans `art/personnages/outils/`, d'après `anim_heros.py`) ; ne pas les retoucher à la main.
 - `sepale.gd` : la machine d'états de l'arme ; `reglages_sepale.tres` : ses réglages (inspecteur de Godot).
-- `personnage/heros_sepale.png` et `.json` : les animations de l'arme (cases de 160 × 128).
+- `personnage/heros_sepale.png` et `.json` : les animations de l'arme (cases de 208 × 128 ; `V` montre la zone de dégâts des coups).
 - `--demo` (après `--`) joue une démonstration automatique, pour les captures ; `--demo-sepale`, celle de l'arme.
 
 ## Version web

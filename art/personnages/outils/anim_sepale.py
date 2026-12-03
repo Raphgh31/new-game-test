@@ -15,13 +15,15 @@ Sépale × phase), parmi lesquelles le jeu choisit avec deux ressorts amortis (l
 suit avec retard). Les mouvements secondaires (respiration, jambes, main libre, pétales un à un) ont des
 périodes et des phases différentes : la boucle de 8 images ne se voit pas.
 
-Cellules de 160 × 128, pieds en (80, 117) : l'arme ouverte dépasse au-dessus de la tête, l'estoc loin devant.
+Cellules de 208 × 128, pieds en (88, 117) : l'arme ouverte dépasse au-dessus de la tête, l'estoc loin devant.
 """
 import math
 
 import anim_heros as ah
+import sepale as _sp
 
-CELLULE = (160, 128, 32, 24)          # largeur, hauteur, décalage du gabarit 96 × 96 (pieds en 80, 117)
+CELLULE = (208, 128, 40, 24)          # largeur, hauteur, décalage du gabarit 96 × 96 (pieds en 88, 117)
+# (160 × 128 jusqu'au 3 décembre : la fente plus longue et ses effets ne tenaient plus)
 
 # --- Le Sépale dans le dos (porté) ---------------------------------------------------------------------
 # Rangé, il est sanglé dans le dos sous la cape, pointe en haut : on voit l'aiguille dépasser derrière les
@@ -82,7 +84,39 @@ def bouts(p, ampl=5.0, n=12, periode=8):
 # fléchi ; buste un peu penché, jambes détendues et décalées ; la main libre retient le bord de la cape.
 # b : inclinaison du corps (-2 il se redresse, freine ; +2 il se penche, accélère) ;
 # c : inclinaison du Sépale (il suit le corps avec retard) ; p : phase (0 à 7).
-PHASES_PLANE = 8
+PHASES_PLANE = 24            # la boucle de planage : le balancier (24 images) porte trois battements (8 images)
+BATTEMENT = 8
+# Balancier (retour de Raph, 3 décembre : « se balancer légèrement de gauche à droite pendant le vol, lent,
+# léger et naturel, pas trop appuyé mais présent ») : le corps pend sous la corolle comme un pendule. La
+# corolle ne bouge pas (la hampe pivote autour du moyeu) ; le col oscille d'un pixel, les hanches de deux, les
+# pieds et la cape suivent en retard (retard : radians). Une période : 24 images, environ 3 s.
+BALANCIERS = {"leger": dict(col=1, hanches=2, pieds=1.5, cape=1.0, retard=0.9),
+              "appuye": dict(col=1, hanches=3, pieds=2.0, cape=1.5, retard=0.9),
+              "col_seul": dict(col=1, hanches=1, pieds=1.0, cape=0.5, retard=0.9),
+              "aucun": dict(col=0, hanches=0, pieds=0.0, cape=0.0, retard=0.0)}
+BALANCIER = "leger"
+# Taille de la corolle (retour de Raph, 3 décembre : « au moins 1,5 fois pour le vol, environ 1,3 pour la parade
+# pour qu'on ne voie pas la différence »). Les nervures sont télescopiques : l'échelle croît avec l'ouverture,
+# fermé le Sépale garde ses 47 px. La hampe sort d'autant plus pour que la corolle dégage la tête.
+# Essais (planche du 3 décembre) : 1,5 avec la hampe d'avant (la corolle touchait les pétales de la tête),
+# 1,6 (trop large pour la cellule à ±2), 1,3 en parade sans rallonge (le dôme frôlait la face).
+TAILLE_VOL, RALLONGE_VOL = 1.5, 7
+TAILLE_PARADE, RALLONGE_PARADE = 1.3, 3
+# Vue de la corolle en vol (retour de Raph, 3 décembre) : « exactement le même parapluie que pour la parade, en
+# changeant juste l'orientation et la position ». Vue par en dessous (essai d'avant, "dessous"), le moyeu, la
+# hampe et les entretoises passaient devant la corolle (un fouillis au centre). "parade" : la corolle vue
+# comme en garde (un peu par l'extérieur), la lumière tournant avec l'arme : le même dessin, pivoté.
+VUES_VOL = {"parade": dict(dessous=-20, lumiere=True), "dessous": dict(dessous=16, lumiere=False)}
+VUE_VOL = "parade"
+
+
+def vue_vol(sp):
+    """Règle la vue de la corolle d'une image de vol (sp : le dictionnaire « sepale » de la pose)."""
+    v = VUES_VOL[VUE_VOL]
+    sp["dessous"] = v["dessous"]
+    if v["lumiere"]:
+        sp["lumiere"] = sp.get("angle", 0) - 84         # 84 : l'angle de la garde (GARDES), éclairée comme elle
+    return sp
 BOB = [0, 0, 1, 1, 1, 1, 0, 0]                 # le corps descend sous l'arme et remonte (l'arme ne bouge pas)
 RESPIRE = [0, 1, 1, 1, 0, 0, 0, 0]             # le buste se tasse un instant (période décalée du balancement)
 PIED_PROCHE = [(0, 0), (0, 0), (0, -1), (1, -1), (1, -1), (1, 0), (0, 0), (0, 1)]
@@ -95,30 +129,53 @@ OURLET = [(0, 0), (-1, 0), (-1, 1), (0, 1), (1, 0), (1, -1), (0, -1), (0, 0)]
 
 def plane(b=0, c=0, p=0, ouverture=1.08, descente=0.0):
     """Une pose de planage. descente (0 … 1) : on se laisse descendre, jambes plus basses, plus détendu."""
-    p %= PHASES_PLANE
+    ph = p % PHASES_PLANE
+    p = ph % BATTEMENT                                 # le battement (pétales, souffle, pieds) : 8 images
+    B = BALANCIERS[BALANCIER]
+    sw = math.sin(2 * math.pi * ph / PHASES_PLANE)
+    sr = math.sin(2 * math.pi * ph / PHASES_PLANE - B["retard"])
+    bx, cx_ = round(B["hanches"] * sw), round(B["col"] * sw)   # hanches et col (le col bouge moins : il pend)
     bob = BOB[p]
     near, far = PIED_PROCHE[p], PIED_LOIN[p]
     dxp = -2 * b                                       # les pieds traînent derrière quand il accélère
     dyd = round(2 * descente)                          # longue descente : les jambes pendent, se rapprochent
-    pieds = [(-7 + dxp + far[0] - (1 if b > 0 else 0) + dyd, -5 + far[1] + dyd),
-             (0 + dxp + near[0], -3 + near[1] + dyd)]
+    dxb = round(B["pieds"] * sr)                       # les pieds suivent le balancier en retard
+    pieds = [(-7 + dxp + far[0] - (1 if b > 0 else 0) + dyd + dxb, -5 + far[1] + dyd),
+             (0 + dxp + near[0] + dxb, -3 + near[1] + dyd)]
     # le bras armé : la main reste où est l'arme ; le corps descend sous elle (le bras s'allonge d'un pixel)
     mx = 15 + (1 if c > 0 else 0) + (1 if c > 1 else 0) - (1 if c < -1 else 0) - (1 if b < 0 else 0)
     my = -1 - bob + MAIN_ARMEE[p] + (1 if abs(c) == 2 else 0)
     pc = POING_CAPE[p]
+    L = _sp.MOYEU + 18 + RALLONGE_VOL                 # de la main au moyeu
     pose = dict(
-        pieds=pieds, bob=bob, cou_dy=RESPIRE[p], penche=2 + b, incline=1 + b,
+        x=bx, pieds=pieds, bob=bob, cou_dy=RESPIRE[p], penche=2 + b + cx_ - bx, incline=1 + b,
         tete=(1 if b >= 0 else 0, round(descente)),    # en longue descente, il regarde en bas
-        cape=dict(leve=36 + 6 * b + (2 if bob else 0) + round(14 * descente), devant=6 + b, long=0, onde=ONDE[p], gonfle=2,
+        cape=dict(leve=36 + 6 * b + (2 if bob else 0) + round(14 * descente), devant=6 + b, long=0, onde=ONDE[p] - B["cape"] * sr, gonfle=2,
                   ourlet=OURLET[p], avant=(1, -1)),
         vent=(8 + 2 * abs(b), -90 if b <= 0 else -120),
         bras=dict(main=(mx, my), coude=-1),
         bras_libre=dict(main=(5 - (1 if b > 0 else 0) + pc[0], 9 + pc[1] + round(descente)), seul_poing=True),
-        sepale=dict(ouverture=nervures(ouverture, 0.035, 0.9 * p, pas=1.7), angle=-4 + 6 * c + 1.5 * _s(p, dec=-1.2),
-                    dessous=16, gonfle=0.75 + 0.25 * _s(p, dec=0.7) + 0.35 * descente, flexion=-3 - abs(c), allonge=18,
-                    bouts=bouts(p, 5 + 1.5 * abs(c))),
+        sepale=dict(ouverture=nervures(ouverture, 0.035, 0.9 * p, pas=1.7), angle=-4 + 6 * c + 1.5 * _s(p, dec=-1.2)
+                    - math.degrees(math.atan2(cx_, L)),      # le moyeu reste : la hampe pivote sous lui
+                    dessous=16, gonfle=0.75 + 0.25 * _s(p, dec=0.7) + 0.35 * descente, flexion=-3 - abs(c),
+                    allonge=18 + RALLONGE_VOL + 2 * max(0, -c), taille=TAILLE_VOL,
+                    bouts=bouts(p, 5 + 1.5 * abs(c))),       # freiné (c < 0) : la hampe sort plus, la corolle dégage la tête
     )
+    vue_vol(pose["sepale"])
     return pose
+
+
+def en_vol(images):
+    """Agrandit la corolle des images de vol (déploiement, fermeture, atterrissage) : TAILLE_VOL, et la hampe
+    sort de RALLONGE_VOL au prorata de sa sortie (18 = toute sortie). Les poses déjà réglées sont laissées."""
+    for pose, _ in images:
+        sp = pose.get("sepale")
+        if sp is None or "taille" in sp:
+            continue
+        vue_vol(sp)
+        sp["taille"] = TAILLE_VOL
+        sp["allonge"] = sp.get("allonge", 0) + round(RALLONGE_VOL * max(0.0, min(1.0, sp.get("allonge", 0) / 18)))
+    return images
 
 
 def table_planage():
@@ -162,7 +219,7 @@ DEPLOIEMENT = [
           bras=dict(main=(15, -3), coude=-1), bras_libre=dict(main=(5, 10), seul_poing=True),
           sepale=dict(ouverture=nervures(1.22, 0.03, 0.4), angle=-6, allonge=18, gonfle=1.3, flexion=-12,
                       bouts=[6] * 12, dessous=16),
-          effets=[("pixels", [(-26, -50, "creme"), (32, -48, "creme"), (-22, -54, "reflet"), (28, -53, "reflet")])]), 70),
+          effets=[("pixels", [(-36, -57, "creme"), (44, -55, "creme"), (-31, -62, "reflet"), (39, -61, "reflet")])]), 70),
     # rebond : les nervures se redressent un peu trop, le corps remonte, les jambes repartent en arrière
     (dict(pieds=[(-6, -4), (1, -3)], bob=0, tete=(1, 0), penche=2, incline=1,
           cape=dict(leve=32, devant=5, long=0, onde=-1, gonfle=2, avant=(1, -1)),
@@ -171,6 +228,7 @@ DEPLOIEMENT = [
                       bouts=[-4] * 12, dessous=16)), 80),
 ]
 DEPLOIEMENT.append((plane(0, 0, 0), 90))      # il trouve sa position de planage
+en_vol(DEPLOIEMENT)
 
 
 # --- Fermeture en vol --------------------------------------------------------------------------------
@@ -194,6 +252,7 @@ FERMETURE_VOL = [
           bras=dict(main=(9, 3), coude=-1),
           sepale=dict(ouverture=0, angle=20, allonge=-4)), 55),
 ]
+en_vol(FERMETURE_VOL)
 
 # --- Atterrissage après le planage ---------------------------------------------------------------------
 # Le contact écrase le corps ; la corolle, encore ouverte, continue un instant vers le bas (les nervures
@@ -220,6 +279,7 @@ ATTERRISSAGE_PLANE = [
           bras=dict(main=(6, 8), coude=-1),
           sepale=dict(ouverture=0, angle=-20, allonge=-6)), 70),
 ]
+en_vol(ATTERRISSAGE_PLANE)
 
 # --- Demi-tour en vol ----------------------------------------------------------------------------------
 # On change de sens sous le Sépale : le corps se redresse et freine, l'arme penche encore vers l'ancien
@@ -249,7 +309,8 @@ def _garde(p=0, **k):
                 penche=1, incline=0, tete=(1, 0),
                 cape=dict(leve=10, devant=2, long=0, onde=0.5 * _s(p, 4), avant=(1, 0)),
                 bras=dict(main=g["main"], coude=g["coude"]), bras_libre=dict(main=g["libre"], seul_poing=True, plan="devant"),
-                sepale=dict(ouverture=nervures(1.02, 0.015, 1.3 * p), angle=g["angle"], allonge=g["allonge"], dessous=-20,
+                sepale=dict(ouverture=nervures(1.02, 0.015, 1.3 * p), angle=g["angle"], allonge=g["allonge"] + RALLONGE_PARADE,
+                            taille=TAILLE_PARADE, dessous=-20,
                             gonfle=0.2, bouts=bouts(p, 1.5, periode=4), plan="devant"))
     for cle, v in k.items():
         if isinstance(v, dict) and isinstance(pose.get(cle), dict):
@@ -275,7 +336,7 @@ IMPACT_PARADE = [
     (_garde(0, pieds=[(-7, 0), (3, 0)], bob=3, penche=-1, incline=-1, tete=(0, 1),
             cape=dict(leve=4, devant=-6, avant=(3, -1), ourlet=(2, 0)), bras=dict(main=(11, 4)),
             sepale=dict(ouverture=nervures(0.96, 0.04, 0.3), flexion=-14, gonfle=1.2, angle=88),
-            effets=[("pixels", [(37, -2, "creme"), (38, 1, "ivoire_ch"), (36, 4, "creme")])]), 50),
+            effets=[("pixels", [(40, -2, "creme"), (41, 1, "ivoire_ch"), (39, 4, "creme")])]), 50),
     (_garde(1, pieds=[(-7, 0), (3, 0)], bob=2, penche=0, cape=dict(leve=6, devant=-3, avant=(2, -1)),
             bras=dict(main=(12, 4)), sepale=dict(ouverture=nervures(1.07, 0.03, 1.1), flexion=6, angle=83)), 60),
     (_garde(2, pieds=[(-7, 0), (4, 0)], sepale=dict(ouverture=nervures(1.0, 0.02, 2.0), flexion=-3, angle=85)), 60),
@@ -283,9 +344,8 @@ IMPACT_PARADE = [
 ]
 # Parade parfaite : les nervures se verrouillent net (corolle tendue, à plat) ; une couronne d'éclats crème
 # part du bord ; le corps ne bouge presque pas : il était prêt.
-_eclats1 = [(33, -18, "creme"), (41, -10, "creme"), (45, 2, "reflet"), (42, 14, "creme"), (34, 22, "creme"),
-            (29, -21, "reflet"), (47, -3, "creme"), (30, 25, "reflet")]
-_eclats2 = [(31, -24, "creme"), (44, -15, "reflet"), (50, 1, "creme"), (46, 18, "reflet"), (32, 28, "creme")]
+_eclats1 = [(35, -24, "creme"), (46, -14, "creme"), (51, 2, "reflet"), (47, 18, "creme"), (36, 28, "creme"), (30, -28, "reflet"), (53, -4, "creme"), (31, 32, "reflet")]
+_eclats2 = [(32, -32, "creme"), (49, -20, "reflet"), (57, 1, "creme"), (52, 23, "reflet"), (34, 36, "creme")]
 PARADE_PARFAITE = [
     (_garde(0, sepale=dict(ouverture=nervures(1.14, 0.0, 0), flexion=2, angle=85, gonfle=0),
             effets=[("pixels", _eclats1)]), 40),
@@ -326,7 +386,80 @@ def _trait(y, x0, x1):
     return ("trait", [(x0, y), (x1, y)], "ivoire_fr_o")
 
 
+# Estocs différenciés (retour de Raph, 3 décembre : « la première un tout petit peu plus courte, la deuxième
+# plus longue », avec « des petits effets blancs d'attaque et de zone de dégâts »). Ce que montrent les jeux en
+# pixels (Slynyrd, Pixelblog 9 et 56 ; pimen, « Battle VFX » ; GDQuest, « juicy attack ») : une seule image de
+# traînée le long de la ligne du coup, en couleurs simples ; l'extension complète tenue plus longtemps, sans la
+# traînée, un pixel plus loin (dans la cible) ; un éclat à la pointe ; un sillage qui se dissipe ; le coup fort
+# s'annonce par une anticipation plus longue. Les effets sont ancrés sur la pointe (mouvement._effet).
+# Premier coup : un jab, court et sec (pointe à +66 px des pieds, contre +73 avant).
 ESTOC_1 = [
+    (_estoc((-1, 6), 92, -6, -1, [(-6, 0), (5, 0)], bob=2, cape=dict(leve=8, devant=-4, avant=(2, -1), ourlet=(1, 0)),
+            effets=[("lueur", 1)]), 70),
+    # extension : la traînée (une image)
+    (_estoc((15, 5), 90, 4, 4, [(-8, 0), (8, 0)], bob=1, cape=dict(leve=34, devant=8, long=1, onde=1, avant=(1, -1)),
+            effets=[("traine", 30, 3.0)]), 25),
+    # tenue, un pixel plus loin : l'éclat de la pointe
+    (_estoc((16, 5), 90, 5, 4, [(-8, 0), (8, 0)], bob=1, cape=dict(leve=38, devant=9, long=1, onde=-1, avant=(1, -1)),
+            effets=[("eclat", 4)]), 45),
+    # rebond : l'arme revient d'un coup, le sillage se dissipe
+    (_estoc((13, 5), 92, 2, 3, [(-7, 0), (7, 0)], bob=1, ouv=0.08, cape=dict(leve=28, devant=6, avant=(1, -1)),
+            effets=[("sillage", 16, 7)]), 60),
+    (_estoc((10, 5), 88, -1, 1, [(-6, 0), (6, 0)], bob=1, ouv=0.03, cape=dict(leve=14, devant=2, avant=(1, 0))), 60),
+    (_estoc((6, 7), 40, -6, 0, [(-4, 0), (5, 0)], bob=0, cape=dict(leve=6, devant=0, avant=(0, 0))), 60),
+]
+# Deuxième coup : une fente, plus longue (pointe à +92 px). Deux images d'anticipation (il se ramasse, l'aiguille
+# brille), le grand pas, la hampe sortie jusqu'au bout ; traînée plus longue et plus large, grand éclat, puis
+# l'onde du coup en pointillé.
+ESTOC_2 = [
+    (_estoc((-3, 7), 94, -6, -2, [(-8, 0), (5, 0)], bob=3, cou_dy=1,
+            cape=dict(leve=4, devant=-8, avant=(3, -1), ourlet=(2, 0)), effets=[("lueur", 1)]), 60),
+    (_estoc((-5, 8), 96, -7, -3, [(-9, 0), (4, 0)], bob=4, cou_dy=1,
+            cape=dict(leve=2, devant=-9, avant=(3, -1), ourlet=(2, 0)), effets=[("lueur", 2)]), 70),
+    (_estoc((19, 3), 89, 20, 7, [(-12, 0), (14, 0)], bob=2, x=3, cape=dict(leve=52, devant=12, long=1, onde=2, gonfle=1, avant=(2, -1)),
+            effets=[("traine", 50, 4.0)]), 30),
+    (_estoc((19, 3), 89, 22, 7, [(-12, 0), (14, 0)], bob=2, x=4, cape=dict(leve=56, devant=12, long=1, onde=-1, gonfle=1, avant=(2, -1)),
+            effets=[("eclat", 7)]), 45),
+    (_estoc((19, 3), 89, 22, 7, [(-12, 0), (14, 0)], bob=2, x=4, cape=dict(leve=54, devant=12, long=1, onde=0, gonfle=1, avant=(2, -1)),
+            effets=[("eclat", 2), ("anneau", 6), ("sillage", 30, 8)]), 35),
+    (_estoc((16, 4), 91, 12, 5, [(-11, 0), (13, 0)], bob=2, x=3, ouv=0.1, cape=dict(leve=38, devant=8, avant=(1, -1)),
+            effets=[("sillage", 20, 9)]), 80),
+    (_estoc((11, 5), 89, 2, 2, [(-8, 0), (10, 0)], bob=1, x=2, ouv=0.04, cape=dict(leve=16, devant=2, avant=(1, 0))), 80),
+    (_estoc((6, 7), 40, -6, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=6, devant=0)), 80),
+]
+# En l'air : le même geste, jambes repliées ; la récupération est plus courte (on retombe).
+_air = [(-4, -3), (5, -4)]
+ESTOC_AIR = [
+    (_estoc((-1, 5), 94, -6, -1, _air, bob=0, cape=dict(leve=30, devant=0, avant=(2, -1)), effets=[("lueur", 1)]), 60),
+    (_estoc((15, 4), 91, 4, 4, [(-7, -4), (4, -6)], bob=-1, cape=dict(leve=50, devant=9, long=1, onde=1, avant=(1, -1)),
+            effets=[("traine", 30, 3.0)]), 25),
+    (_estoc((16, 4), 91, 5, 4, [(-7, -4), (4, -6)], bob=-1, cape=dict(leve=52, devant=10, long=1, avant=(1, -1)),
+            effets=[("eclat", 4)]), 45),
+    (_estoc((12, 5), 92, 1, 2, _air, bob=0, ouv=0.06, cape=dict(leve=44, devant=7, avant=(1, -1)),
+            effets=[("sillage", 16, 7)]), 60),
+    (_estoc((7, 6), 50, -6, 1, _air, bob=0, cape=dict(leve=40, devant=5, avant=(1, -1))), 60),
+]
+# Riposte (après une parade parfaite) : sans anticipation, l'arme part de la garde, plus loin.
+RIPOSTE = [
+    (_estoc((10, 4), 86, -2, 2, [(-7, 0), (6, 0)], bob=2, ouv=0.3, cape=dict(leve=12, devant=2, avant=(1, 0))), 30),
+] + ESTOC_2[2:]
+# Estoc plongeant (depuis le planage) : la corolle se referme d'un coup, l'aiguille pointe devant et un peu
+# vers le bas, le corps se couche derrière elle.
+ESTOC_PLONGEANT = [
+    en_vol([(dict(plane(1, 1, 0), sepale=dict(ouverture=echelonne(1.08, 0.2, 0.7), angle=10, allonge=18)), 40)])[0],
+    (_estoc((2, 4), 100, 0, 1, [(-6, -4), (2, -3)], bob=0, cape=dict(leve=46, devant=6, avant=(2, -1)),
+            effets=[("lueur", 1)]), 40),
+    (_estoc((17, 6), 104, 12, 6, [(-10, -5), (0, -6)], bob=-1, cape=dict(leve=62, devant=12, long=1, onde=1, avant=(2, -1)),
+            effets=[("traine", 40, 3.5)]), 40),
+    (_estoc((17, 6), 104, 13, 6, [(-10, -5), (0, -6)], bob=-1, cape=dict(leve=64, devant=12, long=1, onde=-1, avant=(2, -1)),
+            effets=[("eclat", 5)]), 70),
+    (_estoc((12, 5), 96, 4, 3, _air, bob=0, ouv=0.06, cape=dict(leve=50, devant=8, avant=(1, -1)),
+            effets=[("sillage", 22, 8)]), 60),
+    (_estoc((7, 6), 50, -6, 1, _air, bob=0, cape=dict(leve=44, devant=5, avant=(1, -1))), 60),
+]
+# Les estocs d'avant le 3 décembre (pointes à +73 et +82 : trop proches pour se distinguer ; traits gris) :
+# ESTOC_1, ESTOC_2 = ESTOC_1_AVANT, ESTOC_2_AVANT pour y revenir.
+ESTOC_1_AVANT = [
     (_estoc((-1, 6), 92, -6, -1, [(-6, 0), (5, 0)], bob=2, cape=dict(leve=8, devant=-4, avant=(2, -1), ourlet=(1, 0))), 70),
     (_estoc((16, 5), 90, 10, 4, [(-8, 0), (8, 0)], bob=1, cape=dict(leve=34, devant=8, long=1, onde=1, avant=(1, -1)),
             effets=[_trait(5, -4, 8)]), 60),
@@ -335,7 +468,7 @@ ESTOC_1 = [
     (_estoc((10, 5), 88, 0, 1, [(-6, 0), (6, 0)], bob=1, ouv=0.03, cape=dict(leve=14, devant=2, avant=(1, 0))), 60),
     (_estoc((6, 7), 40, -6, 0, [(-4, 0), (5, 0)], bob=0, cape=dict(leve=6, devant=0, avant=(0, 0))), 60),
 ]
-ESTOC_2 = [
+ESTOC_2_AVANT = [
     (_estoc((-3, 7), 94, -6, -2, [(-8, 0), (5, 0)], bob=3, cou_dy=1,
             cape=dict(leve=4, devant=-8, avant=(3, -1), ourlet=(2, 0))), 90),
     (_estoc((18, 3), 89, 14, 6, [(-10, 0), (12, 0)], bob=2, x=3, cape=dict(leve=50, devant=11, long=1, onde=2, gonfle=1, avant=(2, -1)),
@@ -345,33 +478,9 @@ ESTOC_2 = [
     (_estoc((11, 5), 89, 0, 2, [(-7, 0), (9, 0)], bob=1, x=2, ouv=0.04, cape=dict(leve=16, devant=2, avant=(1, 0))), 80),
     (_estoc((6, 7), 40, -6, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=6, devant=0)), 80),
 ]
-# En l'air : le même geste, jambes repliées ; la récupération est plus courte (on retombe).
-_air = [(-4, -3), (5, -4)]
-ESTOC_AIR = [
-    (_estoc((-1, 5), 94, -6, -1, _air, bob=0, cape=dict(leve=30, devant=0, avant=(2, -1))), 60),
-    (_estoc((16, 4), 91, 10, 4, [(-7, -4), (4, -6)], bob=-1, cape=dict(leve=50, devant=9, long=1, onde=1, avant=(1, -1)),
-            effets=[_trait(4, -4, 8)]), 60),
-    (_estoc((16, 4), 91, 12, 4, [(-7, -4), (4, -6)], bob=-1, cape=dict(leve=52, devant=10, long=1, avant=(1, -1))), 40),
-    (_estoc((12, 5), 92, 4, 2, _air, bob=0, ouv=0.06, cape=dict(leve=44, devant=7, avant=(1, -1))), 60),
-    (_estoc((7, 6), 50, -6, 1, _air, bob=0, cape=dict(leve=40, devant=5, avant=(1, -1))), 60),
-]
-# Riposte (après une parade parfaite) : sans anticipation, l'arme part de la garde, plus loin.
-RIPOSTE = [
-    (_estoc((10, 4), 86, -2, 2, [(-7, 0), (6, 0)], bob=2, ouv=0.3, cape=dict(leve=12, devant=2, avant=(1, 0))), 30),
-] + ESTOC_2[1:]
-# Estoc plongeant (depuis le planage) : la corolle se referme d'un coup, l'aiguille pointe devant et un peu
-# vers le bas, le corps se couche derrière elle.
-ESTOC_PLONGEANT = [
-    (dict(plane(1, 1, 0), sepale=dict(ouverture=echelonne(1.08, 0.2, 0.7), angle=10, allonge=18, dessous=12)), 40),
-    (_estoc((2, 4), 100, 0, 1, [(-6, -4), (2, -3)], bob=0, cape=dict(leve=46, devant=6, avant=(2, -1))), 40),
-    (_estoc((17, 6), 104, 12, 6, [(-10, -5), (0, -6)], bob=-1, cape=dict(leve=62, devant=12, long=1, onde=1, avant=(2, -1)),
-            effets=[_trait(5, -6, 8), _trait(8, -2, 10)]), 70),
-    (_estoc((16, 6), 104, 12, 6, [(-10, -5), (0, -6)], bob=-1, cape=dict(leve=64, devant=12, long=1, onde=-1, avant=(2, -1))), 60),
-    (_estoc((12, 5), 96, 4, 3, _air, bob=0, ouv=0.06, cape=dict(leve=50, devant=8, avant=(1, -1))), 60),
-    (_estoc((7, 6), 50, -6, 1, _air, bob=0, cape=dict(leve=44, devant=5, avant=(1, -1))), 60),
-]
+
 # Repères pour le jeu : image (0-indexée) où la zone active commence et sa durée en images
-ACTIF = {"estoc_1": (1, 2), "estoc_2": (1, 2), "estoc_air": (1, 2), "riposte": (1, 2), "estoc_plongeant": (2, 2)}
+ACTIF = {"estoc_1": (1, 2), "estoc_2": (2, 3), "estoc_air": (1, 2), "riposte": (1, 3), "estoc_plongeant": (2, 2)}
 
 ANIMATIONS = {
     "deploiement": dict(images=DEPLOIEMENT, boucle=False),

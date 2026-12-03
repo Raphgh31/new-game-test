@@ -196,4 +196,4 @@ La marche se place ainsi entre le repos (droit) et la course (penche 5).
 - La démonstration `--demo` est identique, image par image, à celle d'avant l'arme (journal comparé sur 1200
   images) : physique et choix des images inchangés.
 - Les animations de l'arme (estoc, parade, planage) sont dans une seconde feuille, `heros_sepale` (cases de
-  160 × 128) ; l'animateur leur passe la main tant que l'arme est dans un de ses états.
+  208 × 128) ; l'animateur leur passe la main tant que l'arme est dans un de ses états.

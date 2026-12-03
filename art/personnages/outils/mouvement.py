@@ -439,7 +439,7 @@ def dessiner(P):
         _bras(t, P["bras_libre"], nx, ny, proche=True)
     t.contour()
     for fx in P.get("effets", []):
-        _effet(t, fx, nx, ny)
+        _effet(t, fx, nx, ny, P)
     return t
 
 
@@ -473,9 +473,103 @@ def _sepale(t, P, nx, ny):
     sp.dessiner(t, prise, sp.etat(**S_))
 
 
-def _effet(t, fx, nx, ny):
-    """Effets discrets, peints dans la palette : éclats, traits de vent, étincelle."""
+def pointe(P, nx, ny):
+    """La pointe de l'aiguille du Sépale tenu (x, y) et la direction du coup (ux, uy)."""
+    import sepale as sp
+    S_ = P["sepale"]
+    a = math.radians(S_.get("angle", 0))
+    u = (math.sin(a), -math.cos(a))
+    g = _main(P["bras"], nx, ny)
+    dg = S_.get("glisse", 1.0)
+    lon = sp.MOYEU + S_.get("allonge", 0) + sp.POINTE - dg
+    return (g[0] + u[0] * lon, g[1] + u[1] * lon), u
+
+
+def _bande(t, T, u, recul, avance, largeur, couleurs, sous=False):
+    """Peint une bande le long de la droite (T, u), de T - recul·u à T + avance·u. largeur(s) donne la
+    demi-largeur à l'abscisse s (0 : queue, 1 : tête) ; couleurs : du cœur vers le bord. sous : seulement là
+    où rien n'est peint (la bande passe derrière le héros et l'arme)."""
+    yy, xx = np.mgrid[0:t.h, 0:t.w]
+    dx, dy = xx - T[0], yy - T[1]
+    le_long = dx * u[0] + dy * u[1]
+    travers = np.abs(-dx * u[1] + dy * u[0])
+    sv = (le_long + recul) / (recul + avance)
+    dedans = (sv >= 0) & (sv <= 1)
+    hw = np.where(dedans, largeur(np.clip(sv, 0, 1)), -1.0)
+    n = len(couleurs)
+    for k in range(n - 1, -1, -1):
+        m = dedans & (travers <= hw * (k + 1) / n + 0.35)
+        if sous:
+            m &= ~t.occ
+        t.c[m] = couleurs[k]
+
+
+def _effet(t, fx, nx, ny, P=None):
+    """Effets discrets, peints dans la palette : éclats, traits de vent, étincelle ; et ceux du coup, ancrés
+    sur la pointe de l'aiguille (recherche du 3 décembre, docs/sepale-mecanique.md) :
+    ("traine", longueur, largeur) : la traînée du coup, effilée vers l'arrière, au cœur crème, image d'extension ;
+    ("eclat", rayon) : l'étoile à quatre branches de la pointe, image tenue ;
+    ("sillage", longueur, pas) : des tirets qui se dissipent derrière la pointe ;
+    ("lueur", rayon) : l'aiguille brille pendant l'anticipation ;
+    ("anneau", rayon) : l'onde du coup fort, en pointillé autour de la pointe."""
     sorte = fx[0]
+    if sorte in ("traine", "eclat", "sillage", "lueur", "anneau"):
+        T, u = pointe(P, nx, ny)
+        v = (-u[1], u[0])
+
+        def px(x, y, c, sous=False):
+            x, y = _r(x), _r(y)
+            if 0 <= x < t.w and 0 <= y < t.h and not (sous and t.occ[y, x]):
+                t.c[y, x] = c
+        if sorte == "traine":
+            lon, lar = fx[1], fx[2]
+            # large derrière la pointe, effilée vers la queue ; la tête dépasse un peu la pointe (elle mène)
+            # par-dessus l'arme (une seule image, ~30 ms : l'œil lit le mouvement, pas l'objet)
+            tete = 4.0 / (lon + 4)
+
+            def largeur(sv):
+                corps = lar * np.minimum(1.0, sv / 0.75) ** 1.3
+                return np.where(sv > 1 - tete, corps * (1 - sv) / tete, corps)
+            _bande(t, T, u, lon, 4, largeur, ["creme", "reflet", "ivoire_fr"])
+        elif sorte == "eclat":
+            ray = fx[1]
+            c = (T[0] + u[0] * 2, T[1] + u[1] * 2)
+            px(*c, "creme")
+            for a, b in (u, v):                          # un cœur de 3 × 3 plein
+                px(c[0] + a, c[1] + b, "creme")
+                px(c[0] - a, c[1] - b, "creme")
+            for k in range(1, ray + 1):
+                col = "creme" if k <= ray // 2 else "reflet" if k < ray else "ivoire_fr"
+                for a, b in (u, v):
+                    lk = k if (a, b) == u else max(1, round(k * 0.7))   # branches plus longues dans l'axe du coup
+                    px(c[0] + a * lk, c[1] + b * lk, col)
+                    px(c[0] - a * lk, c[1] - b * lk, col)
+            if ray >= 3:
+                d = max(1, ray // 2)
+                for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                    px(c[0] + (u[0] * sx + v[0] * sy) * d * 0.75, c[1] + (u[1] * sx + v[1] * sy) * d * 0.75, "reflet")
+        elif sorte == "sillage":
+            lon, pas = fx[1], fx[2]
+            for dec, off in ((0, -3), (pas // 2, 3)):
+                k = 4 + dec
+                while k < lon:
+                    for j in range(3):
+                        px(T[0] - u[0] * (k + j) + v[0] * off, T[1] - u[1] * (k + j) + v[1] * off, "ivoire_fr", sous=True)
+                    k += pas
+        elif sorte == "lueur":
+            ray = fx[1]
+            px(*T, "creme")
+            for k in range(1, ray + 1):
+                for a, b in (u, v):
+                    px(T[0] + a * k, T[1] + b * k, "reflet")
+                    px(T[0] - a * k, T[1] - b * k, "reflet")
+        elif sorte == "anneau":
+            ray = fx[1]
+            c = (T[0] + u[0] * 2, T[1] + u[1] * 2)
+            for i in range(0, 360, 30):
+                a = math.radians(i)
+                px(c[0] + math.cos(a) * ray, c[1] + math.sin(a) * ray, "ivoire_fr", sous=True)
+        return
     if sorte == "pixels":
         for x, y, c in fx[1]:
             x, y = _r(nx + x), _r(ny + y)

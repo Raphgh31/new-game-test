@@ -106,9 +106,12 @@ def etat(ouverture=0.0, **k):
     (le décalage entre nervures). Autres clés : allonge (px : la hampe télescopique sort ses segments),
     angle, dessous, gonfle (l'air creuse les pétales),
     bouts (degrés en plus au bout de chaque pétale : flottement), fermoir (0 verrouillé … 1 descendu
-    contre la main), curseur (0 bas … 1 haut), flexion (degrés : les nervures ploient sous la charge)."""
+    contre la main), curseur (0 bas … 1 haut), flexion (degrés : les nervures ploient sous la charge),
+    lumiere (degrés : la lumière tourne avec l'arme dans le plan de l'image ; pour que le vol montre le
+    même parapluie que la parade, pivoté), taille (échelle de la corolle ouverte : les nervures sont télescopiques comme la hampe, elles s'allongent
+    en s'ouvrant ; fermé, l'arme garde sa longueur)."""
     e = dict(ouverture=ouverture, angle=0.0, dessous=0.0, gonfle=0.0, bouts=None, fermoir=None, curseur=None,
-             flexion=0.0, tour=0.0, allonge=0.0)
+             flexion=0.0, tour=0.0, allonge=0.0, taille=1.0, lumiere=0.0)
     e.update(k)
     return e
 
@@ -132,11 +135,12 @@ def _petales(G, E, V):
     k_global = 0
     for c_i, C in enumerate(V["couronnes"]):
         n = C["n"]
-        L = NERVURE * C["long"]
         for k in range(n):
             o = _par(E["ouverture"], k_global, None)
             k_global += 1
             o = min(1.0, max(0.0, o))
+            ech = 1.0 + (E["taille"] - 1.0) * min(1.0, o)      # la nervure sort ses segments en s'ouvrant
+            L = NERVURE * C["long"] * ech
             # ease : les nervures ralentissent en fin de course (le mécanisme se cale)
             phi = 2 * math.pi * k / n + math.radians(C.get("decal", 0) + E["tour"])
             r = math.cos(phi) * e1 + math.sin(phi) * e2
@@ -148,8 +152,8 @@ def _petales(G, E, V):
             courbe = math.radians(FERME[1] * (1 - o) + C["courbe"] * o + E["flexion"] * o)
             bout = math.radians(_par(E["bouts"], k, n) if E["bouts"] is not None else 0.0)
             retr = math.radians(C.get("retrousse", 0) * o)
-            gonfle = E["gonfle"] * o * (0.3 if C.get("rigide") else 1.0)
-            NS, NP = 8, 3
+            gonfle = E["gonfle"] * o * (0.3 if C.get("rigide") else 1.0) * ech
+            NS, NP = (10, 4) if ech > 1.15 else (8, 3)
             # nervure : intégrée pas à pas
             P = [H.copy()]
             for i in range(NS):
@@ -176,7 +180,7 @@ def _petales(G, E, V):
                 psi = larg(u) * j / NP
                 q = H + _tourne(rel, d, psi)
                 # le pétale creuse : ses bords remontent (l'air le pousse par-dessous), plus au milieu
-                q = q + d * (gonfle + C["creux"] * 3 * o) * (abs(j) / NP) ** 2 * math.sin(math.pi * min(u, 1))
+                q = q + d * (gonfle + C["creux"] * 3 * o * ech) * (abs(j) / NP) ** 2 * math.sin(math.pi * min(u, 1))
                 return q
             grille = {(i, j): point(i, j) for i in range(NS + 1) for j in range(-NP, NP + 1)}
             facettes = []
@@ -232,6 +236,9 @@ def dessiner(t, G, E, variante=None, ordre=None):
     pieces.sort(key=lambda p: (p["z"], -p["couche"] if "couche" in p else 0))
     avant = t.occ.copy()
     peint = t.vide()
+    la = math.radians(E["lumiere"])
+    lumiere = np.array([LUMIERE[0] * math.cos(la) - LUMIERE[1] * math.sin(la),
+                        LUMIERE[0] * math.sin(la) + LUMIERE[1] * math.cos(la), LUMIERE[2]])
 
     def ligne(a, b, couleur, masque_limite=None):
         m = t.trait([_proj(a), _proj(b)])
@@ -265,7 +272,7 @@ def dessiner(t, G, E, variante=None, ordre=None):
                 nv = nm if vu_dessus else -nm
                 if np.dot(nv, nrm if vu_dessus else -nrm) < 0.3:
                     nv = nrm if vu_dessus else -nrm
-                lum = float(np.dot(nv, LUMIERE))
+                lum = float(np.dot(nv, lumiere))
                 rampe = RAMPES[C["dessus"] if vu_dessus else C["dessous"]]
                 col = rampe[1]
                 if lum < SEUIL_OMBRE:

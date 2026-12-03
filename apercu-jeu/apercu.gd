@@ -10,6 +10,7 @@ extends Node2D
 ##   K / C (tenir) Sépale : parade au sol, planage en l'air   B ou gâchette gauche
 ##   H             aller sur le promontoire (pour planer)
 ##   L             lance-graines en marche / à l'arrêt
+##   V             montrer la zone de dégâts des coups
 ##   1 à 9, 0      jouer une animation telle quelle
 ##   Tab           ralenti ×0,25 (pour juger la fluidité)
 ##   G             quadrillage      R  revenir au départ      F11  plein écran
@@ -46,6 +47,16 @@ var choc_mannequin := 0.0      # le mannequin tremble et s'éclaire
 var choc_lanceur := 0.0
 var touche_heros := 0.0        # le héros a été touché (pas de points de vie : un éclair)
 var eclats := []               # [position, vitesse, âge] : étincelles de parade, éclats de parade parfaite
+## Le coup qui touche (recherche du 3 décembre, docs/sepale-mecanique.md, section 11) : une gerbe de traits
+## blancs vers l'avant, une étoile puis un anneau au point d'impact, la cible blanche un instant, l'écran qui
+## tremble ; plus fort pour la fente, la riposte et le plongeant.
+var gerbe := []                # [position, vitesse, âge, vie]
+var impacts := []              # [position, âge, fort, sens]
+var eclair_mannequin := 0.0    # la cible toute blanche (environ deux images), puis elle revient
+var secousse := 0.0
+var secousse_amp := 0.0
+var montrer_zones := "--zones" in OS.get_cmdline_user_args()
+var devant: Node2D
 var lent_echelle := 1.0
 var hasard := RandomNumberGenerator.new()
 var dernier := ""              # dernier événement de l'arme, pour l'affichage et le journal
@@ -65,6 +76,9 @@ func _ready() -> void:
 	sepale.son.connect(func(n: String) -> void: dernier = n)
 	animateur = preload("res://animateur_heros.gd").new()
 	heros.add_child(animateur)
+	devant = Node2D.new()                 # les effets du coup qui touche, dessinés devant le héros
+	add_child(devant)
+	devant.draw.connect(func() -> void: _dessiner_coups(devant))
 	var couche := CanvasLayer.new()
 	add_child(couche)
 	texte = Label.new()
@@ -109,7 +123,7 @@ func _process(_delta: float) -> void:
 		print("J %d %s %d %d %.2f %.2f %.1f %.1f %d %s %s" % [Engine.get_process_frames(), animateur.nom,
 				animateur.image, animateur.sens, heros.position.x, heros.position.y, heros.velocity.x,
 				heros.velocity.y, 1 if heros.is_on_floor() else 0, sepale.etat, dernier])
-	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · J estoc · K tenir : parade / planage\nH promontoire · L lance-graines%s · 1-0 animations · Tab ralenti · G grille · R retour" % [
+	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · J estoc · K tenir : parade / planage\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
 		animateur.nom, animateur.image + 1, a["images"], "   RALENTI ×0,25" if lent else "",
 		roundi(heros.velocity.x), roundi(heros.velocity.y), sepale.etat, dernier,
 		"" if lanceur_actif else " (arrêté)"]
@@ -156,6 +170,7 @@ func _touches() -> void:
 		"courir": [KEY_SHIFT], "saut": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP],
 		"ralenti": [KEY_TAB], "quadrillage": [KEY_G], "retour": [KEY_R], "plein_ecran": [KEY_F11],
 		"estoc": [KEY_J, KEY_X], "sepale": [KEY_K, KEY_C], "promontoire": [KEY_H], "lanceur": [KEY_L],
+		"zones": [KEY_V],
 	}
 	for i in 10:
 		t["vitrine_%d" % i] = [KEY_1 + i if i < 9 else KEY_0]
@@ -224,8 +239,7 @@ func _salle(delta: float) -> void:
 	var zone := sepale.zone_active()
 	if zone.has_area() and zone.intersects(Rect2(MANNEQUIN.x - 7, MANNEQUIN.y - 40, 14, 40)):
 		if not sepale.a_touche:
-			choc_mannequin = 0.25
-			_eclater(Vector2(MANNEQUIN.x - 7 * heros.sens, zone.get_center().y), 3, -heros.sens)
+			_coup_porte(Vector2(MANNEQUIN.x - 7 * heros.sens, zone.get_center().y), sepale.fort())
 		sepale.touche(true)
 	# le lance-graines
 	if lanceur_actif:
@@ -258,6 +272,25 @@ func _salle(delta: float) -> void:
 		e[1].y += 300 * delta
 		e[2] += delta
 	eclats = eclats.filter(func(e): return e[2] < 0.35)
+	for e in gerbe:
+		e[0] += e[1] * delta
+		e[1] *= maxf(0.0, 1.0 - 7.0 * delta)        # freinés par l'air : ils filent puis s'arrêtent
+		e[1].y += 120 * delta
+		e[2] += delta
+	gerbe = gerbe.filter(func(e): return e[2] < e[3])
+	for i in impacts:
+		i[1] += delta
+	impacts = impacts.filter(func(i): return i[1] < 0.2)
+	# l'éclair blanc compte en temps réel : deux images, même pendant l'arrêt sur image
+	eclair_mannequin = maxf(0.0, eclair_mannequin - delta / maxf(Engine.time_scale, 0.001) * lent_echelle)
+	secousse = maxf(0.0, secousse - delta)
+	if secousse > 0.0:
+		var a := secousse_amp * secousse / 0.14
+		position = Vector2(roundf(hasard.randf_range(-a, a)), roundf(hasard.randf_range(-a, a) * 0.5))
+	else:
+		position = Vector2.ZERO
+	if Input.is_action_just_pressed("zones"):
+		montrer_zones = not montrer_zones
 	choc_mannequin = maxf(0.0, choc_mannequin - delta)
 	choc_lanceur = maxf(0.0, choc_lanceur - delta)
 	touche_heros = maxf(0.0, touche_heros - delta)
@@ -267,6 +300,21 @@ func _salle(delta: float) -> void:
 
 func tirer() -> void:
 	graines.append([LANCEUR + Vector2(-10, 0), Vector2(-VITESSE_GRAINE, 0), false, false])
+
+
+func _coup_porte(ou: Vector2, fort: bool) -> void:
+	choc_mannequin = 0.3 if fort else 0.22
+	eclair_mannequin = 0.05                       # deux à trois images de blanc (temps réel)
+	impacts.append([ou, 0.0, fort, float(heros.sens)])
+	secousse = 0.14
+	secousse_amp = sepale.R.secousse_fort if fort else sepale.R.secousse
+	# la gerbe part vers l'avant, en éventail autour de la ligne du coup (sens opposé au coup reçu : il traverse)
+	for k in (12 if fort else 7):
+		var ang := hasard.randf_range(-0.95, 0.95) * (0.8 if fort else 1.0)
+		var v := Vector2(cos(ang) * heros.sens, sin(ang)) * hasard.randf_range(140.0, 280.0 if fort else 220.0)
+		gerbe.append([ou, v, 0.0, hasard.randf_range(0.14, 0.26 if fort else 0.2)])
+	# et quelques éclats en arrière, vers le héros (le sac se déchire un peu)
+	_eclater(ou, 2 if fort else 1, -heros.sens)
 
 
 func _eclater(ou: Vector2, n: int, cote: float) -> void:
@@ -295,6 +343,8 @@ func _dessiner_salle() -> void:
 	# mannequin : un poteau, un sac de paille
 	var dx := roundf(sin(choc_mannequin * 80.0) * choc_mannequin * 8.0)
 	var sac := Color8(150, 128, 92) if choc_mannequin <= 0.0 else Color8(232, 214, 170)
+	if eclair_mannequin > 0.0:
+		sac = Color8(249, 241, 223)                     # blanc crème de la palette
 	draw_rect(Rect2(MANNEQUIN.x - 1, MANNEQUIN.y - 16, 3, 16), Color8(90, 74, 60))
 	draw_rect(Rect2(MANNEQUIN.x - 7 + dx, MANNEQUIN.y - 40, 14, 26), sac)
 	draw_rect(Rect2(MANNEQUIN.x - 4 + dx, MANNEQUIN.y - 46, 8, 7), sac)
@@ -306,6 +356,51 @@ func _dessiner_salle() -> void:
 		draw_rect(Rect2(roundf(g[0].x) - 2, roundf(g[0].y) - 2, 4, 4), Color8(196, 168, 96) if not g[2] else Color8(242, 230, 204))
 	for e in eclats:
 		draw_rect(Rect2(roundf(e[0].x), roundf(e[0].y), 1, 1), Color8(242, 230, 204, int(255 * (1.0 - e[2] / 0.35))))
+	devant.queue_redraw()
+
+
+func _dessiner_coups(c: CanvasItem) -> void:
+	var creme := Color8(249, 241, 223)
+	var reflet := Color8(227, 230, 227)
+	# la gerbe : des traits de 1 px dans le sens de la course, qui raccourcissent
+	for e in gerbe:
+		var f: float = 1.0 - e[2] / e[3]
+		var d: Vector2 = e[1].normalized()
+		var lon := roundi(1.0 + 4.0 * f * minf(1.0, e[1].length() / 120.0))
+		for k in lon:
+			var p: Vector2 = e[0] - d * k
+			c.draw_rect(Rect2(roundf(p.x), roundf(p.y), 1, 1), creme if k == 0 else reflet)
+	# l'impact : une étoile à quatre branches (pendant l'arrêt sur image), puis un anneau en pointillé
+	for i in impacts:
+		var o: Vector2 = Vector2(roundf(i[0].x), roundf(i[0].y))
+		var t: float = i[1]
+		var br := 8 if i[2] else 5
+		if t < 0.06:
+			# cernée de sombre (comme les sprites) : elle se lit sur la cible blanche comme sur le fond
+			var cerne := Color8(38, 32, 39)              # « contour » de la palette
+			var kv := floori(br * 2.0 / 3.0)
+			c.draw_rect(Rect2(o.x - 2, o.y - 2, 5, 5), cerne)
+			c.draw_rect(Rect2(o.x - br - 1, o.y - 1, 2 * br + 3, 3), cerne)
+			c.draw_rect(Rect2(o.x - 1, o.y - kv - 1, 3, 2 * kv + 3), cerne)
+			c.draw_rect(Rect2(o.x - 1, o.y - 1, 3, 3), creme)
+			for k in range(2, br + 1):
+				var col := creme if k * 2 <= br else reflet
+				c.draw_rect(Rect2(o.x + k, o.y, 1, 1), col)
+				c.draw_rect(Rect2(o.x - k, o.y, 1, 1), col)
+				if k <= kv:
+					c.draw_rect(Rect2(o.x, o.y + k, 1, 1), col)
+					c.draw_rect(Rect2(o.x, o.y - k, 1, 1), col)
+		else:
+			var rayon := 3.0 + (t - 0.06) * (110.0 if i[2] else 80.0)
+			var a := int(255 * (1.0 - (t - 0.06) / 0.14))
+			for k in 12:
+				var ang := k * TAU / 12.0
+				c.draw_rect(Rect2(roundf(o.x + cos(ang) * rayon), roundf(o.y + sin(ang) * rayon * 0.8), 1, 1), Color(reflet, a / 255.0))
+	if montrer_zones:
+		var z := sepale.zone_active()
+		if z.has_area():
+			c.draw_rect(z, Color8(249, 241, 223, 50))
+			c.draw_rect(z, Color8(249, 241, 223, 160), false)
 
 
 func _demo_sepale() -> void:

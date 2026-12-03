@@ -64,13 +64,14 @@ situations : il s'apprend une fois.
   | Coup | Anticipation | Coup porté (zone active) | Récupération |
   |---|---|---|---|
   | Premier | 70 ms | 60 ms | 180 ms |
-  | Deuxième | 90 ms | 80 ms | 240 ms |
+  | Deuxième | 130 ms | 100 ms | 240 ms |
 
   On peut lancer le coup suivant **pendant la récupération** (tampon de 150 ms). La fin de la récupération
   s'annule si l'on bouge.
-- Zone active : un rectangle fin le long de l'aiguille, **38 px** devant le héros au premier coup, **46 px**
-  au deuxième. Un coup donne un arrêt sur image de **55 ms**, et un recul de 30 px/s si l'on frappe un objet
-  lourd.
+- Zone active : un rectangle fin le long de l'aiguille, de l'avant du corps (+6 px) **jusqu'à la pointe** :
+  60 px au premier coup (pointe à +66 px des pieds), 86 px au deuxième (pointe à +92), 68 px pour le plongeant.
+  Un coup léger donne un arrêt sur image de **55 ms**, un coup fort (fente, riposte, plongeant) **85 ms** ; recul
+  de 30 px/s si l'on frappe un objet lourd. (Jusqu'au 3 décembre : 38 et 46 px, plus courts que l'aiguille.)
 - Le corps porte le coup : épaule et buste reculent à l'anticipation, puis la fente ; la cape s'envole
   derrière. Après le coup, l'aiguille vibre et le bouton se desserre un instant (inertie de l'arme).
 - **Riposte** : juste après une parade parfaite, l'estoc part sans anticipation et frappe plus loin.
@@ -174,7 +175,7 @@ pour que la boucle ne se voie pas :
 | Porté | **rangée dans le dos** (de biais, pointe vers le haut et l'arrière), derrière toutes les images de déplacement validées, sans les toucher ; elle suit le buste avec une image de retard (±1 px). Interrupteur : `ARME_PORTEE` dans `anim_sepale.py`. L'essai « fermée en main » a été écarté : il fallait redessiner tous les cycles validés. |
 | Estoc | anticipation, coup, récupération ; deux coups ; en l'air ; riposte ; estoc plongeant |
 | Parade | ouverture, garde (vivante), impact, parade parfaite, fermeture |
-| Planage | lever du bras, déploiement (prise d'air), planage (13 cases d'inclinaison × 8 phases), longue descente, demi-tour en vol, fermeture en vol, atterrissage plané |
+| Planage | lever du bras, déploiement (prise d'air), planage (13 cases d'inclinaison × 24 phases, balancier compris), longue descente, demi-tour en vol, fermeture en vol, atterrissage plané |
 
 ## 6. Réglages
 Tous les réglages de jeu sont dans **`apercu-jeu/reglages_sepale.tres`**, une ressource texte qu'on modifie
@@ -208,7 +209,8 @@ dans l'inspecteur de Godot. La page web en garde une copie, comme pour la physiq
 ## 7. Effets
 Ils sont discrets et peints dans la palette :
 - quelques pixels de vent le long de la corolle en planage ;
-- un trait de vitesse sur l'estoc ;
+- sur l'estoc, ancrés sur la pointe (section 11) : lueur, traînée, éclat, sillage, anneau ; à l'impact,
+  étoile, gerbe, éclair de la cible et secousse ;
 - une étincelle au point d'impact de la parade ;
 - une couronne d'éclats crème à la parade parfaite.
 
@@ -238,7 +240,8 @@ sa place (fermoir, verrouillage, impact) sont repérés dans le code par un sign
 
 ### Dessin (`art/personnages/outils/`)
 - `sepale.py` : le modèle articulé et la peinture (pistes A, B, C ; `VARIANTE = "A"`).
-- `anim_sepale.py` : toutes les poses de l'arme, image par image. Cases de **160 × 128**, pieds en (80, 117).
+- `anim_sepale.py` : toutes les poses de l'arme, image par image. Cases de **208 × 128**, pieds en (88, 117)
+  (160 × 128 jusqu'au 3 décembre : la fente allongée n'y tenait plus).
   Exportées par `python3 planches.py` dans `heros_sepale.png` et `.json`. Le JSON donne, pour chaque coup, les
   images où la zone est active (`actif`).
 - `mouvement.py` : les **bras** (manche de tunique, avant-bras nu, poing bandé), le bras libre qui ne montre que
@@ -270,3 +273,81 @@ sa place (fermoir, verrouillage, impact) sont repérés dans le code par un sign
 - La **parade parfaite en l'air** donne le rebond et le renvoi, mais pas encore d'animation à elle.
 - Le lien entre le Sépale et **l'ombrelle du père** dans l'histoire (`docs/univers.md`) n'est pas décidé.
 - Pas de son : les signaux `son` (fermoir, verrou, prise d'air, impact, estoc, touche) sont prêts.
+
+## 11. Premier retour de Raph (3 décembre 2026)
+« C'est excellent. » Quatre changements, chacun montré en variantes avant d'être appliqué.
+
+### Taille
+« Agrandir d'au moins 1,5 fois la sépale pour le vol, un peu moins pour la parade (environ 1,3 pour qu'on ne
+voie pas la différence de taille) ; toutes les pétales doivent rester cohérentes et encore plus lisibles. »
+- `sepale.py` : clé `taille` de l'état. Les nervures sont télescopiques comme la hampe : l'échelle croît avec
+  l'ouverture de chaque nervure, et **fermé, le Sépale garde ses 47 px**. Pétales plus grands : plus de
+  subdivisions (10 × 4 au lieu de 8 × 3) pour garder les bords nets.
+- `anim_sepale.py` : `TAILLE_VOL, RALLONGE_VOL = 1.5, 7` (la hampe sort de 7 px de plus pour que la corolle
+  dégage les pétales de la tête ; 2 px de plus encore quand il freine) ; `TAILLE_PARADE, RALLONGE_PARADE = 1.3, 3`.
+  Éclats de parade et de prise d'air replacés sur le nouveau bord.
+- Écartés : 1,5 sans rallonge (la corolle touchait la tête) ; 1,6 (trop large aux inclinaisons ±2) ; 1,3 en
+  parade sans rallonge (le dôme frôlait la face).
+
+### Le même parapluie en vol
+« Dans la parade, les nervures rejoignent le centre et ça fait très propre ; en vol, elles font une sorte de
+clafoutis au milieu. Applique exactement le même parapluie que pour la parade, en changeant juste l'orientation
+et la position. »
+- Le fouillis venait de la vue par en dessous : le moyeu, la hampe et les entretoises se dessinaient devant la
+  corolle. `VUE_VOL = "parade"` : la corolle est vue sous le même angle qu'en garde (`dessous = -20`), et la
+  **lumière tourne avec l'arme** (clé `lumiere` de `sepale.py`) : c'est le dessin de la parade, pivoté.
+  L'ancienne vue reste disponible (`VUE_VOL = "dessous"`). Essai écarté : même vue avec la lumière naturelle
+  (corolle presque blanche, ne ressemblait plus à la parade).
+
+### Balancier en vol
+« Le personnage doit se balancer légèrement de gauche à droite pendant le vol, avec un balancier lent, léger
+et naturel, pas trop appuyé mais présent ; il doit ajouter de l'harmonie. »
+- La boucle de planage passe de 8 à **24 images** (environ 3 s) : le balancier fait une période, le battement
+  des pétales (8 images) trois. Le corps pend sous la corolle comme un pendule : la corolle ne bouge pas (la
+  hampe pivote sous le moyeu), le col oscille de ±1 px, les hanches de ±2, les pieds et la cape suivent en
+  retard. `BALANCIERS` : `leger` (retenu), `appuye` (hanches ±3), `col_seul`, `aucun`.
+- Conséquence : la feuille fait 4992 × 3584 px (24 images par rangée).
+
+### Estocs différenciés et effets
+« La première un tout petit peu plus courte, la deuxième plus longue en portée ; rajoute des petits effets
+blancs d'attaque et de zone de dégâts ; recherche comment les jeux en pixels animent ces attaques. »
+
+Ce que montrent les jeux et les tutoriels (sources ci-dessous) :
+- une **seule image de traînée** le long de la ligne du coup, en couleurs simples (blanc) ;
+- l'extension complète **tenue plus longtemps**, sans traînée, **un pixel plus loin** (dans la cible), puis
+  un rebond ;
+- le coup fort s'annonce par une **anticipation plus longue** ;
+- à l'impact : **arrêt sur image** qui fige l'attaquant et la cible (2 à 3 images pour un coup léger, plus pour
+  un fort) ; la cible **toute blanche** environ deux images ; une **gerbe** de 6 à 12 étincelles en éventail ;
+  une **secousse** de 1 à 2 px (léger) ou plus (fort).
+
+Appliqué :
+- Premier coup, **jab** : pointe à +66 px (au lieu de +73). Lueur à l'anticipation ; traînée (25 ms) ; tenue
+  avec éclat en étoile (45 ms) ; rebond avec un sillage de tirets.
+- Deuxième coup, **fente** : pointe à +92 px (au lieu de +82), grand pas, hampe sortie au bout. Deux images
+  d'anticipation (il se ramasse, l'aiguille brille plus) ; traînée plus longue et large ; grand éclat ; puis
+  l'onde du coup en pointillé et le sillage. Air, riposte et plongeant reçoivent les mêmes effets.
+- Effets peints dans la palette (crème, reflet, ivoire froid), sans contour, ancrés sur la pointe de
+  l'aiguille : `mouvement._effet` (`traine`, `eclat`, `sillage`, `lueur`, `anneau`).
+- Zone de dégâts = l'aiguille (voir section 3.A). `V` l'affiche dans la salle (Godot et web) ; `--zones` aussi.
+- À l'impact (salle, `_coup_porte`) : étoile **cernée de sombre** (crème sur une cible blanche ne se lisait
+  pas), puis anneau ; gerbe de traits de 1 px vers l'avant (7, ou 12 au coup fort) ; cible blanche deux à trois
+  images comptées en temps réel ; secousse de 1 px ou 3 px (`secousse`, `secousse_fort`) ; l'arrêt sur image
+  montre l'image tenue avec son éclat, pas la traînée.
+- Les estocs d'avant restent dans le code (`ESTOC_1_AVANT`, `ESTOC_2_AVANT`).
+
+Sources : Slynyrd, [Pixelblog 9, Melee Attacks](https://slynyrd.com/blog/2018/9/8/pixelblog-9-melee-attacks) et
+[Pixelblog 56](https://www.slynyrd.com/blog/2025/5/23/pixelblog-56-top-down-character-attack-animation) ;
+pimen, [Battle VFX, slashes and thrusts](https://pimen.itch.io/battle-vfx-slashes-and-thrusts) ;
+GDQuest, [Juicy attack](https://gdquest.com/library/juicy_attack) ;
+[Hit flash and damage tint](https://gamedev.net/shaderlab/36-hit-flash-and-damage-tint/) ;
+[Pixel art combat FX : hitstop, smear frames](https://gamineai.com/blog/pixel-art-combat-fx-hitstop-smear-frames-impact-timing-2026).
+
+### Ce qui reste imparfait
+- Sur un fond clair, les effets blancs se lisent peu (la frange ivoire aide) : à revoir quand les décors
+  existeront.
+- La fente déplace le corps de 3 à 4 px dans le dessin en plus du pas du jeu ; au retour, ce décalage revient
+  sur 240 ms (léger glissement en arrière, peu visible).
+- Une image de l'atterrissage plané rapproche encore la corolle de la tête.
+- Le balancier ne vaut qu'en planage ; la longue descente le porte aussi, sur 3,6 s.
+
