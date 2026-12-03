@@ -42,6 +42,7 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 - Marche lue ×0,7 et course ×0,8 : cycles de 6 images au lieu de 8, même vitesse, pas de glissade.
 - Front : zone claire plus petite au pied des racines (option 6c ; reflets crème inchangés).
 - Arrêt après la marche : l'arrêt de course aux deux tiers (`arret_marche`).
+- Plus rapide : marche 125 px/s (99 avant), course 215 px/s (180 avant), pas allongé ; toujours bien moins vite que le Knight.
 
 ## En suspens (Raph a demandé de ne pas s'en occuper pour l'instant)
 - Poses d'action : accroupi, assis, attaque, parade, vol plané, éblouir (planches A et E). Elles utilisent encore l'ancien dessin du héros (`heros.py`, `poses.py`) : **à refaire sur le gabarit `orientation.py`** quand on les reprendra, en s'appuyant sur la rangée « Poses et animations » de la référence (tête portée en avant, cape qui flotte derrière comme un drapeau, jambes fléchies ; accroupi en dôme ; allongé).

@@ -15,7 +15,8 @@ extends Node2D
 
 const FEUILLE := "res://personnage/heros_deplacements.png"
 const DESCRIPTION := "res://personnage/heros_deplacements.json"
-const SEUIL_COURSE := 115.0    # au-delà de la marche (99 px/s) : on court
+const SEUIL_COURSE := 160.0    # au-delà de la marche (125 px/s) : on court
+const SEUIL_DEMI_TOUR := 100.0  # en dessous, on se retourne sans freiner
 const SEUIL_SOMMET := 100.0    # |vitesse verticale| sous laquelle on est « au sommet »
 const SEUIL_CHUTE := 380.0     # vitesse de chute au-delà de laquelle on tombe pour de bon
 const SEUIL_ELAN := 40.0       # au-delà, on saute « en mouvement » : la cape reste couchée par la vitesse
@@ -115,7 +116,7 @@ func _orienter(dir: float, vx: float) -> void:
 	if nom == "demi_tour":
 		return
 	# demi-tour lancé au sol : on freine encore une image dans l'ancien sens, puis on se retourne
-	if corps.is_on_floor() and absf(vx) > SEUIL_COURSE * 0.8 and nom in ["marche", "course", "arret", "arret_marche"]:
+	if corps.is_on_floor() and absf(vx) > SEUIL_DEMI_TOUR and nom in ["marche", "course", "arret", "arret_marche"]:
 		jouer("demi_tour")
 	else:
 		sens = int(signf(dir))

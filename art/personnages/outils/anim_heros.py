@@ -89,8 +89,10 @@ for i in range(8):
 # Le pied d'appui recule de 9 px par image et le jeu avance l'image tous les 9,3 px (10,6 images/s au lieu de
 # 15, soit ×0,7) : chaque pose reste plus longtemps à l'écran, sans glissade.
 # Par pas : contact (pied avant posé), passage (le corps au plus bas, l'autre pied passe), poussée (au plus haut).
-PAS_MARCHE = 9.3
-_appui6 = [(9, 0), (0, 0), (-9, 0), (-8, -2), (1, -5), (9, -3)]
+# Plus vite (même jour, retour suivant : « la marche surtout est trop lente ») : 125 px/s au lieu de 99. Le pas
+# s'allonge jusqu'au bout de la jambe (pied d'appui de +10 à -10 px), une image tous les 10,5 px : 11,9 images/s.
+PAS_MARCHE = 10.5
+_appui6 = [(10, 0), (0, 0), (-10, 0), (-9, -2), (1, -5), (10, -3)]
 _bob6 = [1, 2, 0]
 _tete6 = [-1, -1, 0]
 _penche6 = [3, 3, 4]
@@ -134,8 +136,10 @@ PAS_COURSE_8 = 10
 # Course lue ×0,8 (même retour) : 6 images au lieu de 8, une tous les 12,5 px (14,4 images/s au lieu de 18).
 # Par foulée : contact, poussée (le pied d'appui recule de 13 px), suspension (aucun pied au sol).
 # Les contacts tombent sur les mêmes images que la marche (0 et 3) : passer de l'une à l'autre garde le pas.
-PAS_COURSE = 12.5
-_foulee6 = [(7, 0), (-6, 0), (-13, -3), (-9, -9), (2, -10), (10, -4)]
+# Plus vite (même retour) : 215 px/s au lieu de 180. La poussée s'allonge (de +8 à -7 px), une image tous les
+# 15 px : la lecture reste à 14,3 images/s.
+PAS_COURSE = 15
+_foulee6 = [(8, 0), (-7, 0), (-14, -3), (-10, -9), (2, -10), (11, -4)]
 _bob_course6 = [2, 0, -1]
 _cape_course6 = [0, 1, 3, 4, 5, 7]
 COURSE = []

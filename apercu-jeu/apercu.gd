@@ -143,7 +143,7 @@ func _demo() -> void:
 	## Repos, marche, course, arrêt, demi-tour, saut sur place, saut court, saut en courant,
 	## longue chute depuis la marche haute.
 	var pas := [
-		[1.0, "droite", true], [2.4, "courir", true], [3.8, "courir", false], [3.8, "droite", false],
+		[1.0, "droite", true], [2.4, "courir", true], [3.3, "courir", false], [3.3, "droite", false],
 		[4.6, "gauche", true], [5.4, "courir", true], [5.8, "droite", true], [5.8, "gauche", false],
 		[6.6, "droite", false], [6.6, "courir", false],
 		[7.4, "saut", true], [8.2, "saut", false],

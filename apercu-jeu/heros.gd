@@ -11,12 +11,14 @@ extends CharacterBody2D
 signal a_saute
 signal a_atterri(vitesse_chute: float)
 
-const MARCHE := 99.0        # le pied d'appui recule de 6 px par image : 15 images/s
-const COURSE := 180.0       # 9 à 10 px par image : 18 images/s
-const ACCEL := 800.0        # vitesse de marche atteinte en 0,12 s
-const FREIN := 1000.0
-const DEMI_TOUR := 2000.0
-const ACCEL_AIR := 760.0
+## Plus rapide (3 décembre, retour suivant : « la marche surtout est trop lente », sans aller aussi vite que
+## le Knight de Hollow Knight, environ 5 à 6 hauteurs de personnage par seconde) :
+const MARCHE := 125.0       # 99 avant (×1,26) : 2 hauteurs/s ; une image tous les 10,5 px, 11,9 images/s
+const COURSE := 215.0       # 180 avant (×1,19) : 3,4 hauteurs/s ; une image tous les 15 px, 14,3 images/s
+const ACCEL := 1050.0       # vitesse de marche toujours atteinte en 0,12 s
+const FREIN := 1250.0
+const DEMI_TOUR := 2400.0
+const ACCEL_AIR := 900.0
 const IMPULSION := -385.0
 const GRAVITE_MONTEE := 1000.0   # 74 px de haut, en 0,39 s
 const GRAVITE_DESCENTE := 820.0  # on redescend plus lentement qu'on ne monte (0,42 s)
