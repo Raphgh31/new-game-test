@@ -50,7 +50,7 @@ ul.etats li{margin:3px 0}
   <h1>L’enfant de la surface — déplacements</h1>
   <p class="sous">Salle grise de 960×540, tuiles de 16 px, à l'échelle exacte du jeu. Marche, course, saut, chute et réception, choisis d'après l'état physique réel. Clique dans l'écran puis joue au clavier.</p>
   <div class="ecran" id="cadre"><canvas id="jeu" width="960" height="540" tabindex="0" aria-label="Écran de jeu"></canvas></div>
-  <div class="etat"><span>Animation : <b id="nom">chargement…</b></span><span>Image <b id="img">–</b></span><span>Vitesse <b id="vit">–</b></span><span><b id="zoom">gros plan ×2</b></span><span id="lent"></span><span id="echelle"></span></div>
+  <div class="etat"><span>Animation : <b id="nom">chargement…</b></span><span>Image <b id="img">–</b></span><span>Vitesse <b id="vit">–</b></span><span><b id="zoom">salle entière</b></span><span id="lent"></span><span id="echelle"></span></div>
   <div class="tactile" id="tactile">
     <div><button data-t="gauche" aria-label="Gauche">←</button><button data-t="droite" aria-label="Droite">→</button><button data-t="courir" aria-pressed="false">Courir</button></div>
     <div><button data-t="saut">Saut</button><button data-t="ralenti" aria-pressed="false">Ralenti</button><button data-t="zoom">Zoom</button></div>
@@ -63,7 +63,7 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>Maj</kbd> (tenir)</td><td>Courir ; lâcher en pleine course : arrêt, la cape continue</td></tr>
         <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court</td></tr>
         <tr><td><kbd>Tab</kbd></td><td>Ralenti ×0,25, pour juger la fluidité</td></tr>
-        <tr><td><kbd>F</kbd></td><td>Gros plan ×2, ×3, puis la salle entière</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Gros plan ×2 (le héros fait alors 24 % de la hauteur au lieu de 12 %), ×3, puis retour à la salle entière</td></tr>
         <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
         <tr><td><kbd>1</kbd> à <kbd>0</kbd></td><td>Jouer une animation telle quelle</td></tr>
       </table>
@@ -102,7 +102,7 @@ function ajuster() {
   if (s >= 1) s = Math.floor(s);
   cv.style.width = Math.round(L * s) + "px";
   cv.style.height = Math.round(H * s) + "px";
-  elEch.textContent = Number.isInteger(s) ? "agrandi ×" + s : "réduit à " + Math.round(s * 100) + " %";
+  elEch.textContent = Number.isInteger(s) ? "écran affiché ×" + s : "écran réduit à " + Math.round(s * 100) + " %";
 }
 const obs = new ResizeObserver(ajuster); obs.observe(cadre); addEventListener("resize", ajuster);
 
@@ -245,7 +245,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
 function montrer(n) { if (!A[n]) return; anim.vitrine = n; anim.nom = ""; anim.jouer(n); cv.focus(); }
 
 // ---- dessin
-let grille = true, lent = false, zoom = 2;
+let grille = true, lent = false, zoom = 1;   // salle entière : les proportions réelles du jeu
 const elZoom = document.getElementById("zoom");
 function dessiner() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
