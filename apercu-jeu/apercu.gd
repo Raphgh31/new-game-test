@@ -24,7 +24,7 @@ var texte: Label
 var quadrillage := true
 var lent := false
 var journal := "--journal" in OS.get_cmdline_user_args()
-var vitrine_touches := ["repos", "marche", "course", "elan", "montee", "sommet", "descente", "chute",
+var vitrine_touches := ["repos", "marche", "course", "regard", "montee", "sommet", "descente", "chute",
 		"reception", "arret"]
 
 

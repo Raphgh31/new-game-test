@@ -1,6 +1,6 @@
 # Animations de déplacement du héros (3 décembre 2026)
 
-Repos, marche, course, saut, chute, réception et leurs transitions. Planche **I**
+Repos, regard, marche, course, saut, chute, réception et leurs transitions. Planche **I**
 (`art/personnages/planches/planche-I-animations-heros.png`), aperçu jouable dans `apercu-jeu/`.
 
 ## Principe
@@ -25,7 +25,9 @@ Repos, marche, course, saut, chute, réception et leurs transitions. Planche **I
 ## Les animations (vers la droite ; le jeu retourne l'image pour la gauche)
 | Animation | Images | Cadence | Notes |
 |---|---|---|---|
-| repos | 4 | 420/300/420/300 ms | respiration d'un pixel ; la cape suit avec retard |
+| repos | 4 | 560/420/560/420 ms | pose **trois-quarts (45°)** de la planche G : à l'arrêt, il se tourne à demi vers nous ; le buste et la tête se soulèvent d'un pixel |
+| pivot | 1 | 110 ms | entre le profil et le repos : corps à 68°, tête à 50° |
+| regard | 15 | 7,2 s en tout | après **5 s** de repos, puis toutes les 9 s (voir plus bas) |
 | marche | 8 | une image tous les 6,5 px (15 im./s) | deux pas de 24 px ; contact, recul (le plus bas), passage, élan |
 | course | 8 | une image tous les 10 px (18 im./s) | buste penché, tête en avant ; trois images d'appui puis une suspension, pétales couchés par le vent |
 | elan | 1 | 50 ms | accroupi ; le corps décolle déjà (l'impulsion ne l'attend pas) |
@@ -39,6 +41,35 @@ Repos, marche, course, saut, chute, réception et leurs transitions. Planche **I
 | reception_course | 1 | 70 ms | un seul tassement, la course reprend |
 | arret | 5 | 70 à 120 ms | on lâche en pleine course (ou en pleine marche) : pied planté, la cape file devant puis revient |
 | demi_tour | 2 | 60/80 ms | freinage dans l'ancien sens, puis retourné (tête vers nous) |
+
+## Repos et regard (3 décembre, demande de Raph)
+- Le repos et le regard ne viennent pas du gabarit de profil : ils utilisent la pose complète de `orientation.py`. Une pose qui porte `vue` y est dessinée, avec :
+  - la tête tournée à part (`a_tete`) ;
+  - la tête haussée ou baissée d'un pixel ou deux (`dy_tete`, `dx_tete`) ;
+  - les yeux plus haut ou plus bas (`y_yeux`) ;
+  - une expression de la planche C2 ;
+  - le buste soulevé (`epaules`).
+- Les temps du regard :
+
+  | Temps | Pose | Durée |
+  |---|---|---|
+  | lève la tête | 1 px, puis 2 px ; yeux en haut, émerveillé | 1,8 s |
+  | redescend | pas d'un pixel | 170 ms chacun |
+  | regarde le sol | tête baissée d'un pixel, yeux en bas | 1,2 s |
+  | yeux fermés | apaisé | 0,55 s |
+  | regarde encore le sol | tête baissée, yeux en bas | 0,45 s |
+  | regarde vers nous | tête à 25°, curieux | 1 s |
+  | regarde au loin devant | tête à 65°, curieux | 0,9 s |
+
+  Chaque mouvement de tête se fait par pas d'un pixel ou de 10 à 15° en 150 à 220 ms : ni saccadé, ni lent.
+- Les délais `attente_regard` (5 s) et `entre_regards` (9 s) sont écrits dans le `.json`. L'animateur les lit.
+- Toute commande interrompt le regard : le corps repart aussitôt.
+- Pour la gauche, l'image est retournée : il regarde à demi vers nous, tourné vers la gauche.
+
+## Jambe avant du saut (3 décembre)
+- Quand le genou proche passe devant la cape (montée, sommet), le haut de la cuisse reste sous le pan avant : **35 %** de la cuisse depuis la hanche (`CACHE_CUISSE`, `mouvement.py`).
+- On voit toujours le genou se plier.
+- Essayé : 0, 35, 45, 55 et 70 %. Au-delà de 45 %, le pli du genou se perd.
 
 ## Dans le jeu (`apercu-jeu/`)
 - `heros.gd` : la **physique seule**. Réglage du 3 décembre, après le premier essai de Raph (« trop lourd, saut laborieux ») :
@@ -70,6 +101,7 @@ Repos, marche, course, saut, chute, réception et leurs transitions. Planche **I
 
 ## Vérifié
 - Boucles : la marche et la course se referment sans à-coup. Le repos respire.
+- Repos (film de Godot, page web) : pivot, repos, regard au bout de 5 s, retour au repos ; marcher l'interrompt.
 - Transitions, dans le film de Godot :
   - marche ↔ course ;
   - course → arrêt → repos ;

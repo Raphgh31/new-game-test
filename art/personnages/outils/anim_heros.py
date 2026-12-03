@@ -17,13 +17,40 @@ quand le jeu fait avancer l'image d'après la distance parcourue (px_par_image).
 """
 
 # --- Repos ------------------------------------------------------------------------------------------------
-# Une respiration lente : le buste se soulève d'un pixel, la cape suit avec un temps de retard.
-REPOS = [
-    (dict(pieds=[(-2, 0), (3, 0)], cape=dict(leve=0)), 420),
-    (dict(pieds=[(-2, 0), (3, 0)], cou_dy=-1, cape=dict(leve=0, long=1)), 300),
-    (dict(pieds=[(-2, 0), (3, 0)], cou_dy=-1, cape=dict(leve=0)), 420),
-    (dict(pieds=[(-2, 0), (3, 0)], cape=dict(leve=1, long=-1)), 300),
+# À l'arrêt, il se tourne à demi vers nous : la pose « trois-quarts » (45°) de la planche des orientations
+# (demande de Raph, 3 décembre). Une respiration lente : le buste et la tête se soulèvent d'un pixel.
+# On y arrive par une image pivot (corps à 68°, tête à 50° comme en mouvement).
+def _vue(d, **k):
+    return (dict(vue=k), d)
+
+
+_INSPIRE = dict(epaules=(59, 84), dy_tete=-1)
+REPOS = [_vue(560), _vue(420, **_INSPIRE), _vue(560, **_INSPIRE), _vue(420)]
+PIVOT = [_vue(110, a=68, a_tete=50)]
+
+# --- Regard (au bout de quelques secondes de repos) -----------------------------------------------------
+# Il lève la tête vers le ciel (émerveillé), la redescend, regarde le sol, ferme les yeux un instant
+# (apaisé), puis regarde autour de lui (curieux) : vers nous, puis au loin devant. Chaque mouvement de tête
+# se fait par pas d'un pixel en 150 à 180 ms ; les regards durent de 0,9 à 1,8 s. Toute commande l'interrompt.
+REGARD = [
+    _vue(170, dy_tete=-1, y_yeux=-2),                                          # la tête se lève
+    _vue(1300, expr="emerveille", dy_tete=-2, y_yeux=-3, epaules=(59, 84)),   # le ciel
+    _vue(500, expr="emerveille", dy_tete=-2, y_yeux=-3),
+    _vue(180, dy_tete=-1, y_yeux=-1),                                          # redescend
+    _vue(160),
+    _vue(1200, dy_tete=1, dx_tete=1, y_yeux=1),                                # le sol
+    _vue(550, expr="apaise", dy_tete=1, dx_tete=1, y_yeux=1),                  # yeux fermés un instant
+    _vue(450, dy_tete=1, dx_tete=1, y_yeux=1),
+    _vue(170, y_yeux=-1),                                                      # se redresse
+    _vue(150, a_tete=35, expr="curieux"),                                      # regarde vers nous…
+    _vue(1000, a_tete=25, expr="curieux"),
+    _vue(150, a_tete=40),
+    _vue(150, a_tete=55, expr="curieux"),                                      # … puis au loin devant
+    _vue(900, a_tete=65, expr="curieux"),
+    _vue(220, a_tete=52),
 ]
+ATTENTE_REGARD = 5.0     # secondes de repos avant le premier regard
+ENTRE_REGARDS = 9.0      # puis entre deux regards
 
 # --- Marche ----------------------------------------------------------------------------------------------
 # 8 images, deux pas de 16 px : contact, recul (le plus bas), passage, élan (le plus haut).
@@ -206,6 +233,8 @@ DEMI_TOUR = [
 
 ANIMATIONS = {
     "repos": dict(images=REPOS, boucle=True),
+    "pivot": dict(images=PIVOT, boucle=False),
+    "regard": dict(images=REGARD, boucle=False),
     "marche": dict(images=MARCHE, boucle=True, px_par_image=PAS_MARCHE),
     "course": dict(images=COURSE, boucle=True, px_par_image=PAS_COURSE),
     "elan": dict(images=ELAN, boucle=False),
@@ -249,6 +278,7 @@ def exporter(dossier, nom="heros_deplacements"):
         doc["animations"].append({"nom": an, "ligne": ligne, "images": len(a["images"]), "boucle": a["boucle"],
                                   "durees_ms": [d or 70 for _, d in a["images"]],
                                   "px_par_image": a.get("px_par_image", 0)})
+    doc["attente_regard"], doc["entre_regards"] = ATTENTE_REGARD, ENTRE_REGARDS
     os.makedirs(dossier, exist_ok=True)
     feuille.save(os.path.join(dossier, nom + ".png"))
     with open(os.path.join(dossier, nom + ".json"), "w", encoding="utf-8") as fh:

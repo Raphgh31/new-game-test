@@ -39,6 +39,7 @@ PLIS_REPOS = [[(-6, 4), (-9, 24)], [(1, 6), (0, 24)]]
 
 def _r(v):
     return int(math.floor(v + 0.5))
+CACHE_CUISSE = 0.35     # part de la cuisse (depuis la hanche) cachée par la cape quand le genou passe devant
 
 
 def genou(h, p, l1=CUISSE, l2=MOLLET, sens=1):
@@ -184,7 +185,16 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
 
 
 def dessiner(P):
-    """Dessine une pose. Toutes les mesures sont des entiers de pixel (pas de demi-pixel)."""
+    """Dessine une pose. Toutes les mesures sont des entiers de pixel (pas de demi-pixel).
+
+    Une pose qui porte « vue » n'est pas de profil : c'est la pose complète d'orientation.py (repos à 45°),
+    avec la tête tournée (a_tete), haussée ou baissée (dy_tete, dx_tete), les yeux plus haut ou plus bas
+    (y_yeux), une expression (expr) et le buste soulevé par la respiration (epaules).
+    """
+    if "vue" in P:
+        v = dict(P["vue"])
+        a, a_tete, expr = v.pop("a", 45), v.pop("a_tete", None), v.pop("expr", None)
+        return ori.dessiner(dict(ori.HEROS, **v), a, expr, a_tete=a_tete)
     t = Toile(W, H)
     x0, bob = P.get("x", 0), P.get("bob", 0)
     hx, hy = CX + x0, HANCHE_Y + bob + P.get("hanche_dy", 0)
@@ -204,6 +214,7 @@ def dessiner(P):
             g = genou(hanche, pied, sens=P.get("sens_genou", [1, 1])[k])
         else:
             g = (CX + x0 + g[0], SOL + g[1])
+        jambe.pts = (hanche, g)
         return membre(t, [hanche, g, (pied[0], pied[1] + 0.5)], [4, 3], rampe)
 
     jambe(0, "jambe_loin", -1)
@@ -226,14 +237,24 @@ def dessiner(P):
     peindre_cape(t, rel(contour), [rel(p) for p in plis], rel(revers) if revers else None)
     if jambe_devant:
         avant = t.occ.copy()
+        tissu = t.c.copy()
         m = jambe(1, "jambe", 1)
+        # le haut de la cuisse reste sous le pan avant de la cape : la jambe sort du tissu au lieu
+        # d'être plaquée dessus (retour de Raph, 3 décembre : « on voit un peu trop la cuisse »)
+        (ax, ay), (bx, by) = jambe.pts
+        lon = max(1e-6, (bx - ax) ** 2 + (by - ay) ** 2)
+        yy, xx = np.mgrid[0:H, 0:W]
+        u = ((xx + 0.5 - ax) * (bx - ax) + (yy + 0.5 - ay) * (by - ay)) / lon
+        cache = m & avant & (u < P.get("cache_cuisse", CACHE_CUISSE))
+        t.c[cache] = tissu[cache]
+        m = m & ~cache
         # un trait sombre détache la jambe du tissu qu'elle recouvre
         z = np.zeros_like(m)
         z[1:, :] |= m[:-1, :]
         z[:-1, :] |= m[1:, :]
         z[:, 1:] |= m[:, :-1]
         z[:, :-1] |= m[:, 1:]
-        t.c[z & ~m & avant] = "contour"
+        t.c[z & ~m & avant & ~cache] = "contour"
     # le col roulé et le médaillon (pièces de la pose de profil)
     S = dict(ori.HEROS, cx=nx, epaules=(ny, ny + 24))
     ori.col(t, S, ori.Vue(ANGLE_CORPS))

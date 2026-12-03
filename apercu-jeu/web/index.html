@@ -48,7 +48,7 @@ ul.etats li{margin:3px 0}
 <body>
 <main class="band">
   <h1>L’enfant de la surface — déplacements</h1>
-  <p class="sous">Salle grise de 960×540, tuiles de 16 px, à l'échelle exacte du jeu. Marche, course, saut, chute et réception, choisis d'après l'état physique réel. Clique dans l'écran puis joue au clavier.</p>
+  <p class="sous">Salle grise de 960×540, tuiles de 16 px, à l'échelle exacte du jeu. Marche, course, saut, chute et réception, choisis d'après l'état physique réel. À l'arrêt, il se tourne à demi vers nous ; au bout de 5 s, il lève la tête, regarde le sol et autour de lui. Clique dans l'écran puis joue au clavier.</p>
   <div class="ecran" id="cadre"><canvas id="jeu" width="960" height="540" tabindex="0" aria-label="Écran de jeu"></canvas></div>
   <div class="etat"><span>Animation : <b id="nom">chargement…</b></span><span>Image <b id="img">–</b></span><span>Vitesse <b id="vit">–</b></span><span><b id="zoom">salle entière</b></span><span id="lent"></span><span id="echelle"></span></div>
   <div class="tactile" id="tactile">
@@ -87,7 +87,7 @@ const COUPE_SAUT = 0.45, LARG = 18, HAUT = 45;
 // animateur : mêmes seuils que animateur_heros.gd
 const SEUIL_COURSE = 115, SEUIL_SOMMET = 100, SEUIL_CHUTE = 380, SEUIL_IMPACT = 300, SEUIL_ELAN = 40;
 const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
-const VITRINE = [["repos","Repos"],["marche","Marche"],["course","Course"],["elan","Élan"],["montee","Montée"],
+const VITRINE = [["repos","Repos"],["marche","Marche"],["course","Course"],["regard","Regard"],["montee","Montée"],
   ["sommet","Sommet"],["descente","Descente"],["chute","Chute"],["reception","Réception"],["arret","Arrêt"]];
 
 const cv = document.getElementById("jeu"), ctx = cv.getContext("2d");
@@ -167,7 +167,7 @@ function physique(dt) {
 
 // ---- l'animateur : regarde le corps, choisit l'image, ne touche jamais aux commandes
 let meta, feuille, A = {};
-const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, enSaut: false, vitrine: "",
+const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, enSaut: false, vitrine: "", attente: 0,
   jouer(n, garderPhase = false, depart = 0) {
     if (n === this.nom || !A[n]) return;
     this.image = garderPhase ? this.image % A[n].images : depart;
@@ -200,11 +200,19 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
       case "arret": if (!this.fini && !dir) return; break;
       case "elan": case "elan_c": return;
     }
-    if (v < 4) this.jouer(this.nom === "course" ? "arret" : "repos");
+    if (v < 4) { if (this.nom === "course") this.jouer("arret"); else this.reposer(); }
     else if (!dir && (this.nom === "course" || (this.nom === "marche" && v > MARCHE * 0.85))) this.jouer("arret");
-    else if (!dir && ["arret", "repos"].includes(this.nom)) {}
+    else if (!dir && ["arret", "repos", "pivot", "regard"].includes(this.nom)) {}
     else if (v > SEUIL_COURSE) this.jouer("course", this.nom === "marche");
     else this.jouer("marche", this.nom === "course");
+  },
+  // immobile : pivot vers la pose à 45°, respiration, puis de temps en temps le regard
+  reposer() {
+    const attenteRegard = meta.attente_regard ?? 5, entre = meta.entre_regards ?? 9;
+    if (this.nom === "repos") { if (this.attente >= attenteRegard) this.jouer("regard"); }
+    else if (this.nom === "regard") { if (this.fini) { this.attente = attenteRegard - entre; this.jouer("repos"); } }
+    else if (this.nom === "pivot") { if (this.fini) { this.attente = 0; this.jouer("repos"); } }
+    else this.jouer("pivot");
   },
   enLAir(vy) {
     const b = this.nom.replace(/_c$/, "");
@@ -239,6 +247,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     }
     this.orienter(corps.dir, corps.vx);
     if (corps.sol) this.auSol(corps.dir, Math.abs(corps.vx)); else this.enLAir(corps.vy);
+    this.attente = ["repos", "regard"].includes(this.nom) ? this.attente + dt : 0;
     this.avancer(dt, Math.abs(corps.vx));
   }
 };

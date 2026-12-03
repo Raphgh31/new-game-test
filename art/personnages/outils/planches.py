@@ -785,6 +785,7 @@ TITRES_ANIM = {
     "elan_c": "Élan (en courant)", "decollage_c": "Décollage (en mouvement)", "montee_c": "Montée (en mouvement)",
     "sommet_c": "Sommet (en mouvement)", "descente_c": "Descente (en mouvement)", "reception": "Réception",
     "reception_course": "Réception en courant", "arret": "Arrêt après la course", "demi_tour": "Demi-tour",
+    "pivot": "Pivot", "regard": "Regard (après 5 s de repos)",
 }
 
 
@@ -792,12 +793,13 @@ def planche_animations():
     import anim_heros as ah
     import mouvement as mv
     k = 3
-    groupes = [["repos", "demi_tour", "reception_course"], ["marche"], ["course"],
+    groupes = [["repos", "pivot", "demi_tour", "reception_course"], ["regard"], ["marche"], ["course"],
                ["elan", "decollage", "montee", "sommet", "descente"],
                ["elan_c", "decollage_c", "montee_c", "sommet_c", "descente_c"], ["chute", "reception"], ["arret"]]
     cad = (6, 20, 90, 96)
     cw, ch = (cad[2] - cad[0]) * k, (cad[3] - cad[1]) * k
-    P = Planche(2560, 170 + len(groupes) * (ch + 74) + 30, "I.", "Animations de déplacement du héros",
+    larg = max(64 + sum(len(ah.ANIMATIONS[n]["images"]) * (cw + 4) + 36 for n in g) for g in groupes) + 28
+    P = Planche(max(2560, larg), 170 + len(groupes) * (ch + 74) + 30, "I.", "Animations de déplacement du héros",
                 "Chaque image est une pose écrite à la main (anim_heros.py), dessinée par le gabarit "
                 "(mouvement.py). Tourné vers la droite ; ×3. Marche et course avancent d'après la distance.")
     y = 170
@@ -831,6 +833,46 @@ def exporter_animations():
     return toiles
 
 
+# --- Pétales : la couronne fondue dans le crâne (planche C3) --------------------------------
+def planche_petales():
+    import mouvement as mv
+    import anim_heros as ah
+    k = 7
+    cad = (16, 22, 80, 66)
+    noms = [("-", "Avant : racine dorée, liseré doré autour du crâne (les pétales paraissent collés)"),
+            ("A", "A (retenue) : la racine reprend la couleur du crâne, le doré au milieu, la pointe décolorée"),
+            ("B", "B : comme A, passages tramés d'un pixel"),
+            ("C", "C : comme B, et l'arrière du crâne teinté en trame")]
+    cw, ch = (cad[2] - cad[0]) * k, (cad[3] - cad[1]) * k
+    P = Planche(64 * 2 + 3 * (cw + 16) + 2 * 150 + 60 + 420, 170 + len(noms) * (ch + 56) + 20, "C3.", "Pétales fondus dans le crâne",
+                "Pose de base (18°), trois-quarts (45°), course. ×7. À droite : la référence, et la taille réelle ×2.")
+    garde = ori.VARIANTE_PETALES
+    y = 170
+    for v, lab in noms:
+        ori.VARIANTE_PETALES = v
+        P.d.text((64, y), lab, font=police("texte_m", 17), fill=ENCRE if v == garde else GRIS)
+        x = 64
+        toiles = [ori.personnage("heros", ori.ANGLE_FACE), ori.personnage("heros", 45), mv.dessiner(ah.COURSE[0][0])]
+        for t in toiles:
+            im = Image.new("RGBA", (96, 96), FOND + (255,))
+            im.alpha_composite(t.image())
+            P.im.paste(agrandir(im.crop(cad), k), (x, y + 30))
+            x += cw + 16
+        for t in toiles[:2]:
+            im = Image.new("RGBA", (96, 96), FOND + (255,))
+            im.alpha_composite(t.image())
+            P.im.paste(agrandir(im.crop((16, 20, 80, 96)), 2), (x + 20, y + 30))
+            x += 150
+        y += ch + 56
+    ori.VARIANTE_PETALES = garde
+    ref = os.path.join(RACINE, "reference", "planche-reference.webp")
+    if os.path.exists(ref):
+        r = Image.open(ref).convert("RGB").crop((95, 520, 235, 700))
+        r = r.resize((r.width * 3, r.height * 3), Image.NEAREST)
+        P.im.paste(r, (P.w - r.width - 64, 170))
+    P.enregistrer("planche-C3-petales.png")
+
+
 def verifier_palette(toiles):
     utilisees = couleurs_utilisees(toiles)
     hors = utilisees - set(NOMS)
@@ -847,6 +889,7 @@ if __name__ == "__main__":
     planche_peuple()
     planche_expressions()
     planche_expressions_heros()
+    planche_petales()
     planche_variations()
     planche_ombrelle()
     planche_orientations()

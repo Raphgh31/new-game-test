@@ -27,7 +27,12 @@ Proportions relevées sur l'image de référence (vue de face mesurée à 169 px
 | Col + cape | ≈ 26 px | col épais = la capuche rabattue, jamais portée |
 | Jambes visibles | ≈ 8 px | cuisse et genou 4 px, 3 px dessous, bout resserré à 2 px (petit pied) |
 
-- **Pétales décolorés par le soleil** : 8 en éventail, partant de derrière le crâne ; **dorés à la racine, crème à la pointe**. La référence les montre dorés, le brief les veut presque blancs : ce dégradé garde les deux et les détache du crâne clair.
+- **Pétales décolorés par le soleil** : 8 en éventail, partant de derrière le crâne. **Ils sortent du crâne** (variante A retenue le 3 décembre, planche C3) :
+  - la racine prend la couleur de la peau ;
+  - le doré apparaît au milieu du pétale ;
+  - la pointe est décolorée, crème.
+
+  Il n'y a plus de liseré doré autour du crâne : avec lui et une racine dorée, les pétales paraissaient collés. Le réglage tient dans `VARIANTE_PETALES` (`orientation.py`) ; les variantes tramées B et C sont gardées pour mémoire.
 - **Rousseurs discrètes** : cinq ou six points à peine plus foncés que l'ombre de la peau, sur le haut du crâne et les joues (trop visibles dans la première version).
 - **Cape courte brune**, croisée, ouverte sur une **tunique claire** ; **médaillon doré** pendu au col (l'unique détail précieux).
 - On n'a **pas repris la fine « queue »** visible derrière le grand dessin de la référence : le brief exclut les traits animaux évidents.

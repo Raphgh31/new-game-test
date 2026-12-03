@@ -9,6 +9,9 @@ extends Node2D
 ##   ont leurs contacts aux mêmes images.
 ## - Les animations non bouclées (réception, arrêt, demi-tour) s'interrompent dès qu'une
 ##   commande les contredit : elles habillent le mouvement, elles ne le retiennent pas.
+## - À l'arrêt, il pivote à demi vers nous (pose à 45°) et respire. Au bout de quelques
+##   secondes, il lève la tête, regarde le sol et autour de lui (« regard ») ; toute
+##   commande l'interrompt.
 
 const FEUILLE := "res://personnage/heros_deplacements.png"
 const DESCRIPTION := "res://personnage/heros_deplacements.json"
@@ -30,6 +33,9 @@ var fini := false
 var sens := 1
 var en_saut := false           # en l'air après un saut (et non après être tombé d'un rebord)
 var vitrine := ""
+var attente := 0.0             # temps passé immobile au repos
+var attente_regard := 5.0      # lus dans la description (secondes)
+var entre_regards := 9.0
 
 
 func _ready() -> void:
@@ -42,6 +48,8 @@ func _ready() -> void:
 			durees.append(float(d) / 1000.0)
 		anims[a["nom"]] = {"ligne": int(a["ligne"]), "images": int(a["images"]), "boucle": bool(a["boucle"]),
 				"durees": durees, "px": float(a.get("px_par_image", 0))}
+	attente_regard = float(meta.get("attente_regard", attente_regard))
+	entre_regards = float(meta.get("entre_regards", entre_regards))
 	sprite = Sprite2D.new()
 	sprite.texture = _texture()
 	sprite.centered = false
@@ -93,6 +101,10 @@ func _process(delta: float) -> void:
 		_au_sol(dir, absf(vx))
 	else:
 		_en_l_air(corps.velocity.y)
+	if nom in ["repos", "regard"]:
+		attente += delta
+	else:
+		attente = 0.0
 	_avancer(delta, absf(vx))
 	_afficher()
 
@@ -129,15 +141,36 @@ func _au_sol(dir: float, v: float) -> void:
 		"elan", "elan_c":
 			return
 	if v < 4.0:
-		jouer("arret" if nom == "course" else "repos")
+		if nom == "course":
+			jouer("arret")
+		else:
+			_reposer()
 	elif dir == 0.0 and (nom == "course" or (nom == "marche" and v > Heros.MARCHE * 0.85)):
 		jouer("arret")                   # on lâche en pleine allure : le pied se plante, la cape continue
-	elif dir == 0.0 and nom in ["arret", "repos"]:
+	elif dir == 0.0 and nom in ["arret", "repos", "pivot", "regard"]:
 		pass
 	elif v > SEUIL_COURSE:
 		jouer("course", nom == "marche")
 	else:
 		jouer("marche", nom == "course")
+
+
+func _reposer() -> void:
+	## Immobile : pivot vers la pose à 45°, respiration, puis de temps en temps le regard.
+	match nom:
+		"repos":
+			if attente >= attente_regard:
+				jouer("regard")
+		"regard":
+			if fini:
+				attente = attente_regard - entre_regards
+				jouer("repos")
+		"pivot":
+			if fini:
+				attente = 0.0
+				jouer("repos")
+		_:
+			jouer("pivot")
 
 
 func _vol(n: String) -> String:
