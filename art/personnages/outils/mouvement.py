@@ -25,8 +25,11 @@ CX = 48
 COU = (48, 60)          # centre du col, debout
 HANCHE_Y = 77           # hanches, debout (sous la cape)
 CUISSE, MOLLET = 8.0, 8.5
-ANGLE_TETE = 50         # en mouvement, la tête reste tournée vers nous (yeux lisibles), comme sur la référence
-ANGLE_CORPS = 90
+ANGLE_TETE = 45         # en mouvement, la tête reste tournée vers nous (yeux lisibles), comme sur la référence ;
+                        # 50° jusqu'au 3 décembre, puis un peu plus de face à la demande de Raph
+ANGLE_CORPS = 82        # le col : 90° (profil) jusqu'au 3 décembre
+MEDAILLON_X = 5         # le médaillon, devant le col (plus de face : il revient vers le milieu)
+ECART_HANCHES = 1       # la hanche lointaine, en retrait de la proche (plus de face : un peu plus)
 
 RAMPES["jambe_loin"] = ("brun_cl", "taupe", "ivoire_ch_o")
 RAMPES["cape_revers"] = ("brun_f", "brun_f", "brun")
@@ -217,7 +220,7 @@ def dessiner(P):
         jambe.pts = (hanche, g)
         return membre(t, [hanche, g, (pied[0], pied[1] + 0.5)], [4, 3], rampe)
 
-    jambe(0, "jambe_loin", -1)
+    jambe(0, "jambe_loin", -ECART_HANCHES)
     if not jambe_devant:
         jambe(1, "jambe", 1)
 
@@ -259,7 +262,7 @@ def dessiner(P):
     S = dict(ori.HEROS, cx=nx, epaules=(ny, ny + 24))
     ori.col(t, S, ori.Vue(ANGLE_CORPS))
     if P.get("medaillon", True):
-        mx, my = P.get("medaillon_pos", (6, 6))
+        mx, my = P.get("medaillon_pos", (MEDAILLON_X, 6))
         hr.medaillon(t, _r(nx + mx - inc * my / 24), ny + my)
     # la tête, telle quelle, posée sur le col
     tdx, tdy = P.get("tete", (0, 0))

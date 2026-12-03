@@ -128,11 +128,46 @@ def masque_tete(t, S, V, hx, hy):
     raise ValueError(forme)
 
 
-# Couleur des pétales, de la racine (u = 0) à la pointe (u = 1) ; sd > 0 : côté lumière.
-# None : l'ancienne couronne (racine dorée, liseré doré autour du crâne : les pétales paraissaient collés).
-# A, B, C (3 décembre, demande de Raph) : la racine reprend la couleur du crâne, le doré n'arrive qu'au milieu,
-# la pointe est décolorée ; B fond les passages en trame d'un pixel ; C fond aussi l'arrière du crâne.
-VARIANTE_PETALES = "A"   # retenue (3 décembre) ; voir planche C3
+# --- La tête du héros : comment les pétales tiennent au crâne -------------------------------
+# Historique : la couronne d'origine (racine dorée, liseré doré autour du crâne) paraissait collée ;
+# la variante A du 3 décembre (racine couleur de peau, planche C3) ne suffisait pas (« ils ressortent
+# encore trop »). Raph a demandé ensuite un crâne moins lisse et moins blanc, relié aux pétales par la
+# couleur : planche C4. Un style se compose de :
+#   peau     : « lisse » (l'ancien crâne, très clair), « chaude » (moins de crème), « douce » (passages
+#              tramés entre les bandes), « mate » (aucun crème), « reflet » (mate, avec un reflet de 2 à 4 px) ;
+#   petales  : « base » (racine dorée), « A » (racine couleur de peau), « doux » (racine dorée qui
+#              prolonge le fondu, corps fauve, pointe décolorée), « chaud » (tons de rousseur),
+#              « terre » (corps fauve, doré du côté de l'ombre) ;
+#   fondu    : profondeur (px) du dégradé qui teinte le crâne là où naissent les pétales (rousseur au
+#              contact, puis trame qui s'éclaircit ; la trame est attachée à la tête : elle ne glisse pas) ;
+#   recouvre : les pétales débordent de n px sur le bord du crâne (ils poussent dessus) ;
+#   taches   : nombre de taches dorées (TACHES), placées sur la sphère, surtout vers l'arrière et le haut ;
+#   veines   : une nervure plus sombre au milieu de chaque pétale ;
+#   lisere   : l'ancien liseré doré autour du crâne.
+STYLES_TETE = {
+    "base": dict(peau="lisse", petales="base", lisere=True),                   # avant le 3 décembre
+    "A": dict(peau="lisse", petales="A"),                                        # 3 décembre (planche C3)
+    # planche C4 (3 décembre, deuxième retour) :
+    "1": dict(peau="douce", petales="base", fondu=3, taches=6),
+    "2": dict(peau="douce", petales="doux", fondu=3, taches=8),
+    "3": dict(peau="douce", petales="terre", fondu=3, taches=10),
+    "4": dict(peau="mate", petales="doux", fondu=3, taches=10),
+    "5": dict(peau="mate", petales="doux", fondu=3, taches=10, recouvre=1),
+    "6": dict(peau="reflet", petales="doux", fondu=3, taches=10, recouvre=1),
+}
+STYLE_TETE = "6"
+
+
+def style_tete(nom=None):
+    s = STYLES_TETE[nom or STYLE_TETE]
+    return dict(dict(peau="lisse", petales="A", fondu=0, recouvre=0, taches=0, veines=False, lisere=False), **s)
+
+
+def _bruit(x, y, graine=0):
+    """Bruit fixe par pixel (0 à 1) : le même à chaque génération."""
+    h = (int(x) * 73856093) ^ (int(y) * 19349663) ^ (graine * 83492791)
+    h = (h ^ (h >> 13)) * 1274126177
+    return ((h ^ (h >> 16)) & 0xFFFF) / 65535
 
 
 def _trame(x, y, u, seuil, avant, apres, large=0.09):
@@ -144,33 +179,59 @@ def _trame(x, y, u, seuil, avant, apres, large=0.09):
     return avant if (x + y) % 2 else apres
 
 
-def couleur_petale(u, sd, x, y, variante=None):
-    v = VARIANTE_PETALES if variante is None else variante
-    v = None if v == "-" else v
-    if v is None:
+def couleur_petale(u, sd, x, y, schema="A"):
+    """Couleur d'un pixel de pétale : u de 0 (racine) à 1 (pointe) ; sd > 0 côté lumière."""
+    if schema == "base":
         if u < 0.52:
             return "or" if sd < 0.5 else "ivoire_ch_o"
         if u < 0.74:
             return "ivoire_ch_o" if sd < -0.4 else "ivoire_ch"
         return "ivoire_ch" if sd < -0.6 else "creme"
-    ombre = sd < -0.3
-    racine = "ivoire_ch_o" if ombre else "ivoire_ch"
-    milieu = "or" if sd < 0.4 else "ivoire_ch_o"
-    clair = "ivoire_ch_o" if sd < -0.6 else "ivoire_ch"
-    pointe = "ivoire_ch" if sd < -0.6 else "creme"
-    if v == "A":
+    if schema == "A":
+        racine = "ivoire_ch_o" if sd < -0.3 else "ivoire_ch"
+        milieu = "or" if sd < 0.4 else "ivoire_ch_o"
+        clair = "ivoire_ch_o" if sd < -0.6 else "ivoire_ch"
+        pointe = "ivoire_ch" if sd < -0.6 else "creme"
         return racine if u < 0.26 else milieu if u < 0.6 else clair if u < 0.8 else pointe
-    c = racine if u < 0.26 else milieu
-    if u < 0.43:
-        return _trame(x, y, u, 0.26, racine, milieu)
-    if u < 0.7:
-        return _trame(x, y, u, 0.6, milieu, clair)
-    return _trame(x, y, u, 0.8, clair, pointe)
+    if schema == "chaud":
+        # tons de rousseur : le pétale a la couleur des taches du crâne, la pointe se décolore
+        if u < 0.62:
+            return "or" if sd < -0.2 else "rousseur"
+        if u < 0.86:
+            return "rousseur" if sd < -0.2 else "ivoire_ch_o"
+        return "ivoire_ch_o" if sd < -0.4 else "ivoire_ch"
+    if schema == "doux":
+        # racine dorée qui prolonge le fondu du crâne, corps fauve, pointe décolorée
+        if u < 0.3:
+            return "or" if sd < 0.3 else "rousseur"
+        if u < 0.62:
+            return "rousseur" if sd < -0.2 else "ivoire_ch_o"
+        if u < 0.85:
+            return "ivoire_ch_o" if sd < -0.4 else "ivoire_ch"
+        return "ivoire_ch" if sd < -0.5 else "creme"
+    if schema == "terre":
+        # corps fauve, doré du côté de l'ombre, pointe claire (comme la référence)
+        if u < 0.7:
+            return "or" if sd < 0.0 else "ivoire_ch_o"
+        if u < 0.88:
+            return "ivoire_ch_o" if sd < -0.3 else "ivoire_ch"
+        return "ivoire_ch" if sd < -0.5 else "creme"
+    raise ValueError(schema)
 
 
-def petales_heros(t, V, hx, hy, tete_m, devant, vent=(0, 0)):
-    """Les pétales du héros : une couronne posée sur l'arrière du crâne, inclinée vers l'arrière."""
+_PLUS_SOMBRE = {"creme": "ivoire_ch", "ivoire_ch": "ivoire_ch_o", "ivoire_ch_o": "or", "rousseur": "or",
+                "or": "or"}
+
+
+def petales_heros(t, V, hx, hy, tete_m, devant, vent=(0, 0), zone=None, st=None):
+    """Les pétales du héros : une couronne posée sur l'arrière du crâne, inclinée vers l'arrière.
+
+    zone : ne peindre que là (les racines qui débordent sur le crâne) ; sinon, seulement hors du crâne.
+    Rend le masque de tous les pétales (pour teinter le crâne autour de leurs racines).
+    """
+    st = st or style_tete()
     lx, ly = LUMIERE
+    tous = np.zeros_like(tete_m)
     liste = [(-158, 11, 6.5, -0.15), (-120, 10, 6.5, -0.2), (-62, 10, 6.5, 0.2), (-24, 10, 6, 0.2),
              (8, 10, 6, 0.15), (36, 8, 5, 0.15), (178, 12, 6.5, -0.15), (148, 9, 5.5, -0.2)]
     for phi, L, Wd, k in liste:
@@ -184,28 +245,136 @@ def petales_heros(t, V, hx, hy, tete_m, devant, vent=(0, 0)):
         if vent[0]:
             # le vent (course, saut) couche à peine les pétales vers sa direction (degrés, à l'écran)
             ang += vent[0] * math.sin(math.radians(vent[1] - ang))
-        n = math.hypot(X, Y)
         bx = hx + math.cos(math.radians(ang)) * hr.RX * 0.55
         by = hy + math.sin(math.radians(ang)) * hr.RY * 0.55
         m, (bx, by, dx, dy, px, py, Lp, Wp) = hr.masque_petale(t, bx, by, ang, (L + 3) * f, Wd, k)
-        if not devant:
-            m &= ~tete_m
+        tous |= m & ~tete_m
+        m = m & zone if zone is not None else m & ~tete_m
         cote = 1 if (px * lx + py * ly) > 0 else -1
         for y, x in zip(*np.nonzero(m)):
             rx_, ry_ = x + 0.5 - bx, y + 0.5 - by
             u = (rx_ * dx + ry_ * dy) / Lp
             sd = (rx_ * px + ry_ * py) * cote
-            t.c[y, x] = couleur_petale(u, sd, x, y)
+            c = couleur_petale(u, sd, x, y, st["petales"])
+            if st["veines"] and abs(rx_ * px + ry_ * py) < 0.6 and 0.12 < u < 0.7:
+                c = _PLUS_SOMBRE.get(c, c)
+            t.c[y, x] = c
         bord = m & ~np.roll(m, -1, axis=1) | m & ~np.roll(m, -1, axis=0)
         for y, x in zip(*np.nonzero(bord)):
             if t.c[y, x] in ("ivoire_ch", "creme"):
                 if ((x + 0.5 - bx) * px + (y + 0.5 - by) * py) * cote < 0:
                     t.c[y, x] = "ivoire_ch_o"
-        if devant:
-            # la racine plonge dans le crâne : un liseré doré la sépare de la peau
-            for y, x in zip(*np.nonzero(m & tete_m)):
-                if ((x + 0.5 - bx) * dx + (y + 0.5 - by) * dy) / Lp < 0.25:
-                    t.c[y, x] = "or"
+    return tous
+
+
+def _dilater(m, n=1):
+    for _ in range(n):
+        d = m.copy()
+        d[1:, :] |= m[:-1, :]
+        d[:-1, :] |= m[1:, :]
+        d[:, 1:] |= m[:, :-1]
+        d[:, :-1] |= m[:, 1:]
+        m = d
+    return m
+
+
+def _eroder(m, n=1):
+    return ~_dilater(~m, n)
+
+
+PEAUX = {   # rampe, seuil de l'ombre, seuil de la lumière, largeur des passages tramés
+    "lisse": (("ivoire_ch_o", "ivoire_ch", "creme"), -0.05, 0.62, 0),
+    "chaude": (("ivoire_ch_o", "ivoire_ch", "creme"), 0.05, 0.9, 0),
+    "mate": (("ivoire_ch_o", "ivoire_ch", "ivoire_ch"), 0.0, 0.9, 0),
+    "douce": (("ivoire_ch_o", "ivoire_ch", "creme"), 0.0, 0.82, 0.09),
+    "reflet": (("ivoire_ch_o", "ivoire_ch", "creme"), 0.0, 0.96, 0),
+}
+
+# taches dorées sur le crâne, placées sur la sphère (x3, y3, z3) : elles tournent avec la tête et ne
+# scintillent pas en mouvement ; serrées vers l'arrière et le haut, là où naissent les pétales
+TACHES = [(-0.55, -0.7, -0.1, 2), (-0.75, -0.45, 0.2, 1), (-0.3, -0.88, 0.2, 1), (-0.85, -0.1, -0.2, 2),
+          (0.15, -0.9, -0.25, 1), (-0.6, -0.3, 0.55, 1), (-0.15, -0.8, 0.5, 2), (0.45, -0.75, 0.1, 1),
+          (-0.9, 0.2, 0.1, 1), (0.7, -0.55, -0.2, 2), (-0.35, -0.55, -0.6, 1), (0.3, -0.6, 0.65, 1)]
+
+
+def _trame_tete(x, y, hx, hy):
+    """Parité d'une trame attachée à la tête (elle ne glisse pas quand la tête bouge)."""
+    return (x - round(hx) + y - round(hy)) % 2 == 0
+
+
+def _ombrer_crane(t, m, hx, hy, peau):
+    """Ombrage sphérique du crâne ; « douce » : passages tramés d'un pixel entre les bandes."""
+    (o, b, l), bas, haut, large = PEAUX[peau]
+    lx, ly = LUMIERE
+    n = (lx * lx + ly * ly) ** 0.5
+    Lv = (lx / n * 0.75, ly / n * 0.75, 0.66)
+    for y, x in zip(*np.nonzero(m)):
+        nx, ny = (x + 0.5 - hx) / hr.RX, (y + 0.5 - hy) / hr.RY
+        r2 = min(nx * nx + ny * ny, 1.0)
+        v = (nx * Lv[0] + ny * Lv[1] + (1 - r2) ** 0.5 * Lv[2]) * 2 - 1
+        tr = _trame_tete(x, y, hx, hy)
+        if v < bas - large:
+            c = o
+        elif v < bas + large:
+            c = o if tr else b
+        elif v < haut - large:
+            c = b
+        elif v < haut + large:
+            c = l if tr else b
+        else:
+            c = l
+        dr = x + 1 >= t.w or not m[y, x + 1]
+        db = y + 1 >= t.h or not m[y + 1, x]
+        if (dr and nx > 0.15) or (db and ny > 0.2):
+            c = o
+        t.c[y, x] = c
+
+
+def crane_heros(t, V, hx, hy, m, st, vent):
+    """Le crâne du héros et ses pétales, selon le style (voir STYLES_TETE)."""
+    pet = petales_heros(t, V, hx, hy, m, devant=False, vent=vent, st=st)
+    _ombrer_crane(t, m, hx, hy, st["peau"])
+    if st["lisere"]:
+        for y, x in zip(*np.nonzero(_dilater(m, 1) & ~m & t.occ)):
+            if t.c[y, x] in ("creme", "ivoire_ch", "ivoire_ch_o") and y < hy + 2:
+                t.c[y, x] = "or"
+    haut_crane = np.zeros_like(m)
+    haut_crane[: int(round(hy)) + 3, :] = True
+    # fondu : le crâne prend la couleur des racines (rousseur), puis s'éclaircit en trame en s'éloignant
+    if st["fondu"]:
+        fait = pet.copy()
+        for d in range(1, st["fondu"] + 1):
+            anneau = _dilater(fait, 1) & m & haut_crane & ~fait
+            fait |= anneau
+            for y, x in zip(*np.nonzero(anneau)):
+                c = t.c[y, x]
+                tr = _trame_tete(x, y, hx, hy)
+                if d == 1:
+                    t.c[y, x] = "rousseur" if st.get("degrade", True) else _PLUS_SOMBRE.get(c, c)
+                elif d == 2:
+                    t.c[y, x] = "ivoire_ch_o" if (tr or c == "ivoire_ch_o") else c
+                elif tr and (x - round(hx)) % 2 == 0 and c != "ivoire_ch_o":
+                    t.c[y, x] = "ivoire_ch_o"
+    # taches dorées, ancrées sur la sphère
+    for x3, y3, z3, taille in TACHES[: st["taches"]]:
+        nz = V.z(x3, z3)
+        if nz < 0.05:
+            continue
+        x, y = round(hx + hr.RX * V.x(x3, z3)), round(hy + hr.RY * y3)
+        for ddx in range(taille):
+            if 0 <= x + ddx < t.w and m[y, x + ddx]:
+                t.c[y, x + ddx] = "rousseur" if t.c[y, x + ddx] != "rousseur" else "or"
+    # recouvre : les racines débordent sur le bord du crâne, avec un trait doré sous elles
+    if st["recouvre"]:
+        bordure = m & ~_eroder(m, st["recouvre"]) & haut_crane
+        avant = t.c.copy()
+        petales_heros(t, V, hx, hy, m, devant=False, vent=vent, zone=bordure, st=st)
+        change = (t.c != avant) & bordure
+        sous = _dilater(change, 1) & m & ~change
+        for y, x in zip(*np.nonzero(sous)):
+            if t.c[y, x] in ("creme", "ivoire_ch"):
+                t.c[y, x] = "ivoire_ch_o"
+    return pet
 
 
 def tete(t, S, V, hx, hy):
@@ -213,30 +382,7 @@ def tete(t, S, V, hx, hy):
     m = masque_tete(t, S, V, hx, hy)
     t.assombrir_sous(m, dy=2)
     if heros:
-        petales_heros(t, V, hx, hy, m, devant=False, vent=S.get("vent_petales", (0, 0)))
-        t.ombrer(m, "peau_heros", lumiere=LUMIERE, haut=0.62, bas=-0.05, spherique=True,
-                 centre=(hx, hy), rayons=(hr.RX, hr.RY))
-        voisin = np.zeros_like(m)
-        for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            voisin |= np.roll(np.roll(m, ddx, axis=1), ddy, axis=0)
-        v = None if VARIANTE_PETALES in (None, "-") else VARIANTE_PETALES
-        if v is None:
-            for y, x in zip(*np.nonzero(voisin & ~m & t.occ)):
-                if t.c[y, x] in ("creme", "ivoire_ch", "ivoire_ch_o") and y < hy + 2:
-                    t.c[y, x] = "or"
-        elif v == "C":
-            # l'arrière du crâne, là où naissent les pétales, se teinte d'un pixel sur deux : la couronne
-            # sort de la tête au lieu d'être posée dessus
-            pet = voisin & ~m & t.occ
-            pet[int(hy) + 2:, :] = False
-            pres = np.zeros_like(m)
-            for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2)):
-                pres |= np.roll(np.roll(pet, ddx, axis=1), ddy, axis=0)
-            for y, x in zip(*np.nonzero(pres & m)):
-                if t.c[y, x] == "creme":
-                    t.c[y, x] = "ivoire_ch"
-                elif t.c[y, x] == "ivoire_ch" and (x + y) % 2 and y < hy + 3:
-                    t.c[y, x] = "ivoire_ch_o"
+        crane_heros(t, V, hx, hy, m, style_tete(S.get("style_tete")), S.get("vent_petales", (0, 0)))
         # rousseurs : quelques points sur le crâne, visibles seulement du côté qui nous fait face
         for x3, y3, z3 in [(-0.35, -0.65, 0.65), (0.1, -0.75, 0.62), (0.4, -0.55, 0.7), (-0.8, 0.15, 0.55),
                            (0.82, 0.08, 0.55), (-0.05, -0.45, 0.88)]:
@@ -248,8 +394,6 @@ def tete(t, S, V, hx, hy):
         t.ombrer(m, "peau_peuple", lumiere=LUMIERE, haut=0.86, bas=-0.02, spherique=True,
                  centre=(hx, hy), rayons=(S["rx"], S["ry"]))
     yeux(t, S, V, hx, hy, m)
-    if heros:
-        petales_heros(t, V, hx, hy, m, devant=True, vent=S.get("vent_petales", (0, 0)))
     return m
 
 

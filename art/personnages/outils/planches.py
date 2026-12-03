@@ -833,23 +833,34 @@ def exporter_animations():
     return toiles
 
 
-# --- Pétales : la couronne fondue dans le crâne (planche C3) --------------------------------
+# --- Pétales fondus dans le crâne (planche C4) ----------------------------------------------
+STYLES_C4 = [("base", "Avant : crâne lisse et très clair, racine dorée, liseré doré"),
+             ("A", "A (3 décembre) : racine couleur de peau, sans liseré ; les pétales ressortent encore"),
+             ("1", "1 : passages tramés sur le crâne, fondu de 3 px autour des racines, pétales d'avant"),
+             ("2", "2 : comme 1, pétales « doux » (racine dorée, corps fauve, pointe décolorée), 8 taches"),
+             ("3", "3 : comme 2, pétales « terre » (fauves, dorés côté ombre, comme la référence)"),
+             ("4", "4 : crâne mat (sans crème), fondu, 10 taches dorées"),
+             ("5", "5 : comme 4, et les racines débordent d'un pixel sur le crâne"),
+             ("6", "6 (retenue) : comme 5, avec un petit reflet pour garder le volume")]
+
+
 def planche_petales():
     import mouvement as mv
     import anim_heros as ah
-    k = 7
-    cad = (16, 22, 80, 66)
-    noms = [("-", "Avant : racine dorée, liseré doré autour du crâne (les pétales paraissent collés)"),
-            ("A", "A (retenue) : la racine reprend la couleur du crâne, le doré au milieu, la pointe décolorée"),
-            ("B", "B : comme A, passages tramés d'un pixel"),
-            ("C", "C : comme B, et l'arrière du crâne teinté en trame")]
+    k = 6
+    cad = (16, 22, 80, 70)
     cw, ch = (cad[2] - cad[0]) * k, (cad[3] - cad[1]) * k
-    P = Planche(64 * 2 + 3 * (cw + 16) + 2 * 150 + 60 + 420, 170 + len(noms) * (ch + 56) + 20, "C3.", "Pétales fondus dans le crâne",
-                "Pose de base (18°), trois-quarts (45°), course. ×7. À droite : la référence, et la taille réelle ×2.")
-    garde = ori.VARIANTE_PETALES
+    ref = os.path.join(RACINE, "reference", "planche-reference.webp")
+    r = Image.open(ref).convert("RGB").crop((95, 520, 235, 700)) if os.path.exists(ref) else None
+    rw = r.width * 3 if r else 0
+    P = Planche(64 * 2 + 3 * (cw + 16) + 2 * 150 + 60 + rw, 170 + len(STYLES_C4) * (ch + 56) + 20, "C4.",
+                "Pétales fondus dans le crâne",
+                "Pose de base (18°), trois-quarts (45°), course. ×6. À droite : la référence, et la taille réelle ×2. "
+                "Réglage : STYLE_TETE (orientation.py).")
+    garde = ori.STYLE_TETE
     y = 170
-    for v, lab in noms:
-        ori.VARIANTE_PETALES = v
+    for v, lab in STYLES_C4:
+        ori.STYLE_TETE = v
         P.d.text((64, y), lab, font=police("texte_m", 17), fill=ENCRE if v == garde else GRIS)
         x = 64
         toiles = [ori.personnage("heros", ori.ANGLE_FACE), ori.personnage("heros", 45), mv.dessiner(ah.COURSE[0][0])]
@@ -864,13 +875,10 @@ def planche_petales():
             P.im.paste(agrandir(im.crop((16, 20, 80, 96)), 2), (x + 20, y + 30))
             x += 150
         y += ch + 56
-    ori.VARIANTE_PETALES = garde
-    ref = os.path.join(RACINE, "reference", "planche-reference.webp")
-    if os.path.exists(ref):
-        r = Image.open(ref).convert("RGB").crop((95, 520, 235, 700))
-        r = r.resize((r.width * 3, r.height * 3), Image.NEAREST)
-        P.im.paste(r, (P.w - r.width - 64, 170))
-    P.enregistrer("planche-C3-petales.png")
+    ori.STYLE_TETE = garde
+    if r:
+        P.im.paste(r.resize((rw, r.height * 3), Image.NEAREST), (P.w - rw - 64, 170))
+    P.enregistrer("planche-C4-petales.png")
 
 
 def verifier_palette(toiles):

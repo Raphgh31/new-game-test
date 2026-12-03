@@ -11,7 +11,7 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 
 ## Décisions validées par Raph (ne pas y revenir sans lui)
 - Image de jeu 960 × 540 ; héros 64 px (pétales compris) ; tuiles 16 px ; palette fermée de 20 couleurs.
-- **Le héros** : tête-bulbe 22 × 22, couronne de pétales décolorés (racine couleur de peau, doré au milieu, pointe crème : ils sortent du crâne, planche C3), yeux 6 × 8 assez bas, **rousseurs très discrètes**, col roulé (capuche jamais portée), cape brune croisée, tunique claire, médaillon doré.
+- **Le héros** : tête-bulbe 22 × 22, couronne de pétales décolorés (crâne mat moucheté de doré, fondu autour des racines qui débordent sur le crâne : planche C4), yeux 6 × 8 assez bas, **rousseurs très discrètes**, col roulé (capuche jamais portée), cape brune croisée, tunique claire, médaillon doré.
 - **Le peuple** : tête nue et pâle, comme les Silencieux et les variations d'âge (les capuches ont été abandonnées) ; **la silhouette de la tête distingue chacun** (ronde, goutte, flamme, pousses, mèche balayée, éclats, oignon, pointe tombante) ; un seul patron de manteau à col roulé ouvert devant. Huit individus types : 2 enfants, 2 adolescents, 2 adultes, 2 anciens.
 - **Expressions** : jamais de bouche ni de sourcil, l'œil change de forme. Héros : 9 expressions reprises fidèlement du panneau de la référence (variante A, planche C2). Peuple : 12 expressions (planche C).
 - **Pose de base** : tête tournée de **18°** (validée, ne plus y toucher), corps à 28°, jambes à 36°. Orientations : 18°, 45°, 90°, 135°, 172° (vers la droite ; retourner l'image pour la gauche). Gabarit : `outils/orientation.py`.
@@ -27,9 +27,14 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 ## Fait le 3 décembre 2026 : repos à 45°, regard, pétales, jambe du saut
 - À l'arrêt, le héros prend la pose **trois-quarts (45°)**. Il y arrive par une image pivot.
 - Au bout de **5 s** de repos, il lève la tête (émerveillé), regarde le sol (yeux fermés un instant, apaisé), puis regarde autour de lui (curieux). Cela recommence toutes les 9 s ; toute commande l'interrompt.
-- Pétales fondus dans le crâne : variante A (planche C3).
+- Pétales fondus dans le crâne : variante A, remplacée le jour même par l'option 6 de la planche C4 (voir plus bas).
 - Au saut, la cape cache un peu plus le haut de la cuisse proche (`CACHE_CUISSE`, 35 % de la cuisse).
 - Détail dans `docs/animations-heros.md`.
+
+## Fait le 3 décembre 2026 (deuxième retour) : tête, marche, orientation
+- Tête : crâne mat et moucheté, relié aux pétales par la couleur (option 6, planche C4 ; réglage `STYLE_TETE`).
+- Marche : le buste penche (3 à 4 px, vêtement incliné, tête en avance d'un pixel), entre le repos et la course.
+- Toutes les animations un peu plus de face : tête à 45° au lieu de 50°, col à 82°, médaillon d'un pixel vers le milieu.
 
 ## En suspens (Raph a demandé de ne pas s'en occuper pour l'instant)
 - Poses d'action : accroupi, assis, attaque, parade, vol plané, éblouir (planches A et E). Elles utilisent encore l'ancien dessin du héros (`heros.py`, `poses.py`) : **à refaire sur le gabarit `orientation.py`** quand on les reprendra, en s'appuyant sur la rangée « Poses et animations » de la référence (tête portée en avant, cape qui flotte derrière comme un drapeau, jambes fléchies ; accroupi en dôme ; allongé).

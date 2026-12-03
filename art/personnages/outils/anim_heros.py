@@ -9,7 +9,7 @@ Chaque image est une pose écrite à la main (dictionnaire lu par mouvement.dess
   pieds       : (x, y) du pied lointain puis du pied proche, depuis (48, 93) ;
   genoux      : genou imposé (sinon il se place seul, vers l'avant) ;
   jambe_devant: la jambe proche passe devant la cape (genou levé du saut) ;
-  angle_tete  : angle de la tête (50° par défaut ; 30° au demi-tour, quand il se tourne vers nous) ;
+  angle_tete  : angle de la tête (45° par défaut ; 30° au demi-tour, quand il se tourne vers nous) ;
   cape        : forme de la cape (voir mouvement.cape) ;
   vent        : (degrés, direction) pour coucher à peine les pétales.
 Le pied d'appui recule exactement de la distance que parcourt le corps : aucune glissade
@@ -19,14 +19,14 @@ quand le jeu fait avancer l'image d'après la distance parcourue (px_par_image).
 # --- Repos ------------------------------------------------------------------------------------------------
 # À l'arrêt, il se tourne à demi vers nous : la pose « trois-quarts » (45°) de la planche des orientations
 # (demande de Raph, 3 décembre). Une respiration lente : le buste et la tête se soulèvent d'un pixel.
-# On y arrive par une image pivot (corps à 68°, tête à 50° comme en mouvement).
+# On y arrive par une image pivot (corps à 68°, tête à 45° comme en mouvement).
 def _vue(d, **k):
     return (dict(vue=k), d)
 
 
 _INSPIRE = dict(epaules=(59, 84), dy_tete=-1)
 REPOS = [_vue(560), _vue(420, **_INSPIRE), _vue(560, **_INSPIRE), _vue(420)]
-PIVOT = [_vue(110, a=68, a_tete=50)]
+PIVOT = [_vue(110, a=68, a_tete=45)]
 
 # --- Regard (au bout de quelques secondes de repos) -----------------------------------------------------
 # Il lève la tête vers le ciel (émerveillé), la redescend, regarde le sol, ferme les yeux un instant
@@ -75,11 +75,16 @@ _cape_marche = [
     dict(leve=26, devant=6, long=0, avant=(1, -1), onde=0.5),          # passage : le genou proche pousse le pan avant
     dict(leve=23, devant=5, long=1, avant=(2, -2), ourlet=(1, 0)),     # la jambe proche file vers l'avant
 ]
+# Buste penché (retour de Raph, 3 décembre : « il ne se penche pas assez, la marche paraît bizarre à côté de
+# la course ») : le haut du corps avance de 3 px au contact et de 4 px pendant la poussée, le vêtement penche
+# avec lui, la tête précède le corps d'un pixel. La cape, entraînée par le buste, traîne un peu plus haut.
+_penche_marche = [3, 3, 4, 4]
 MARCHE = []
 for i in range(8):
     proche, loin = _appui[i], _appui[(i + 4) % 8]
-    MARCHE.append((dict(pieds=[loin, proche], bob=_bob[i % 4], tete=(0, _tete[i % 4]), penche=1,
-                        cape=_cape_marche[i]), 0))
+    cape = dict(_cape_marche[i], leve=_cape_marche[i]["leve"] + 5)
+    MARCHE.append((dict(pieds=[loin, proche], bob=_bob[i % 4], tete=(1, _tete[i % 4]), penche=_penche_marche[i % 4],
+                        incline=3, cape=cape), 0))
 
 # --- Course ----------------------------------------------------------------------------------------------
 # 8 images, deux foulées de 28 px. Le buste penche franchement, la tête précède le corps ;

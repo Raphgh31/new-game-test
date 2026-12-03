@@ -27,12 +27,19 @@ Proportions relevées sur l'image de référence (vue de face mesurée à 169 px
 | Col + cape | ≈ 26 px | col épais = la capuche rabattue, jamais portée |
 | Jambes visibles | ≈ 8 px | cuisse et genou 4 px, 3 px dessous, bout resserré à 2 px (petit pied) |
 
-- **Pétales décolorés par le soleil** : 8 en éventail, partant de derrière le crâne. **Ils sortent du crâne** (variante A retenue le 3 décembre, planche C3) :
-  - la racine prend la couleur de la peau ;
-  - le doré apparaît au milieu du pétale ;
-  - la pointe est décolorée, crème.
+- **Pétales décolorés par le soleil** : 8 en éventail, partant de derrière le crâne. **Ils font partie du crâne** (option 6 retenue le 3 décembre, planche C4), comme sur la référence :
+  - un crâne **mat**, beige plutôt que blanc, avec seulement un petit reflet de 2 à 4 px pour le volume ;
+  - un **fondu** de 3 px autour des racines : rousseur au contact, puis une trame qui s'éclaircit (elle est attachée à la tête : elle ne glisse pas en mouvement) ;
+  - **dix taches dorées** posées sur la sphère, surtout vers l'arrière et le haut ; elles tournent avec la tête ;
+  - les racines **débordent d'un pixel** sur le bord du crâne : les pétales poussent dessus au lieu d'être posés derrière ;
+  - des pétales « doux » : racine dorée qui prolonge le fondu, corps fauve, pointe décolorée.
 
-  Il n'y a plus de liseré doré autour du crâne : avec lui et une racine dorée, les pétales paraissaient collés. Le réglage tient dans `VARIANTE_PETALES` (`orientation.py`) ; les variantes tramées B et C sont gardées pour mémoire.
+  Essais précédents :
+  - l'ancienne couronne (racine dorée et liseré doré) paraissait collée ;
+  - la variante A (racine couleur de peau ; deuxième rangée de la planche C4) laissait les pétales ressortir ;
+  - un mouchetage pixel par pixel faisait du bruit et aurait scintillé en mouvement.
+
+  Le réglage tient dans `STYLE_TETE` (`orientation.py`) ; toutes les options de la planche C4 y restent.
 - **Rousseurs discrètes** : cinq ou six points à peine plus foncés que l'ombre de la peau, sur le haut du crâne et les joues (trop visibles dans la première version).
 - **Cape courte brune**, croisée, ouverte sur une **tunique claire** ; **médaillon doré** pendu au col (l'unique détail précieux).
 - On n'a **pas repris la fine « queue »** visible derrière le grand dessin de la référence : le brief exclut les traits animaux évidents.

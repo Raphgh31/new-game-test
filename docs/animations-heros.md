@@ -11,7 +11,7 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 - **Animation image par image** : chaque image est une pose écrite à la main (`outils/anim_heros.py`).
   Le gabarit `outils/mouvement.py` la dessine au pixel près. Il n'y a ni rotation de sprite, ni oscillation
   calculée, ni demi-pixel.
-- La tête reste tournée vers nous (50°), comme sur la rangée « Poses et animations » de la référence :
+- La tête reste tournée vers nous (**45°** ; 50° avant le 3 décembre), comme sur la rangée « Poses et animations » de la référence :
   les yeux restent lisibles en mouvement. Elle a un pixel de retard sur le corps aux temps forts.
 - La **cape** porte le mouvement :
   - elle traîne derrière les pas ;
@@ -26,9 +26,9 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 | Animation | Images | Cadence | Notes |
 |---|---|---|---|
 | repos | 4 | 560/420/560/420 ms | pose **trois-quarts (45°)** de la planche G : à l'arrêt, il se tourne à demi vers nous ; le buste et la tête se soulèvent d'un pixel |
-| pivot | 1 | 110 ms | entre le profil et le repos : corps à 68°, tête à 50° |
+| pivot | 1 | 110 ms | entre le profil et le repos : corps à 68°, tête à 45° |
 | regard | 15 | 7,2 s en tout | après **5 s** de repos, puis toutes les 9 s (voir plus bas) |
-| marche | 8 | une image tous les 6,5 px (15 im./s) | deux pas de 24 px ; contact, recul (le plus bas), passage, élan |
+| marche | 8 | une image tous les 6,5 px (15 im./s) | deux pas de 24 px ; contact, recul (le plus bas), passage, élan ; buste penché (3 px au contact, 4 px pendant la poussée), tête en avance d'un pixel |
 | course | 8 | une image tous les 10 px (18 im./s) | buste penché, tête en avant ; trois images d'appui puis une suspension, pétales couchés par le vent |
 | elan | 1 | 50 ms | accroupi ; le corps décolle déjà (l'impulsion ne l'attend pas) |
 | decollage | 2 | 85/95 ms | étirement, jambes tendues |
@@ -41,6 +41,23 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 | reception_course | 1 | 70 ms | un seul tassement, la course reprend |
 | arret | 5 | 70 à 120 ms | on lâche en pleine course (ou en pleine marche) : pied planté, la cape file devant puis revient |
 | demi_tour | 2 | 60/80 ms | freinage dans l'ancien sens, puis retourné (tête vers nous) |
+
+## Un peu plus de face (3 décembre, deuxième retour de Raph)
+Toutes les animations sont tournées un peu plus vers nous :
+- la tête passe de 50° à **45°** (`ANGLE_TETE`) ;
+- le col passe de 90° à **82°** (`ANGLE_CORPS`) ;
+- le médaillon se rapproche du milieu d'un pixel (`MEDAILLON_X`).
+
+On a aussi essayé 42° et 38°. Au-delà de 45°, l'œil lointain s'élargit et le personnage ne paraît plus aller vers l'avant.
+
+## Marche penchée (3 décembre, deuxième retour de Raph)
+« Il ne se penche pas assez : la marche paraît bizarre à côté de la course. » Avant, le buste avançait d'un pixel. Maintenant :
+- il avance de 3 px au contact et de 4 px pendant la poussée ;
+- le vêtement penche avec lui (`incline` 3) ;
+- la tête précède le corps d'un pixel ;
+- la cape traîne un peu plus haut.
+
+La marche se place ainsi entre le repos (droit) et la course (penche 5).
 
 ## Repos et regard (3 décembre, demande de Raph)
 - Le repos et le regard ne viennent pas du gabarit de profil : ils utilisent la pose complète de `orientation.py`. Une pose qui porte `vue` y est dessinée, avec :
