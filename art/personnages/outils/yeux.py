@@ -173,7 +173,7 @@ HEROS_B = {   # B : mêmes formes, poussées pour qu'on les lise à ×1 (épaiss
 
 HEROS_VARIANTES = {"A": HEROS_A, "B": HEROS_B, "C": HEROS_A}
 REFLET = {"C"}   # variantes où les yeux ouverts reçoivent un pixel de lumière (haut gauche)
-VARIANTE_HEROS = None   # None = anciennes expressions ; "A", "B" ou "C" une fois le choix fait
+VARIANTE_HEROS = "A"   # retenue par Raph le 3 décembre 2026 (B et C gardées pour mémoire, planche C2)
 
 ORDRE_HEROS = ["neutre", "content", "apaise", "inquiet", "triste", "curieux", "surpris", "determine", "emerveille"]
 NOMS_HEROS = {"neutre": "neutre", "content": "content", "apaise": "apaisé", "inquiet": "inquiet",

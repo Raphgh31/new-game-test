@@ -15,7 +15,7 @@ import poses as p
 import peuple as pp
 import orientation as ori
 import ombrelle as omb
-from yeux import NOMS_FR, ORDRE as EXPR, PENCHE
+from yeux import NOMS_FR, PENCHE
 import yeux as yx
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -250,8 +250,8 @@ def var(**k):
 
 
 def tete_heros(expr, vue="face"):
-    t = ori.personnage("heros", ori.ANGLE_FACE if vue == "face" else 45, expr)
-    t = h.incliner(t, PENCHE.get(expr, 0))
+    t = ori.personnage("heros", ori.ANGLE_FACE if vue == "face" else 45, expr, marque=True)
+    t = h.incliner(t, yx.PENCHE_HEROS[yx.VARIANTE_HEROS].get(expr, 0))
     return t.image().crop((24, 26, 72, 66))
 
 
@@ -274,12 +274,12 @@ def tete_peuple(forme, expr):
 
 def planche_expressions():
     P = Planche(1920, 1240, "C.", "Expressions", "Sans bouche ni sourcil, comme sur la référence : l'œil devient "
-                "ovale, goutte, demi-lune ou arc ; il grandit, rétrécit, se décale ; la tête penche.")
+                "ovale, goutte, arc ou bol ; il grandit, rétrécit, se décale ; la tête penche.")
     k = 3
     cw = 150
     # à gauche : le héros, de face puis de trois-quarts
-    P.titre_section(64, 160, "Le héros", "×3 — de face (tourné de 18°), puis de trois-quarts")
-    for i, e in enumerate(EXPR):
+    P.titre_section(64, 160, "Le héros", "×3 — d'après la référence (planche C2, variante A) ; face, puis ¾")
+    for i, e in enumerate(yx.ORDRE_HEROS):
         col, bloc = i % 6, i // 6
         for j, v in enumerate(("face", "tq")):
             x = 64 + col * cw
@@ -289,8 +289,9 @@ def planche_expressions():
             P.im.paste(big, (x, y), big)
             P.im.paste(im, (x + big.width - im.width, y + big.height + 4), im)
             if j == 0:
-                lw = P.d.textlength(NOMS_FR[e], font=police("texte_m", 16))
-                P.d.text((x + (big.width - lw) / 2, y - 26), NOMS_FR[e], font=police("texte_m", 16), fill=ENCRE)
+                lw = P.d.textlength(yx.NOMS_HEROS[e], font=police("texte_m", 16))
+                P.d.text((x + (big.width - lw) / 2, y - 26), yx.NOMS_HEROS[e], font=police("texte_m", 16),
+                         fill=ENCRE)
     P.filet(1000, 160, 1000, 1200)
     # à droite : le peuple, une tête différente par expression
     P.titre_section(1040, 160, "Le peuple", "×4 — une silhouette de tête par case")
@@ -317,7 +318,7 @@ VARIANTES_YEUX = [("A", "A. Fidèle", "formes et inclinaisons relevées au pixel
 
 
 def tete_heros_variante(expr, v, cadre=(22, 26, 76, 64)):
-    t = ori.personnage("heros", None, expr, variante_yeux=v)
+    t = ori.personnage("heros", None, expr, variante_yeux=v, marque=True)
     t = h.incliner(t, yx.PENCHE_HEROS[v].get(expr, 0))
     return t.image().crop(cadre)
 
@@ -326,7 +327,7 @@ def planche_expressions_heros():
     ref = Image.open(REFERENCE).convert("RGB")
     P = Planche(1920, 1740, "C2.", "Expressions du héros, d'après la référence",
                 "Les yeux du panneau « Expressions (yeux) » repris un à un sur le héros, dans la pose de base. "
-                "Trois variantes à comparer ; rien n'est encore appliqué aux sprites.")
+                "Variante A retenue le 3 décembre 2026 ; B et C gardées pour mémoire.")
     cw = 176
     x0 = 300
     # en-têtes et têtes de la référence
@@ -516,7 +517,9 @@ FEUILLES = {
     "heros_ombrelle": [(n, (lambda n=n: p.pose(n))) for n in
                        ["ombrelle_fermee", "ombrelle_epaule", "ombrelle_ouverte", "parade", "attaque",
                         "eblouir", "vol_plane"]],
-    "heros_expressions": [(e, (lambda e=e: ori.personnage("heros", None, e))) for e in EXPR],
+    "heros_expressions": [(e, (lambda e=e: h.incliner(ori.personnage("heros", None, e),
+                                                       yx.PENCHE_HEROS[yx.VARIANTE_HEROS].get(e, 0))))
+                          for e in yx.ORDRE_HEROS],
     "peuple": [(n, (lambda n=n: ori.personnage(n))) for n in ori.ORDRE],
     **{f"{n}_orientations": [(f"{a:03d}", (lambda n=n, a=a: ori.personnage(n, a))) for a, _ in ori.ANGLES]
        for n in ori.ORDRE},

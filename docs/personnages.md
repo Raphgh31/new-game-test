@@ -43,25 +43,28 @@ D'après les « Silencieux » et les « Variations d'âge et de silhouette » de
   - **anciens** (65–70 px) : voûtés, tête étirée ou qui retombe, manteau qui traîne, bâton ou hampe, yeux plus petits.
 - Grammaire (planche D) : silhouettes de tête, taille / écart / hauteur des yeux, longueurs de manteau, proportions, asymétries (tête penchée, un œil plus haut, pointe à gauche ou à droite).
 
-## Expressions (planche C)
-Dessinées à la main d'après la référence : panneau de droite pour le peuple, têtes sous le héros pour le héros. Douze expressions : neutre, curieux, intrigué, triste, inquiet, effrayé, étonné, fatigué, déterminé, concentré, content, endormi.
+## Expressions (planches C et C2)
+Sans bouche ni sourcil : tout passe par la **forme des yeux**, leur taille, leur hauteur et la tête qui penche.
 
-| Expression | Forme des yeux | Comme sur la référence |
+### Le héros : d'après le panneau « Expressions (yeux) » de la référence (retenu le 3 décembre 2026)
+Neuf expressions, chacune reprise **fidèlement** d'une tête de la référence (variante A de la planche C2 ; B « accentuée » et C « avec reflet » gardées pour mémoire). Chaque œil est dessiné tel qu'il paraît dans la pose de base à 18° : l'œil lointain est plus étroit et les deux yeux n'ont pas toujours la même forme. Grilles dans `outils/yeux.py` (`HEROS_A`, `VARIANTE_HEROS = "A"`).
+
+| Expression | Réf. | Yeux |
 |---|---|---|
-| neutre | deux ovales | — |
-| curieux | ronds, levés, tête penchée | yeux ronds qui montent |
-| intrigué | un œil grand ouvert, l'autre plissé | — |
-| triste | paupière qui tombe vers l'extérieur, yeux plus bas | — |
-| inquiet | gouttes pointées vers le haut, rapprochées | yeux en goutte |
-| effrayé | petits points écartés | — |
-| étonné | deux yeux de tailles différentes, levés | yeux ronds inégaux |
-| fatigué | demi-lunes (paupière à plat) | têtes du héros |
-| déterminé | ovales coupés en biais vers l'intérieur | yeux inclinés |
-| concentré | fentes coupées en biais | — |
-| content | arcs vers le haut ^ ^ | arcs |
-| endormi | arcs vers le bas ‿ ‿, tête penchée | arcs fermés |
+| neutre | 2 | ovales, l'œil lointain plus étroit |
+| content | 3 | arcs ^ ^, la jambe gauche de chaque arc plus longue |
+| apaisé | 4 | yeux fermés en bol ‿, la pointe intérieure plus haute ; bas sur le visage |
+| inquiet | 5 | œufs à petite pointe en haut, un peu plus bas |
+| triste | 6 | gouttes plus longues qui descendent ; la tête penche |
+| curieux | 7 | ronds ; l'œil lointain plus petit et plus haut |
+| surpris | 8 | l'œil proche plissé en dôme ◠, l'autre ouvert ; un « ! » à côté (effet à part en jeu, absent des sprites) |
+| déterminé | 9 | gouttes à pointe vers l'extérieur : le bord haut plonge vers le milieu du visage (\ /) ; la tête penche en avant |
+| émerveillé | 10 | un œil étroit, l'autre très grand et rond (à droite, comme sur la référence) ; les deux remontent |
 
-Deux jeux de grilles : 6 px de large (héros, enfants, adolescents, adultes) et 5 px (anciens). Voir `outils/yeux.py`.
+Les têtes 1 et 11 de la référence sont des variantes du neutre. À d'autres angles que la pose de base, chaque œil est raccourci (ou élargi à 0°) à partir de son dessin à 18°.
+
+### Le peuple
+Douze expressions dessinées d'après la référence (panneau de droite de la planche C) : neutre, curieux, intrigué, triste, inquiet, effrayé, étonné, fatigué, déterminé, concentré, content, endormi. Deux jeux de grilles : 6 px de large (enfants, adolescents, adultes) et 5 px (anciens). Voir `outils/yeux.py` (`EXPR`).
 
 ## Orientations de la pose de base (planche G)
 - **La « face » n'est jamais tout à fait de face** : comme sur la référence, la pose de base est tournée de **18°** vers la droite (décidé avec Raph : 5° ne se voyait pas assez ; la fourchette voulue est 15 à 20°, réglable par `ANGLE_FACE` dans `outils/orientation.py`). C'est la pose de référence de chaque personnage. **Dans cette pose, le corps tourne un peu plus que la tête (manteau et col à 28°) et les jambes plus encore (36°)** (`ANGLE_CORPS`, `ANGLE_JAMBES`). La tête à 18° est validée : ne plus y toucher.
@@ -89,7 +92,7 @@ Deux jeux de grilles : 6 px de large (héros, enfants, adolescents, adultes) et 
 
 ## Sprites (planche F)
 - Cellules **96 × 96**, origine aux pieds **(48, 93)**, fond transparent, une rangée par feuille.
-- Feuilles : `heros_orientations` (5 angles), une feuille `<habitant>_orientations` par habitant, `heros_marche` (4 images, 8 im/s), `heros_course` (4 images, 12 im/s), `heros_attitudes`, `heros_ombrelle`, `heros_expressions` (12), `peuple`. Les poses d'attaque et de vol plané sont des ébauches, mises de côté pour l'instant. Détail dans `sprites/feuilles.json` ; chaque image existe aussi seule dans `sprites/individuels/`.
+- Feuilles : `heros_orientations` (5 angles), une feuille `<habitant>_orientations` par habitant, `heros_marche` (4 images, 8 im/s), `heros_course` (4 images, 12 im/s), `heros_attitudes`, `heros_ombrelle`, `heros_expressions` (9, d'après la référence), `peuple`. Les poses d'attaque et de vol plané sont des ébauches, mises de côté pour l'instant. Détail dans `sprites/feuilles.json` ; chaque image existe aussi seule dans `sprites/individuels/`.
 - Les cycles de marche et de course sont des **propositions** : ils se règlent en salle grise, avec les sensations de jeu.
 
 ## Points à surveiller

@@ -70,17 +70,14 @@
       "fichier": "heros_expressions.png",
       "images": [
         "neutre",
-        "curieux",
-        "intrigue",
-        "triste",
-        "inquiet",
-        "effraye",
-        "etonne",
-        "fatigue",
-        "determine",
-        "concentre",
         "content",
-        "endormi"
+        "apaise",
+        "inquiet",
+        "triste",
+        "curieux",
+        "surpris",
+        "determine",
+        "emerveille"
       ],
       "images_par_seconde": null
     },

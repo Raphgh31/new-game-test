@@ -259,10 +259,13 @@ def yeux_dessines(t, S, V, hx, hy, m, expr, variante):
             continue
         # largeur voulue = largeur dessinée × (raccourci à cet angle / raccourci à 18°)
         k = (math.cos(th) / math.cos(a0 + cote * phi0)) ** 0.55
-        we = max(2, round(len(g[0]) * min(1.0, k)))
-        while len(g[0]) > we:
+        we = max(2, round(len(g[0]) * k))
+        while len(g[0]) > we:            # plus tourné : on retire une colonne au milieu
             c = len(g[0]) // 2
             g = [l[:c] + l[c + 1:] for l in g]
+        while len(g[0]) < we:            # plus de face (0°) : on double la colonne du milieu
+            c = len(g[0]) // 2
+            g = [l[:c + 1] + l[c:] for l in g]
         xc = hx + rx * 0.78 * math.sin(th) + S.get("dx_yeux", 0)
         # centré sur la place de l'œil neutre ; « écart » rapproche (−) ou éloigne (+) les deux yeux
         x = round(xc - len(g[0]) / 2 + cote * ecart / 2)
@@ -599,8 +602,8 @@ def dessiner(S, a, expr=None):
     t.remplir(t.trait([(round(hx - 1), S["epaules"][0] - 2), (round(hx + 1), S["epaules"][0] - 2)]),
               "brun_f" if S["forme"] == "heros" else "anthracite")
     tete(t, S, V, hx, hy)
-    if S["forme"] == "heros" and S.get("variante_yeux", yx.VARIANTE_HEROS):
-        marque(t, S.get("expr", "neutre"), hx, hy)
+    if S["forme"] == "heros" and S.get("marque") and S.get("variante_yeux", yx.VARIANTE_HEROS):
+        marque(t, S.get("expr", "neutre"), hx, hy)   # planches seulement : en jeu, le « ! » est un effet à part
     if S.get("baton"):
         baton(t, S, Vc, devant=True)
     t.contour()
@@ -645,11 +648,13 @@ PEUPLE = {
 ORDRE = list(PEUPLE)
 
 
-def personnage(nom, a=None, expr=None, jambes=None, variante_yeux=None):
+def personnage(nom, a=None, expr=None, jambes=None, variante_yeux=None, marque=False):
     a = ANGLE_FACE if a is None else a
     S = HEROS if nom == "heros" else PEUPLE[nom]
     if jambes:
         S = dict(S, style_jambes=jambes)
     if variante_yeux:
         S = dict(S, variante_yeux=variante_yeux)
+    if marque:
+        S = dict(S, marque=True)
     return dessiner(S, a, expr)

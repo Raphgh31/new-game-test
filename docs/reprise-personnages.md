@@ -13,15 +13,13 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 - Image de jeu 960 × 540 ; héros 64 px (pétales compris) ; tuiles 16 px ; palette fermée de 20 couleurs.
 - **Le héros** : tête-bulbe 22 × 22, couronne de pétales décolorés (dorés à la racine, crème à la pointe), yeux 6 × 8 assez bas, **rousseurs très discrètes**, col roulé (capuche jamais portée), cape brune croisée, tunique claire, médaillon doré.
 - **Le peuple** : tête nue et pâle, comme les Silencieux et les variations d'âge (les capuches ont été abandonnées) ; **la silhouette de la tête distingue chacun** (ronde, goutte, flamme, pousses, mèche balayée, éclats, oignon, pointe tombante) ; un seul patron de manteau à col roulé ouvert devant. Huit individus types : 2 enfants, 2 adolescents, 2 adultes, 2 anciens.
-- **Expressions** (12) : dessinées à la main d'après la référence ; l'œil change de forme (ovale, goutte, demi-lune, arc) ; jamais de bouche ni de sourcil.
+- **Expressions** : jamais de bouche ni de sourcil, l'œil change de forme. Héros : 9 expressions reprises fidèlement du panneau de la référence (variante A, planche C2). Peuple : 12 expressions (planche C).
 - **Pose de base** : tête tournée de **18°** (validée, ne plus y toucher), corps à 28°, jambes à 36°. Orientations : 18°, 45°, 90°, 135°, 172° (vers la droite ; retourner l'image pour la gauche). Gabarit : `outils/orientation.py`.
 - **Jambes** : héros, adolescents, adultes et anciens : cuisse et genou 4 px, 3 px sous le genou, bout resserré à 2 px (petit pied) ; enfants : 3 px / 2 px et jambe visible plus courte (trapue). Légèrement triangulaires, sans genou saillant.
 - Adulte « oignon » : col ouvert en V, plus clair que la tête.
 
-## En cours : expressions du héros (3 décembre 2026)
-- Raph veut les yeux du panneau « Expressions (yeux) » de la référence repris **fidèlement** sur le héros, avant les poses.
-- Planche `planches/planche-C2-expressions-heros.png` : neuf expressions (neutre, content, apaisé, inquiet, triste, curieux, surpris avec « ! », déterminé, émerveillé), chacune sous la tête de la référence dont elle vient (réf. 2 à 10) ; trois variantes : **A fidèle**, **B accentuée** (lisible à ×1, la tête penche), **C = A + un pixel de reflet**.
-- Grilles dans `outils/yeux.py` (`HEROS_A`, `HEROS_B`) : chaque œil est dessiné tel qu'il paraît à 18° (œil lointain déjà plus étroit, pas de miroir automatique). **En attente du choix de Raph** : ensuite, régler `VARIANTE_HEROS` (aujourd'hui `None` = anciennes expressions) et remplacer la liste des expressions du héros dans les sprites et la planche C.
+## Fait le 3 décembre 2026 : expressions du héros
+- Les yeux du panneau « Expressions (yeux) » de la référence repris fidèlement sur le héros : **variante A retenue par Raph** (planche C2 ; B et C gardées pour mémoire). Neuf expressions : neutre, content, apaisé, inquiet, triste, curieux, surpris (« ! »), déterminé, émerveillé. Appliquées aux sprites (`heros_expressions`) et à la planche C. Détail dans `docs/personnages.md`.
 
 ## En suspens (Raph a demandé de ne pas s'en occuper pour l'instant)
 - Poses d'action : marche, course, accroupi, assis, attaque, parade, vol plané, éblouir (planches A et E). Elles utilisent encore l'ancien dessin du héros (`heros.py`, `poses.py`) : **à refaire sur le gabarit `orientation.py`** quand on les reprendra, en s'appuyant sur la rangée « Poses et animations » de la référence (tête portée en avant, cape qui flotte derrière comme un drapeau, jambes fléchies ; accroupi en dôme ; allongé).
