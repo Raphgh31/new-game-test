@@ -27,9 +27,17 @@ HANCHE_Y = 77           # hanches, debout (sous la cape)
 CUISSE, MOLLET = 8.0, 8.5
 ANGLE_TETE = 45         # en mouvement, la tête reste tournée vers nous (yeux lisibles), comme sur la référence ;
                         # 50° jusqu'au 3 décembre, puis un peu plus de face à la demande de Raph
-ANGLE_CORPS = 82        # le col : 90° (profil) jusqu'au 3 décembre
-MEDAILLON_X = 5         # le médaillon, devant le col (plus de face : il revient vers le milieu)
-ECART_HANCHES = 1       # la hanche lointaine, en retrait de la proche (plus de face : un peu plus)
+# Le corps à 45°, comme le repos (3 décembre, demande de Raph : « passe toutes les animations à 45° »).
+# La silhouette reste celle du profil (même largeur : pas de ventre) ; c'est le devant qui change, relevé au
+# pixel sur la pose de repos à 45° :
+#   - le pan proche de la cape est fermé jusqu'au médaillon, puis s'ouvre en V jusqu'à l'ourlet ;
+#   - dans l'ouverture, la tunique ;
+#   - au bord avant, le pan lointain de la cape ressort de 2 px.
+VUE_45 = True
+ANGLE_CORPS = 45 if VUE_45 else 90     # le col
+MEDAILLON_X = 4 if VUE_45 else 6       # le médaillon, devant le col
+ECART_HANCHES = 1                      # la hanche lointaine, en retrait de la proche
+JAMBE_LOIN_DX = -1 if VUE_45 else 0    # à 45°, les deux jambes se voient côte à côte
 
 RAMPES["jambe_loin"] = ("brun_cl", "taupe", "ivoire_ch_o")
 RAMPES["cape_revers"] = ("brun_f", "brun_f", "brun")
@@ -119,7 +127,8 @@ def membre(t, pts, larg, rampe, bout=2):
 
 def peindre_cape(t, poly, plis, revers=None):
     m = t.poly(poly)
-    t.tissu(m, "cape_heros", part_ombre=0.28)
+    # à 45°, le côté ombré est le pan lointain : le pan proche reste clair jusqu'à l'ouverture
+    t.tissu(m, "cape_heros", part_ombre=0.06 if VUE_45 else 0.28)
     # liseré clair sur le haut et l'arrière (la lumière vient d'en haut à gauche)
     _, _, clair = RAMPES["cape_heros"]
     for y, x in zip(*np.nonzero(m)):
@@ -150,7 +159,7 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
     gonfle : la cape se gonfle sous l'ourlet (le vent s'y engouffre), en pixels ;
     avant  : décalage (x, y) du bas du pan avant ;
     long   : allonge (+) ou raccourcit (−) la cape, en pixels (étirement, écrasement).
-    Retourne (contour, plis, revers ou None).
+    Retourne (contour, plis, revers ou None, pan lointain ou None).
     """
     pa, pf = (-8, 1), (7, 1)
     L = 24 + long
@@ -162,7 +171,19 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
     n = math.hypot(nx, ny) or 1
     dos[1] = (dos[1][0] + nx / n * onde, dos[1][1] + ny / n * onde)
     dos[-1] = (dos[-1][0] + ourlet[0], dos[-1][1] + ourlet[1])
-    av = [(8, 12), (8, 25 + long)]
+    if VUE_45:
+        # le pan proche s'ouvre en V sous le médaillon ; le pan lointain borde l'avant
+        av = [(8, 7), (3, 9), (0, 25 + long)]
+        # le bord intérieur reste contre la tunique ; le bord extérieur et l'ourlet suivent l'élan du pan
+        # (avant) : quand la cape file vers l'avant, on voit l'intérieur du pan lointain, sans trou
+        dedans = [_tourne(p, pf, devant) for p in [(8, 7), (7.5, 8), (8, 25 + long)]]
+        dehors = [_tourne(p, pf, devant) for p in [(2, 25 + long), (9.4, 25 + long), (9.4, 8)]]
+        ax = max(0, avant[0])
+        dehors = [(x + ax * (y - 1) / (24 + long), y + avant[1] * (y - 1) / (24 + long)) for x, y in dehors]
+        loin = dedans + dehors
+    else:
+        av = [(8, 12), (8, 25 + long)]
+        loin = None
     av = [_tourne(p, pf, devant) for p in av]
     av[-1] = (av[-1][0] + avant[0], av[-1][1] + avant[1])
     # l'ourlet, de la pointe arrière au bas du pan avant, avec ses deux petites pointes
@@ -184,7 +205,7 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
         bord = [q] + ourl + [f]
         dedans = [(x - hx * e, y - hy * e) for x, y in bord]
         revers = bord + dedans[::-1]
-    return contour, plis, revers
+    return contour, plis, revers, loin
 
 
 def dessiner(P):
@@ -197,6 +218,7 @@ def dessiner(P):
     if "vue" in P:
         v = dict(P["vue"])
         a, a_tete, expr = v.pop("a", 45), v.pop("a_tete", None), v.pop("expr", None)
+        v.setdefault("style_jambes", "repos_jeu")
         return ori.dessiner(dict(ori.HEROS, **v), a, expr, a_tete=a_tete)
     t = Toile(W, H)
     x0, bob = P.get("x", 0), P.get("bob", 0)
@@ -210,13 +232,15 @@ def dessiner(P):
 
     def jambe(k, rampe, dxh):
         fx, fy = P["pieds"][k]
-        pied = (CX + x0 + fx, SOL + fy)
+        lat = JAMBE_LOIN_DX if k == 0 else 0
+        dxh += lat
+        pied = (CX + x0 + fx + lat, SOL + fy)
         hanche = (hx + dxh, hy)
         g = P.get("genoux", [None, None])[k]
         if g is None:
             g = genou(hanche, pied, sens=P.get("sens_genou", [1, 1])[k])
         else:
-            g = (CX + x0 + g[0], SOL + g[1])
+            g = (CX + x0 + g[0] + lat, SOL + g[1])
         jambe.pts = (hanche, g)
         return membre(t, [hanche, g, (pied[0], pied[1] + 0.5)], [4, 3], rampe)
 
@@ -236,7 +260,15 @@ def dessiner(P):
     mt = t.poly(rel(tun))
     t.tissu(mt, "tunique", part_ombre=0.35, lisiere=False)
     # la cape
-    contour, plis, revers = cape(**P.get("cape", {}))
+    contour, plis, revers, loin = cape(**P.get("cape", {}))
+    if loin:
+        # le pan lointain, sous le pan proche ; la tunique ne dépasse jamais son bord (pas de ventre)
+        mp = t.poly(rel(loin))
+        for y in range(H):
+            xs = np.nonzero(mp[y])[0]
+            if len(xs):
+                t.c[y, xs.max() + 1:][mt[y, xs.max() + 1:]] = None
+        t.c[mp] = RAMPES["cape_heros"][0]
     peindre_cape(t, rel(contour), [rel(p) for p in plis], rel(revers) if revers else None)
     if jambe_devant:
         avant = t.occ.copy()

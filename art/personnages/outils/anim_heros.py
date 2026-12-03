@@ -19,14 +19,13 @@ quand le jeu fait avancer l'image d'après la distance parcourue (px_par_image).
 # --- Repos ------------------------------------------------------------------------------------------------
 # À l'arrêt, il se tourne à demi vers nous : la pose « trois-quarts » (45°) de la planche des orientations
 # (demande de Raph, 3 décembre). Une respiration lente : le buste et la tête se soulèvent d'un pixel.
-# On y arrive par une image pivot (corps à 68°, tête à 45° comme en mouvement).
+# Depuis le 3 décembre, toutes les animations sont à 45° : on passe au repos sans image intermédiaire.
 def _vue(d, **k):
     return (dict(vue=k), d)
 
 
 _INSPIRE = dict(epaules=(59, 84), dy_tete=-1)
 REPOS = [_vue(560), _vue(420, **_INSPIRE), _vue(560, **_INSPIRE), _vue(420)]
-PIVOT = [_vue(110, a=68, a_tete=45)]
 
 # --- Regard (au bout de quelques secondes de repos) -----------------------------------------------------
 # Il lève la tête vers le ciel (émerveillé), la redescend, regarde le sol, ferme les yeux un instant
@@ -238,7 +237,6 @@ DEMI_TOUR = [
 
 ANIMATIONS = {
     "repos": dict(images=REPOS, boucle=True),
-    "pivot": dict(images=PIVOT, boucle=False),
     "regard": dict(images=REGARD, boucle=False),
     "marche": dict(images=MARCHE, boucle=True, px_par_image=PAS_MARCHE),
     "course": dict(images=COURSE, boucle=True, px_par_image=PAS_COURSE),

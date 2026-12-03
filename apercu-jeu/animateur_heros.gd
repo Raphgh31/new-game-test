@@ -9,7 +9,7 @@ extends Node2D
 ##   ont leurs contacts aux mêmes images.
 ## - Les animations non bouclées (réception, arrêt, demi-tour) s'interrompent dès qu'une
 ##   commande les contredit : elles habillent le mouvement, elles ne le retiennent pas.
-## - À l'arrêt, il pivote à demi vers nous (pose à 45°) et respire. Au bout de quelques
+## - À l'arrêt, il prend la pose à 45° (celle de toutes les animations) et respire. Au bout de quelques
 ##   secondes, il lève la tête, regarde le sol et autour de lui (« regard ») ; toute
 ##   commande l'interrompt.
 
@@ -147,7 +147,7 @@ func _au_sol(dir: float, v: float) -> void:
 			_reposer()
 	elif dir == 0.0 and (nom == "course" or (nom == "marche" and v > Heros.MARCHE * 0.85)):
 		jouer("arret")                   # on lâche en pleine allure : le pied se plante, la cape continue
-	elif dir == 0.0 and nom in ["arret", "repos", "pivot", "regard"]:
+	elif dir == 0.0 and nom in ["arret", "repos", "regard"]:
 		pass
 	elif v > SEUIL_COURSE:
 		jouer("course", nom == "marche")
@@ -156,7 +156,7 @@ func _au_sol(dir: float, v: float) -> void:
 
 
 func _reposer() -> void:
-	## Immobile : pivot vers la pose à 45°, respiration, puis de temps en temps le regard.
+	## Immobile : la pose à 45° qui respire, puis de temps en temps le regard.
 	match nom:
 		"repos":
 			if attente >= attente_regard:
@@ -165,12 +165,9 @@ func _reposer() -> void:
 			if fini:
 				attente = attente_regard - entre_regards
 				jouer("repos")
-		"pivot":
-			if fini:
-				attente = 0.0
-				jouer("repos")
 		_:
-			jouer("pivot")
+			attente = 0.0
+			jouer("repos")
 
 
 func _vol(n: String) -> String:

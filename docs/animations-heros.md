@@ -25,8 +25,7 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 ## Les animations (vers la droite ; le jeu retourne l'image pour la gauche)
 | Animation | Images | Cadence | Notes |
 |---|---|---|---|
-| repos | 4 | 560/420/560/420 ms | pose **trois-quarts (45°)** de la planche G : à l'arrêt, il se tourne à demi vers nous ; le buste et la tête se soulèvent d'un pixel |
-| pivot | 1 | 110 ms | entre le profil et le repos : corps à 68°, tête à 45° |
+| repos | 4 | 560/420/560/420 ms | pose **trois-quarts (45°)** de la planche G : à l'arrêt, il se tourne à demi vers nous ; le buste et la tête se soulèvent d'un pixel ; cuisses à 3 px (style `repos_jeu`) pour que les jambes ne se touchent pas et aient la finesse de celles des animations |
 | regard | 15 | 7,2 s en tout | après **5 s** de repos, puis toutes les 9 s (voir plus bas) |
 | marche | 8 | une image tous les 6,5 px (15 im./s) | deux pas de 24 px ; contact, recul (le plus bas), passage, élan ; buste penché (3 px au contact, 4 px pendant la poussée), tête en avance d'un pixel |
 | course | 8 | une image tous les 10 px (18 im./s) | buste penché, tête en avant ; trois images d'appui puis une suspension, pétales couchés par le vent |
@@ -42,13 +41,22 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 | arret | 5 | 70 à 120 ms | on lâche en pleine course (ou en pleine marche) : pied planté, la cape file devant puis revient |
 | demi_tour | 2 | 60/80 ms | freinage dans l'ancien sens, puis retourné (tête vers nous) |
 
-## Un peu plus de face (3 décembre, deuxième retour de Raph)
-Toutes les animations sont tournées un peu plus vers nous :
-- la tête passe de 50° à **45°** (`ANGLE_TETE`) ;
-- le col passe de 90° à **82°** (`ANGLE_CORPS`) ;
-- le médaillon se rapproche du milieu d'un pixel (`MEDAILLON_X`).
+## Toutes les animations à 45°, comme le repos (3 décembre, dernier retour de Raph)
+Le premier essai, à mi-chemin (col à 64°, pan avant reculé), faisait ressortir la tunique : on aurait dit un ventre.
+Raph a demandé de tout passer à 45°, comme le repos (`VUE_45` dans `mouvement.py`). La pose de repos a été relevée
+au pixel, puis reproduite sur le gabarit de mouvement :
+- **même silhouette, mêmes proportions** : la largeur du corps ne change pas, rien ne bombe vers l'avant ;
+- la tête et le col sont à **45°** (`ANGLE_TETE`, `ANGLE_CORPS`) ;
+- le pan proche de la cape est fermé jusqu'au médaillon, puis s'ouvre en **V** sur la tunique (6 px au plus bas) ;
+- le pan lointain dépasse de **2 px** de l'autre côté, au bord avant ; la tunique s'arrête contre lui ;
+- la jambe lointaine est décalée d'un pixel vers l'arrière (`JAMBE_LOIN_DX`) ;
+- le médaillon est à 4 px du milieu (`MEDAILLON_X`) ;
+- l'ombre de la cape est presque nulle (6 %), comme au repos.
 
-On a aussi essayé 42° et 38°. Au-delà de 45°, l'œil lointain s'élargit et le personnage ne paraît plus aller vers l'avant.
+Le passage au repos ne change donc presque plus le corps. L'image **pivot** (68°) ne servait plus à rien : elle est
+supprimée. Pour revenir à l'ancien profil, mettre `VUE_45 = False`.
+
+Essais précédents, même jour : col à 82° (trop léger, selon Raph), puis 64° avec le pan avant reculé (ventre).
 
 ## Marche penchée (3 décembre, deuxième retour de Raph)
 « Il ne se penche pas assez : la marche paraît bizarre à côté de la course. » Avant, le buste avançait d'un pixel. Maintenant :
@@ -118,7 +126,7 @@ La marche se place ainsi entre le repos (droit) et la course (penche 5).
 
 ## Vérifié
 - Boucles : la marche et la course se referment sans à-coup. Le repos respire.
-- Repos (film de Godot, page web) : pivot, repos, regard au bout de 5 s, retour au repos ; marcher l'interrompt.
+- Repos (film de Godot, page web) : repos, regard au bout de 5 s, retour au repos ; marcher l'interrompt.
 - Transitions, dans le film de Godot :
   - marche ↔ course ;
   - course → arrêt → repos ;

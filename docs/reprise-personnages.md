@@ -25,7 +25,7 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 - Repos, marche (8 images), course (8), saut en quatre temps (élan, décollage, montée, sommet, descente) en deux variantes (sur place, en mouvement), chute, réception, réception en courant, arrêt, demi-tour. Planche I ; aperçu jouable `apercu-jeu/` (Godot et web). Détail et points à juger en jouant : `docs/animations-heros.md`.
 
 ## Fait le 3 décembre 2026 : repos à 45°, regard, pétales, jambe du saut
-- À l'arrêt, le héros prend la pose **trois-quarts (45°)**. Il y arrive par une image pivot.
+- À l'arrêt, le héros prend la pose **trois-quarts (45°)**. (L'image pivot du début a été supprimée quand toutes les animations sont passées à 45°.)
 - Au bout de **5 s** de repos, il lève la tête (émerveillé), regarde le sol (yeux fermés un instant, apaisé), puis regarde autour de lui (curieux). Cela recommence toutes les 9 s ; toute commande l'interrompt.
 - Pétales fondus dans le crâne : variante A, remplacée le jour même par l'option 6 de la planche C4 (voir plus bas).
 - Au saut, la cape cache un peu plus le haut de la cuisse proche (`CACHE_CUISSE`, 35 % de la cuisse).
@@ -34,7 +34,8 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 ## Fait le 3 décembre 2026 (deuxième retour) : tête, marche, orientation
 - Tête : crâne mat et moucheté, relié aux pétales par la couleur (option 6, planche C4 ; réglage `STYLE_TETE`).
 - Marche : le buste penche (3 à 4 px, vêtement incliné, tête en avance d'un pixel), entre le repos et la course.
-- Toutes les animations un peu plus de face : tête à 45° au lieu de 50°, col à 82°, médaillon d'un pixel vers le milieu.
+- **Toutes les animations à 45°**, comme le repos (`VUE_45`) : même silhouette, sans ventre ; cape ouverte en V sur la tunique, pan lointain qui dépasse de 2 px. L'essai à mi-chemin (col à 64°) faisait un ventre.
+- Repos en jeu : cuisses à 3 px, les jambes ne se touchent plus.
 
 ## En suspens (Raph a demandé de ne pas s'en occuper pour l'instant)
 - Poses d'action : accroupi, assis, attaque, parade, vol plané, éblouir (planches A et E). Elles utilisent encore l'ancien dessin du héros (`heros.py`, `poses.py`) : **à refaire sur le gabarit `orientation.py`** quand on les reprendra, en s'appuyant sur la rangée « Poses et animations » de la référence (tête portée en avant, cape qui flotte derrière comme un drapeau, jambes fléchies ; accroupi en dôme ; allongé).

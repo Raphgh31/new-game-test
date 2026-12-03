@@ -785,7 +785,7 @@ TITRES_ANIM = {
     "elan_c": "Élan (en courant)", "decollage_c": "Décollage (en mouvement)", "montee_c": "Montée (en mouvement)",
     "sommet_c": "Sommet (en mouvement)", "descente_c": "Descente (en mouvement)", "reception": "Réception",
     "reception_course": "Réception en courant", "arret": "Arrêt après la course", "demi_tour": "Demi-tour",
-    "pivot": "Pivot", "regard": "Regard (après 5 s de repos)",
+    "regard": "Regard (après 5 s de repos)",
 }
 
 
@@ -793,7 +793,7 @@ def planche_animations():
     import anim_heros as ah
     import mouvement as mv
     k = 3
-    groupes = [["repos", "pivot", "demi_tour", "reception_course"], ["regard"], ["marche"], ["course"],
+    groupes = [["repos", "demi_tour", "reception_course"], ["regard"], ["marche"], ["course"],
                ["elan", "decollage", "montee", "sommet", "descente"],
                ["elan_c", "decollage_c", "montee_c", "sommet_c", "descente_c"], ["chute", "reception"], ["arret"]]
     cad = (6, 20, 90, 96)

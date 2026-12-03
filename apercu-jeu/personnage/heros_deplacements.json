@@ -21,18 +21,8 @@
    "px_par_image": 0
   },
   {
-   "nom": "pivot",
-   "ligne": 1,
-   "images": 1,
-   "boucle": false,
-   "durees_ms": [
-    110
-   ],
-   "px_par_image": 0
-  },
-  {
    "nom": "regard",
-   "ligne": 2,
+   "ligne": 1,
    "images": 15,
    "boucle": false,
    "durees_ms": [
@@ -56,7 +46,7 @@
   },
   {
    "nom": "marche",
-   "ligne": 3,
+   "ligne": 2,
    "images": 8,
    "boucle": true,
    "durees_ms": [
@@ -73,7 +63,7 @@
   },
   {
    "nom": "course",
-   "ligne": 4,
+   "ligne": 3,
    "images": 8,
    "boucle": true,
    "durees_ms": [
@@ -90,7 +80,7 @@
   },
   {
    "nom": "elan",
-   "ligne": 5,
+   "ligne": 4,
    "images": 1,
    "boucle": false,
    "durees_ms": [
@@ -100,7 +90,7 @@
   },
   {
    "nom": "decollage",
-   "ligne": 6,
+   "ligne": 5,
    "images": 2,
    "boucle": false,
    "durees_ms": [
@@ -111,7 +101,7 @@
   },
   {
    "nom": "montee",
-   "ligne": 7,
+   "ligne": 6,
    "images": 2,
    "boucle": true,
    "durees_ms": [
@@ -122,7 +112,7 @@
   },
   {
    "nom": "sommet",
-   "ligne": 8,
+   "ligne": 7,
    "images": 2,
    "boucle": false,
    "durees_ms": [
@@ -133,7 +123,7 @@
   },
   {
    "nom": "descente",
-   "ligne": 9,
+   "ligne": 8,
    "images": 2,
    "boucle": false,
    "durees_ms": [
@@ -144,7 +134,7 @@
   },
   {
    "nom": "chute",
-   "ligne": 10,
+   "ligne": 9,
    "images": 3,
    "boucle": true,
    "durees_ms": [
@@ -156,7 +146,7 @@
   },
   {
    "nom": "elan_c",
-   "ligne": 11,
+   "ligne": 10,
    "images": 1,
    "boucle": false,
    "durees_ms": [
@@ -166,7 +156,7 @@
   },
   {
    "nom": "decollage_c",
-   "ligne": 12,
+   "ligne": 11,
    "images": 2,
    "boucle": false,
    "durees_ms": [
@@ -177,7 +167,7 @@
   },
   {
    "nom": "montee_c",
-   "ligne": 13,
+   "ligne": 12,
    "images": 2,
    "boucle": true,
    "durees_ms": [
@@ -188,7 +178,7 @@
   },
   {
    "nom": "sommet_c",
-   "ligne": 14,
+   "ligne": 13,
    "images": 2,
    "boucle": false,
    "durees_ms": [
@@ -199,7 +189,7 @@
   },
   {
    "nom": "descente_c",
-   "ligne": 15,
+   "ligne": 14,
    "images": 2,
    "boucle": false,
    "durees_ms": [
@@ -210,7 +200,7 @@
   },
   {
    "nom": "reception",
-   "ligne": 16,
+   "ligne": 15,
    "images": 4,
    "boucle": false,
    "durees_ms": [
@@ -223,7 +213,7 @@
   },
   {
    "nom": "reception_course",
-   "ligne": 17,
+   "ligne": 16,
    "images": 1,
    "boucle": false,
    "durees_ms": [
@@ -233,7 +223,7 @@
   },
   {
    "nom": "arret",
-   "ligne": 18,
+   "ligne": 17,
    "images": 5,
    "boucle": false,
    "durees_ms": [
@@ -247,7 +237,7 @@
   },
   {
    "nom": "demi_tour",
-   "ligne": 19,
+   "ligne": 18,
    "images": 2,
    "boucle": false,
    "durees_ms": [

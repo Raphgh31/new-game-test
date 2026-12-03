@@ -613,6 +613,11 @@ STYLES_JAMBES = {
     "triangle4": dict(titre="Retenue (héros, ados, adultes)", desc="cuisse et genou 4 px, 3 px dessous, "
                       "bout resserré à 2 px", base=3, haut=4, haut_jusqua=0.5, aligne_ext=True, bout=[3, 2],
                       ecart=4.8),
+    # le héros au repos dans le jeu (pose à 45°) : la même jambe, cuisse à 3 px au lieu de 4. La colonne
+    # intérieure de chaque cuisse disparaît : les jambes ne se touchent plus et ont la finesse de celles
+    # des animations (demande de Raph, 3 décembre).
+    "repos_jeu": dict(titre="Repos en jeu", desc="cuisse 3 px, 3 px dessous, bout à 2 px", base=3, haut=3,
+                      haut_jusqua=0.5, aligne_ext=True, bout=[3, 2], ecart=4.8),
     # RETENUE pour les enfants : la même forme, un pixel plus fine (3 px / 2 px), jambes courtes.
     "triangle":  dict(titre="Retenue (enfants)", desc="cuisse 3 px jusqu'au genou, mollet 2 px, sans pied", base=2, haut=3,
                       haut_jusqua=0.5, aligne_ext=True, bout=[2], ecart=4.2),
