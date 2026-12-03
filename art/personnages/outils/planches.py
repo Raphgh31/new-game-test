@@ -16,6 +16,7 @@ import peuple as pp
 import orientation as ori
 import ombrelle as omb
 from yeux import NOMS_FR, ORDRE as EXPR, PENCHE
+import yeux as yx
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
@@ -303,6 +304,99 @@ def planche_expressions():
         lw = P.d.textlength(NOMS_FR[e], font=police("texte_m", 16))
         P.d.text((x + (big.width - lw) / 2, y - 26), NOMS_FR[e], font=police("texte_m", 16), fill=ENCRE)
     P.enregistrer("planche-C-expressions.png")
+
+
+# --- Planche C2 : expressions du héros d'après la référence ------------------------------------
+REFERENCE = os.path.join(RACINE, "reference", "planche-reference.webp")
+# centres des 11 têtes du panneau « Expressions (yeux) » de la référence (1536 × 1024)
+TETES_REF = [(1200, 552), (1286, 552), (1376, 552), (1458, 552), (1200, 614), (1286, 614), (1376, 614),
+             (1458, 614), (1200, 685), (1286, 685), (1376, 685)]
+VARIANTES_YEUX = [("A", "A. Fidèle", "formes et inclinaisons relevées au pixel sur la référence"),
+                  ("B", "B. Accentuée", "les mêmes, poussées pour se lire à ×1 ; la tête penche"),
+                  ("C", "C. A + reflet", "un pixel de lumière dans les yeux ouverts")]
+
+
+def tete_heros_variante(expr, v, cadre=(22, 26, 76, 64)):
+    t = ori.personnage("heros", None, expr, variante_yeux=v)
+    t = h.incliner(t, yx.PENCHE_HEROS[v].get(expr, 0))
+    return t.image().crop(cadre)
+
+
+def planche_expressions_heros():
+    ref = Image.open(REFERENCE).convert("RGB")
+    P = Planche(1920, 1740, "C2.", "Expressions du héros, d'après la référence",
+                "Les yeux du panneau « Expressions (yeux) » repris un à un sur le héros, dans la pose de base. "
+                "Trois variantes à comparer ; rien n'est encore appliqué aux sprites.")
+    cw = 176
+    x0 = 300
+    # en-têtes et têtes de la référence
+    for i, e in enumerate(yx.ORDRE_HEROS):
+        x = x0 + i * cw
+        nom = yx.NOMS_HEROS[e]
+        lw = P.d.textlength(nom, font=police("texte_m", 17))
+        P.d.text((x + (162 - lw) / 2, 168), nom, font=police("texte_m", 17), fill=ENCRE)
+        cx, cy = TETES_REF[yx.REF_HEROS[e] - 1]
+        im = ref.crop((cx - 30, cy - 26, cx + 30, cy + 26)).resize((162, 140), Image.NEAREST)
+        P.im.paste(im, (x, 200))
+        P.d.text((x + 4, 346), f"réf. {yx.REF_HEROS[e]}", font=police("texte", 13), fill=DISCRET)
+    P.d.text((64, 240), "Référence", font=police("titre", 24), fill=ENCRE)
+    P.texte(64, 276, ["panneau de droite,", "agrandi ×2,7"], 14, DISCRET, 19)
+    # les trois variantes, ×3 avec la taille réelle en médaillon
+    y = 396
+    for v, titre, desc in VARIANTES_YEUX:
+        P.d.text((64, y + 30), titre, font=police("titre", 24), fill=ENCRE)
+        mots, l, yy = desc.split(" "), "", y + 66
+        for mot in mots:
+            if P.d.textlength(l + " " + mot, font=police("texte", 14)) > 200:
+                P.d.text((64, yy), l, font=police("texte", 14), fill=GRIS)
+                l, yy = mot, yy + 19
+            else:
+                l = (l + " " + mot).strip()
+        P.d.text((64, yy), l, font=police("texte", 14), fill=GRIS)
+        for i, e in enumerate(yx.ORDRE_HEROS):
+            im = tete_heros_variante(e, v)
+            big = agrandir(im, 3)
+            x = x0 + i * cw
+            P.im.paste(big, (x, y), big)
+            P.im.paste(im, (x + big.width - im.width + 10, y + big.height - 30), im)
+        P.filet(64, y - 14, 1856, y - 14)
+        y += 150
+    # gros plan ×8 des yeux sur fond clair
+    y += 10
+    P.filet(64, y - 14, 1856, y - 14)
+    P.titre_section(64, y, "Gros plan", "×8 sur fond clair — la zone des yeux, pixel par pixel")
+    y += 52
+    for v, titre, _ in VARIANTES_YEUX:
+        P.d.text((64, y + 36), titre, font=police("texte_m", 16), fill=ENCRE)
+        for i, e in enumerate(yx.ORDRE_HEROS):
+            im = tete_heros_variante(e, v, (39, 42, 60, 58))
+            big = agrandir(im, 8)
+            x = x0 + i * cw
+            P.d.rectangle([x, y, x + big.width - 1, y + big.height - 1], fill=(232, 225, 211))
+            P.im.paste(big, (x, y), big)
+        y += 140
+    # taille réelle
+    P.filet(64, y - 4, 1856, y - 4)
+    P.titre_section(64, y + 6, "Taille réelle", "×1 (A, B, C) puis ×2, comme en 1080p")
+    y += 56
+    x = x0
+    for v, _, _ in VARIANTES_YEUX:
+        for e in yx.ORDRE_HEROS:
+            im = tete_heros_variante(e, v, (26, 28, 70, 62))
+            P.im.paste(im, (x, y), im)
+            x += im.width + 2
+        x += 30
+    y += 74
+    for j, (v, titre, _) in enumerate(VARIANTES_YEUX):
+        x = 64 + (j % 2) * 900
+        if j == 2:
+            y += 104
+        P.d.text((x, y - 22), titre, font=police("texte", 14), fill=DISCRET)
+        for e in yx.ORDRE_HEROS:
+            im = agrandir(tete_heros_variante(e, v, (26, 28, 70, 62)), 2)
+            P.im.paste(im, (x, y), im)
+            x += im.width + 6
+    P.enregistrer("planche-C2-expressions-heros.png")
 
 
 # --- Planche D : variations anatomiques --------------------------------------------------
@@ -696,6 +790,7 @@ if __name__ == "__main__":
     planche_heros()
     planche_peuple()
     planche_expressions()
+    planche_expressions_heros()
     planche_variations()
     planche_ombrelle()
     planche_orientations()

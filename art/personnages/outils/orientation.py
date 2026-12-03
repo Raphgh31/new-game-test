@@ -203,9 +203,12 @@ def tete(t, S, V, hx, hy):
 
 def yeux(t, S, V, hx, hy, m):
     """Deux yeux posés sur le crâne à ±φ0 du milieu du visage ; raccourcis quand ils tournent."""
+    expr = S.get("expr", "neutre")
+    variante = S.get("variante_yeux", yx.VARIANTE_HEROS) if S["forme"] == "heros" else None
+    if variante and expr in yx.HEROS_VARIANTES[variante]:
+        return yeux_dessines(t, S, V, hx, hy, m, expr, variante)
     jeu = S.get("yeux", "G")
     J = yx.G if jeu == "G" else yx.P
-    expr = S.get("expr", "neutre")
     fg, fd, pg, pd, ecart = yx.EXPR[expr]
     rx = S["rx"] if S["forme"] != "heros" else hr.RX
     w0 = len(J["O"][0])
@@ -235,6 +238,54 @@ def yeux(t, S, V, hx, hy, m):
         t.grille(g, round(xc - len(g[0]) / 2), yy, {"X": "noir"})
     hors = (t.c == "noir") & ~m
     t.c[hors] = avant[hors]
+
+
+def yeux_dessines(t, S, V, hx, hy, m, expr, variante):
+    """Yeux du héros dessinés à la main pour la pose de base (yeux.HEROS_*).
+
+    Chaque grille est celle de la pose à 18° : l'œil lointain y est déjà plus étroit.
+    À d'autres angles, on raccourcit encore chaque œil d'après celui de la pose de base.
+    """
+    gg, gd, pg, pd, ecart = yx.HEROS_VARIANTES[variante][expr]
+    w0, h0 = len(yx.G["O"][0]), len(yx.G["O"])
+    rx = hr.RX
+    phi0 = math.asin(min(0.9, (w0 + S.get("ecart", 5) + ecart) / 2 / rx))
+    y0 = round(hy) + S.get("y_yeux", -1)
+    a0 = math.radians(ANGLE_FACE)
+    avant = t.c.copy()
+    for cote, g, place in ((-1, gg, pg), (1, gd, pd)):
+        th = V.a + cote * phi0
+        if math.cos(th) < 0.1:
+            continue
+        # largeur voulue = largeur dessinée × (raccourci à cet angle / raccourci à 18°)
+        k = (math.cos(th) / math.cos(a0 + cote * phi0)) ** 0.55
+        we = max(2, round(len(g[0]) * min(1.0, k)))
+        while len(g[0]) > we:
+            c = len(g[0]) // 2
+            g = [l[:c] + l[c + 1:] for l in g]
+        xc = hx + rx * 0.78 * math.sin(th) + S.get("dx_yeux", 0)
+        # centré sur la place de l'œil neutre ; « écart » rapproche (−) ou éloigne (+) les deux yeux
+        x = round(xc - len(g[0]) / 2 + cote * ecart / 2)
+        y = y0 + place
+        t.grille(g, x, y, {"X": "noir"})
+        ferme = expr in ("content", "apaise") or (expr == "surpris" and cote < 0)
+        if variante in yx.REFLET and not ferme:
+            # un pixel de lumière en haut à gauche de l'œil ouvert (la lumière vient d'en haut à gauche)
+            # première ligne assez large (4 px) : on évite la pointe des gouttes
+            for j, l in enumerate(g):
+                i = l.find("X")
+                if l.count("X") >= min(4, len(l)) and l[i:i + 2] == "XX":
+                    t.c[y + j + 1 if j == 0 else y + j, x + i + 1] = "creme"
+                    break
+    hors = (t.c == "noir") & ~m
+    t.c[hors] = avant[hors]
+
+
+def marque(t, expr, hx, hy):
+    """Petit signe à côté de la tête (« ! » de la surprise), comme sur la référence."""
+    if yx.MARQUE.get(expr) == "!":
+        x, y = round(hx) + 17, round(hy) - 16
+        t.grille(["XX", "XX", "XX", "XX", "..", "XX"], x, y, {"X": "creme"})
 
 
 # --- Corps ----------------------------------------------------------------------------
@@ -548,6 +599,8 @@ def dessiner(S, a, expr=None):
     t.remplir(t.trait([(round(hx - 1), S["epaules"][0] - 2), (round(hx + 1), S["epaules"][0] - 2)]),
               "brun_f" if S["forme"] == "heros" else "anthracite")
     tete(t, S, V, hx, hy)
+    if S["forme"] == "heros" and S.get("variante_yeux", yx.VARIANTE_HEROS):
+        marque(t, S.get("expr", "neutre"), hx, hy)
     if S.get("baton"):
         baton(t, S, Vc, devant=True)
     t.contour()
@@ -592,9 +645,11 @@ PEUPLE = {
 ORDRE = list(PEUPLE)
 
 
-def personnage(nom, a=None, expr=None, jambes=None):
+def personnage(nom, a=None, expr=None, jambes=None, variante_yeux=None):
     a = ANGLE_FACE if a is None else a
     S = HEROS if nom == "heros" else PEUPLE[nom]
     if jambes:
         S = dict(S, style_jambes=jambes)
+    if variante_yeux:
+        S = dict(S, variante_yeux=variante_yeux)
     return dessiner(S, a, expr)

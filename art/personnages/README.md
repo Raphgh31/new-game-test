@@ -18,7 +18,7 @@ cd art/personnages/outils && python3 planches.py
 | Fichier | Rôle |
 |---|---|
 | `moteur.py` | palette de 20 couleurs, masques, ombrage en bandes, contour, agrandissement au plus proche |
-| `yeux.py` | yeux de l'espèce et les 12 expressions |
+| `yeux.py` | yeux de l'espèce et les 12 expressions ; yeux du héros d'après la référence (variantes A, B, C, planche C2) |
 | `heros.py` | le héros : tête, pétales, rousseurs, col, cape, vues face / ¾ / profil / dos |
 | `poses.py` | poses de côté (marche, course, attitudes, ombrelle) |
 | `ombrelle.py` | l'ombrelle, fermée ou ouverte, à n'importe quel angle |

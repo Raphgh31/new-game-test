@@ -18,6 +18,11 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 - **Jambes** : héros, adolescents, adultes et anciens : cuisse et genou 4 px, 3 px sous le genou, bout resserré à 2 px (petit pied) ; enfants : 3 px / 2 px et jambe visible plus courte (trapue). Légèrement triangulaires, sans genou saillant.
 - Adulte « oignon » : col ouvert en V, plus clair que la tête.
 
+## En cours : expressions du héros (3 décembre 2026)
+- Raph veut les yeux du panneau « Expressions (yeux) » de la référence repris **fidèlement** sur le héros, avant les poses.
+- Planche `planches/planche-C2-expressions-heros.png` : neuf expressions (neutre, content, apaisé, inquiet, triste, curieux, surpris avec « ! », déterminé, émerveillé), chacune sous la tête de la référence dont elle vient (réf. 2 à 10) ; trois variantes : **A fidèle**, **B accentuée** (lisible à ×1, la tête penche), **C = A + un pixel de reflet**.
+- Grilles dans `outils/yeux.py` (`HEROS_A`, `HEROS_B`) : chaque œil est dessiné tel qu'il paraît à 18° (œil lointain déjà plus étroit, pas de miroir automatique). **En attente du choix de Raph** : ensuite, régler `VARIANTE_HEROS` (aujourd'hui `None` = anciennes expressions) et remplacer la liste des expressions du héros dans les sprites et la planche C.
+
 ## En suspens (Raph a demandé de ne pas s'en occuper pour l'instant)
 - Poses d'action : marche, course, accroupi, assis, attaque, parade, vol plané, éblouir (planches A et E). Elles utilisent encore l'ancien dessin du héros (`heros.py`, `poses.py`) : **à refaire sur le gabarit `orientation.py`** quand on les reprendra, en s'appuyant sur la rangée « Poses et animations » de la référence (tête portée en avant, cape qui flotte derrière comme un drapeau, jambes fléchies ; accroupi en dôme ; allongé).
 - Steam Deck (1280 × 800) : bandes ou zoom de caméra, à trancher dans Godot.
