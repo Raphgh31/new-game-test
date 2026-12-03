@@ -55,7 +55,7 @@ ENTRE_REGARDS = 4.5      # puis entre deux regards (9 s)
 # Pas allongé (3 décembre, demande de Raph : 1,5 fois plus vite, cadence un peu plus lente) :
 # le pied d'appui recule de 6 px par image sur quatre images ; le jeu avance l'image tous les 6,5 px
 # (99 px/s : 15 images/s au lieu de 16,5). Le demi-pixel d'écart par image ne se cumule pas.
-PAS_MARCHE = 6.5
+PAS_MARCHE_8 = 6.5
 _appui = [(9, 0), (3, 0), (-3, 0), (-9, 0), (-7, -2), (-1, -5), (5, -4), (10, -2)]
 _bob = [1, 2, 1, 0]
 _tete = [-1, -1, 0, 0]
@@ -76,12 +76,31 @@ _cape_marche = [
 # la course ») : le haut du corps avance de 3 px au contact et de 4 px pendant la poussée, le vêtement penche
 # avec lui, la tête précède le corps d'un pixel. La cape, entraînée par le buste, traîne un peu plus haut.
 _penche_marche = [3, 3, 4, 4]
-MARCHE = []
+MARCHE_8 = []
 for i in range(8):
     proche, loin = _appui[i], _appui[(i + 4) % 8]
     cape = dict(_cape_marche[i], leve=_cape_marche[i]["leve"] + 5)
-    MARCHE.append((dict(pieds=[loin, proche], bob=_bob[i % 4], tete=(1, _tete[i % 4]), penche=_penche_marche[i % 4],
-                        incline=3, cape=cape), 0))
+    MARCHE_8.append((dict(pieds=[loin, proche], bob=_bob[i % 4], tete=(1, _tete[i % 4]), penche=_penche_marche[i % 4],
+                          incline=3, cape=cape), 0))
+
+# Marche plus lente à lire (retour de Raph, 3 décembre : « lue un peu trop vite, ralentis-la à ×0,7 ») sans
+# changer la vitesse du corps. La longueur du pas est limitée par les jambes (le pied d'appui va déjà de +9 à
+# -9 px, à la limite de ce que la jambe atteint) : on garde ce pas, mais en 6 images au lieu de 8.
+# Le pied d'appui recule de 9 px par image et le jeu avance l'image tous les 9,3 px (10,6 images/s au lieu de
+# 15, soit ×0,7) : chaque pose reste plus longtemps à l'écran, sans glissade.
+# Par pas : contact (pied avant posé), passage (le corps au plus bas, l'autre pied passe), poussée (au plus haut).
+PAS_MARCHE = 9.3
+_appui6 = [(9, 0), (0, 0), (-9, 0), (-8, -2), (1, -5), (9, -3)]
+_bob6 = [1, 2, 0]
+_tete6 = [-1, -1, 0]
+_penche6 = [3, 3, 4]
+_cape6 = [0, 2, 3, 4, 6, 7]          # images de _cape_marche reprises
+MARCHE = []
+for i in range(6):
+    proche, loin = _appui6[i], _appui6[(i + 3) % 6]
+    c = _cape_marche[_cape6[i]]
+    MARCHE.append((dict(pieds=[loin, proche], bob=_bob6[i % 3], tete=(1, _tete6[i % 3]), penche=_penche6[i % 3],
+                        incline=3, cape=dict(c, leve=c["leve"] + 5)), 0))
 
 # --- Course ----------------------------------------------------------------------------------------------
 # 8 images, deux foulées de 28 px. Le buste penche franchement, la tête précède le corps ;
@@ -90,7 +109,6 @@ for i in range(8):
 # La cape se couche derrière comme un drapeau : elle ondule (le creux court de l'épaule à l'ourlet),
 # ses pointes claquent, le pan avant s'envole sous l'effet de l'air.
 # Foulée allongée : 9 px par image dessinés, une image tous les 10 px (180 px/s : 18 images/s au lieu de 19).
-PAS_COURSE = 10
 _foulee = [(9, 0), (0, 0), (-9, 0), (-13, -3), (-10, -8), (-2, -10), (6, -8), (11, -3)]
 _bob_course = [1, 2, 0, -1]
 _cape_course = [
@@ -105,11 +123,26 @@ _cape_course = [
 ]
 # en courant, la tunique remonte avec les cuisses : on ne voit qu'une bande sous la cape
 _tunique_course = [(-3, 3), (5, 3), (8, 9), (8, 19), (5, 21), (1, 21), (-4, 20), (-5, 10)]
-COURSE = []
+COURSE_8 = []
 for i in range(8):
     proche, loin = _foulee[i], _foulee[(i + 4) % 8]
-    COURSE.append((dict(pieds=[loin, proche], bob=_bob_course[i % 4], penche=5, incline=5,
-                        tete=(2, 1 if i % 4 == 1 else 0), cape=_cape_course[i], tunique=_tunique_course,
+    COURSE_8.append((dict(pieds=[loin, proche], bob=_bob_course[i % 4], penche=5, incline=5,
+                          tete=(2, 1 if i % 4 == 1 else 0), cape=_cape_course[i], tunique=_tunique_course,
+                          vent=(14, 180)), 0))
+PAS_COURSE_8 = 10
+
+# Course lue ×0,8 (même retour) : 6 images au lieu de 8, une tous les 12,5 px (14,4 images/s au lieu de 18).
+# Par foulée : contact, poussée (le pied d'appui recule de 13 px), suspension (aucun pied au sol).
+# Les contacts tombent sur les mêmes images que la marche (0 et 3) : passer de l'une à l'autre garde le pas.
+PAS_COURSE = 12.5
+_foulee6 = [(7, 0), (-6, 0), (-13, -3), (-9, -9), (2, -10), (10, -4)]
+_bob_course6 = [2, 0, -1]
+_cape_course6 = [0, 1, 3, 4, 5, 7]
+COURSE = []
+for i in range(6):
+    proche, loin = _foulee6[i], _foulee6[(i + 3) % 6]
+    COURSE.append((dict(pieds=[loin, proche], bob=_bob_course6[i % 3], penche=5, incline=5,
+                        tete=(2, 1 if i % 3 == 0 else 0), cape=_cape_course[_cape_course6[i]], tunique=_tunique_course,
                         vent=(14, 180)), 0))
 
 # --- Saut ------------------------------------------------------------------------------------------------
@@ -224,6 +257,21 @@ ARRET = [
     (dict(pieds=[(-2, 0), (3, 0)], bob=0, tete=(0, 0),
           cape=dict(leve=1, devant=0, long=0)), 120),
 ]
+# Arrêt après la marche (retour de Raph, 3 décembre : « la marche n'a pas d'arrêt ») : le même mouvement que
+# l'arrêt de course, à peu près aux deux tiers : le pied se plante moins loin, le corps se redresse moins,
+# la cape part moins haut vers l'avant et revient plus tôt. On comprend que l'allure était plus lente.
+ARRET_MARCHE = [
+    (dict(pieds=[(-3, -1), (6, 0)], bob=1, cou_dy=1, penche=0, incline=-1, tete=(1, 1),
+          cape=dict(leve=28, devant=4, long=0, onde=0.5, avant=(1, -1))), 70),
+    (dict(pieds=[(-3, 0), (5, 0)], bob=1, penche=0, incline=-1, tete=(1, 0),
+          cape=dict(leve=8, devant=-4, long=1, avant=(2, -1), ourlet=(1, 0))), 80),
+    (dict(pieds=[(-3, 0), (4, 0)], bob=0, tete=(0, 0),
+          cape=dict(leve=-3, devant=-7, long=1, avant=(3, -1), ourlet=(2, 0))), 90),
+    (dict(pieds=[(-3, 0), (4, 0)], bob=0, tete=(0, 0),
+          cape=dict(leve=-1, devant=-3, long=1, avant=(1, 0), ourlet=(1, 0))), 110),
+    (dict(pieds=[(-2, 0), (3, 0)], bob=0, tete=(0, 0),
+          cape=dict(leve=1, devant=0, long=0)), 120),
+]
 DEMI_TOUR = [
     # encore tourné vers l'ancien sens : appui sur le pied avant, le buste se redresse, la cape file devant
     (dict(pieds=[(-5, 0), (6, 0)], bob=2, penche=-2, incline=-2, tete=(0, 1),
@@ -252,6 +300,7 @@ ANIMATIONS = {
     "reception": dict(images=RECEPTION, boucle=False),
     "reception_course": dict(images=RECEPTION_COURSE, boucle=False),
     "arret": dict(images=ARRET, boucle=False),
+    "arret_marche": dict(images=ARRET_MARCHE, boucle=False),
     "demi_tour": dict(images=DEMI_TOUR, boucle=False),
 }
 

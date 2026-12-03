@@ -44,7 +44,7 @@
   {
    "nom": "marche",
    "ligne": 2,
-   "images": 8,
+   "images": 6,
    "boucle": true,
    "durees_ms": [
     70,
@@ -52,16 +52,14 @@
     70,
     70,
     70,
-    70,
-    70,
     70
    ],
-   "px_par_image": 6.5
+   "px_par_image": 9.3
   },
   {
    "nom": "course",
    "ligne": 3,
-   "images": 8,
+   "images": 6,
    "boucle": true,
    "durees_ms": [
     70,
@@ -69,11 +67,9 @@
     70,
     70,
     70,
-    70,
-    70,
     70
    ],
-   "px_par_image": 10
+   "px_par_image": 12.5
   },
   {
    "nom": "elan",
@@ -233,8 +229,22 @@
    "px_par_image": 0
   },
   {
-   "nom": "demi_tour",
+   "nom": "arret_marche",
    "ligne": 18,
+   "images": 5,
+   "boucle": false,
+   "durees_ms": [
+    70,
+    80,
+    90,
+    110,
+    120
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "demi_tour",
+   "ligne": 19,
    "images": 2,
    "boucle": false,
    "durees_ms": [

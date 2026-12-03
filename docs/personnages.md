@@ -39,6 +39,10 @@ Proportions relevées sur l'image de référence (vue de face mesurée à 169 px
   - la variante A (racine couleur de peau ; deuxième rangée de la planche C4) laissait les pétales ressortir ;
   - un mouchetage pixel par pixel faisait du bruit et aurait scintillé en mouvement.
 
+  Front plus petit (3 décembre, quatrième retour) : la zone claire du front commençait trop tôt au pied des
+  racines. Option **6c** : un anneau plein d'ombre (`plein`) s'ajoute entre la rousseur et la trame, et l'ombre du
+  crâne monte un peu (peau `reflet_b`). Les petits reflets crème ne bougent pas (vérifié au pixel près).
+  Essais : 6a (anneau seul), 6b (ombre seule), 6c (les deux, retenu), 6d et 6e (plus marqués).
   Le réglage tient dans `STYLE_TETE` (`orientation.py`) ; toutes les options de la planche C4 y restent.
 - **Rousseurs discrètes** : cinq ou six points à peine plus foncés que l'ombre de la peau, sur le haut du crâne et les joues (trop visibles dans la première version).
 - **Cape courte brune**, croisée, ouverte sur une **tunique claire** ; **médaillon doré** pendu au col (l'unique détail précieux).

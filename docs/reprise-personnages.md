@@ -38,6 +38,11 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 - **Toutes les animations à 45°**, comme le repos (`VUE_45`) : même silhouette, sans ventre ; cape ouverte en V sur la tunique, pan lointain qui dépasse de 2 px. L'essai à mi-chemin (col à 64°) faisait un ventre.
 - Repos en jeu : cuisses à 3 px, les jambes ne se touchent plus.
 
+## Fait le 3 décembre 2026 (quatrième retour) : lecture, front, arrêt de marche
+- Marche lue ×0,7 et course ×0,8 : cycles de 6 images au lieu de 8, même vitesse, pas de glissade.
+- Front : zone claire plus petite au pied des racines (option 6c ; reflets crème inchangés).
+- Arrêt après la marche : l'arrêt de course aux deux tiers (`arret_marche`).
+
 ## En suspens (Raph a demandé de ne pas s'en occuper pour l'instant)
 - Poses d'action : accroupi, assis, attaque, parade, vol plané, éblouir (planches A et E). Elles utilisent encore l'ancien dessin du héros (`heros.py`, `poses.py`) : **à refaire sur le gabarit `orientation.py`** quand on les reprendra, en s'appuyant sur la rangée « Poses et animations » de la référence (tête portée en avant, cape qui flotte derrière comme un drapeau, jambes fléchies ; accroupi en dôme ; allongé).
 - Steam Deck (1280 × 800) : bandes ou zoom de caméra, à trancher dans Godot.

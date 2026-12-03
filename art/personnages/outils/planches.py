@@ -784,8 +784,8 @@ TITRES_ANIM = {
     "montee": "Montée", "sommet": "Sommet", "descente": "Descente", "chute": "Chute",
     "elan_c": "Élan (en courant)", "decollage_c": "Décollage (en mouvement)", "montee_c": "Montée (en mouvement)",
     "sommet_c": "Sommet (en mouvement)", "descente_c": "Descente (en mouvement)", "reception": "Réception",
-    "reception_course": "Réception en courant", "arret": "Arrêt après la course", "demi_tour": "Demi-tour",
-    "regard": "Regard (après 5 s de repos)",
+    "reception_course": "Réception en courant", "arret": "Arrêt après la course", "arret_marche": "Arrêt après la marche", "demi_tour": "Demi-tour",
+    "regard": "Regard (après 2,5 s de repos)",
 }
 
 
@@ -795,7 +795,7 @@ def planche_animations():
     k = 3
     groupes = [["repos", "demi_tour", "reception_course"], ["regard"], ["marche"], ["course"],
                ["elan", "decollage", "montee", "sommet", "descente"],
-               ["elan_c", "decollage_c", "montee_c", "sommet_c", "descente_c"], ["chute", "reception"], ["arret"]]
+               ["elan_c", "decollage_c", "montee_c", "sommet_c", "descente_c"], ["chute", "reception"], ["arret", "arret_marche"]]
     cad = (6, 20, 90, 96)
     cw, ch = (cad[2] - cad[0]) * k, (cad[3] - cad[1]) * k
     larg = max(64 + sum(len(ah.ANIMATIONS[n]["images"]) * (cw + 4) + 36 for n in g) for g in groupes) + 28

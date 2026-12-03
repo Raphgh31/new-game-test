@@ -154,8 +154,14 @@ STYLES_TETE = {
     "4": dict(peau="mate", petales="doux", fondu=3, taches=10),
     "5": dict(peau="mate", petales="doux", fondu=3, taches=10, recouvre=1),
     "6": dict(peau="reflet", petales="doux", fondu=3, taches=10, recouvre=1),
+    # front plus petit (3 décembre, quatrième retour : « la zone claire commence trop tôt près des racines »)
+    "6a": dict(peau="reflet", petales="doux", fondu=4, plein=1, taches=10, recouvre=1),
+    "6b": dict(peau="reflet_b", petales="doux", fondu=3, taches=10, recouvre=1),
+    "6c": dict(peau="reflet_b", petales="doux", fondu=4, plein=1, taches=10, recouvre=1),
+    "6d": dict(peau="reflet_c", petales="doux", fondu=4, plein=1, taches=10, recouvre=1),
+    "6e": dict(peau="reflet_b", petales="doux", fondu=5, plein=2, taches=10, recouvre=1),
 }
-STYLE_TETE = "6"
+STYLE_TETE = "6c"          # 6 jusqu'au 3 décembre (quatrième retour : front plus petit)
 
 
 def style_tete(nom=None):
@@ -288,6 +294,8 @@ PEAUX = {   # rampe, seuil de l'ombre, seuil de la lumière, largeur des passage
     "mate": (("ivoire_ch_o", "ivoire_ch", "ivoire_ch"), 0.0, 0.9, 0),
     "douce": (("ivoire_ch_o", "ivoire_ch", "creme"), 0.0, 0.82, 0.09),
     "reflet": (("ivoire_ch_o", "ivoire_ch", "creme"), 0.0, 0.96, 0),
+    "reflet_b": (("ivoire_ch_o", "ivoire_ch", "creme"), 0.12, 0.96, 0),
+    "reflet_c": (("ivoire_ch_o", "ivoire_ch", "creme"), 0.22, 0.96, 0),
 }
 
 # taches dorées sur le crâne, placées sur la sphère (x3, y3, z3) : elles tournent avec la tête et ne
@@ -343,6 +351,7 @@ def crane_heros(t, V, hx, hy, m, st, vent):
     # fondu : le crâne prend la couleur des racines (rousseur), puis s'éclaircit en trame en s'éloignant
     if st["fondu"]:
         fait = pet.copy()
+        plein = st.get("plein", 0)        # anneaux pleins d'ombre entre la rousseur et la trame
         for d in range(1, st["fondu"] + 1):
             anneau = _dilater(fait, 1) & m & haut_crane & ~fait
             fait |= anneau
@@ -351,7 +360,11 @@ def crane_heros(t, V, hx, hy, m, st, vent):
                 tr = _trame_tete(x, y, hx, hy)
                 if d == 1:
                     t.c[y, x] = "rousseur" if st.get("degrade", True) else _PLUS_SOMBRE.get(c, c)
-                elif d == 2:
+                elif c == "creme" and plein:
+                    pass                       # les petits reflets blancs ne bougent pas
+                elif d <= 1 + plein:
+                    t.c[y, x] = "ivoire_ch_o"
+                elif d - plein == 2:
                     t.c[y, x] = "ivoire_ch_o" if (tr or c == "ivoire_ch_o") else c
                 elif tr and (x - round(hx)) % 2 == 0 and c != "ivoire_ch_o":
                     t.c[y, x] = "ivoire_ch_o"

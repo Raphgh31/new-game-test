@@ -27,8 +27,8 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 |---|---|---|---|
 | repos | 4 | 560/420/560/420 ms | pose **trois-quarts (45°)** de la planche G : à l'arrêt, il se tourne à demi vers nous ; le buste et la tête se soulèvent d'un pixel ; cuisses à 3 px (style `repos_jeu`) pour que les jambes ne se touchent pas et aient la finesse de celles des animations |
 | regard | 12 | 6 s en tout | après **2,5 s** de repos, puis toutes les 4,5 s (voir plus bas) |
-| marche | 8 | une image tous les 6,5 px (15 im./s) | deux pas de 24 px ; contact, recul (le plus bas), passage, élan ; buste penché (3 px au contact, 4 px pendant la poussée), tête en avance d'un pixel |
-| course | 8 | une image tous les 10 px (18 im./s) | buste penché, tête en avant ; trois images d'appui puis une suspension, pétales couchés par le vent |
+| marche | 6 | une image tous les 9,3 px (10,6 im./s) | deux pas de 28 px ; par pas : contact, passage (le plus bas), poussée (le plus haut) ; buste penché (3 px au contact, 4 px pendant la poussée), tête en avance d'un pixel |
+| course | 6 | une image tous les 12,5 px (14,4 im./s) | buste penché, tête en avant ; par foulée : contact, poussée, suspension ; pétales couchés par le vent |
 | elan | 1 | 50 ms | accroupi ; le corps décolle déjà (l'impulsion ne l'attend pas) |
 | decollage | 2 | 85/95 ms | étirement, jambes tendues |
 | montee | 2 (boucle) | 130 ms | genou proche levé devant la cape |
@@ -38,7 +38,8 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 | chute | 3 (boucle) | 110 ms | chute longue : jambes pendantes, cape qui claque au-dessus |
 | reception | 4 | 60/70/90/100 ms | impact écrasé, la cape retombe et dépasse vers le bas ; un petit saut ne joue que la fin |
 | reception_course | 1 | 70 ms | un seul tassement, la course reprend |
-| arret | 5 | 70 à 120 ms | on lâche en pleine course (ou en pleine marche) : pied planté, la cape file devant puis revient |
+| arret | 5 | 70 à 120 ms | on lâche en pleine course : pied planté, la cape file devant puis revient |
+| arret_marche | 5 | 70 à 120 ms | on lâche en marchant : le même arrêt, aux deux tiers (pied moins loin, cape moins haute) |
 | demi_tour | 2 | 60/80 ms | freinage dans l'ancien sens, puis retourné (tête vers nous) |
 
 ## Toutes les animations à 45°, comme le repos (3 décembre, dernier retour de Raph)
@@ -93,6 +94,23 @@ La marche se place ainsi entre le repos (droit) et la course (penche 5).
 - Toute commande interrompt le regard : le corps repart aussitôt.
 - Pour la gauche, l'image est retournée : il regarde à demi vers nous, tourné vers la gauche.
 
+## Marche et course lues plus lentement (3 décembre, quatrième retour de Raph)
+- « Lues un tout petit peu trop vite, surtout la marche » : marche ×0,7 (15 → 10,6 images/s), course ×0,8
+  (18 → 14,4 images/s), à la même vitesse du corps.
+- Ralentir seulement la lecture aurait fait glisser les pieds : le pied d'appui va déjà de +9 à −9 px, au bout de
+  ce que la jambe atteint. Les cycles passent donc de **8 à 6 images** (`MARCHE`, `COURSE` ; les anciens restent
+  dans `MARCHE_8` et `COURSE_8`) : le pas garde sa longueur, chaque pose reste plus longtemps à l'écran.
+  - Marche, par pas : contact, passage, poussée.
+  - Course, par foulée : contact, poussée, suspension (aucun pied au sol).
+  - Les contacts tombent aux images 0 et 3 dans les deux cycles : passer de l'un à l'autre garde le pas.
+
+## Arrêt après la marche (3 décembre, quatrième retour de Raph)
+- La marche n'avait pas d'arrêt : le corps freinait trop vite pour que l'arrêt de course se déclenche.
+- `arret_marche` reprend l'arrêt de course aux deux tiers environ : pied avant planté moins loin, corps moins
+  redressé, cape qui part moins haut vers l'avant et revient plus tôt. On comprend que l'allure était plus lente.
+- Il se joue dès qu'on lâche en marchant, ou en retombant d'un petit saut. Après une réception en pleine course, on
+  joue l'arrêt de course.
+
 ## Jambe avant du saut : la tunique en prend la forme (3 décembre)
 - Avant, la cuisse nue sortait du milieu de la tunique : « on a l'impression qu'elle sort de nulle part, du ventre »
   (Raph). Maintenant, quand le genou proche monte devant (montée, sommet), **la tunique tombe sur la cuisse et en
@@ -119,8 +137,10 @@ La marche se place ainsi entre le repos (droit) et la course (penche 5).
   - boîte de collision 18 × 45.
 - Vitesse, cadence et longueur du pas sont liées (vitesse = pixels par image × images par seconde). Pour aller
   1,5 fois plus vite avec une cadence un peu plus lente, le pas dessiné est passé de 4 à 6 px par image (marche)
-  et de 7 à 9 px (course). Le jeu avance l'image tous les 6,5 et 10 px. L'écart d'un demi-pixel à un pixel par
-  image ne se cumule pas. On ne peut guère allonger davantage avec des jambes de 16 px.
+  et de 7 à 9 px (course). Le jeu avance l'image tous les 6,5 et 10 px.
+- Lecture plus lente (voir plus bas) : le pied d'appui ne peut pas aller plus loin que ±9 px (longueur des jambes).
+  On garde donc le pas, mais en moins d'images : 9 px par image dessinés et une image tous les 9,3 px (marche),
+  13 px et 12,5 px (course). L'écart d'un demi-pixel par image ne se cumule pas : pas de glissade.
 - `animateur_heros.gd` : choisit les images d'après l'état **réel** du corps (au sol, vitesse, vitesse verticale,
   saut lancé ou non). Il ne modifie jamais la vitesse ni les commandes.
   - Marche et course avancent d'après la **distance parcourue** : le pied d'appui recule d'autant que le corps

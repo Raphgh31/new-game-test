@@ -189,7 +189,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
   },
   orienter(dir, vx) {
     if (!dir || Math.sign(dir) === this.sens || this.nom === "demi_tour") return;
-    if (corps.sol && Math.abs(vx) > SEUIL_COURSE * 0.8 && ["marche", "course", "arret"].includes(this.nom)) this.jouer("demi_tour");
+    if (corps.sol && Math.abs(vx) > SEUIL_COURSE * 0.8 && ["marche", "course", "arret", "arret_marche"].includes(this.nom)) this.jouer("demi_tour");
     else this.sens = Math.sign(dir);
   },
   auSol(dir, v) {
@@ -197,12 +197,15 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
       case "demi_tour": if (this.image >= 1 && dir) this.sens = Math.sign(dir); if (!this.fini) return; break;
       case "reception": if (!this.fini && (!dir || this.image === 0)) return; break;
       case "reception_course": if (!this.fini) return; break;
-      case "arret": if (!this.fini && !dir) return; break;
+      case "arret": case "arret_marche": if (!this.fini && !dir) return; break;
       case "elan": case "elan_c": return;
     }
-    if (v < 4) { if (this.nom === "course") this.jouer("arret"); else this.reposer(); }
-    else if (!dir && (this.nom === "course" || (this.nom === "marche" && v > MARCHE * 0.85))) this.jouer("arret");
-    else if (!dir && ["arret", "repos", "regard"].includes(this.nom)) {}
+    if (v < 4) { if (this.nom === "course") this.jouer("arret"); else if (this.nom === "marche") this.jouer("arret_marche"); else this.reposer(); }
+    else if (!dir && this.nom === "course") this.jouer("arret");
+    else if (!dir && this.nom === "marche") this.jouer("arret_marche");
+    else if (!dir && this.nom === "reception_course") this.jouer("arret");
+    else if (!dir && this.nom === "reception") this.jouer("arret_marche");
+    else if (!dir && ["arret", "arret_marche", "repos", "regard"].includes(this.nom)) {}
     else if (v > SEUIL_COURSE) this.jouer("course", this.nom === "marche");
     else this.jouer("marche", this.nom === "course");
   },

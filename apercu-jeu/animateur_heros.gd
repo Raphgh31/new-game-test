@@ -115,7 +115,7 @@ func _orienter(dir: float, vx: float) -> void:
 	if nom == "demi_tour":
 		return
 	# demi-tour lancé au sol : on freine encore une image dans l'ancien sens, puis on se retourne
-	if corps.is_on_floor() and absf(vx) > SEUIL_COURSE * 0.8 and nom in ["marche", "course", "arret"]:
+	if corps.is_on_floor() and absf(vx) > SEUIL_COURSE * 0.8 and nom in ["marche", "course", "arret", "arret_marche"]:
 		jouer("demi_tour")
 	else:
 		sens = int(signf(dir))
@@ -135,7 +135,7 @@ func _au_sol(dir: float, v: float) -> void:
 		"reception_course":
 			if not fini:
 				return
-		"arret":
+		"arret", "arret_marche":
 			if not fini and dir == 0.0:
 				return
 		"elan", "elan_c":
@@ -143,11 +143,19 @@ func _au_sol(dir: float, v: float) -> void:
 	if v < 4.0:
 		if nom == "course":
 			jouer("arret")
+		elif nom == "marche":
+			jouer("arret_marche")
 		else:
 			_reposer()
-	elif dir == 0.0 and (nom == "course" or (nom == "marche" and v > Heros.MARCHE * 0.85)):
+	elif dir == 0.0 and nom == "course":
 		jouer("arret")                   # on lâche en pleine allure : le pied se plante, la cape continue
-	elif dir == 0.0 and nom in ["arret", "repos", "regard"]:
+	elif dir == 0.0 and nom == "marche":
+		jouer("arret_marche")            # le même arrêt, plus doux
+	elif dir == 0.0 and nom == "reception_course":
+		jouer("arret")                   # on lâche en retombant d'un saut en pleine course
+	elif dir == 0.0 and nom == "reception":
+		jouer("arret_marche")
+	elif dir == 0.0 and nom in ["arret", "arret_marche", "repos", "regard"]:
 		pass
 	elif v > SEUIL_COURSE:
 		jouer("course", nom == "marche")
