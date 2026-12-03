@@ -23,7 +23,7 @@
   {
    "nom": "regard",
    "ligne": 1,
-   "images": 15,
+   "images": 12,
    "boucle": false,
    "durees_ms": [
     170,
@@ -37,10 +37,7 @@
     170,
     150,
     1000,
-    150,
-    150,
-    900,
-    220
+    170
    ],
    "px_par_image": 0
   },
@@ -247,6 +244,6 @@
    "px_par_image": 0
   }
  ],
- "attente_regard": 5.0,
- "entre_regards": 9.0
+ "attente_regard": 2.5,
+ "entre_regards": 4.5
 }

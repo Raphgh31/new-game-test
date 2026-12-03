@@ -50,7 +50,17 @@ PLIS_REPOS = [[(-6, 4), (-9, 24)], [(1, 6), (0, 24)]]
 
 def _r(v):
     return int(math.floor(v + 0.5))
-CACHE_CUISSE = 0.35     # part de la cuisse (depuis la hanche) cachée par la cape quand le genou passe devant
+CACHE_CUISSE = 0.0      # part de la cuisse cachée par la cape (0,35 jusqu'au 3 décembre ; remplacé par le pli de tunique)
+# Genou levé (saut) : la tunique couvre la cuisse jusqu'à cette part (0 : cuisse nue) ; elle en prend la forme,
+# avec LARGE_TUNIQUE pixel(s) de jeu, et la jambe n'en sort qu'au genou (retour de Raph, 3 décembre : « la jambe
+# sort du ventre ». Essais : 50, 60, 70, 75, 80 % et au genou ; 70 % retenu, sans la cape sur la cuisse)
+TUNIQUE_CUISSE = 0.7
+LARGE_TUNIQUE = 0
+TUNIQUE_HAUT = 4        # hauteur au-dessus de la hanche d'où part le pan tendu
+# largeur des jambes en mouvement : cuisse, bas de la jambe, bout (pied). (4, 3) jusqu'au 3 décembre : un pixel
+# de plus, pour approcher les jambes du repos ; le pied reste à 2 px comme au repos
+LARG_JAMBE = (5, 4)
+BOUT_JAMBE = 2
 
 
 def genou(h, p, l1=CUISSE, l2=MOLLET, sens=1):
@@ -242,7 +252,7 @@ def dessiner(P):
         else:
             g = (CX + x0 + g[0] + lat, SOL + g[1])
         jambe.pts = (hanche, g)
-        return membre(t, [hanche, g, (pied[0], pied[1] + 0.5)], [4, 3], rampe)
+        return membre(t, [hanche, g, (pied[0], pied[1] + 0.5)], list(LARG_JAMBE), rampe, bout=BOUT_JAMBE)
 
     jambe(0, "jambe_loin", -ECART_HANCHES)
     if not jambe_devant:
@@ -270,6 +280,7 @@ def dessiner(P):
                 t.c[y, xs.max() + 1:][mt[y, xs.max() + 1:]] = None
         t.c[mp] = RAMPES["cape_heros"][0]
     peindre_cape(t, rel(contour), [rel(p) for p in plis], rel(revers) if revers else None)
+    pan_proche = t.poly(rel(contour))
     if jambe_devant:
         avant = t.occ.copy()
         tissu = t.c.copy()
@@ -283,13 +294,46 @@ def dessiner(P):
         cache = m & avant & (u < P.get("cache_cuisse", CACHE_CUISSE))
         t.c[cache] = tissu[cache]
         m = m & ~cache
+        f = P.get("tunique_cuisse", TUNIQUE_CUISSE)
+        drape = None
+        if f > 0:
+            # la tunique tombe sur la cuisse levée et en prend la forme : la jambe n'en sort qu'au genou.
+            # Le pan tendu part de la tunique, au-dessus de la hanche, sans trait qui l'en sépare.
+            d = math.hypot(bx - ax, by - ay) or 1.0
+            ux, uy = (bx - ax) / d, (by - ay) / d
+            nxp, nyp = -uy, ux                      # normale
+            if nyp < 0:
+                nxp, nyp = -nxp, -nyp               # vers le bas
+            demi = (LARG_JAMBE[0] + LARGE_TUNIQUE) / 2
+            gx, gy = ax + (bx - ax) * f, ay + (by - ay) * f
+            poly = [(ax - 1, ay - TUNIQUE_HAUT), (gx - nxp * demi, gy - nyp * demi),
+                    (gx + nxp * demi, gy + nyp * demi), (ax - 1, ay + demi)]
+            drape = t.poly(poly) | (m & (u < f))
+            # la tunique est sous la cape : le pan proche reste entier devant elle (retour de Raph : « la
+            # cape ne doit pas être trouée par la jambe »)
+            drape &= ~pan_proche
+            rend = m & pan_proche & (u < f)
+            t.c[rend] = tissu[rend]
+            m &= ~rend
+            ombre = np.zeros_like(drape)
+            ombre[:-1, :] = drape[:-1, :] & ~drape[1:, :]          # bas du pli, dans l'ombre
+            bord = np.zeros_like(drape)                            # ourlet, au genou
+            bord[:, :-1] |= drape[:, :-1] & m[:, 1:] & ~drape[:, 1:]
+            t.c[drape] = "beige"
+            t.c[drape & (ombre | bord)] = "taupe"
+            m = m | drape
         # un trait sombre détache la jambe du tissu qu'elle recouvre
         z = np.zeros_like(m)
         z[1:, :] |= m[:-1, :]
         z[:-1, :] |= m[1:, :]
         z[:, 1:] |= m[:, :-1]
         z[:, :-1] |= m[:, 1:]
-        t.c[z & ~m & avant & ~cache] = "contour"
+        sep = z & ~m & avant & ~cache
+        if drape is not None:
+            sep &= ~pan_proche
+            # pas de trait entre la tunique et le pan tendu sur la cuisse : c'est le même tissu
+            sep &= ~(mt & ~np.isin(t.c.astype(object), ["brun", "brun_f", "brun_cl"]))
+        t.c[sep] = "contour"
     # le col roulé et le médaillon (pièces de la pose de profil)
     S = dict(ori.HEROS, cx=nx, epaules=(ny, ny + 24))
     ori.col(t, S, ori.Vue(ANGLE_CORPS))

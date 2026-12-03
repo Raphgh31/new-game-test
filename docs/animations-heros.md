@@ -6,7 +6,7 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 ## Principe
 - **Fidélité à la planche A** : la tête, les pétales, les yeux et les rousseurs viennent du gabarit
   (`orientation.tete`) et ne sont jamais redessinés ni déformés, seulement placés. Col roulé et médaillon
-  de la pose de profil ; cape brune ; tunique claire ; jambes du style retenu (4 px, puis 3 px, bout à 2 px).
+  de la pose de profil ; cape brune ; tunique claire ; jambes de 5 px à la cuisse, puis 4 px, bout à 2 px (4 et 3 px jusqu'au 3 décembre).
   Palette de 20 couleurs vérifiée à chaque génération.
 - **Animation image par image** : chaque image est une pose écrite à la main (`outils/anim_heros.py`).
   Le gabarit `outils/mouvement.py` la dessine au pixel près. Il n'y a ni rotation de sprite, ni oscillation
@@ -26,7 +26,7 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 | Animation | Images | Cadence | Notes |
 |---|---|---|---|
 | repos | 4 | 560/420/560/420 ms | pose **trois-quarts (45°)** de la planche G : à l'arrêt, il se tourne à demi vers nous ; le buste et la tête se soulèvent d'un pixel ; cuisses à 3 px (style `repos_jeu`) pour que les jambes ne se touchent pas et aient la finesse de celles des animations |
-| regard | 15 | 7,2 s en tout | après **5 s** de repos, puis toutes les 9 s (voir plus bas) |
+| regard | 12 | 6 s en tout | après **2,5 s** de repos, puis toutes les 4,5 s (voir plus bas) |
 | marche | 8 | une image tous les 6,5 px (15 im./s) | deux pas de 24 px ; contact, recul (le plus bas), passage, élan ; buste penché (3 px au contact, 4 px pendant la poussée), tête en avance d'un pixel |
 | course | 8 | une image tous les 10 px (18 im./s) | buste penché, tête en avant ; trois images d'appui puis une suspension, pétales couchés par le vent |
 | elan | 1 | 50 ms | accroupi ; le corps décolle déjà (l'impulsion ne l'attend pas) |
@@ -84,17 +84,31 @@ La marche se place ainsi entre le repos (droit) et la course (penche 5).
   | yeux fermés | apaisé | 0,55 s |
   | regarde encore le sol | tête baissée, yeux en bas | 0,45 s |
   | regarde vers nous | tête à 25°, curieux | 1 s |
-  | regarde au loin devant | tête à 65°, curieux | 0,9 s |
+  | revient au repos | tête à 35°, puis 45° | 170 ms |
+
+  Le regard « au loin devant » (tête à 65°, un seul œil visible) a été retiré le 3 décembre, à la demande de Raph.
 
   Chaque mouvement de tête se fait par pas d'un pixel ou de 10 à 15° en 150 à 220 ms : ni saccadé, ni lent.
-- Les délais `attente_regard` (5 s) et `entre_regards` (9 s) sont écrits dans le `.json`. L'animateur les lit.
+- Les délais `attente_regard` (**2,5 s** ; 5 s avant) et `entre_regards` (**4,5 s** ; 9 s avant) sont écrits dans le `.json`. L'animateur les lit.
 - Toute commande interrompt le regard : le corps repart aussitôt.
 - Pour la gauche, l'image est retournée : il regarde à demi vers nous, tourné vers la gauche.
 
-## Jambe avant du saut (3 décembre)
-- Quand le genou proche passe devant la cape (montée, sommet), le haut de la cuisse reste sous le pan avant : **35 %** de la cuisse depuis la hanche (`CACHE_CUISSE`, `mouvement.py`).
-- On voit toujours le genou se plier.
-- Essayé : 0, 35, 45, 55 et 70 %. Au-delà de 45 %, le pli du genou se perd.
+## Jambe avant du saut : la tunique en prend la forme (3 décembre)
+- Avant, la cuisse nue sortait du milieu de la tunique : « on a l'impression qu'elle sort de nulle part, du ventre »
+  (Raph). Maintenant, quand le genou proche monte devant (montée, sommet), **la tunique tombe sur la cuisse et en
+  prend la forme** jusqu'à 70 % de sa longueur (`TUNIQUE_CUISSE`, `mouvement.py`). La jambe n'en sort qu'au genou.
+- Le pli part de la tunique sans trait qui l'en sépare : c'est le même tissu. Son bord inférieur et l'ourlet, au
+  genou, sont un ton plus sombres.
+- La tunique reste sous la cape : le pan proche n'est jamais troué par la jambe. Le pli sort de l'ouverture en V et
+  ne passe que devant le pan lointain.
+- Essais : 50, 60, 70 (retenu, variante K), 75 et 80 % ; jusqu'au genou ; 1 px plus large que la jambe ; départ plus
+  haut. L'ancien réglage, où la cape cachait 35 % de la cuisse (`CACHE_CUISSE`), est abandonné.
+
+## Jambes plus larges en mouvement (3 décembre)
+- La cuisse passe de 4 à **5 px** et le bas de la jambe de 3 à **4 px** (`LARG_JAMBE`). Le pied reste à 2 px
+  (`BOUT_JAMBE`), comme au repos.
+- En biais, une jambe paraît plus fine qu'à la verticale : ce pixel de plus la rapproche des jambes du repos.
+- Essais : 5/4/3, 4/4/3, 5/4/2 (retenu).
 
 ## Dans le jeu (`apercu-jeu/`)
 - `heros.gd` : la **physique seule**. Réglage du 3 décembre, après le premier essai de Raph (« trop lourd, saut laborieux ») :
@@ -126,7 +140,7 @@ La marche se place ainsi entre le repos (droit) et la course (penche 5).
 
 ## Vérifié
 - Boucles : la marche et la course se referment sans à-coup. Le repos respire.
-- Repos (film de Godot, page web) : repos, regard au bout de 5 s, retour au repos ; marcher l'interrompt.
+- Repos (film de Godot, page web) : repos, regard au bout de 2,5 s, retour au repos ; marcher l'interrompt.
 - Transitions, dans le film de Godot :
   - marche ↔ course ;
   - course → arrêt → repos ;

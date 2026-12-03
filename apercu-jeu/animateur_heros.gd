@@ -34,8 +34,8 @@ var sens := 1
 var en_saut := false           # en l'air après un saut (et non après être tombé d'un rebord)
 var vitrine := ""
 var attente := 0.0             # temps passé immobile au repos
-var attente_regard := 5.0      # lus dans la description (secondes)
-var entre_regards := 9.0
+var attente_regard := 2.5      # lus dans la description (secondes)
+var entre_regards := 4.5
 
 
 func _ready() -> void:

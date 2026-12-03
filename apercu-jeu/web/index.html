@@ -48,7 +48,7 @@ ul.etats li{margin:3px 0}
 <body>
 <main class="band">
   <h1>L’enfant de la surface — déplacements</h1>
-  <p class="sous">Salle grise de 960×540, tuiles de 16 px, à l'échelle exacte du jeu. Marche, course, saut, chute et réception, choisis d'après l'état physique réel. À l'arrêt, il se tourne à demi vers nous ; au bout de 5 s, il lève la tête, regarde le sol et autour de lui. Clique dans l'écran puis joue au clavier.</p>
+  <p class="sous">Salle grise de 960×540, tuiles de 16 px, à l'échelle exacte du jeu. Marche, course, saut, chute et réception, choisis d'après l'état physique réel. À l'arrêt, il se tourne à demi vers nous ; au bout de 2,5 s, il lève la tête, regarde le sol puis vers nous. Clique dans l'écran puis joue au clavier.</p>
   <div class="ecran" id="cadre"><canvas id="jeu" width="960" height="540" tabindex="0" aria-label="Écran de jeu"></canvas></div>
   <div class="etat"><span>Animation : <b id="nom">chargement…</b></span><span>Image <b id="img">–</b></span><span>Vitesse <b id="vit">–</b></span><span><b id="zoom">salle entière</b></span><span id="lent"></span><span id="echelle"></span></div>
   <div class="tactile" id="tactile">
@@ -208,7 +208,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
   },
   // immobile : la pose à 45° qui respire, puis de temps en temps le regard
   reposer() {
-    const attenteRegard = meta.attente_regard ?? 5, entre = meta.entre_regards ?? 9;
+    const attenteRegard = meta.attente_regard ?? 2.5, entre = meta.entre_regards ?? 4.5;
     if (this.nom === "repos") { if (this.attente >= attenteRegard) this.jouer("regard"); }
     else if (this.nom === "regard") { if (this.fini) { this.attente = attenteRegard - entre; this.jouer("repos"); } }
     else { this.attente = 0; this.jouer("repos"); }

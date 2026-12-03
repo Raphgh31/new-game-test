@@ -26,9 +26,10 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 
 ## Fait le 3 décembre 2026 : repos à 45°, regard, pétales, jambe du saut
 - À l'arrêt, le héros prend la pose **trois-quarts (45°)**. (L'image pivot du début a été supprimée quand toutes les animations sont passées à 45°.)
-- Au bout de **5 s** de repos, il lève la tête (émerveillé), regarde le sol (yeux fermés un instant, apaisé), puis regarde autour de lui (curieux). Cela recommence toutes les 9 s ; toute commande l'interrompt.
+- Au bout de **2,5 s** de repos (5 s au début), il lève la tête (émerveillé), regarde le sol (yeux fermés un instant, apaisé), puis vers nous (curieux). Cela recommence toutes les 4,5 s ; toute commande l'interrompt. Le regard au loin (65°, un seul œil) a été retiré.
 - Pétales fondus dans le crâne : variante A, remplacée le jour même par l'option 6 de la planche C4 (voir plus bas).
-- Au saut, la cape cache un peu plus le haut de la cuisse proche (`CACHE_CUISSE`, 35 % de la cuisse).
+- Au saut, la tunique tombe sur la cuisse levée et en prend la forme (70 %) ; la jambe n'en sort qu'au genou, la cape reste entière (`TUNIQUE_CUISSE`).
+- Jambes en mouvement plus larges d'un pixel (5/4 px, pied à 2 px).
 - Détail dans `docs/animations-heros.md`.
 
 ## Fait le 3 décembre 2026 (deuxième retour) : tête, marche, orientation

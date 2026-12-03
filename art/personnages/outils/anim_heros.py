@@ -43,13 +43,11 @@ REGARD = [
     _vue(170, y_yeux=-1),                                                      # se redresse
     _vue(150, a_tete=35, expr="curieux"),                                      # regarde vers nous…
     _vue(1000, a_tete=25, expr="curieux"),
-    _vue(150, a_tete=40),
-    _vue(150, a_tete=55, expr="curieux"),                                      # … puis au loin devant
-    _vue(900, a_tete=65, expr="curieux"),
-    _vue(220, a_tete=52),
+    _vue(170, a_tete=35),                                                      # et revient au repos
 ]
-ATTENTE_REGARD = 5.0     # secondes de repos avant le premier regard
-ENTRE_REGARDS = 9.0      # puis entre deux regards
+# Le regard « au loin devant » (tête à 65°, un seul œil visible) a été retiré le 3 décembre (retour de Raph).
+ATTENTE_REGARD = 2.5     # secondes de repos avant le premier regard (5 s jusqu'au 3 décembre)
+ENTRE_REGARDS = 4.5      # puis entre deux regards (9 s)
 
 # --- Marche ----------------------------------------------------------------------------------------------
 # 8 images, deux pas de 16 px : contact, recul (le plus bas), passage, élan (le plus haut).
