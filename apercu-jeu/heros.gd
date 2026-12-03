@@ -27,6 +27,10 @@ const CHUTE_MAX := 520.0         # vitesse de chute plafonnée : on garde la mai
 const COUPE_SAUT := 0.45
 
 var direction := 0.0        # commande gauche/droite (-1, 0, 1)
+var sens := 1               # côté où il regarde (tenu à jour par l'animateur ; l'arme frappe et pare de ce côté)
+## L'arme (sepale.gd), branchée par la salle. Sans elle (null), le héros est exactement celui d'avant :
+## elle ne change la physique que dans ses propres états (planage, garde, estoc).
+var sepale: Node = null
 var court := false
 var temps_en_l_air := 0.0
 var _en_l_air := false
@@ -44,10 +48,15 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	direction = Input.get_axis("gauche", "droite")
 	court = Input.is_action_pressed("courir")
+	if sepale != null:
+		sepale.avant_physique(delta)
 
 	if not is_on_floor():
-		velocity.y += (GRAVITE_MONTEE if velocity.y < 0.0 else GRAVITE_DESCENTE) * delta
-		velocity.y = minf(velocity.y, CHUTE_MAX)
+		if sepale != null and sepale.plane():
+			velocity.y = sepale.vertical_plane(velocity.y, delta)
+		else:
+			velocity.y += (GRAVITE_MONTEE if velocity.y < 0.0 else GRAVITE_DESCENTE) * delta
+			velocity.y = minf(velocity.y, CHUTE_MAX)
 		if velocity.y < 0.0 and Input.is_action_just_released("saut"):
 			velocity.y *= COUPE_SAUT
 
@@ -55,10 +64,16 @@ func _physics_process(delta: float) -> void:
 	var a := ACCEL_AIR
 	if is_on_floor():
 		a = FREIN if direction == 0.0 else (DEMI_TOUR if velocity.x * direction < 0.0 else ACCEL)
+	if sepale != null:
+		var h: Vector2 = sepale.horizontal(cible, a, is_on_floor())
+		cible = h.x
+		a = h.y
 	velocity.x = move_toward(velocity.x, cible, a * delta)
 
-	if Input.is_action_just_pressed("saut") and is_on_floor():
+	if Input.is_action_just_pressed("saut") and is_on_floor() and (sepale == null or sepale.saut_permis()):
 		velocity.y = IMPULSION
+		if sepale != null:
+			sepale.a_saute()
 		a_saute.emit()
 
 	var vy_avant := velocity.y

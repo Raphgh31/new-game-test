@@ -830,6 +830,9 @@ def exporter_animations():
     import anim_heros as ah
     toiles = ah.exporter(DOS_SPRITES)
     ah.exporter(os.path.join(os.path.dirname(os.path.dirname(RACINE)), "apercu-jeu", "personnage"))
+    import anim_sepale as asp
+    toiles += asp.exporter(DOS_SPRITES)
+    asp.exporter(os.path.join(os.path.dirname(os.path.dirname(RACINE)), "apercu-jeu", "personnage"))
     return toiles
 
 
@@ -881,6 +884,142 @@ def planche_petales():
     P.enregistrer("planche-C4-petales.png")
 
 
+# --- Planche J : le Sépale mécanique, trois pistes -----------------------------------------
+def _sep_toile(w, hh, G, E, v, heros=None, devant=False):
+    """Le Sépale seul (ou avec le héros, pour l'échelle) sur une toile w × hh."""
+    import sepale as sp
+    t = Toile(w, hh)
+    if heros is not None and not devant:
+        sp.dessiner(t, G, E, v)
+    if heros is not None:
+        hx, hy = heros
+        import mouvement as mv
+        import anim_heros as ah
+        ht = mv.dessiner(ah.REPOS[0][0])
+        zone = t.c[hy:hy + 96, hx:hx + 96]
+        m = ht.c != None  # noqa: E711
+        zone[m] = ht.c[m]
+    if heros is None or devant:
+        sp.dessiner(t, G, E, v)
+    t.contour()
+    return t
+
+
+def planche_sepale():
+    import sepale as sp
+    k = 6
+    clair = (226, 222, 212)
+    ouv = [
+        ("déverrouillage", "le fermoir glisse vers la main", dict(ouverture=[0.06, 0.1, 0.04, 0.12, 0.08, 0.1, 0.05, 0.11, 0.07, 0.09, 0.12, 0.06], fermoir=1)),
+        ("les nervures pivotent", "chacune à son rythme", dict(ouverture=[0.3, 0.45, 0.25, 0.5, 0.35, 0.4, 0.28, 0.48, 0.33, 0.42, 0.5, 0.3], fermoir=1)),
+        ("les membranes se tendent", "", dict(ouverture=[0.75, 0.88, 0.7, 0.92, 0.8, 0.85, 0.72, 0.9, 0.78, 0.86, 0.92, 0.74])),
+        ("calé", "le curseur est en haut", dict(ouverture=1, gonfle=0.2)),
+    ]
+    rangs = list(sp.VARIANTES.items())
+    hr = 640
+    W = 3300
+    P = Planche(W, 220 + len(rangs) * hr + 40, "J.", "Le Sépale mécanique — trois pistes",
+                "Une fleur mécanique repliable : hampe de bois sombre, aiguille de métal, moyeu et fermoir de laiton, "
+                "nervures articulées. Chaque image est calculée (sepale.py) : les nervures s'ouvrent chacune à son rythme. "
+                "Gros plan ×6 sur fond clair ; à droite, avec le héros (64 px), ×3 et taille réelle.")
+    y = 200
+    for nom, V in rangs:
+        P.d.text((64, y), f"{nom}  {V['nom']}", font=police("titre", 34), fill=ENCRE)
+        P.d.text((64 + 40 + P.d.textlength(f"{nom}  {V['nom']}", font=police("titre", 34)), y + 12), V["note"],
+                 font=police("texte", 17), fill=GRIS)
+        yy = y + 60
+        items = [(_sep_toile(26, 78, (13, 68), sp.etat(0), nom), "fermé\n47 px de long")]
+        items += [(_sep_toile(62, 78, (31, 68), sp.etat(**e), nom), lab + ("\n" + det if det else "")) for lab, det, e in ouv]
+        items += [(_sep_toile(66, 78, (8, 40), sp.etat(1, angle=90, dessous=-18, gonfle=0.3), nom),
+                   "parade\nde côté, face à l'ennemi"),
+                  (_sep_toile(66, 78, (33, 70), sp.etat(1, dessous=30, gonfle=1.0, flexion=-6), nom),
+                   "planage\nvu par en dessous")]
+        x, _ = P.rang(64, yy, items, k, ecart=26, sol_commun=False, fond=clair, col_min=190)
+        ech = [(_sep_toile(110, 136, (78, 118), sp.etat(0, angle=4), nom, heros=(4, 30), devant=True), "fermé, à ses pieds"),
+               (_sep_toile(110, 136, (60, 68), sp.etat(1, dessous=26, gonfle=0.8, angle=6), nom, heros=(4, 30)),
+                "ouvert au-dessus de lui")]
+        x2, _ = P.rang(x + 50, yy, ech, 3, ecart=20, sol_commun=False)
+        for i, (t, _) in enumerate(ech):
+            im = recadrer(t)
+            P.im.paste(im, (x2 + 30 + i * (im.width + 14), yy + 330 - im.height), im)
+        y += hr
+        P.filet(64, y - 34, W - 64, y - 34)
+    P.texte(64, y - 14, ["Piste retenue : A (sepale.VARIANTE). Les bras et les poses tenues sont sur la planche K. "
+                         "Couleurs : la palette de 20, sans ajout."])
+    P.enregistrer("planche-J-sepale-pistes.png")
+
+
+TITRES_SEPALE = {
+    "deploiement": "Déploiement en vol (prise d'air)", "fermeture_vol": "Fermeture en vol",
+    "atterrissage_plane": "Atterrissage en planant", "demi_tour_vol": "Demi-tour en vol",
+    "ouverture_parade": "Ouverture de la parade", "garde": "Garde (boucle)", "impact_parade": "Coup paré",
+    "parade_parfaite": "Parade parfaite", "fermeture_parade": "Fermeture de la parade", "riposte": "Riposte",
+    "estoc_1": "Estoc, 1er coup", "estoc_2": "Estoc, 2e coup", "estoc_air": "Estoc en l'air",
+    "estoc_plongeant": "Estoc plongeant (depuis le planage)", "plane_+0_+0": "Planage, droit (boucle de 8 phases)",
+    "plane_descente": "Longue descente (on lâche la direction, il se laisse porter)",
+}
+
+
+def planche_animations_sepale():
+    import anim_sepale as asp
+    import anim_heros as ah
+    k = 2
+    cad = (16, 0, 156, 124)
+    cw, ch = (cad[2] - cad[0]) * k, (cad[3] - cad[1]) * k
+    groupes = [["deploiement"], ["plane_+0_+0"], ["plane_descente"], ["fermeture_vol", "atterrissage_plane", "demi_tour_vol"],
+               ["ouverture_parade", "garde", "parade_parfaite"], ["impact_parade", "fermeture_parade", "riposte"],
+               ["estoc_1", "estoc_2"], ["estoc_air", "estoc_plongeant"]]
+    larg = max(64 + sum(len(asp.ANIMATIONS[n]["images"]) * (cw + 4) + 36 for n in g) for g in groupes) + 28
+    table = asp.table_planage()
+    larg = max(larg, 64 + len(table) * (cw + 4) + 28)
+    P = Planche(larg, 170 + (len(groupes) + 2) * (ch + 74) + 60, "K.", "Le Sépale mécanique — animations",
+                "Chaque image est une pose (anim_sepale.py) : le héros du gabarit (mouvement.py), le bras qui tient "
+                "l'arme, le Sépale calculé (sepale.py). Tourné vers la droite ; ×2. Cases de 160 × 128, pieds en (80, 117).")
+    fondc = (36, 31, 34)
+
+    def case(im, x, y, sol):
+        im = agrandir(im.crop(cad), k)
+        fond = Image.new("RGB", im.size, fondc)
+        ImageDraw.Draw(fond).line([(0, (sol - cad[1] + 1) * k), (im.width, (sol - cad[1] + 1) * k)],
+                                  fill=(70, 62, 66), width=2)
+        fond.paste(im, (0, 0), im)
+        P.im.paste(fond, (x, y))
+
+    y = 170
+    for g in groupes:
+        x = 64
+        for nom in g:
+            a = asp.ANIMATIONS[nom]
+            P.d.text((x, y), TITRES_SEPALE[nom], font=police("texte_m", 17), fill=ENCRE)
+            info = f"{len(a['images'])} im. · " + "/".join(str(d) for _, d in a["images"]) + " ms"
+            if nom in asp.ACTIF:
+                d, n = asp.ACTIF[nom]
+                info += f" · touche aux images {d + 1} à {d + n}"
+            P.d.text((x, y + 22), info, font=police("texte", 14), fill=DISCRET)
+            for i, (pose, _) in enumerate(a["images"]):
+                case(asp.dessiner(pose).image(), x + i * (cw + 4), y + 46, 117)
+            x += len(a["images"]) * (cw + 4) + 36
+        y += ch + 74
+    P.d.text((64, y), "Table du planage : inclinaison du corps (b) et du Sépale (c), de -2 à +2, |b - c| ≤ 1 ; "
+             "phase 0 de chaque boucle. En jeu, deux ressorts amortis choisissent la case.",
+             font=police("texte_m", 17), fill=ENCRE)
+    for i, (b, c) in enumerate(table):
+        P.d.text((64 + i * (cw + 4), y + 24), f"b {b:+d}  c {c:+d}", font=police("texte", 14), fill=DISCRET)
+        case(asp.dessiner(asp.plane(b, c, 0)).image(), 64 + i * (cw + 4), y + 46, 117)
+    y += ch + 74
+    P.d.text((64, y), "Rangé dans le dos : composé derrière les images de déplacement validées, sans les toucher "
+             "(anim_sepale.ARME_PORTEE) ; il suit le buste avec une image de retard.", font=police("texte_m", 17), fill=ENCRE)
+    choix = [("repos", 0), ("marche", 0), ("marche", 2), ("course", 1), ("course", 3), ("montee", 0),
+             ("descente", 0), ("reception", 0), ("arret", 1)]
+    for i, (n, j) in enumerate(choix):
+        a = ah.ANIMATIONS[n]
+        im = asp.dessiner_porte(a["images"][j][0], ah._retard_dos(a, j)).image()
+        grand = Image.new("RGBA", (160, 128), (0, 0, 0, 0))
+        grand.paste(im, (32, 24), im)
+        P.d.text((64 + i * (cw + 4), y + 24), f"{n} {j + 1}", font=police("texte", 14), fill=DISCRET)
+        case(grand, 64 + i * (cw + 4), y + 46, 117)
+    P.enregistrer("planche-K-sepale-animations.png")
+
 def verifier_palette(toiles):
     utilisees = couleurs_utilisees(toiles)
     hors = utilisees - set(NOMS)
@@ -912,5 +1051,7 @@ if __name__ == "__main__":
     planche_jambes_cuisse()
     planche_sprites()
     planche_animations()
+    planche_sepale()
+    planche_animations_sepale()
     essai_echelle()
     print("planches écrites dans", DOS_PLANCHES)

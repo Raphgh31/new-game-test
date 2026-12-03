@@ -6,7 +6,7 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 
 ## Sources
 - **Image de référence de Raph** : `art/personnages/reference/planche-reference.webp` (Silencieux, Graines, Ombres voilées, Éclats, le héros, variations d'âge, expressions, poses, ambiance). La consulter en gros plan avant toute décision : Raph veut qu'on s'en approche fidèlement (proportions, expressions, poses).
-- Planches produites : `art/personnages/planches/` (0, A à H4, C4 pétales, I animations, comparaison, salle d'essai, Steam Deck).
+- Planches produites : `art/personnages/planches/` (0, A à H4, C4 pétales, I animations, J et K le Sépale, comparaison, salle d'essai, Steam Deck).
 - Sprites : `art/personnages/sprites/` (cellules 96 × 96, pieds en 48, 93, `feuilles.json`).
 - Tout se régénère : `cd art/personnages/outils && python3 planches.py` (Python, Pillow, NumPy). Ne jamais retoucher un PNG à la main.
 
@@ -55,13 +55,25 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 - Petits défauts connus, jugés acceptables : un pixel de tunique isolé possible sur la première image de la chute,
   pan lointain un peu long sur la troisième image de la réception. À revoir si Raph les remarque.
 
+## Fait le 3 décembre 2026 (soir) : le Sépale mécanique, l'arme du héros
+- Une fleur mécanique repliable : hampe, aiguille, nervures articulées, membranes. **Piste A « Corolle »** par
+  défaut (planche J ; B et C gardées, `VARIANTE` dans `sepale.py`). Modèle calculé en 3D puis peint au pixel.
+- Trois fonctions : **estoc** (deux coups enchaînés, en l'air, riposte, estoc plongeant), **parade** (normale,
+  parfaite avec riposte), **planage** (prise d'air, inclinaison par deux ressorts amortis, colonne d'air).
+- Les bras sortent de la cape pour ces animations ; dans les déplacements, l'arme est rangée dans le dos, sans
+  toucher aux images validées. Garde : tenue B retenue (planche de variantes, `GARDES`).
+- Planche K (toutes les animations), feuille `heros_sepale`, aperçu Godot (`sepale.gd`, `reglages_sepale.tres`,
+  salle d'essai, `--demo-sepale`) et page web. Tout est dans `docs/sepale-mecanique.md`, avec ce qui reste
+  imparfait.
+- **À faire valider par Raph** : la piste A, la tenue de garde B, le port au dos, les sensations du planage.
+
 ## Outils (depuis le 3 décembre)
 - Skill `atelier-personnages` : règles, où sont les réglages, boucle de travail, pièges connus.
 - `outils/` : `comparer.py` (variantes côte à côte), `pixels.py` (relevé au pixel), `animer.py` (vidéo à la vitesse
   du jeu), `journal.sh`, `film.sh` + `images_cles.py` (Godot), `test_web.js` (page web, mobile).
 
 ## En suspens (Raph a demandé de ne pas s'en occuper pour l'instant)
-- Poses d'action : accroupi, assis, attaque, parade, vol plané, éblouir (planches A et E). Elles utilisent encore l'ancien dessin du héros (`heros.py`, `poses.py`) : **à refaire sur le gabarit `orientation.py`** quand on les reprendra, en s'appuyant sur la rangée « Poses et animations » de la référence (tête portée en avant, cape qui flotte derrière comme un drapeau, jambes fléchies ; accroupi en dôme ; allongé).
+- Poses d'action : accroupi, assis, éblouir (planches A et E). (Attaque, parade et vol plané : faits avec le Sépale.) Elles utilisent encore l'ancien dessin du héros (`heros.py`, `poses.py`) : **à refaire sur le gabarit `orientation.py`** quand on les reprendra, en s'appuyant sur la rangée « Poses et animations » de la référence (tête portée en avant, cape qui flotte derrière comme un drapeau, jambes fléchies ; accroupi en dôme ; allongé).
 - Steam Deck (1280 × 800) : bandes ou zoom de caméra, à trancher dans Godot.
 - Valeurs des décors : les manteaux pierre se perdent sur un mur gris moyen.
 
@@ -82,7 +94,8 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 ## Pistes pour la suite
 1. Jouer l'aperçu (Godot sur le PC, ou la page web) et finir de régler les sensations : saut (hauteur, portée avec
    les nouvelles vitesses), accélérations ; puis les animations qui en dépendent.
-2. Poses d'action sur le gabarit de mouvement (`mouvement.py`) : attaque, parade, ombrelle, vol plané ; les poses
-   accroupi, assis, allongé sur le gabarit d'orientation, d'après la rangée « Poses et animations » de la référence.
+2. Le Sépale : faire juger la piste, la garde et le planage en jouant ; décider de son lien avec l'ombrelle du père
+   (`docs/univers.md`). Poses accroupi, assis, allongé sur le gabarit d'orientation, d'après la rangée « Poses et
+   animations » de la référence.
 3. Le peuple : passer les huit individus types sur le même niveau de finition que le héros (tête, peau, jambes).
 4. Animations restantes du héros : atterrissage dur, glissade contre un mur, dégâts, mort, interaction.

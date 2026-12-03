@@ -50,6 +50,75 @@ PLIS_REPOS = [[(-6, 4), (-9, 24)], [(1, 6), (0, 24)]]
 
 def _r(v):
     return int(math.floor(v + 0.5))
+
+
+class cellule:
+    """Dessiner dans une cellule plus grande (le Sépale ouvert dépasse au-dessus de la tête) : tout le gabarit
+    est décalé de (dx, dy). Les pieds passent en (CX + dx, SOL + dy). S'utilise avec « with »."""
+
+    def __init__(self, w, h, dx, dy):
+        self.v = dict(W=w, H=h, CX=48 + dx, SOL=93 + dy, COU=(48 + dx, 60 + dy), HANCHE_Y=77 + dy)
+
+    def __enter__(self):
+        g = globals()
+        self.avant = {k: g[k] for k in self.v}
+        g.update(self.v)
+        return self
+
+    def __exit__(self, *a):
+        globals().update(self.avant)
+
+
+# --- Bras (nouveaux, 3 décembre : le Sépale se tient d'une main) --------------------------------------
+# Jusqu'ici les bras restaient sous la cape. La main qui tient l'arme est la main LOINTAINE : son épaule est
+# à l'avant (vue à 45°), le bras passe derrière la tête (jamais devant les yeux) et le poing sort devant le
+# visage. Le bras proche, libre, fait contrepoids. Manche de tunique en haut, avant-bras nu, main bandée.
+BRAS = (6.5, 6.0)                 # bras, avant-bras
+LARG_BRAS = (3, 3)
+EPAULE_LOIN = (4, 3)              # depuis le centre du col
+EPAULE_PROCHE = (-4, 3)
+TEINTE_LOIN = False               # le bras armé garde des tons clairs : il doit se lire
+RAMPES["manche"] = ("taupe", "beige", "ivoire_ch")
+RAMPES["manche_loin"] = ("brun_cl", "taupe", "beige")
+RAMPES["avant_bras"] = ("taupe", "ivoire_ch_o", "ivoire_ch")
+RAMPES["avant_bras_loin"] = ("brun_cl", "taupe", "ivoire_ch_o")
+
+
+def bras(t, epaule, main, sens=1, loin=False, cache=None, couvre=None, poing=True):
+    """Bras articulé de l'épaule à la main (coude placé seul, du côté « sens »). cache : part du haut du bras
+    sous la cape (les pixels de « couvre » y sont rendus). Rend (masque, coude, main)."""
+    co = genou(epaule, main, BRAS[0], BRAS[1], sens=sens)
+    avant = t.c.copy()
+    m1 = membre(t, [epaule, co], [LARG_BRAS[0]], "manche_loin" if loin and TEINTE_LOIN else "manche", bout=LARG_BRAS[0])
+    m2 = membre(t, [co, main], [LARG_BRAS[1]], "avant_bras_loin" if loin and TEINTE_LOIN else "avant_bras", bout=2)
+    m = m1 | m2
+    if cache and couvre is not None:
+        (ax, ay), (bx, by) = epaule, co
+        lon = max(1e-6, (bx - ax) ** 2 + (by - ay) ** 2)
+        yy, xx = np.mgrid[0:H, 0:W]
+        u = ((xx + 0.5 - ax) * (bx - ax) + (yy + 0.5 - ay) * (by - ay)) / lon
+        rend = m & couvre & (u < cache)
+        t.c[rend] = avant[rend]
+        m &= ~rend
+    if poing:
+        m |= main_bandee(t, main, loin)
+    return m, co, main
+
+
+def main_bandee(t, main, loin=False):
+    """Petit poing bandé, 3 × 3 aux coins rabattus."""
+    x, y = _r(main[0] - 1), _r(main[1] - 1)
+    o, b, l = RAMPES["bandage"]
+    if loin:
+        o, b, l = "pierre_cl", "ivoire_fr_o", "beige"
+    lignes = [".bl", "bbb", "ob."] if not loin else [".b.", "bbo", ".o."]
+    m = t.vide()
+    for j, ligne in enumerate(lignes):
+        for i, ch in enumerate(ligne):
+            if ch != "." and 0 <= y + j < H and 0 <= x + i < W:
+                t.c[y + j, x + i] = {"b": b, "l": l, "o": o}[ch]
+                m[y + j, x + i] = True
+    return m
 CACHE_CUISSE = 0.0      # part de la cuisse cachée par la cape (0,35 jusqu'au 3 décembre ; remplacé par le pli de tunique)
 # Genou levé (saut) : la tunique couvre la cuisse jusqu'à cette part (0 : cuisse nue) ; elle en prend la forme,
 # avec LARGE_TUNIQUE pixel(s) de jeu, et la jambe n'en sort qu'au genou (retour de Raph, 3 décembre : « la jambe
@@ -252,7 +321,16 @@ def dessiner(P):
         else:
             g = (CX + x0 + g[0] + lat, SOL + g[1])
         jambe.pts = (hanche, g)
-        return membre(t, [hanche, g, (pied[0], pied[1] + 0.5)], list(LARG_JAMBE), rampe, bout=BOUT_JAMBE)
+        return membre(t, [hanche, g, (pied[0], pied[1] + 0.5)], list(P.get("larg_jambe", LARG_JAMBE)), rampe,
+                      bout=BOUT_JAMBE)
+
+    # le Sépale, quand il passe derrière tout le corps (porté en bâton, côté lointain)
+    S_ = P.get("sepale")
+    if S_ and S_.get("plan") == "fond":
+        _sepale(t, P, nx, ny)
+    # le bras libre, quand il passe derrière (contrepoids lancé vers l'arrière, sous la cape)
+    if P.get("bras_libre") and P["bras_libre"].get("plan") == "fond":
+        _bras(t, P["bras_libre"], nx, ny, proche=True)
 
     jambe(0, "jambe_loin", -ECART_HANCHES)
     if not jambe_devant:
@@ -340,11 +418,69 @@ def dessiner(P):
     if P.get("medaillon", True):
         mx, my = P.get("medaillon_pos", (MEDAILLON_X, 6))
         hr.medaillon(t, _r(nx + mx - inc * my / 24), ny + my)
+    # le bras armé (lointain) et le Sépale : derrière la tête, sauf quand l'arme est tenue devant (parade)
+    if S_ and S_.get("plan", "milieu") == "milieu":
+        _sepale(t, P, nx, ny)
+    if P.get("bras"):
+        _bras(t, P["bras"], nx, ny, proche=False, couvre=pan_proche)
+    if P.get("bras_libre") and P["bras_libre"].get("plan", "milieu") == "milieu":
+        _bras(t, P["bras_libre"], nx, ny, proche=True, couvre=pan_proche)
     # la tête, telle quelle, posée sur le col
     tdx, tdy = P.get("tete", (0, 0))
     thx, thy = nx + 1 + tdx, ny - 12 + tdy
     t.remplir(t.trait([(nx - 1, ny - 2), (nx + 1, ny - 2)]), "brun_f")
     S = dict(ori.HEROS, expr=P.get("expr", "neutre"), vent_petales=P.get("vent", (0, 0)))
     ori.tete(t, S, ori.Vue(P.get("angle_tete", ANGLE_TETE)), thx, thy)
+    if S_ and S_.get("plan") == "devant":
+        _sepale(t, P, nx, ny)
+        if P.get("bras"):
+            main_bandee(t, _main(P["bras"], nx, ny), False)
+    if P.get("bras_libre") and P["bras_libre"].get("plan") == "devant":
+        _bras(t, P["bras_libre"], nx, ny, proche=True)
     t.contour()
+    for fx in P.get("effets", []):
+        _effet(t, fx, nx, ny)
     return t
+
+
+def _main(B, nx, ny):
+    return (nx + B["main"][0], ny + B["main"][1])
+
+
+def _bras(t, B, nx, ny, proche, couvre=None):
+    if B.get("seul_poing"):
+        # le bras reste sous la cape : on ne voit que la main bandée qui en retient le bord
+        return main_bandee(t, _main(B, nx, ny), False)
+    ep = EPAULE_PROCHE if proche else EPAULE_LOIN
+    ep = B.get("epaule", ep)
+    return bras(t, (nx + ep[0], ny + ep[1]), _main(B, nx, ny), sens=B.get("coude", 1), loin=not proche,
+                cache=B.get("cache", 0.45), couvre=couvre, poing=B.get("poing", True))
+
+
+def _sepale(t, P, nx, ny):
+    """Le Sépale dans la main lointaine (ou à l'endroit donné par « prise » quand aucun bras ne le tient)."""
+    import sepale as sp
+    S_ = dict(P["sepale"])
+    S_.pop("plan", None)
+    prise = S_.pop("prise", None)
+    if prise is None:
+        g = _main(P["bras"], nx, ny)
+        dg = S_.pop("glisse", 1.0)    # la main tient la poignée un peu au-dessus du pommeau
+        a = math.radians(S_.get("angle", 0))
+        prise = (g[0] - math.sin(a) * dg, g[1] + math.cos(a) * dg)
+    else:
+        prise = (nx + prise[0], ny + prise[1])
+    sp.dessiner(t, prise, sp.etat(**S_))
+
+
+def _effet(t, fx, nx, ny):
+    """Effets discrets, peints dans la palette : éclats, traits de vent, étincelle."""
+    sorte = fx[0]
+    if sorte == "pixels":
+        for x, y, c in fx[1]:
+            x, y = _r(nx + x), _r(ny + y)
+            if 0 <= x < W and 0 <= y < H:
+                t.c[y, x] = c
+    elif sorte == "trait":
+        m = t.trait([(nx + a, ny + b) for a, b in fx[1]])
+        t.c[m & ~t.occ] = fx[2]

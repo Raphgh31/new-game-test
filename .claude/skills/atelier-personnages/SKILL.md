@@ -38,7 +38,8 @@ Tout le dessin est **généré par Python** (`art/personnages/outils/`) ; l'aper
 | Physique | `apercu-jeu/heros.gd` | `MARCHE`, `COURSE`, accélérations, saut, gravité |
 | Choix des images | `apercu-jeu/animateur_heros.gd` | seuils, transitions (`_au_sol`, `_reposer`, `_en_l_air`) |
 | Page web | `apercu-jeu/web/index.html` | **copie** de la physique et de l'animateur : toute modification de `heros.gd` ou `animateur_heros.gd` s'y reporte |
-| Démonstration | `apercu-jeu/apercu.gd` | `_demo()` (minutage ; après un changement de vitesse, vérifier qu'il ne bute pas contre un mur) |
+| Démonstration | `apercu-jeu/apercu.gd` | `_demo()` (minutage ; après un changement de vitesse, vérifier qu'il ne bute pas contre un mur) ; `_demo_sepale()` |
+| Le Sépale (arme) | `sepale.py`, `anim_sepale.py` ; `apercu-jeu/sepale.gd`, `reglages_sepale.tres` | `VARIANTE`, `GARDES`, `DOS`, `ARME_PORTEE`, table `plane(b, c, p)` ; réglages de jeu dans le `.tres` (copie dans la page web) |
 
 Une pose qui porte `"vue"` (repos, regard) est dessinée par `orientation.dessiner` ; les autres par `mouvement.dessiner`.
 
@@ -64,7 +65,7 @@ Les sorties vont dans `/tmp/verif` : les montrer à Raph avec SendUserFile (imag
    de Raph), les essais écartés. `CLAUDE.md` reste court.
 6. Commit en français, poussé sur la branche de la session ; republier l'artefact « Aperçu du Vagabond »
    (slug `c23852c5-5c15-4df8-a47b-d2fa98de798a`) avec `publish_files` : `index.html` ← `apercu-jeu/web/index.html`,
-   `heros_deplacements.json` et `.png` ← `apercu-jeu/personnage/`.
+   `heros_deplacements.json` et `.png`, `heros_sepale.json` et `.png` ← `apercu-jeu/personnage/`.
 7. Rendre compte : ce qui a changé, la variante retenue, ce qui a été vérifié, ce qui reste imparfait.
 
 ## Pièges connus

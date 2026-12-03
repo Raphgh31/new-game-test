@@ -45,6 +45,22 @@ async function ouvrir(b, opts) {
   await p.keyboard.down('ArrowRight'); await p.waitForTimeout(200); log.push('interrompu: ' + await etat());
   await p.keyboard.up('ArrowRight'); await p.waitForTimeout(60); log.push('arrêt marche: ' + await etat()); await p.waitForTimeout(600); log.push('de nouveau: ' + await etat());
   await p.keyboard.press('Digit8'); await p.waitForTimeout(200); log.push('vitrine 8: ' + await etat());
+  // le Sépale : planage depuis le promontoire, demi-tour en vol, estoc, garde
+  await p.keyboard.press('KeyL');                                   // lance-graines arrêté pendant l'essai
+  await p.keyboard.press('KeyH'); await p.waitForTimeout(300);
+  await p.keyboard.down('ArrowRight'); await p.keyboard.down('Space'); await p.waitForTimeout(120); await p.keyboard.up('Space');
+  await p.waitForTimeout(330); await p.keyboard.down('KeyK'); await p.waitForTimeout(150); log.push('déploiement: ' + await etat());
+  await p.waitForTimeout(900); log.push('planage: ' + await etat());
+  await p.keyboard.press('KeyF');                                    // gros plan ×2
+  await p.waitForTimeout(100);
+  await p.screenshot({ path: SORTIE + 'web_planage.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
+  await p.keyboard.up('ArrowRight'); await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(90); log.push('demi-tour en vol: ' + await etat());
+  await p.waitForTimeout(600); await p.keyboard.up('ArrowLeft'); await p.waitForTimeout(1600); log.push('longue descente: ' + await etat());
+  await p.keyboard.up('KeyK'); await p.waitForTimeout(2500); log.push('au sol: ' + await etat());
+  await p.keyboard.press('KeyJ'); await p.waitForTimeout(60); log.push('estoc: ' + await etat());
+  await p.waitForTimeout(500); await p.keyboard.down('KeyK'); await p.waitForTimeout(200); log.push('garde: ' + await etat());
+  await p.screenshot({ path: SORTIE + 'web_garde.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
+  await p.keyboard.up('KeyK'); await p.waitForTimeout(300); log.push('rangé: ' + await etat());
   console.log(log.join('\n')); console.log('erreurs', err);
   const m = await ouvrir(b, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await m.goto('http://apercu.test/web/index.html'); await m.waitForTimeout(800);

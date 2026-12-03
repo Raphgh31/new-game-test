@@ -6,6 +6,10 @@ extends Node2D
 ##   ← → / Q D     marcher            stick / croix
 ##   Maj           courir             gâchette droite
 ##   Espace / Z    sauter (relâcher tôt : saut plus court)   A
+##   J / X         estoc (deux coups enchaînés)  X
+##   K / C (tenir) Sépale : parade au sol, planage en l'air   B ou gâchette gauche
+##   H             aller sur le promontoire (pour planer)
+##   L             lance-graines en marche / à l'arrêt
 ##   1 à 9, 0      jouer une animation telle quelle
 ##   Tab           ralenti ×0,25 (pour juger la fluidité)
 ##   G             quadrillage      R  revenir au départ      F11  plein écran
@@ -17,6 +21,14 @@ const SOL := 496
 const DEPART := Vector2(320, SOL)
 ## deux marches à gauche (la haute sert aux longues chutes), une à droite
 const REBORDS := [Rect2(64, 448, 96, 16), Rect2(176, 400, 80, 16), Rect2(752, 448, 160, 16)]
+## Pour le Sépale (docs/sepale-mecanique.md, section 8) : un promontoire haut d'où partir en planage, une
+## colonne d'air, un mannequin à frapper, un lance-graines pour la parade.
+const PROMONTOIRE := Rect2(16, 128, 96, 16)
+const COLONNE := Rect2(576, 176, 56, 320)
+const MANNEQUIN := Vector2(456, SOL)
+const LANCEUR := Vector2(944, SOL - 26)
+const CADENCE_GRAINES := 2.4
+const VITESSE_GRAINE := 110.0
 
 var heros: Heros
 var animateur: Node2D
@@ -26,14 +38,31 @@ var lent := false
 var journal := "--journal" in OS.get_cmdline_user_args()
 var vitrine_touches := ["repos", "marche", "course", "regard", "montee", "sommet", "descente", "chute",
 		"reception", "arret"]
+var sepale: Sepale
+var graines := []              # [position, vitesse, renvoyée]
+var lanceur_actif := true
+var prochaine_graine := 1.5
+var choc_mannequin := 0.0      # le mannequin tremble et s'éclaire
+var choc_lanceur := 0.0
+var touche_heros := 0.0        # le héros a été touché (pas de points de vie : un éclair)
+var eclats := []               # [position, vitesse, âge] : étincelles de parade, éclats de parade parfaite
+var lent_echelle := 1.0
+var hasard := RandomNumberGenerator.new()
+var dernier := ""              # dernier événement de l'arme, pour l'affichage et le journal
+var demo_sepale := "--demo-sepale" in OS.get_cmdline_user_args()
 
 
 func _ready() -> void:
 	_touches()
 	_murs()
+	hasard.seed = 3
 	heros = preload("res://heros.gd").new()
 	heros.position = DEPART
 	add_child(heros)
+	sepale = preload("res://sepale.gd").new()
+	heros.add_child(sepale)
+	sepale.arret_sur_image.connect(_arret_sur_image)
+	sepale.son.connect(func(n: String) -> void: dernier = n)
 	animateur = preload("res://animateur_heros.gd").new()
 	heros.add_child(animateur)
 	var couche := CanvasLayer.new()
@@ -44,14 +73,25 @@ func _ready() -> void:
 	texte.add_theme_color_override("font_color", Color8(214, 206, 186))
 	texte.add_theme_constant_override("line_spacing", -2)
 	couche.add_child(texte)
-	if "--demo" in OS.get_cmdline_user_args():
+	if demo_sepale:
+		lanceur_actif = false
+		_demo_sepale()
+	elif "--demo" in OS.get_cmdline_user_args():
+		lanceur_actif = false          # la démonstration des déplacements reste celle d'avant
 		_demo()
 
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("ralenti"):
 		lent = not lent
-		Engine.time_scale = 0.25 if lent else 1.0
+		lent_echelle = 0.25 if lent else 1.0
+		Engine.time_scale = lent_echelle
+	if Input.is_action_just_pressed("promontoire"):
+		heros.position = Vector2(PROMONTOIRE.position.x + 48, PROMONTOIRE.position.y)
+		heros.velocity = Vector2.ZERO
+	if Input.is_action_just_pressed("lanceur"):
+		lanceur_actif = not lanceur_actif
+	_salle(_delta)
 	if Input.is_action_just_pressed("quadrillage"):
 		quadrillage = not quadrillage
 		queue_redraw()
@@ -66,12 +106,13 @@ func _process(_delta: float) -> void:
 			animateur.montrer(vitrine_touches[i])
 	var a: Dictionary = animateur.anims[animateur.nom]
 	if journal:
-		print("J %d %s %d %d %.2f %.2f %.1f %.1f %d" % [Engine.get_process_frames(), animateur.nom, animateur.image,
-				animateur.sens, heros.position.x, heros.position.y, heros.velocity.x, heros.velocity.y,
-				1 if heros.is_on_floor() else 0])
-	texte.text = "%s  %d/%d%s   vx %d  vy %d\nflèches marcher · Maj courir · Espace sauter (relâcher tôt : plus court)\n1-0 animations · Tab ralenti · G grille · R retour" % [
+		print("J %d %s %d %d %.2f %.2f %.1f %.1f %d %s %s" % [Engine.get_process_frames(), animateur.nom,
+				animateur.image, animateur.sens, heros.position.x, heros.position.y, heros.velocity.x,
+				heros.velocity.y, 1 if heros.is_on_floor() else 0, sepale.etat, dernier])
+	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · J estoc · K tenir : parade / planage\nH promontoire · L lance-graines%s · 1-0 animations · Tab ralenti · G grille · R retour" % [
 		animateur.nom, animateur.image + 1, a["images"], "   RALENTI ×0,25" if lent else "",
-		roundi(heros.velocity.x), roundi(heros.velocity.y)]
+		roundi(heros.velocity.x), roundi(heros.velocity.y), sepale.etat, dernier,
+		"" if lanceur_actif else " (arrêté)"]
 
 
 func _draw() -> void:
@@ -79,6 +120,7 @@ func _draw() -> void:
 	for r in REBORDS:
 		draw_rect(r, Color8(72, 72, 78))
 		draw_line(r.position, r.position + Vector2(r.size.x, 0), Color8(104, 104, 110))
+	_dessiner_salle()
 	draw_rect(Rect2(0, SOL, LARGEUR, HAUTEUR - SOL), Color8(72, 72, 78))
 	draw_line(Vector2(0, SOL), Vector2(LARGEUR, SOL), Color8(104, 104, 110))
 	if quadrillage:
@@ -98,6 +140,7 @@ func _murs() -> void:
 	add_child(corps)
 	var formes := [Rect2(0, SOL, LARGEUR, HAUTEUR - SOL), Rect2(-16, 0, 16, HAUTEUR), Rect2(LARGEUR, 0, 16, HAUTEUR)]
 	formes.append_array(REBORDS)
+	formes.append(PROMONTOIRE)
 	for r in formes:
 		var f := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
@@ -112,6 +155,7 @@ func _touches() -> void:
 		"gauche": [KEY_LEFT, KEY_Q, KEY_A], "droite": [KEY_RIGHT, KEY_D],
 		"courir": [KEY_SHIFT], "saut": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP],
 		"ralenti": [KEY_TAB], "quadrillage": [KEY_G], "retour": [KEY_R], "plein_ecran": [KEY_F11],
+		"estoc": [KEY_J, KEY_X], "sepale": [KEY_K, KEY_C], "promontoire": [KEY_H], "lanceur": [KEY_L],
 	}
 	for i in 10:
 		t["vitrine_%d" % i] = [KEY_1 + i if i < 9 else KEY_0]
@@ -122,7 +166,8 @@ func _touches() -> void:
 			var e := InputEventKey.new()
 			e.physical_keycode = k
 			InputMap.action_add_event(action, e)
-	var manette := {"saut": JOY_BUTTON_A, "gauche": JOY_BUTTON_DPAD_LEFT, "droite": JOY_BUTTON_DPAD_RIGHT}
+	var manette := {"saut": JOY_BUTTON_A, "gauche": JOY_BUTTON_DPAD_LEFT, "droite": JOY_BUTTON_DPAD_RIGHT,
+			"estoc": JOY_BUTTON_X, "sepale": JOY_BUTTON_B}
 	for action in manette:
 		var b := InputEventJoypadButton.new()
 		b.button_index = manette[action]
@@ -136,6 +181,10 @@ func _touches() -> void:
 	g.axis = JOY_AXIS_TRIGGER_RIGHT
 	g.axis_value = 1.0
 	InputMap.action_add_event("courir", g)
+	var lt := InputEventJoypadMotion.new()
+	lt.axis = JOY_AXIS_TRIGGER_LEFT
+	lt.axis_value = 1.0
+	InputMap.action_add_event("sepale", lt)
 
 
 func _demo() -> void:
@@ -164,3 +213,212 @@ func _demo() -> void:
 			Input.action_press(p[1])
 		else:
 			Input.action_release(p[1])
+
+
+# --- La salle du Sépale ----------------------------------------------------------------------------------
+func _salle(delta: float) -> void:
+	var c := heros.position + Vector2(0, -22)
+	# colonne d'air : elle ne porte que le Sépale ouvert
+	sepale.courant = sepale.R.courant_montee if COLONNE.has_point(c) else 0.0
+	# le coup porté touche le mannequin
+	var zone := sepale.zone_active()
+	if zone.has_area() and zone.intersects(Rect2(MANNEQUIN.x - 7, MANNEQUIN.y - 40, 14, 40)):
+		if not sepale.a_touche:
+			choc_mannequin = 0.25
+			_eclater(Vector2(MANNEQUIN.x - 7 * heros.sens, zone.get_center().y), 3, -heros.sens)
+		sepale.touche(true)
+	# le lance-graines
+	if lanceur_actif:
+		prochaine_graine -= delta
+		if prochaine_graine <= 0.0:
+			prochaine_graine = CADENCE_GRAINES
+			tirer()
+	var corps := Rect2(heros.position.x - 9, heros.position.y - 45, 18, 45)
+	for g in graines:
+		g[0] += g[1] * delta
+		if not g[2] and corps.has_point(g[0]):
+			var r := sepale.recevoir(g[0].x - g[1].x * 0.05)
+			if r == "parfaite":
+				g[1] = Vector2(-g[1].x * 1.6, 0)           # renvoyée, plus vite
+				g[2] = true
+				_eclater(g[0], 8, signf(g[1].x))
+			elif r == "paree":
+				g[3] = true
+				_eclater(g[0], 3, -signf(g[1].x))
+			else:
+				g[3] = true
+				touche_heros = 0.3
+				dernier = "touché"
+		if g[2] and g[0].x >= LANCEUR.x - 8:
+			g[3] = true
+			choc_lanceur = 0.3
+	graines = graines.filter(func(g): return not g[3] and g[0].x > -8 and g[0].x < LARGEUR + 8)
+	for e in eclats:
+		e[0] += e[1] * delta
+		e[1].y += 300 * delta
+		e[2] += delta
+	eclats = eclats.filter(func(e): return e[2] < 0.35)
+	choc_mannequin = maxf(0.0, choc_mannequin - delta)
+	choc_lanceur = maxf(0.0, choc_lanceur - delta)
+	touche_heros = maxf(0.0, touche_heros - delta)
+	heros.modulate = Color(1.0, 0.55, 0.5) if touche_heros > 0.0 and int(touche_heros * 20) % 2 == 0 else Color.WHITE
+	queue_redraw()
+
+
+func tirer() -> void:
+	graines.append([LANCEUR + Vector2(-10, 0), Vector2(-VITESSE_GRAINE, 0), false, false])
+
+
+func _eclater(ou: Vector2, n: int, cote: float) -> void:
+	for i in n:
+		eclats.append([ou, Vector2(cote * hasard.randf_range(30, 110), hasard.randf_range(-120, -20)), 0.0])
+
+
+func _arret_sur_image(duree: float) -> void:
+	## Arrêt sur image : le monde presque figé un instant (en temps réel), puis la vitesse d'avant.
+	Engine.time_scale = 0.02 * lent_echelle
+	await get_tree().create_timer(duree, true, false, true).timeout
+	Engine.time_scale = lent_echelle
+
+
+func _dessiner_salle() -> void:
+	var bord := Color8(104, 104, 110)
+	draw_rect(PROMONTOIRE, Color8(72, 72, 78))
+	draw_line(PROMONTOIRE.position, PROMONTOIRE.position + Vector2(PROMONTOIRE.size.x, 0), bord)
+	# colonne d'air : quelques traits qui montent
+	var t := Time.get_ticks_msec() / 1000.0
+	for i in 9:
+		var x := COLONNE.position.x + 4 + i * 6
+		var y := COLONNE.end.y - fmod(t * 90.0 + i * 47.0, COLONNE.size.y)
+		draw_rect(Rect2(x, roundf(y), 1, 6), Color8(214, 206, 186, 40))
+	draw_rect(Rect2(COLONNE.position.x, COLONNE.end.y - 2, COLONNE.size.x, 2), Color8(214, 206, 186, 50))
+	# mannequin : un poteau, un sac de paille
+	var dx := roundf(sin(choc_mannequin * 80.0) * choc_mannequin * 8.0)
+	var sac := Color8(150, 128, 92) if choc_mannequin <= 0.0 else Color8(232, 214, 170)
+	draw_rect(Rect2(MANNEQUIN.x - 1, MANNEQUIN.y - 16, 3, 16), Color8(90, 74, 60))
+	draw_rect(Rect2(MANNEQUIN.x - 7 + dx, MANNEQUIN.y - 40, 14, 26), sac)
+	draw_rect(Rect2(MANNEQUIN.x - 4 + dx, MANNEQUIN.y - 46, 8, 7), sac)
+	# lance-graines : une gousse fixée au mur
+	var gousse := Color8(110, 120, 84) if choc_lanceur <= 0.0 else Color8(232, 214, 170)
+	draw_rect(Rect2(LANCEUR.x - 8, LANCEUR.y - 7, 16, 14), gousse)
+	draw_rect(Rect2(LANCEUR.x - 12, LANCEUR.y - 2, 4, 4), Color8(60, 52, 48))
+	for g in graines:
+		draw_rect(Rect2(roundf(g[0].x) - 2, roundf(g[0].y) - 2, 4, 4), Color8(196, 168, 96) if not g[2] else Color8(242, 230, 204))
+	for e in eclats:
+		draw_rect(Rect2(roundf(e[0].x), roundf(e[0].y), 1, 1), Color8(242, 230, 204, int(255 * (1.0 - e[2] / 0.35))))
+
+
+func _demo_sepale() -> void:
+	## Démonstration du Sépale (« -- --demo-sepale ») : les tests visuels demandés, dans l'ordre.
+	## 1 estoc en deux coups contre le mannequin ; 2 parade normale, puis parfaite et riposte ;
+	## 3 depuis le promontoire : ouvrir en plein saut, planer, accélérer, freiner, longue descente sans
+	##   commande, changer de sens plusieurs fois, atterrir en planant ;
+	## 4 la colonne d'air ; fermer en l'air, chute, rouvrir ; 5 l'estoc plongeant depuis le planage.
+	var w := func(s: float) -> void: await get_tree().create_timer(s).timeout
+	heros.position = Vector2(412, SOL)
+	await w.call(0.6)
+	# 1. deux estocs enchaînés, puis un troisième
+	for i in 3:
+		_appui("estoc")
+		await w.call(0.2)
+	await w.call(0.8)
+	# 2. parade : on tient avant l'arrivée (normale), puis on appuie au dernier moment (parfaite) et riposte
+	heros.position = Vector2(700, SOL)
+	Input.action_press("sepale")
+	await w.call(0.3)
+	tirer()
+	await _graine_proche(-1.0)
+	await w.call(0.5)
+	Input.action_release("sepale")
+	await w.call(0.6)
+	tirer()
+	await _graine_proche(10.0)
+	Input.action_press("sepale")
+	await w.call(0.1)
+	_appui("estoc")
+	await w.call(0.6)
+	Input.action_release("sepale")
+	await w.call(0.8)
+	# 3. le promontoire : saut, ouverture en plein saut (après le sommet), planage vers la droite
+	heros.position = Vector2(PROMONTOIRE.position.x + 48, PROMONTOIRE.position.y)
+	heros.velocity = Vector2.ZERO
+	await w.call(0.5)
+	Input.action_press("droite")
+	Input.action_press("saut")
+	await w.call(0.12)
+	Input.action_release("saut")       # saut coupé : la tête reste dans l'image
+	await w.call(0.33)
+	Input.action_press("sepale")       # ouvert en plein saut, en redescendant
+	await w.call(1.0)
+	# on lâche : il se redresse et freine, puis la longue descente
+	Input.action_release("droite")
+	await w.call(1.8)
+	# il repart, puis changements de sens répétés, jusqu'au sol
+	Input.action_press("droite")
+	await w.call(0.8)
+	for i in 2:
+		Input.action_release("droite")
+		Input.action_press("gauche")
+		await w.call(0.55)
+		Input.action_release("gauche")
+		Input.action_press("droite")
+		await w.call(0.55)
+	await _au_sol()
+	Input.action_release("droite")
+	await w.call(0.4)
+	Input.action_release("sepale")
+	await w.call(0.5)
+	# 4. la colonne d'air : on y entre en planant depuis le promontoire
+	heros.position = Vector2(PROMONTOIRE.position.x + 48, PROMONTOIRE.position.y)
+	heros.velocity = Vector2.ZERO
+	await w.call(0.3)
+	Input.action_press("droite")
+	Input.action_press("courir")
+	Input.action_press("saut")
+	await w.call(0.4)
+	Input.action_release("saut")
+	Input.action_release("courir")
+	Input.action_press("sepale")
+	await _x_atteint(COLONNE.position.x + 4)
+	Input.action_release("droite")
+	await w.call(2.5)
+	# fermer en l'air, chute, rouvrir (sans nouvelle prise d'air) ; 5. puis l'estoc plongeant, vers la gauche
+	Input.action_press("gauche")
+	await w.call(0.7)
+	Input.action_release("sepale")
+	await w.call(0.3)
+	Input.action_press("sepale")
+	await w.call(0.55)
+	_appui("estoc")
+	Input.action_release("sepale")
+	await _au_sol()
+	Input.action_release("gauche")
+	await w.call(1.0)
+
+
+func _appui(action: String) -> void:
+	Input.action_press(action)
+	await get_tree().create_timer(0.05).timeout
+	Input.action_release(action)
+
+
+func _graine_proche(distance: float) -> void:
+	## Attend qu'une graine soit à « distance » px du bord du héros (-1 : qu'elle n'existe plus).
+	while true:
+		if distance < 0.0 and graines.is_empty():
+			return
+		for g in graines:
+			if distance >= 0.0 and absf(g[0].x - heros.position.x) - 9.0 <= distance:
+				return
+		await get_tree().physics_frame
+
+
+func _au_sol() -> void:
+	await get_tree().physics_frame
+	while not heros.is_on_floor():
+		await get_tree().physics_frame
+
+
+func _x_atteint(x: float) -> void:
+	while heros.position.x < x and not heros.is_on_floor():
+		await get_tree().physics_frame

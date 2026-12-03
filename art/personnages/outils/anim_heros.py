@@ -310,6 +310,16 @@ ANIMATIONS = {
 
 
 # --- Export : une feuille (une rangée par animation) et sa description --------------------------------
+def _retard_dos(a, i):
+    """Décalage vertical de l'arme portée : la hauteur du col à l'image d'avant moins l'actuelle (±1 px)."""
+    import anim_sepale as asp
+    imgs = a["images"]
+    if i == 0 and not a["boucle"]:
+        return 0
+    avant = asp.col_de(imgs[i - 1][0])[1]
+    return max(-1, min(1, avant - asp.col_de(imgs[i][0])[1]))
+
+
 def exporter(dossier, nom="heros_deplacements"):
     """Écrit <nom>.png et <nom>.json dans `dossier` ; rend les toiles (pour vérifier la palette)."""
     import json
@@ -323,10 +333,13 @@ def exporter(dossier, nom="heros_deplacements"):
                    "Pieds en (axe_x, sol_y). Quand px_par_image est donné, l'image avance d'après la distance "
                    "parcourue (pas de glissade) ; sinon d'après durees_ms.",
            "animations": []}
+    import anim_sepale as asp
     toiles = []
     for ligne, (an, a) in enumerate(ANIMATIONS.items()):
         for i, (pose, _) in enumerate(a["images"]):
-            t = mv.dessiner(pose)
+            # le Sépale rangé dans le dos (anim_sepale.ARME_PORTEE), derrière l'image validée, sans la toucher ;
+            # il suit le buste avec une image de retard (un pixel au plus), comme un objet sanglé
+            t = asp.dessiner_porte(pose, _retard_dos(a, i))
             toiles.append(t)
             feuille.paste(t.image(), (i * mv.W, ligne * mv.H))
         doc["animations"].append({"nom": an, "ligne": ligne, "images": len(a["images"]), "boucle": a["boucle"],

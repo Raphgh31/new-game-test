@@ -186,5 +186,14 @@ La marche se place ainsi entre le repos (droit) et la course (penche 5).
 - La glissade dans une image : entre deux images, le corps avance de 6,5 px (marche) ou 10 px (course) pendant que
   le pied reste dessiné au même endroit. Si cela se voit en jeu, on peut caler le dessin sur les images.
   Le corps avancerait alors par sauts de 6 ou 9 px.
-- Les poses d'action (attaque, parade, ombrelle, vol plané) restent à refaire sur le même gabarit.
-- Pas de bras visible : comme sur la planche A, ils restent sous la cape.
+- Attaque, parade et vol plané : faits avec le Sépale mécanique (3 décembre, `docs/sepale-mecanique.md`). Les
+  bras sortent de la cape seulement dans ces animations ; dans les déplacements, ils restent dessous.
+
+## Le Sépale sur les déplacements (3 décembre)
+- L'arme est **rangée dans le dos** sur toutes les images de déplacement. Elle est composée derrière chaque image
+  validée (`anim_sepale.dessiner_porte`), sans en changer un pixel ; elle suit le buste avec une image de retard.
+  Interrupteur `ARME_PORTEE` (`anim_sepale.py`).
+- La démonstration `--demo` est identique, image par image, à celle d'avant l'arme (journal comparé sur 1200
+  images) : physique et choix des images inchangés.
+- Les animations de l'arme (estoc, parade, planage) sont dans une seconde feuille, `heros_sepale` (cases de
+  160 × 128) ; l'animateur leur passe la main tant que l'arme est dans un de ses états.

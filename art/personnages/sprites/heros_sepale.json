@@ -1,0 +1,438 @@
+{
+ "taille_image": [
+  160,
+  128
+ ],
+ "axe_x": 80,
+ "sol_y": 117,
+ "note": "Le héros avec le Sépale mécanique : une rangée par animation, tourné vers la droite. Pieds en (axe_x, sol_y). Planage : plane_<corps>_<sépale>, inclinaisons de -2 à +2, 8 phases.",
+ "phases_planage": 8,
+ "actif": {
+  "estoc_1": [
+   1,
+   2
+  ],
+  "estoc_2": [
+   1,
+   2
+  ],
+  "estoc_air": [
+   1,
+   2
+  ],
+  "riposte": [
+   1,
+   2
+  ],
+  "estoc_plongeant": [
+   2,
+   2
+  ]
+ },
+ "animations": [
+  {
+   "nom": "deploiement",
+   "ligne": 0,
+   "images": 8,
+   "boucle": false,
+   "durees_ms": [
+    45,
+    45,
+    40,
+    40,
+    40,
+    70,
+    80,
+    90
+   ]
+  },
+  {
+   "nom": "fermeture_vol",
+   "ligne": 1,
+   "images": 4,
+   "boucle": false,
+   "durees_ms": [
+    40,
+    40,
+    45,
+    55
+   ]
+  },
+  {
+   "nom": "atterrissage_plane",
+   "ligne": 2,
+   "images": 5,
+   "boucle": false,
+   "durees_ms": [
+    60,
+    60,
+    55,
+    55,
+    70
+   ]
+  },
+  {
+   "nom": "demi_tour_vol",
+   "ligne": 3,
+   "images": 3,
+   "boucle": false,
+   "durees_ms": [
+    70,
+    80,
+    70
+   ]
+  },
+  {
+   "nom": "ouverture_parade",
+   "ligne": 4,
+   "images": 4,
+   "boucle": false,
+   "durees_ms": [
+    25,
+    25,
+    25,
+    30
+   ]
+  },
+  {
+   "nom": "garde",
+   "ligne": 5,
+   "images": 4,
+   "boucle": true,
+   "durees_ms": [
+    150,
+    150,
+    150,
+    150
+   ]
+  },
+  {
+   "nom": "impact_parade",
+   "ligne": 6,
+   "images": 4,
+   "boucle": false,
+   "durees_ms": [
+    50,
+    60,
+    60,
+    60
+   ]
+  },
+  {
+   "nom": "parade_parfaite",
+   "ligne": 7,
+   "images": 4,
+   "boucle": false,
+   "durees_ms": [
+    40,
+    60,
+    60,
+    60
+   ]
+  },
+  {
+   "nom": "fermeture_parade",
+   "ligne": 8,
+   "images": 3,
+   "boucle": false,
+   "durees_ms": [
+    40,
+    40,
+    50
+   ]
+  },
+  {
+   "nom": "estoc_1",
+   "ligne": 9,
+   "images": 6,
+   "boucle": false,
+   "durees_ms": [
+    70,
+    60,
+    40,
+    60,
+    60,
+    60
+   ]
+  },
+  {
+   "nom": "estoc_2",
+   "ligne": 10,
+   "images": 6,
+   "boucle": false,
+   "durees_ms": [
+    90,
+    80,
+    40,
+    80,
+    80,
+    80
+   ]
+  },
+  {
+   "nom": "estoc_air",
+   "ligne": 11,
+   "images": 5,
+   "boucle": false,
+   "durees_ms": [
+    60,
+    60,
+    40,
+    60,
+    60
+   ]
+  },
+  {
+   "nom": "riposte",
+   "ligne": 12,
+   "images": 6,
+   "boucle": false,
+   "durees_ms": [
+    30,
+    80,
+    40,
+    80,
+    80,
+    80
+   ]
+  },
+  {
+   "nom": "estoc_plongeant",
+   "ligne": 13,
+   "images": 6,
+   "boucle": false,
+   "durees_ms": [
+    40,
+    40,
+    70,
+    60,
+    60,
+    60
+   ]
+  },
+  {
+   "nom": "plane_descente",
+   "ligne": 14,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150,
+    150
+   ]
+  },
+  {
+   "nom": "plane_-2_-2",
+   "ligne": 15,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_-2_-1",
+   "ligne": 16,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_-1_-2",
+   "ligne": 17,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_-1_-1",
+   "ligne": 18,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_-1_+0",
+   "ligne": 19,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_+0_-1",
+   "ligne": 20,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_+0_+0",
+   "ligne": 21,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_+0_+1",
+   "ligne": 22,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_+1_+0",
+   "ligne": 23,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_+1_+1",
+   "ligne": 24,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_+1_+2",
+   "ligne": 25,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_+2_+1",
+   "ligne": 26,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_+2_+2",
+   "ligne": 27,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  }
+ ]
+}

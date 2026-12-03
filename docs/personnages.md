@@ -101,6 +101,10 @@ Douze expressions dessinées d'après la référence (panneau de droite de la pl
   - Réglages dans `outils/orientation.py` (`STYLES_JAMBES`, `STYLE_JAMBES`, `style_jambes` par personnage) ; même dessin dans les poses (`heros.jambe`) et les études (`peuple.py`).
 - Essais écartés (planches H à H4 gardées pour mémoire) : capsule, fuseau, mollet galbé, genou souple, bandées, en A, guêtres ; cuisse affinée d'un « demi-pixel » (impossible proprement sur la grille).
 
+## L'arme : le Sépale mécanique (planches J et K, 3 décembre)
+Fleur mécanique repliable, dans la palette de 20 (sans ajout) : voir `docs/sepale-mecanique.md`. Elle remplace,
+comme arme, l'ombrelle ébauchée ci-dessous ; son lien avec l'ombrelle du père dans l'histoire reste à décider.
+
 ## L'ombrelle du père (planche E)
 - Un **vrai parapluie** compact : toile ivoire, baleines et crosse en bois brun, embout gris chaud ; fermée 33 px, ouverte 38 px de large.
 - **Doublure claire et réfléchissante** (gris très clair, éclats crème) : elle renvoie la lumière.

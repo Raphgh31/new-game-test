@@ -47,13 +47,14 @@ ul.etats li{margin:3px 0}
 </head>
 <body>
 <main class="band">
-  <h1>L’enfant de la surface — déplacements</h1>
-  <p class="sous">Salle grise de 960×540, tuiles de 16 px, à l'échelle exacte du jeu. Marche, course, saut, chute et réception, choisis d'après l'état physique réel. À l'arrêt, il se tourne à demi vers nous ; au bout de 2,5 s, il lève la tête, regarde le sol puis vers nous. Clique dans l'écran puis joue au clavier.</p>
+  <h1>L’enfant de la surface — déplacements et Sépale</h1>
+  <p class="sous">Salle grise de 960×540, tuiles de 16 px, à l'échelle exacte du jeu. Marche, course, saut, chute et réception, choisis d'après l'état physique réel. Le Sépale mécanique, l'arme du héros : estoc, parade au sol, planage en l'air (<kbd>H</kbd> pour monter sur le promontoire). Clique dans l'écran puis joue au clavier.</p>
   <div class="ecran" id="cadre"><canvas id="jeu" width="960" height="540" tabindex="0" aria-label="Écran de jeu"></canvas></div>
   <div class="etat"><span>Animation : <b id="nom">chargement…</b></span><span>Image <b id="img">–</b></span><span>Vitesse <b id="vit">–</b></span><span><b id="zoom">salle entière</b></span><span id="lent"></span><span id="echelle"></span></div>
   <div class="tactile" id="tactile">
     <div><button data-t="gauche" aria-label="Gauche">←</button><button data-t="droite" aria-label="Droite">→</button><button data-t="courir" aria-pressed="false">Courir</button></div>
-    <div><button data-t="saut">Saut</button><button data-t="ralenti" aria-pressed="false">Ralenti</button><button data-t="zoom">Zoom</button></div>
+    <div><button data-t="saut">Saut</button><button data-t="estoc">Estoc</button><button data-t="sepale">Sépale</button></div>
+    <div><button data-t="promontoire">Promontoire</button><button data-t="ralenti" aria-pressed="false">Ralenti</button><button data-t="zoom">Zoom</button></div>
   </div>
   <div class="grille">
     <section>
@@ -62,12 +63,15 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>←</kbd> <kbd>→</kbd> ou <kbd>Q</kbd> <kbd>D</kbd></td><td>Marcher ; changer de sens en marchant ou en courant fait un demi-tour</td></tr>
         <tr><td><kbd>Maj</kbd> (tenir)</td><td>Courir ; lâcher en pleine course : arrêt, la cape continue</td></tr>
         <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court</td></tr>
+        <tr><td><kbd>J</kbd> ou <kbd>X</kbd></td><td>Estoc ; appuyer de nouveau pendant le coup enchaîne le deuxième</td></tr>
+        <tr><td><kbd>K</kbd> ou <kbd>C</kbd> (tenir)</td><td>Ouvrir le Sépale. Au sol, on pare : la parade est parfaite si l'on appuie au dernier moment, et l'estoc suivant est une riposte. En l'air, on plane : ouvert en pleine chute, il prend l'air. La direction incline le Sépale, puis le vol suit.</td></tr>
+        <tr><td><kbd>H</kbd> · <kbd>L</kbd></td><td>Monter sur le promontoire · arrêter ou relancer le lance-graines</td></tr>
         <tr><td><kbd>Tab</kbd></td><td>Ralenti ×0,25, pour juger la fluidité</td></tr>
         <tr><td><kbd>F</kbd></td><td>Gros plan ×2 (le héros fait alors 24 % de la hauteur au lieu de 12 %), ×3, puis retour à la salle entière</td></tr>
         <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
         <tr><td><kbd>1</kbd> à <kbd>0</kbd></td><td>Jouer une animation telle quelle</td></tr>
       </table>
-      <p class="note">À essayer : la marche haute à gauche pour une longue chute, un saut en pleine course, un demi-tour en courant.</p>
+      <p class="note">À essayer : planer depuis le promontoire jusqu'à la colonne d'air ; parer une graine au dernier moment puis riposter ; un estoc plongeant depuis le planage ; deux estocs sur le mannequin.</p>
     </section>
     <section>
       <h2>Regarder une animation</h2>
@@ -80,6 +84,21 @@ ul.etats li{margin:3px 0}
 {
 const L = 960, H = 540, TUILE = 16, SOL = 496, DEPART = {x: 320, y: SOL};
 const REBORDS = [{x: 64, y: 448, w: 96, h: 16}, {x: 176, y: 400, w: 80, h: 16}, {x: 752, y: 448, w: 160, h: 16}];
+// la salle du Sépale : mêmes lieux que apercu.gd
+const PROMONTOIRE = {x: 16, y: 128, w: 96, h: 16}, COLONNE = {x: 576, y: 176, w: 56, h: 320};
+const MANNEQUIN = {x: 456, y: SOL}, LANCEUR = {x: 944, y: SOL - 26}, CADENCE_GRAINES = 2.4, VITESSE_GRAINE = 110;
+// Sépale : copie de reglages_sepale.tres (la modifier aussi)
+const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 150, accel_planage: 480, frein_planage: 300,
+  frein_elan: 120, prise_d_air: -40, temps_deploiement: 0.21, frein_ouverture: 1600, delai_fermeture: 0.18,
+  delai_reouverture: 0.25, raideur_inclinaison: 60, amorti_inclinaison: 11, raideur_sepale: 28, amorti_sepale: 7,
+  courant_montee: 820, courant_vitesse_max: 150, attente_descente: 1.0,
+  temps_ouverture: 0.10, protege_des: 0.05, fenetre_parfaite: 0.13, recul_parade: 110, blocage_impact: 0.20,
+  duree_parfaite: 0.24, temps_fermeture: 0.11, vitesse_garde: 45, riposte_prete: 0.5, rebond_parfaite_air: -160,
+  anticipation_1: 0.07, coup_1: 0.06, recuperation_1: 0.18, portee_1: 38, anticipation_2: 0.09, coup_2: 0.08,
+  recuperation_2: 0.24, portee_2: 46, fente_2: 90, anticipation_riposte: 0.03, coup_riposte: 0.10,
+  recuperation_riposte: 0.24, portee_riposte: 54, anticipation_plongeant: 0.08, coup_plongeant: 0.13,
+  recuperation_plongeant: 0.20, impulsion_plongeant: 90, chute_plongeant: 120, arret_sur_image: 0.055,
+  arret_parfaite: 0.09, tampon: 0.15};
 // physique : même réglage que heros.gd (3 décembre : plus vif, saut plus haut et plus aérien)
 const MARCHE = 125, COURSE = 215, ACCEL = 1050, FREIN = 1250, DEMI_TOUR = 2400, ACCEL_AIR = 900;
 const IMPULSION = -385, GRAVITE_MONTEE = 1000, GRAVITE_DESCENTE = 820, CHUTE_MAX = 520;
@@ -110,10 +129,12 @@ const obs = new ResizeObserver(ajuster); obs.observe(cadre); addEventListener("r
 const tenu = new Set(), appuye = new Set(), lache = new Set();
 const CARTE = {ArrowLeft:"gauche", KeyA:"gauche", KeyQ:"gauche", ArrowRight:"droite", KeyD:"droite",
   ShiftLeft:"courir", ShiftRight:"courir", Space:"saut", KeyZ:"saut", KeyW:"saut", ArrowUp:"saut",
-  Tab:"ralenti", KeyG:"grille", KeyR:"retour", KeyF:"zoom"};
+  Tab:"ralenti", KeyG:"grille", KeyR:"retour", KeyF:"zoom", KeyJ:"estoc", KeyX:"estoc", KeyK:"sepale", KeyC:"sepale",
+  KeyH:"promontoire", KeyL:"lanceur"};
 function action(e) {
   if (CARTE[e.code]) return CARTE[e.code];
-  return {q:"gauche", a:"gauche", d:"droite", z:"saut", w:"saut", g:"grille", r:"retour", f:"zoom"}[(e.key || "").toLowerCase()];
+  return {q:"gauche", a:"gauche", d:"droite", z:"saut", w:"saut", g:"grille", r:"retour", f:"zoom", j:"estoc", x:"estoc",
+    k:"sepale", c:"sepale", h:"promontoire", l:"lanceur"}[(e.key || "").toLowerCase()];
 }
 const presser = a => { if (!tenu.has(a)) appuye.add(a); tenu.add(a); };
 const relacher = a => { if (tenu.has(a)) lache.add(a); tenu.delete(a); };
@@ -126,7 +147,7 @@ addEventListener("keyup", e => { const a = action(e); if (a) relacher(a); });
 addEventListener("blur", () => { for (const a of [...tenu]) relacher(a); });
 for (const b of document.querySelectorAll("#tactile button")) {
   const a = b.dataset.t, bascule = a === "courir" || a === "ralenti";
-  if (a === "zoom") { b.addEventListener("pointerdown", e => { e.preventDefault(); appuye.add("zoom"); }); continue; }
+  if (a === "zoom" || a === "promontoire") { b.addEventListener("pointerdown", e => { e.preventDefault(); appuye.add(a); }); continue; }
   b.addEventListener("pointerdown", e => {
     e.preventDefault();
     if (bascule) { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); if (a === "ralenti") { appuye.add(a); return; } on ? presser(a) : relacher(a); return; }
@@ -137,21 +158,191 @@ for (const b of document.querySelectorAll("#tactile button")) {
 
 // ---- le corps : physique seule
 const corps = {x: DEPART.x, y: DEPART.y, vx: 0, vy: 0, sol: true, dir: 0, enAir: 0};
+
+// ---- le Sépale : copie de sepale.gd (machine d'états de l'arme ; elle ne dessine rien)
+const ANIM_ESTOC = {"1": "estoc_1", "2": "estoc_2", air: "estoc_air", riposte: "riposte", plongeant: "estoc_plongeant"};
+const ANIM_ETAT = {ouverture: "ouverture_parade", garde: "garde", impact: "impact_parade", parfaite: "parade_parfaite",
+  fermeture: "fermeture_parade", deploiement: "deploiement", planage: "planage", fermeture_vol: "fermeture_vol",
+  atterrissage: "atterrissage_plane"};
+const DUREE_ATTERRISSAGE = 0.30;
+let arret = 0;   // arrêt sur image restant (ms, temps réel)
+const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTouche: false, tampon: 0, tAppui: 9,
+  riposte: 0, priseFaite: false, reouverture: 0, incl: 0, vIncl: 0, inclS: 0, vInclS: 0, sansCommande: 0, courant: 0,
+  enDescente: false, dernier: "",
+  vers(e, d = 0) { this.etat = e; this.t = 0; this.depart = d; },
+  son(n) { this.dernier = n; },
+  figer(d) { arret = Math.max(arret, d * 1000); },
+  avant(dt) {
+    const sol = corps.sol, tient = tenu.has("sepale");
+    this.tAppui = appuye.has("sepale") ? 0 : this.tAppui + dt;
+    this.tampon = appuye.has("estoc") ? R.tampon : Math.max(0, this.tampon - dt);
+    this.riposte = Math.max(0, this.riposte - dt); this.reouverture = Math.max(0, this.reouverture - dt);
+    this.t += dt;
+    switch (this.etat) {
+      case "range":
+        if (this.tampon > 0) this.estoc(this.riposte > 0 && sol ? "riposte" : (sol ? "1" : "air"));
+        else if (tient && sol) { this.vers("ouverture"); this.son("fermoir"); }
+        else if (tient && !sol && this.reouverture <= 0) { this.vers("deploiement"); this.son("fermoir"); }
+        break;
+      case "estoc": this.avancerEstoc(dt, sol); break;
+      case "ouverture":
+        if (!sol) this.depuisGarde(); else if (this.t >= R.temps_ouverture) { this.vers("garde"); this.son("verrou"); }
+        break;
+      case "garde":
+        if (!sol) this.depuisGarde();
+        else if (this.tampon > 0 && this.riposte > 0) this.estoc("riposte");
+        else if (!tient || this.tampon > 0) this.vers("fermeture");
+        break;
+      case "impact": if (this.t >= R.blocage_impact) this.vers("garde"); break;
+      case "parfaite": if (this.tampon > 0) this.estoc("riposte"); else if (this.t >= R.duree_parfaite) this.vers("garde"); break;
+      case "fermeture": if (this.t >= R.temps_fermeture) this.vers("range"); break;
+      case "deploiement":
+        if (sol) this.vers("atterrissage");
+        else if (!tient && this.t > 0.08) this.fermerVol();
+        else if (this.t >= R.temps_deploiement) {
+          this.vers("planage", this.depart);
+          if (!this.priseFaite && corps.vy > 0) { corps.vy = R.prise_d_air; this.priseFaite = true; this.son("prise_d_air"); }
+        }
+        break;
+      case "planage":
+        if (sol) this.vers("atterrissage"); else if (this.tampon > 0) this.estoc("plongeant"); else if (!tient) this.fermerVol();
+        break;
+      case "fermeture_vol": if (sol || this.t >= R.delai_fermeture) this.vers("range"); break;
+      case "atterrissage": if (this.t >= DUREE_ATTERRISSAGE || (this.t > 0.12 && corps.dir)) this.vers("range"); break;
+    }
+    this.ressorts(dt);
+  },
+  depuisGarde() { this.vers("deploiement", 4); this.t = R.temps_deploiement * 0.6; },
+  fermerVol() { this.vers("fermeture_vol"); this.reouverture = R.delai_reouverture; this.son("fermoir"); },
+  durees(c) {
+    if (c === "2") return [R.anticipation_2, R.coup_2, R.recuperation_2, R.portee_2];
+    if (c === "riposte") return [R.anticipation_riposte, R.coup_riposte, R.recuperation_riposte, R.portee_riposte];
+    if (c === "plongeant") return [R.anticipation_plongeant, R.coup_plongeant, R.recuperation_plongeant, R.portee_1];
+    return [R.anticipation_1, R.coup_1, R.recuperation_1, R.portee_1];
+  },
+  estoc(c) {
+    this.vers("estoc"); this.coup = c; this.phase = 0; this.tPhase = 0; this.aTouche = false; this.tampon = 0;
+    if (c === "riposte") this.riposte = 0;
+    this.son("estoc");
+  },
+  avancerEstoc(dt, sol) {
+    this.tPhase += dt;
+    const d = this.durees(this.coup), s = anim.sens;
+    if (this.phase === 0 && this.tPhase >= d[0]) {
+      this.phase = 1; this.tPhase -= d[0];
+      if (this.coup === "2") corps.vx = s * R.fente_2;
+      else if (this.coup === "riposte") corps.vx = s * 60;
+      else if (this.coup === "plongeant") { corps.vx = s * (Math.abs(corps.vx) + R.impulsion_plongeant); corps.vy = Math.max(corps.vy, R.chute_plongeant); }
+    } else if (this.phase === 1 && this.tPhase >= d[1]) { this.phase = 2; this.tPhase -= d[1]; }
+    else if (this.phase === 2) {
+      if (this.tampon > 0 && ["1", "2", "riposte"].includes(this.coup) && sol) this.estoc(this.coup === "2" ? "1" : "2");
+      else if (this.tampon > 0 && this.coup === "air" && !sol) this.estoc("air");
+      else if (this.tPhase >= d[2] || (corps.dir && this.tPhase > d[2] * 0.4)) this.vers("range");
+    }
+  },
+  zone() {
+    if (this.etat !== "estoc" || this.phase !== 1) return null;
+    const portee = this.durees(this.coup)[3], p = this.coup === "plongeant";
+    const x0 = corps.x + anim.sens * 6, x1 = x0 + anim.sens * portee;
+    return {x: Math.min(x0, x1), y: corps.y - (p ? 20 : 28) - 4, w: Math.abs(x1 - x0), h: p ? 14 : 8};
+  },
+  touche(lourd) {
+    if (this.aTouche) return;
+    this.aTouche = true; this.figer(R.arret_sur_image); this.son("touche");
+    if (lourd && corps.sol) corps.vx = -anim.sens * 30;
+  },
+  recevoir(sx) {
+    const deFace = Math.sign(sx - corps.x) === anim.sens, parfaite = this.tAppui <= R.fenetre_parfaite;
+    if (["ouverture", "garde", "impact", "parfaite"].includes(this.etat)) {
+      if (!deFace || (this.etat === "ouverture" && this.t < R.protege_des && !parfaite)) return "";
+      if (parfaite && this.etat !== "impact") {
+        this.vers("parfaite"); this.riposte = R.riposte_prete; corps.vx = -anim.sens * 20;
+        this.figer(R.arret_parfaite); this.son("verrou"); return "parfaite";
+      }
+      this.vers("impact"); corps.vx = -anim.sens * R.recul_parade; this.figer(R.arret_sur_image); this.son("impact");
+      return "paree";
+    }
+    if ((this.etat === "deploiement" || this.etat === "planage") && parfaite) {
+      corps.vy = R.rebond_parfaite_air; this.figer(R.arret_parfaite); this.son("verrou"); return "parfaite";
+    }
+    return "";
+  },
+  plane() { return this.etat === "planage" || (this.etat === "estoc" && this.coup === "plongeant" && this.phase === 0); },
+  sautPermis() { return ["range", "fermeture", "atterrissage", "ouverture", "garde"].includes(this.etat) || (this.etat === "estoc" && this.phase === 2); },
+  aSaute() { if (["estoc", "fermeture", "atterrissage"].includes(this.etat)) this.vers("range"); },
+  verticalPlane(vy, dt) {
+    if (this.courant > 0) return Math.min(R.chute_max_planage, Math.max(-R.courant_vitesse_max, vy + (R.gravite_planage - this.courant) * dt));
+    if (vy < 0) return vy + GRAVITE_MONTEE * dt;   // monter sous le Sépale ne fait pas sauter plus haut
+    if (vy > R.chute_max_planage) return vers(vy, R.chute_max_planage, R.frein_ouverture * dt);
+    return Math.min(vy + R.gravite_planage * dt, R.chute_max_planage);
+  },
+  horizontal(cible, a, sol) {
+    const d = corps.dir;
+    switch (this.etat) {
+      case "planage": {
+        if (!d) return [0, R.frein_planage];
+        const c = R.vitesse_planage * Math.max(-1, Math.min(1, 2 * this.inclS));   // la poussée suit le Sépale
+        const acc = Math.abs(corps.vx) > R.vitesse_planage && Math.sign(corps.vx) === Math.sign(c) ? R.frein_elan : R.accel_planage;
+        return [c, acc];
+      }
+      case "ouverture": case "garde": case "fermeture": if (sol) return [d * R.vitesse_garde, a]; break;
+      case "impact": case "parfaite": return [0, sol ? 500 : a];
+      case "estoc":
+        if (this.coup === "plongeant" && this.phase >= 1) return [corps.vx, 60];
+        if (sol) return this.phase < 2 ? [0, 400] : [cible * 0.5, a];
+        break;
+      case "atterrissage": return [cible * 0.6, a];
+    }
+    return [cible, a];
+  },
+  ressorts(dt) {
+    const d = corps.dir, vx = corps.vx;
+    let cible = 0;
+    if (this.etat === "planage" || this.etat === "deploiement") {
+      if (d) cible = d * (d * vx < 0.85 * R.vitesse_planage ? 1.0 : 0.5);
+      else if (Math.abs(vx) > 40) cible = -0.5 * Math.sign(vx);
+    }
+    this.vIncl += (R.raideur_inclinaison * (cible - this.incl) - R.amorti_inclinaison * this.vIncl) * dt;
+    this.incl += this.vIncl * dt;
+    this.vInclS += (R.raideur_sepale * (this.incl - this.inclS) - R.amorti_sepale * this.vInclS) * dt;
+    this.inclS += this.vInclS * dt;
+    this.sansCommande = this.etat === "planage" && !d ? this.sansCommande + dt : 0;
+    if (this.sansCommande >= R.attente_descente && Math.abs(vx) < 30 && corps.vy > 20 && !this.courant) this.enDescente = true;
+    else if (!this.sansCommande || Math.abs(vx) > 45 || corps.vy < -20 || this.courant > 0) this.enDescente = false;
+  },
+  anim() { return this.etat === "estoc" ? ANIM_ESTOC[this.coup] : (ANIM_ETAT[this.etat] || ""); },
+  progression() {
+    const f = (x, d) => [0, Math.max(0, Math.min(0.999, x / d))];
+    switch (this.etat) {
+      case "estoc": return [this.phase, Math.max(0, Math.min(0.999, this.tPhase / this.durees(this.coup)[this.phase]))];
+      case "ouverture": return f(this.t, R.temps_ouverture);
+      case "impact": return f(this.t, R.blocage_impact);
+      case "parfaite": return f(this.t, R.duree_parfaite);
+      case "fermeture": return f(this.t, R.temps_fermeture);
+      case "fermeture_vol": return f(this.t, R.delai_fermeture);
+      case "atterrissage": return f(this.t, DUREE_ATTERRISSAGE);
+    }
+    return [-1, 0];
+  }
+};
 const boite = (x, y) => ({x: x - LARG / 2, y: y - HAUT, w: LARG, h: HAUT});
-const solides = [{x: 0, y: SOL, w: L, h: H - SOL}, {x: -16, y: 0, w: 16, h: H}, {x: L, y: 0, w: 16, h: H}, ...REBORDS];
+const solides = [{x: 0, y: SOL, w: L, h: H - SOL}, {x: -16, y: 0, w: 16, h: H}, {x: L, y: 0, w: 16, h: H}, ...REBORDS, PROMONTOIRE];
 const touche = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 function physique(dt) {
   corps.dir = (tenu.has("droite") ? 1 : 0) - (tenu.has("gauche") ? 1 : 0);
   const court = tenu.has("courir");
+  sep.avant(dt);
   if (!corps.sol) {
-    corps.vy = Math.min(CHUTE_MAX, corps.vy + (corps.vy < 0 ? GRAVITE_MONTEE : GRAVITE_DESCENTE) * dt);
+    if (sep.plane()) corps.vy = sep.verticalPlane(corps.vy, dt);
+    else corps.vy = Math.min(CHUTE_MAX, corps.vy + (corps.vy < 0 ? GRAVITE_MONTEE : GRAVITE_DESCENTE) * dt);
     if (corps.vy < 0 && lache.has("saut")) corps.vy *= COUPE_SAUT;
   }
-  const cible = corps.dir * (court ? COURSE : MARCHE);
-  const a = !corps.sol ? ACCEL_AIR : !corps.dir ? FREIN : (corps.vx * corps.dir < 0 ? DEMI_TOUR : ACCEL);
+  let cible = corps.dir * (court ? COURSE : MARCHE);
+  let a = !corps.sol ? ACCEL_AIR : !corps.dir ? FREIN : (corps.vx * corps.dir < 0 ? DEMI_TOUR : ACCEL);
+  [cible, a] = sep.horizontal(cible, a, corps.sol);
   corps.vx = vers(corps.vx, cible, a * dt);
-  if (appuye.has("saut") && corps.sol) { corps.vy = IMPULSION; corps.sol = false; anim.saute(); }
+  if (appuye.has("saut") && corps.sol && sep.sautPermis()) { corps.vy = IMPULSION; corps.sol = false; sep.aSaute(); anim.saute(); }
   const vyAvant = corps.vy, avant = !corps.sol;
   corps.x += corps.vx * dt;
   for (const s of solides) { const b = boite(corps.x, corps.y); if (touche(b, s)) { corps.x = corps.vx > 0 ? s.x - LARG / 2 : s.x + s.w + LARG / 2; corps.vx = 0; } }
@@ -162,12 +353,14 @@ function physique(dt) {
   }
   if (!corps.sol && corps.vy >= 0) { const b = boite(corps.x, corps.y + 1); corps.sol = solides.some(s => touche(b, s)); if (corps.sol) corps.vy = 0; }
   corps.enAir = corps.sol ? 0 : corps.enAir + dt;
-  if (avant && corps.sol) anim.atterrit(vyAvant);
+  if (avant && corps.sol) { sep.priseFaite = false; anim.atterrit(vyAvant); }
 }
 
 // ---- l'animateur : regarde le corps, choisit l'image, ne touche jamais aux commandes
-let meta, feuille, A = {};
-const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, enSaut: false, vitrine: "", attente: 0,
+let meta, A = {};
+const feuilles = [];     // 0 : déplacements (96 × 96) ; 1 : le Sépale (160 × 128)
+const vent = [];         // pixels de vent le long de la corolle (planage)
+const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, enSaut: false, vitrine: "", attente: 0, arme: false,
   jouer(n, garderPhase = false, depart = 0) {
     if (n === this.nom || !A[n]) return;
     this.image = garderPhase ? this.image % A[n].images : depart;
@@ -180,9 +373,10 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     if (this.nom.replace(/_c$/, "") === n && v !== this.nom) { const i = this.image, c = this.chrono; this.nom = ""; this.jouer(v); this.image = Math.min(i, A[v].images - 1); this.chrono = c; }
     else this.jouer(v);
   },
-  saute() { this.enSaut = true; this.vitrine = ""; this.nom = ""; this.jouer(this.vol("elan")); },
+  saute() { this.enSaut = true; this.vitrine = ""; if (this.arme) return; this.nom = ""; this.jouer(this.vol("elan")); },
   atterrit(vy) {
     this.enSaut = false;
+    if (this.arme) return;
     if (Math.abs(corps.vx) > SEUIL_COURSE && corps.dir) this.jouer("reception_course");
     else if (vy > SEUIL_IMPACT) this.jouer("reception");
     else this.jouer("reception", false, 2);
@@ -242,7 +436,39 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
       while (this.distance >= a.px_par_image) { this.distance -= a.px_par_image; this.image = (this.image + 1) % a.images; }
     } else this.avancerTemps(dt, a, false);
   },
+  // l'arme : ses animations prennent la main (copie de animateur_heros.gd)
+  armePas(n, dt, dir) {
+    if (n === "planage") n = this.casePlanage(dir);
+    else if ((n === "fermeture_vol" || n === "atterrissage_plane") && dir) this.sens = Math.sign(dir);
+    if (!A[n]) return;
+    if (n !== this.nom) {
+      const garder = n.startsWith("plane_") && this.nom.startsWith("plane_"), i = this.image, c = this.chrono;
+      this.nom = n; this.image = n === "deploiement" ? sep.depart : 0; this.chrono = 0; this.fini = false;
+      if (garder) { this.image = i % A[n].images; this.chrono = c; }   // la boucle garde sa phase
+    }
+    const a = A[this.nom], p = sep.progression();
+    if (p[0] < 0 || this.nom === "deploiement" || this.nom.startsWith("plane_") || this.nom === "demi_tour_vol")
+      this.avancerTemps(dt * (this.nom.startsWith("plane_") ? 1 + 0.35 * Math.abs(corps.vx) / 150 : 1), a, false);
+    else this.image = imageDe(a, p[0], p[1]);
+    for (const v of vent) { v[2] += dt; v[0] -= 70 * dt; v[1] -= 40 * dt; }
+    while (vent.length && vent[0][2] >= 0.3) vent.shift();
+    if (this.nom.startsWith("plane_") && Math.random() < dt * 5) vent.push([-6 + Math.random() * 24, -74 + Math.random() * 8, 0]);
+  },
+  casePlanage(dir) {
+    if (this.nom === "deploiement" && !this.fini) return "deploiement";
+    if (this.nom === "demi_tour_vol") {
+      if (this.image >= 1 && dir) this.sens = Math.sign(dir);
+      if (!this.fini) return "demi_tour_vol";
+    } else if (dir && Math.sign(dir) !== this.sens) return "demi_tour_vol";
+    if (sep.enDescente) return "plane_descente";
+    const b = Math.max(-2, Math.min(2, Math.round(2 * sep.incl * this.sens)));
+    const c = Math.max(b - 1, Math.min(b + 1, Math.max(-2, Math.min(2, Math.round(2 * sep.inclS * this.sens)))));
+    return "plane_" + (b >= 0 ? "+" : "-") + Math.abs(b) + "_" + (c >= 0 ? "+" : "-") + Math.abs(c);
+  },
   pas(dt) {
+    const n = sep.anim();
+    if (n && A[n === "planage" ? "plane_+0_+0" : n]) { this.vitrine = ""; this.arme = true; this.armePas(n, dt, corps.dir); return; }
+    if (this.arme) { this.arme = false; this.nom = ""; if (!corps.sol) this.enSaut = false; }
     if (this.vitrine) {
       if (corps.dir || appuye.has("saut")) this.vitrine = "";
       else { const a = A[this.nom]; a.px_par_image > 0 ? this.avancer(dt, this.nom === "marche" ? MARCHE : COURSE) : this.avancerTemps(dt, a, true); return; }
@@ -253,12 +479,68 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     this.avancer(dt, Math.abs(corps.vx));
   }
 };
+// l'image d'une animation de l'arme d'après la phase du jeu (anticipation, coup, récupération étirées)
+function imageDe(a, phase, avance) {
+  let debut = 0, fin = a.images;
+  if (a.actif && a.actif.length === 2) {
+    const bornes = [0, a.actif[0], a.actif[0] + a.actif[1], a.images];
+    debut = bornes[Math.min(2, phase)]; fin = bornes[Math.min(2, phase) + 1];
+  }
+  let total = 0, cumul = 0;
+  for (let i = debut; i < fin; i++) total += a.durees_ms[i];
+  for (let i = debut; i < fin; i++) { cumul += a.durees_ms[i]; if (cumul / total > avance) return i; }
+  return fin - 1;
+}
 function montrer(n) { if (!A[n]) return; anim.vitrine = n; anim.nom = ""; anim.jouer(n); cv.focus(); }
+
+// ---- la salle du Sépale : mannequin, lance-graines, colonne d'air (copie de apercu.gd)
+const graines = [], eclats = [];
+let lanceur = true, prochaine = 1.5, chocMannequin = 0, chocLanceur = 0, toucheHeros = 0;
+function eclater(x, y, n, cote) { for (let i = 0; i < n; i++) eclats.push({x, y, vx: cote * (30 + Math.random() * 80), vy: -20 - Math.random() * 100, age: 0}); }
+function salle(dt) {
+  const cx = corps.x, cy = corps.y - 22;
+  sep.courant = cx >= COLONNE.x && cx < COLONNE.x + COLONNE.w && cy >= COLONNE.y && cy < COLONNE.y + COLONNE.h ? R.courant_montee : 0;
+  const z = sep.zone();
+  if (z && touche(z, {x: MANNEQUIN.x - 7, y: MANNEQUIN.y - 40, w: 14, h: 40})) {
+    if (!sep.aTouche) { chocMannequin = 0.25; eclater(MANNEQUIN.x - 7 * anim.sens, z.y + z.h / 2, 3, -anim.sens); }
+    sep.touche(true);
+  }
+  if (lanceur && (prochaine -= dt) <= 0) { prochaine = CADENCE_GRAINES; graines.push({x: LANCEUR.x - 10, y: LANCEUR.y, vx: -VITESSE_GRAINE, renvoyee: false, fin: false}); }
+  const b = boite(corps.x, corps.y);
+  for (const g of graines) {
+    g.x += g.vx * dt;
+    if (!g.renvoyee && g.x >= b.x && g.x < b.x + b.w && g.y >= b.y && g.y < b.y + b.h) {
+      const r = sep.recevoir(g.x - g.vx * 0.05);
+      if (r === "parfaite") { g.vx = -g.vx * 1.6; g.renvoyee = true; eclater(g.x, g.y, 8, Math.sign(g.vx)); }
+      else if (r === "paree") { g.fin = true; eclater(g.x, g.y, 3, -Math.sign(g.vx)); }
+      else { g.fin = true; toucheHeros = 0.3; sep.dernier = "touché"; }
+    }
+    if (g.renvoyee && g.x >= LANCEUR.x - 8) { g.fin = true; chocLanceur = 0.3; }
+  }
+  for (let i = graines.length - 1; i >= 0; i--) if (graines[i].fin || graines[i].x < -8 || graines[i].x > L + 8) graines.splice(i, 1);
+  for (const e of eclats) { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 300 * dt; e.age += dt; }
+  for (let i = eclats.length - 1; i >= 0; i--) if (eclats[i].age >= 0.35) eclats.splice(i, 1);
+  chocMannequin = Math.max(0, chocMannequin - dt); chocLanceur = Math.max(0, chocLanceur - dt); toucheHeros = Math.max(0, toucheHeros - dt);
+}
+function dessinerSalle(t) {
+  ctx.fillStyle = "#48484e"; ctx.fillRect(PROMONTOIRE.x, PROMONTOIRE.y, PROMONTOIRE.w, PROMONTOIRE.h);
+  ctx.fillStyle = "#68686e"; ctx.fillRect(PROMONTOIRE.x, PROMONTOIRE.y, PROMONTOIRE.w, 1);
+  ctx.fillStyle = "rgba(214,206,186,.16)";
+  for (let i = 0; i < 9; i++) ctx.fillRect(COLONNE.x + 4 + i * 6, Math.round(COLONNE.y + COLONNE.h - ((t / 1000 * 90 + i * 47) % COLONNE.h)), 1, 6);
+  ctx.fillStyle = "rgba(214,206,186,.2)"; ctx.fillRect(COLONNE.x, COLONNE.y + COLONNE.h - 2, COLONNE.w, 2);
+  const dx = Math.round(Math.sin(chocMannequin * 80) * chocMannequin * 8), sac = chocMannequin > 0 ? "#e8d6aa" : "#96805c";
+  ctx.fillStyle = "#5a4a3c"; ctx.fillRect(MANNEQUIN.x - 1, MANNEQUIN.y - 16, 3, 16);
+  ctx.fillStyle = sac; ctx.fillRect(MANNEQUIN.x - 7 + dx, MANNEQUIN.y - 40, 14, 26); ctx.fillRect(MANNEQUIN.x - 4 + dx, MANNEQUIN.y - 46, 8, 7);
+  ctx.fillStyle = chocLanceur > 0 ? "#e8d6aa" : "#6e7854"; ctx.fillRect(LANCEUR.x - 8, LANCEUR.y - 7, 16, 14);
+  ctx.fillStyle = "#3c3430"; ctx.fillRect(LANCEUR.x - 12, LANCEUR.y - 2, 4, 4);
+  for (const g of graines) { ctx.fillStyle = g.renvoyee ? "#f2e6cc" : "#c4a860"; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 2, 4, 4); }
+  for (const e of eclats) { ctx.fillStyle = `rgba(242,230,204,${1 - e.age / 0.35})`; ctx.fillRect(Math.round(e.x), Math.round(e.y), 1, 1); }
+}
 
 // ---- dessin
 let grille = true, lent = false, zoom = 1;   // salle entière : les proportions réelles du jeu
 const elZoom = document.getElementById("zoom");
-function dessiner() {
+function dessiner(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = "#28282c"; ctx.fillRect(0, 0, L, H);
   if (zoom > 1) {
@@ -270,6 +552,7 @@ function dessiner() {
   }
   for (const r of REBORDS) { ctx.fillStyle = "#48484e"; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.fillStyle = "#68686e"; ctx.fillRect(r.x, r.y, r.w, 1); }
   ctx.fillStyle = "#48484e"; ctx.fillRect(0, SOL, L, H - SOL); ctx.fillStyle = "#68686e"; ctx.fillRect(0, SOL, L, 1);
+  dessinerSalle(t);
   if (grille) {
     ctx.fillStyle = "rgba(255,255,255,.07)";
     for (let x = 0; x <= L; x += TUILE) ctx.fillRect(x, 0, 1, H);
@@ -277,17 +560,20 @@ function dessiner() {
     ctx.fillStyle = "rgba(214,206,186,.45)";   // repère : le héros fait 64 px, pétales compris
     ctx.fillRect(DEPART.x - 48, SOL - 64, 1, 64); ctx.fillRect(DEPART.x - 50, SOL - 64, 5, 1);
   }
-  const a = A[anim.nom];
-  if (a && feuille) {
-    const [w, h] = meta.taille_image;
+  const a = A[anim.nom], fe = a && feuilles[a.f];
+  if (fe) {
+    const [w, h] = fe.meta.taille_image;
     ctx.save();
     // pixel entier ; retourné vers la gauche autour de la colonne des pieds
     ctx.translate(Math.round(corps.x) + (anim.sens < 0 ? 1 : 0), Math.round(corps.y));
     if (anim.sens < 0) ctx.scale(-1, 1);
-    ctx.drawImage(feuille, anim.image * w, a.ligne * h, w, h, -meta.axe_x, -meta.sol_y, w, h);
+    if (toucheHeros > 0 && Math.floor(toucheHeros * 20) % 2 === 0) ctx.filter = "sepia(1) saturate(3) hue-rotate(-30deg)";
+    ctx.drawImage(fe.img, anim.image * w, a.ligne * h, w, h, -fe.meta.axe_x, -fe.meta.sol_y, w, h);
+    ctx.filter = "none";
+    for (const v of vent) { ctx.fillStyle = `rgba(242,230,204,${0.6 * (1 - v[2] / 0.3)})`; ctx.fillRect(Math.round(v[0]), Math.round(v[1]), 2, 1); }
     ctx.restore();
   }
-  elNom.textContent = anim.nom.replace(/_c$/, " (en mouvement)").replace("_", " ");
+  elNom.textContent = anim.nom.replace(/_c$/, " (en mouvement)").replace("_", " ") + (sep.etat !== "range" ? " · arme : " + sep.etat : "");
   elImg.textContent = a ? (anim.image + 1) + " / " + a.images : "–";
   elVit.textContent = Math.round(corps.vx) + " · " + Math.round(corps.vy) + " px/s";
   elLent.textContent = lent ? "ralenti ×0,25" : "";
@@ -298,18 +584,22 @@ function dessiner() {
 let derniere = performance.now(), reste = 0;
 function boucle(t) {
   if (!A[anim.nom]) { derniere = t; requestAnimationFrame(boucle); return; }   // images pas encore chargées
-  const ecoule = Math.min(100, t - derniere) * (lent ? 0.25 : 1); derniere = t; reste += ecoule;
+  const reel = Math.min(100, t - derniere);
+  // arrêt sur image : le monde presque figé un instant (en temps réel)
+  const ecoule = reel * (lent ? 0.25 : 1) * (arret > 0 ? 0.02 : 1); arret = Math.max(0, arret - reel); derniere = t; reste += ecoule;
   if (appuye.has("ralenti")) lent = !lent;
   if (appuye.has("grille")) grille = !grille;
   if (appuye.has("zoom")) zoom = zoom === 3 ? 1 : zoom + 1;
   if (appuye.has("retour")) { corps.x = DEPART.x; corps.y = DEPART.y; corps.vx = corps.vy = 0; }
+  if (appuye.has("promontoire")) { corps.x = PROMONTOIRE.x + 48; corps.y = PROMONTOIRE.y; corps.vx = corps.vy = 0; }
+  if (appuye.has("lanceur")) lanceur = !lanceur;
   let premier = true;
   while (reste >= 1000 / 60) {
-    physique(1 / 60); anim.pas(1 / 60); reste -= 1000 / 60;
+    physique(1 / 60); anim.pas(1 / 60); salle(1 / 60); reste -= 1000 / 60;
     if (premier) { appuye.clear(); lache.clear(); premier = false; }
   }
-  if (premier) for (const a of ["ralenti", "grille", "retour", "zoom"]) appuye.delete(a);
-  dessiner();
+  if (premier) for (const a of ["ralenti", "grille", "retour", "zoom", "promontoire", "lanceur"]) appuye.delete(a);
+  dessiner(t);
   requestAnimationFrame(boucle);
 }
 
@@ -318,11 +608,19 @@ document.getElementById("anims").innerHTML = VITRINE.map(([c, n], i) => `<button
 for (const b of document.querySelectorAll("#anims button")) b.addEventListener("click", () => montrer(b.dataset.a));
 ctx.imageSmoothingEnabled = false;
 const charger = base => fetch(base + "heros_deplacements.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(m => ({m, base}));
-charger("").catch(() => charger("../personnage/")).then(({m, base}) => {
-  meta = m; for (const a of m.animations) A[a.nom] = a;
-  const img = new Image();
-  img.onload = () => { feuille = img; anim.jouer("repos"); };
-  img.src = base + "heros_deplacements.png";
+const image = src => new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = non; i.src = src; });
+charger("").catch(() => charger("../personnage/")).then(async ({m, base}) => {
+  meta = m;
+  const img = await image(base + "heros_deplacements.png");
+  feuilles[0] = {img, meta: m};
+  for (const a of m.animations) { a.f = 0; A[a.nom] = a; }
+  // la feuille du Sépale (sans elle, le héros d'avant, sans arme)
+  try {
+    const ma = await fetch(base + "heros_sepale.json").then(r => { if (!r.ok) throw 0; return r.json(); });
+    feuilles[1] = {img: await image(base + "heros_sepale.png"), meta: ma};
+    for (const a of ma.animations) { a.f = 1; a.actif = (ma.actif || {})[a.nom] || []; A[a.nom] = a; }
+  } catch (e) { /* pas d'arme */ }
+  anim.jouer("repos");
 }).catch(() => { elNom.textContent = "images introuvables"; });
 ajuster();
 cv.addEventListener("pointerdown", () => cv.focus());
