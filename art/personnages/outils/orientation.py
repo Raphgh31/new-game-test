@@ -449,6 +449,8 @@ def crane_fendu(t, S, V, hx, hy, st):
             prof_fente = (y + 0.5 - hy) - P["fond"]
             c = "brun_cl" if prof_fente > -1.5 else ("ivoire_ch_o" if v > 0.2 else "or")
         t.c[y, x] = c
+    if not P.get("pousse", True):
+        return m                     # variante sans plante (tige et feuilles), demandée par Raph le 4 décembre
     # la tige : du fond de la fente jusqu'au-dessus des pics
     vis = lambda x, y, z: 0 <= x < t.w and 0 <= y < t.h and (not m[y, x] or z >= prof[y, x] - 0.3)
     haut_tige = None

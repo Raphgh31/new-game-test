@@ -81,8 +81,49 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
   (`tete_fendue.py`). Planche L ; détail, retours de Raph et variantes dans `docs/personnages.md`.
 - Deux retours de Raph appliqués le jour même : fente plus étroite et pics penchés vers elle, 1 px plus hauts ;
   puis « mix entre corne et fente » (référence : Hornet de Silksong, en bien plus court) → variante A.
-- **En suspens** : la hauteur (72 px feuilles comprises au lieu de 64) ; la tête fendue n'est pas encore
-  validée comme design définitif (les pétales restent à une ligne).
+- Hauteur : 72 px feuilles comprises au lieu de 64 → Raph a tranché : tête h1 **sans plante** et corps plus compact
+  (voir « Prochaine tâche »). La tête fendue n'est pas encore validée comme design définitif (les pétales restent à
+  une ligne).
+
+## PROCHAINE TÂCHE (demandée par Raph le 4 décembre, pas encore faite)
+Raph : « retrouve la version H1F10 corner R3,6 H 7.5 raccord 3.5 et mets-la dans le jeu. Pour remédier au problème
+de taille, supprime la plante qui sort de la tête du personnage et baisse un peu le personnage, notamment au niveau
+de ses jambes que tu peux faire un peu plus courtes et au niveau de son corps et de sa tunique que tu peux un peu
+plus compacter, car là il est un peu trop grand et fin, ce qui le rend un peu moins mignon et agréable à jouer.
+Prends ton temps pour bien remédier à ces problèmes et faire cela bien. »
+
+**Déjà fait (préparation, rien n'a changé en jeu)** :
+- la tête h1 existe : `tete_fendue.VARIANTES["h1"]` (sans plante) et `"h1_pousse"` (avec). L'étiquette du balayage
+  disait « H 7.5 » mais la valeur réelle était `pic_h=7.0` ; les cornes culminent à 15 px au-dessus du centre de la tête ;
+- réglage `pousse` (`False` = ni tige ni feuilles), respecté par `orientation.crane_fendu`. Gros plan :
+  `cd /tmp/verif/fendue && python3 zoom.py sortie.png h1 18,45,90` (scripts de brouillon, à recréer s'ils ont disparu).
+
+**À faire** :
+1. `VARIANTE = "h1"` dans `tete_fendue.py` (garder A et les autres). Vérifier le fond de la fente sans la tige : il
+   reste un ou deux pixels brun / or au fond (c'est la paroi de la fente, `brun_cl` au fond) ; juger si c'est joli.
+2. Compacter le corps, **variantes d'abord** (2 ou 3 niveaux côte à côte, gros plan ×8 sur fond clair + taille réelle,
+   aux angles 18 / 45 / 90 et sur les images de jeu : repos, regard, marche, course, saut, chute, Sépale en garde,
+   estoc, planage). Piste : deux facteurs centralisés dans `mouvement.py` :
+   - `KL` (jambes) : `CUISSE`, `MOLLET` × KL, `HANCHE_Y = SOL − 16·KL` ; mettre aussi à l'échelle `fy` des pieds et les
+     genoux explicites, **jamais la foulée `fx`** (sinon les pieds glissent) ;
+   - `KY` (buste, tunique, cape) : les y relatifs au col dans `rel()`, la longueur et l'ourlet de la cape (`L=24+long`,
+     points du dos et de l'avant), la tunique, les plis, `col(... epaules=(ny, ny+24·KY))`, le médaillon ;
+     `COU_y = HANCHE_Y − 17·KY`, la tête reste à `COU − 12` ;
+   - éventuellement `KX` un peu plus large pour une silhouette plus trapue (**pas de ventre**, cape jamais trouée) ;
+   - bras et mains restent relatifs au col (les poses du Sépale sont réglées près de la tête : les revérifier) ;
+   - reporter les mêmes valeurs dans `orientation.HEROS` (`hy`, `epaules`, `bas_vetement`) et ses jambes (`SOL`,
+     `une_jambe`), qui dessinent les poses « vue » (repos, regard) et les planches ;
+   - la classe `cellule` de `mouvement.py` recopie `SOL=93`, `COU=(48, 60)`, `HANCHE_Y=77` en dur : les dériver des
+     constantes ;
+   - Godot : forme de collision et décalage du sprite (`apercu-jeu/heros.gd`, scène du héros) et leur **copie dans
+     `apercu-jeu/web/index.html`** si la hauteur change.
+   Ordre de grandeur : aujourd'hui, tête h1 sans plante = 61 px ; KL = KY = 0,85 ≈ 56 px.
+3. Appliquer la variante choisie partout, `python3 planches.py` (20 couleurs sur 20), puis les vérifications
+   habituelles (skill `atelier-personnages`) : import Godot, `outils/journal.sh`, démonstration du Sépale sans erreur,
+   film + images clés, `test_web.js`.
+4. Documents : nouvelle hauteur du héros (CLAUDE.md « Héros : 64 px » à corriger **si Raph valide**),
+   `docs/personnages.md` (h1, plante retirée), ce fichier. Commit, push, republier « Aperçu du Vagabond ».
+   Envoyer à Raph les planches et les vidéos avant / après ; dire ce qui reste imparfait.
 
 ## Outils (depuis le 3 décembre)
 - Skill `atelier-personnages` : règles, où sont les réglages, boucle de travail, pièges connus.

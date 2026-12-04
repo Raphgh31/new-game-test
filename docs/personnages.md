@@ -73,8 +73,11 @@ Proportions relevées sur l'image de référence (vue de face mesurée à 169 px
     La **tige** n'a pas de contour hors du crâne (sinon elle faisait 3 px de noir) et y est brun clair pour rester
     lisible sur fond sombre (`Toile.sans_contour`, dans `moteur.py`).
   - **Hauteur : le héros passe à 72 px feuilles comprises** (61 px jusqu'à la pointe des cornes) au lieu de 64.
-    La variante `compacte` descend à 69 px, mais les feuilles se posent sur les cornes. **À trancher avec Raph**
-    (garder 64 px pour le corps et la boîte de collision, les feuilles comme les pétales en plus ?).
+    La variante `compacte` descend à 69 px, mais les feuilles se posent sur les cornes.
+  - **Tranché par Raph (4 décembre, à appliquer)** : la tête **h1** de son balayage (pics plus proches et plus fins,
+    raccord doux), **sans la plante** (`pousse=False`), et un corps plus compact (jambes plus courtes, buste et
+    tunique tassés) : « un peu trop grand et fin, ce qui le rend un peu moins mignon et agréable à jouer ».
+    Plan et état : `docs/reprise-personnages.md`, « Prochaine tâche ».
 - **Rousseurs discrètes** : cinq ou six points à peine plus foncés que l'ombre de la peau, sur le haut du crâne et les joues (trop visibles dans la première version).
 - **Cape courte brune**, croisée, ouverte sur une **tunique claire** ; **médaillon doré** pendu au col (l'unique détail précieux).
 - On n'a **pas repris la fine « queue »** visible derrière le grand dessin de la référence : le brief exclut les traits animaux évidents.

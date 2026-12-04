@@ -28,12 +28,13 @@ import numpy as np
 #   profil_h, profil_pointe, profil_inc : supplément de hauteur, de pointe et d'écart des pics à 90° ;
 #   fond_sombre : on ne voit pas le fond à travers la fente (comme le concept : intérieur brun) ;
 #   beta : orientation de la fente à 0° (degrés) ; suivi : part du regard que suit la fente (0 = rigide) ;
-#   feuilles : (direction u, y, w ; longueur ; largeur) ; tige : hauteur de la tige au-dessus du fond.
+#   feuilles : (direction u, y, w ; longueur ; largeur) ; tige : hauteur de la tige au-dessus du fond ;
+#   pousse : False = pas de plante (ni tige ni feuilles), le crâne seul.
 BASE = dict(rx=11.0, rz=10.5, ry_haut=11.0, ry_bas=11.0, etroit=0.0, carre_haut=2.3, carre_bas=2.15,
             pic_u=5.0, pic_y=-7.5, pic_r=5.0, pic_h=6.2, pic_w=5.5, pointe=0.45, pic_inc=-10,
             galbe=1.0, raccord=2.5, fente_min=0.45, profil_h=1.0, profil_pointe=0.25, profil_inc=-4, fond_sombre=False,
             fond=-4.5, ouvre=0.22, beta=30, suivi=0.85,
-            tige=13.5, feuilles=[((-1.0, -0.72, 0.2), 8.0, 3.8, 0.35), ((1.0, -0.5, -0.15), 6.5, 3.0, -0.3)])
+            pousse=True, tige=13.5, feuilles=[((-1.0, -0.72, 0.2), 8.0, 3.8, 0.35), ((1.0, -0.5, -0.15), 6.5, 3.0, -0.3)])
 VARIANTES = {
     # 4 décembre, 1er retour de Raph : fente plus étroite (ouvre 0,34 → 0,22), pics plus proches, penchés vers
     # la fente (pic_inc +8 → −10), 1 px plus hauts (pic_h 5,2 → 6,2) ; la profondeur de la fente ne change pas.
@@ -45,6 +46,14 @@ VARIANTES = {
     "A_cone": dict(carre_haut=2.6, pointe=0.8, pic_h=7.2, pic_y=-8.0, ouvre=0.14, fente_min=0.35, tige=15.0),
     "A_corne": dict(carre_haut=2.6, pointe=0.85, pic_h=7.2, pic_y=-8.0, ouvre=0.14, fente_min=0.35, tige=15.0,
                     galbe=0.55),                                                  # cornes plus fines (« oreilles »)
+    # 4 décembre, choix de Raph dans le balayage « h1 » (étiquette « H1F10 corner R3,6 H 7.5 raccord 3.5 » ;
+    # la valeur réelle était pic_h 7,0) : pics plus proches (pic_u 3,8) et plus fins (pic_r 3,6), crâne moins haut,
+    # raccord doux (3,5). Sans plante, pour régler le problème de hauteur. À METTRE PAR DÉFAUT (VARIANTE = "h1")
+    # en même temps que le corps compacté : voir docs/reprise-personnages.md, « Prochaine tâche ».
+    "h1": dict(tige=15.0, ry_haut=10.0, pic_u=3.8, pic_y=-8.0, pic_r=3.6, pic_h=7.0, pointe=0.65, pic_inc=-6,
+               raccord=3.5, ouvre=0.16, fente_min=0.3, pousse=False),
+    "h1_pousse": dict(tige=15.0, ry_haut=10.0, pic_u=3.8, pic_y=-8.0, pic_r=3.6, pic_h=7.0, pointe=0.65,
+                      pic_inc=-6, raccord=3.5, ouvre=0.16, fente_min=0.3),        # la même avec la plante
     "A1": dict(),                                                      # 1er retour : pics arrondis, fente étroite
     "D": dict(carre_haut=2.6, pointe=0.8, pic_h=7.2, pic_y=-8.0, ouvre=0.14, fente_min=0.35, tige=15.0,
               galbe=0.7, fond_sombre=True),                            # A, fente bouchée (intérieur sombre)
@@ -52,7 +61,7 @@ VARIANTES = {
               galbe=0.7, suivi=0.0, beta=40),                          # A sans triche (fente rigide)
     # pousse tassée : 67 px au lieu de 70 (les feuilles se posent sur les pics, moins lisible)
     "compacte": dict(carre_haut=2.6, pointe=0.8, pic_h=7.2, pic_y=-8.0, ouvre=0.14, fente_min=0.35, galbe=0.7,
-                     tige=13.5, feuilles=[((-1.0, -0.55, 0.2), 7.0, 3.6, 0.35), ((1.0, -0.38, -0.15), 5.5, 2.8, -0.3)]),
+                     pousse=True, tige=13.5, feuilles=[((-1.0, -0.55, 0.2), 7.0, 3.6, 0.35), ((1.0, -0.38, -0.15), 5.5, 2.8, -0.3)]),
     # première proposition : fente en V large, pics écartés et penchés vers l'extérieur
     "avant": dict(pic_u=5.0, pic_h=5.2, pic_inc=8, pointe=0.3, ouvre=0.34, fente_min=0.35, tige=12.5,
                   profil_h=1.6, profil_pointe=0.35, profil_inc=6,
