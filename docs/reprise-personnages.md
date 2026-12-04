@@ -1,4 +1,4 @@
-# Reprise : création des personnages (état au 3 décembre 2026, fin de journée)
+# Reprise : création des personnages (état au 4 décembre 2026)
 
 À lire en premier par la conversation qui reprend le travail sur le héros et le peuple, avec la skill
 `atelier-personnages` (`.claude/skills/`) : méthode, réglages, outils de vérification (`outils/`).
@@ -6,7 +6,8 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 
 ## Sources
 - **Image de référence de Raph** : `art/personnages/reference/planche-reference.webp` (Silencieux, Graines, Ombres voilées, Éclats, le héros, variations d'âge, expressions, poses, ambiance). La consulter en gros plan avant toute décision : Raph veut qu'on s'en approche fidèlement (proportions, expressions, poses).
-- Planches produites : `art/personnages/planches/` (0, A à H4, C4 pétales, I animations, J et K le Sépale, comparaison, salle d'essai, Steam Deck).
+- **Planche de design des têtes** (4 décembre) : `art/personnages/reference/planche-concepts-tetes.webp` ; le 4e concept (tête fendue par une pousse) est à l'essai sur le héros.
+- Planches produites : `art/personnages/planches/` (0, A à H4, C4 pétales, I animations, J et K le Sépale, L tête fendue, comparaison, salle d'essai, Steam Deck).
 - Sprites : `art/personnages/sprites/` (cellules 96 × 96, pieds en 48, 93, `feuilles.json`).
 - Tout se régénère : `cd art/personnages/outils && python3 planches.py` (Python, Pillow, NumPy). Ne jamais retoucher un PNG à la main.
 
@@ -72,6 +73,16 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
   24 images, ~3 s) ; estocs différenciés (jab +66 px, fente +92 px) avec effets blancs ancrés sur la pointe
   et effets d'impact (étoile, gerbe, éclair, secousse, arrêt sur image plus long au coup fort). Zone de dégâts
   calée sur l'aiguille (`V` l'affiche). Cases de la feuille : 208 × 128.
+
+## Fait le 4 décembre 2026 : la tête fendue par une pousse (à l'essai)
+- Le 4e concept de la planche de design est **dans le jeu pour test** : crâne rond qui s'effile en deux petites
+  cornes de part et d'autre d'une fente étroite, tige et deux feuilles qui en sortent ; mêmes yeux, mêmes
+  expressions. Réglages : `STYLE_TETE` (`orientation.py`, `"6c"` pour revenir aux pétales) et `VARIANTE`
+  (`tete_fendue.py`). Planche L ; détail, retours de Raph et variantes dans `docs/personnages.md`.
+- Deux retours de Raph appliqués le jour même : fente plus étroite et pics penchés vers elle, 1 px plus hauts ;
+  puis « mix entre corne et fente » (référence : Hornet de Silksong, en bien plus court) → variante A.
+- **En suspens** : la hauteur (72 px feuilles comprises au lieu de 64) ; la tête fendue n'est pas encore
+  validée comme design définitif (les pétales restent à une ligne).
 
 ## Outils (depuis le 3 décembre)
 - Skill `atelier-personnages` : règles, où sont les réglages, boucle de travail, pièges connus.

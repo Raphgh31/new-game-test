@@ -14,6 +14,7 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 - Univers : surface végétale et presque déserte ; sous terre, un peuple non humain réfugié depuis trois siècles à cause d'un virus mortel sensible à la lumière → `docs/univers.md`.
 - Le héros : enfant de ce peuple, abandonné à la surface par son père médecin, résistant au virus. Tête-bulbe, deux yeux noirs, ni bouche ni nez, rousseurs discrètes, pétales décolorés par le soleil ; cape courte brune, pas de capuche portée ; l'ombrelle du père (doublure réfléchissante) → `docs/personnages.md`.
 - Ce design remplace celui du « petit humain mendiant à cornes » (abandonné le 2 décembre 2026).
+- **À l'essai (4 décembre)** : tête fendue par une pousse (deux petites cornes, tige, deux feuilles) à la place des pétales → `docs/personnages.md`.
 - Bible graphique (proportions, palette de 20 couleurs, règles) : `docs/personnages.md` ; sprites et générateur : `art/personnages/`.
 - Animations de déplacement du héros et aperçu jouable (`apercu-jeu/`, Godot et web) → `docs/animations-heros.md`.
 - L'arme, le **Sépale mécanique** (estoc, parade, planage ; dessin, machine d'états, réglages) → `docs/sepale-mecanique.md`.

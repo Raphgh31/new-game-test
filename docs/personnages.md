@@ -14,7 +14,7 @@
 - **Deux yeux noirs** ovales, sans pupille, **posés bas** sur le crâne. Ni bouche, ni nez, ni sourcil.
 - Corps compact sans cou visible (un pixel d'ombre), membres fins de 2 px.
 - Peau mate : ivoire chaud pour le héros (soleil), ivoire froid pour le peuple.
-- Pas de museau, d'oreilles, d'antennes, de cornes, de fourrure.
+- Pas de museau, d'oreilles, d'antennes, de cornes, de fourrure. (Exception à l'essai : les petites cornes de la tête fendue du héros, voir plus bas.)
 
 ## Le héros
 Proportions relevées sur l'image de référence (vue de face mesurée à 169 px, ramenée à 64) :
@@ -44,6 +44,37 @@ Proportions relevées sur l'image de référence (vue de face mesurée à 169 px
   crâne monte un peu (peau `reflet_b`). Les petits reflets crème ne bougent pas (vérifié au pixel près).
   Essais : 6a (anneau seul), 6b (ombre seule), 6c (les deux, retenu), 6d et 6e (plus marqués).
   Le réglage tient dans `STYLE_TETE` (`orientation.py`) ; toutes les options de la planche C4 y restent.
+- **À l'essai depuis le 4 décembre : la tête fendue par une pousse** (4e concept de la planche de design de Raph,
+  `art/personnages/reference/planche-concepts-tetes.webp` ; planche L). Elle remplace les pétales dans le jeu
+  pour qu'on puisse juger cette version ; la tête à pétales reste à une ligne (`STYLE_TETE = "6c"`).
+  - **Construction** (`outils/tete_fendue.py`) : le crâne est décrit en volume et « lancé de rayons » pixel par
+    pixel : un œuf de 22 px de large (épaules pleines, `carre_haut`), deux lobes qui s'effilent en **petites cornes**
+    de part et d'autre d'une **fente** en coin qui traverse le haut du crâne d'avant en arrière, une **tige** qui
+    sort du fond de la fente et **deux feuilles** (la gauche plus grande). Ombrage d'après la vraie normale ;
+    parois de la fente dorées ou dans l'ombre, brun au fond. Les yeux, les expressions et les rousseurs ne changent
+    pas (mêmes grilles, même place).
+  - **Une triche de dessinateur** : sur le concept, de côté, la fente n'était qu'une petite ligne. Raph veut deux
+    pics nets sous tous les angles : la fente suit en partie le regard (`suivi = 0,85`), si bien qu'on la voit
+    presque de face à 18° et encore ouverte en profil et de dos. En jeu la tête ne tourne que de 25 à 45° : cela
+    ne se voit pas. La variante E (sans triche) montre le problème du concept.
+  - **Exagération de côté** : les pics grandissent et s'effilent un peu quand la tête tourne (`profil_h`, `profil_pointe`,
+    `profil_inc`), comme demandé (« exagérer sur les poses de profil »).
+  - **Premier retour de Raph** : fente trop ouverte en haut (un triangle qui écartait les pics) → fente plus étroite
+    (`ouvre` 0,34 → 0,22), pics plus proches et **penchés vers la fente** (`pic_inc` +8° → −10°), 1 px plus hauts ;
+    profondeur de la fente inchangée.
+  - **Deuxième retour** (« un mix entre corne et fente », avec Hornet de Silksong comme autre référence, en bien plus
+    court) : la fente faisait « crâne rond coupé au milieu » → le crâne garde des épaules rondes, les pics deviennent
+    de **petites cornes qui partent du dessus de la tête** (pointe 0,8, flancs légèrement creusés `galbe = 0,7`),
+    fente étroite dès sa base (`ouvre` 0,14). Variante **A** retenue ; gardées : `A_cone` (flancs droits),
+    `A_corne` (plus fines, font « oreilles de chat »), `A1` (après le 1er retour), `D` (fente bouchée),
+    `E` (sans triche), `compacte`, `avant` (1re proposition).
+  - **Feuilles** : elles naissent 2 à 3 px au-dessus des cornes (posées dessus, la tête faisait « sac noué ») ;
+    un liseré brun sépare les deux feuilles ; elles se couchent avec le vent de la course comme les pétales.
+    La **tige** n'a pas de contour hors du crâne (sinon elle faisait 3 px de noir) et y est brun clair pour rester
+    lisible sur fond sombre (`Toile.sans_contour`, dans `moteur.py`).
+  - **Hauteur : le héros passe à 72 px feuilles comprises** (61 px jusqu'à la pointe des cornes) au lieu de 64.
+    La variante `compacte` descend à 69 px, mais les feuilles se posent sur les cornes. **À trancher avec Raph**
+    (garder 64 px pour le corps et la boîte de collision, les feuilles comme les pétales en plus ?).
 - **Rousseurs discrètes** : cinq ou six points à peine plus foncés que l'ombre de la peau, sur le haut du crâne et les joues (trop visibles dans la première version).
 - **Cape courte brune**, croisée, ouverte sur une **tunique claire** ; **médaillon doré** pendu au col (l'unique détail précieux).
 - On n'a **pas repris la fine « queue »** visible derrière le grand dessin de la référence : le brief exclut les traits animaux évidents.

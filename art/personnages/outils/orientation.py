@@ -18,6 +18,7 @@ import numpy as np
 from moteur import Toile, RAMPES, ASSOMBRIR
 import heros as hr
 import yeux as yx
+import tete_fendue as tf
 
 W = H = 96
 SOL = 93
@@ -160,13 +161,16 @@ STYLES_TETE = {
     "6c": dict(peau="reflet_b", petales="doux", fondu=4, plein=1, taches=10, recouvre=1),
     "6d": dict(peau="reflet_c", petales="doux", fondu=4, plein=1, taches=10, recouvre=1),
     "6e": dict(peau="reflet_b", petales="doux", fondu=5, plein=2, taches=10, recouvre=1),
+    # 4 décembre : la tête fendue par une pousse (4e concept de la planche de design ; tete_fendue.py)
+    "fendue": dict(fendue=True, peau="reflet_b", taches=0),
 }
-STYLE_TETE = "6c"          # 6 jusqu'au 3 décembre (quatrième retour : front plus petit)
+STYLE_TETE = "fendue"      # 4 décembre : tête fendue par une pousse (avant : "6c", tête-bulbe à pétales)
 
 
 def style_tete(nom=None):
     s = STYLES_TETE[nom or STYLE_TETE]
-    return dict(dict(peau="lisse", petales="A", fondu=0, recouvre=0, taches=0, veines=False, lisere=False), **s)
+    return dict(dict(peau="lisse", petales="A", fondu=0, recouvre=0, taches=0, veines=False, lisere=False,
+                     fendue=False), **s)
 
 
 def _bruit(x, y, graine=0):
@@ -390,18 +394,135 @@ def crane_heros(t, V, hx, hy, m, st, vent):
     return pet
 
 
+def _feuille(t, bx, by, ang, L, Wd, courbe):
+    """Une feuille en amande : étroite à la base, large aux deux cinquièmes, pointue au bout."""
+    a = math.radians(ang)
+    dx, dy = math.cos(a), math.sin(a)
+    px, py = -dy, dx
+    gauche, droite = [], []
+    for tt, wf in [(0, 0.12), (0.25, 0.8), (0.5, 1.0), (0.72, 0.8), (0.9, 0.4), (1.0, 0.0)]:
+        off = courbe * L * tt * tt
+        ax = bx + dx * L * tt + px * off
+        ay = by + dy * L * tt + py * off
+        gauche.append((ax + px * Wd / 2 * wf, ay + py * Wd / 2 * wf))
+        droite.append((ax - px * Wd / 2 * wf, ay - py * Wd / 2 * wf))
+    return t.poly(gauche + droite[::-1]), (dx, dy, px, py)
+
+
+def _fond_fente(t, m, fen, hx, hy, P):
+    """Bouche le V entre les pics (on voit la paroi du fond, dans l'ombre) jusqu'à 2 px sous leurs sommets."""
+    haut = np.nonzero(m.any(axis=1))[0][0]
+    creux = np.zeros_like(m)
+    for y in range(haut + 2, int(hy + P["fond"]) + 1):
+        xs = np.nonzero(m[y])[0]
+        if len(xs) < 2:
+            continue
+        ligne = np.zeros(t.w, bool)
+        ligne[xs.min():xs.max() + 1] = True
+        creux[y] = ligne & ~m[y]
+    return m | creux, fen | creux
+
+
+def crane_fendu(t, S, V, hx, hy, st):
+    """Le crâne fendu (tete_fendue.py) : ombrage d'après la normale, fente, tige et feuilles."""
+    a = math.degrees(V.a)
+    P = tf.selon_angle(tf.params(S.get("variante_fendue")), a)
+    m, prof, nrm, fen, beta = tf.lancer(P, V, hx, hy, t.w, t.h, a)
+    if P["fond_sombre"]:
+        # le creux de la fente : ce qui est entre les deux pics, sous la ligne de leurs sommets
+        m, fen = _fond_fente(t, m, fen, hx, hy, P)
+    t.assombrir_sous(m, dy=2)
+    (o, b, l), bas, haut, large = PEAUX[st["peau"]]
+    lx, ly = LUMIERE
+    n = (lx * lx + ly * ly) ** 0.5
+    Lv = (lx / n * 0.75, ly / n * 0.75, 0.66)
+    for y, x in zip(*np.nonzero(m)):
+        nx, ny, nz = nrm[y, x]
+        v = (nx * Lv[0] + ny * Lv[1] + nz * Lv[2]) * 2 - 1
+        c = o if v < bas else l if v > haut else b
+        dr = x + 1 >= t.w or not m[y, x + 1]
+        db = y + 1 >= t.h or not m[y + 1, x]
+        if (dr and nx > 0.15) or (db and ny > 0.2):
+            c = o
+        if fen[y, x]:
+            # dans la fente : la paroi éclairée reste dorée, l'autre s'enfonce dans l'ombre ; brun au fond
+            prof_fente = (y + 0.5 - hy) - P["fond"]
+            c = "brun_cl" if prof_fente > -1.5 else ("ivoire_ch_o" if v > 0.2 else "or")
+        t.c[y, x] = c
+    # la tige : du fond de la fente jusqu'au-dessus des pics
+    vis = lambda x, y, z: 0 <= x < t.w and 0 <= y < t.h and (not m[y, x] or z >= prof[y, x] - 0.3)
+    haut_tige = None
+    N = 40
+    for i in range(N + 1):
+        s_ = i / N
+        u = 0.6 * s_ * s_
+        X, Y, Z = tf.vers_ecran(V, beta, u, P["fond"] + 1.0 - P["tige"] * s_, 0)
+        x, y = math.floor(hx + X), math.floor(hy + Y)
+        if vis(x, y, Z) and s_ < 0.93:
+            # brun foncé dans la fente ; hors du crâne, sans contour, plus clair pour rester lisible sur fond sombre
+            t.c[y, x] = "brun_f" if m[y, x] or s_ < 0.25 else "brun_cl"
+            if not m[y, x]:
+                t.sans_contour[y, x] = True
+        haut_tige = (hx + X, hy + Y, Z)
+    # les feuilles, attachées en haut de la tige
+    vent = S.get("vent_petales", (0, 0))
+    bx, by, bz = haut_tige
+    cb, sb = math.cos(beta), math.sin(beta)
+    deja = np.zeros_like(m)          # feuilles déjà peintes
+    for (du, dy_, dw), L, Wd, k in P["feuilles"]:
+        x3, z3 = du * cb - dw * sb, du * sb + dw * cb
+        X, Y, f, Z = V.dir((x3, dy_, z3))
+        Lp = L * (0.55 + 0.45 * f)
+        ang = math.degrees(math.atan2(Y, X))
+        if vent[0]:
+            ang += vent[0] * math.sin(math.radians(vent[1] - ang))
+        fm, (dx, dy, px, py) = _feuille(t, bx, by, ang, Lp, Wd, k * (1 if X < 0 else -1))
+        cote = 1 if (px * lx + py * ly) > 0 else -1
+        peint = np.zeros_like(m)
+        for y, x in zip(*np.nonzero(fm)):
+            rx_, ry_ = x + 0.5 - bx, y + 0.5 - by
+            uu = (rx_ * dx + ry_ * dy) / Lp
+            sd = (rx_ * px + ry_ * py) * cote
+            z = bz + Z * Lp * uu
+            if m[y, x] and z < prof[y, x] - 0.3:
+                continue
+            if uu < 0.1:
+                c = "or"
+            elif abs(rx_ * px + ry_ * py) < 0.55 and uu < 0.8:
+                c = "or" if sd < 0 else "rousseur"          # nervure
+            elif sd > Wd * 0.2:
+                c = "ivoire_ch" if 0.25 < uu < 0.8 else "ivoire_ch_o"
+            elif sd > -0.3:
+                c = "ivoire_ch_o"
+            else:
+                c = "rousseur"
+            t.c[y, x] = c
+            peint[y, x] = True
+        # là où cette feuille passe devant la précédente : un liseré brun les sépare
+        autre = deja & ~peint
+        for y, x in zip(*np.nonzero(peint & _dilater(autre, 1))):
+            t.c[y, x] = "brun_cl"
+        deja |= peint
+    return m
+
+
 def tete(t, S, V, hx, hy):
     heros = S["forme"] == "heros"
-    m = masque_tete(t, S, V, hx, hy)
-    t.assombrir_sous(m, dy=2)
+    st = style_tete(S.get("style_tete")) if heros else None
+    if heros and st["fendue"]:
+        m = crane_fendu(t, S, V, hx, hy, st)
+    else:
+        m = masque_tete(t, S, V, hx, hy)
+        t.assombrir_sous(m, dy=2)
     if heros:
-        crane_heros(t, V, hx, hy, m, style_tete(S.get("style_tete")), S.get("vent_petales", (0, 0)))
+        if not st["fendue"]:
+            crane_heros(t, V, hx, hy, m, st, S.get("vent_petales", (0, 0)))
         # rousseurs : quelques points sur le crâne, visibles seulement du côté qui nous fait face
         for x3, y3, z3 in [(-0.35, -0.65, 0.65), (0.1, -0.75, 0.62), (0.4, -0.55, 0.7), (-0.8, 0.15, 0.55),
                            (0.82, 0.08, 0.55), (-0.05, -0.45, 0.88)]:
             if V.z(x3, z3) > 0.35:
                 x, y = round(hx + hr.RX * V.x(x3, z3)), round(hy + hr.RY * y3)
-                if m[y, x]:
+                if m[y, x] and t.c[y, x] in ("creme", "ivoire_ch", "ivoire_ch_o"):
                     t.c[y, x] = "rousseur"
     else:
         t.ombrer(m, "peau_peuple", lumiere=LUMIERE, haut=0.86, bas=-0.02, spherique=True,

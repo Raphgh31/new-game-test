@@ -32,6 +32,7 @@ Tout le dessin est **généré par Python** (`art/personnages/outils/`) ; l'aper
 | Sujet | Fichier | Constantes |
 |---|---|---|
 | Tête, pétales, peau | `orientation.py` | `STYLE_TETE` (et `STYLES_TETE`, `PEAUX`, `TACHES`), `ANGLE_FACE`, `LUMIERE` |
+| Tête fendue (cornes, fente, pousse) | `tete_fendue.py` | `VARIANTE`, `VARIANTES`, `BASE` (dessin : `crane_fendu` dans `orientation.py`) |
 | Jambes de la pose complète | `orientation.py` | `STYLES_JAMBES`, `STYLE_JAMBES` (repos en jeu : `repos_jeu`) |
 | Gabarit de mouvement | `mouvement.py` | `VUE_45`, `ANGLE_TETE`, `ANGLE_CORPS`, `MEDAILLON_X`, `JAMBE_LOIN_DX`, `LARG_JAMBE`, `BOUT_JAMBE`, `TUNIQUE_CUISSE`, `CUISSE`/`MOLLET`, `HANCHE_Y` |
 | Poses image par image | `anim_heros.py` | `REPOS`, `REGARD`, `MARCHE`, `COURSE` (`MARCHE_8`, `COURSE_8` : anciens cycles), saut, `ARRET`, `ARRET_MARCHE`… ; `PAS_MARCHE`, `PAS_COURSE`, `ATTENTE_REGARD`, `ENTRE_REGARDS` ; table `ANIMATIONS` |

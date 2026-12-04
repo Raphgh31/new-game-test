@@ -1020,6 +1020,65 @@ def planche_animations_sepale():
         case(grand, 64 + i * (cw + 4), y + 46, 117)
     P.enregistrer("planche-K-sepale-animations.png")
 
+
+# --- Planche L : la tête fendue par une pousse (4e concept de la planche de design) --------------------
+VARIANTES_L = [("6c", None, "Avant : tête-bulbe à pétales (style 6c)"),
+               ("fendue", "avant", "1re proposition : fente en V large, pics penchés vers l'extérieur"),
+               ("fendue", "A1", "Après le 1er retour : fente étroite, pics proches penchés vers la fente, 1 px plus hauts"),
+               ("fendue", "A", "A — retenue (2e retour, « mix corne et fente ») : crâne rond, petites cornes aux flancs creusés"),
+               ("fendue", "A_cone", "A, flancs droits (cône)"),
+               ("fendue", "A_corne", "A, cornes plus fines (flancs plus creusés)"),
+               ("fendue", "D", "A, fente bouchée (fond sombre)"),
+               ("fendue", "E", "A sans triche (fente rigide) : de côté, la fente disparaît, comme sur le concept")]
+
+
+def planche_tete_fendue():
+    import mouvement as mv
+    import anim_heros as ah
+    import tete_fendue as tf
+    k = 6
+    cad = (28, 12, 68, 66)
+    cw, ch = (cad[2] - cad[0]) * k, (cad[3] - cad[1]) * k
+    angles = [ori.ANGLE_FACE, 45, 90, 135, 172]
+    ref = os.path.join(RACINE, "reference", "planche-concepts-tetes.webp")
+    r = Image.open(ref).convert("RGB") if os.path.exists(ref) else None
+    if r:
+        r = r.crop((1125, 30, 1345, 820))
+        r = r.resize((r.width * (len(VARIANTES_L) * (ch + 56)) // r.height // 2,
+                      len(VARIANTES_L) * (ch + 56) // 2), Image.LANCZOS)
+    rw = r.width + 40 if r else 0
+    P = Planche(64 * 2 + 6 * (cw + 12) + 6 * 52 + rw, 170 + len(VARIANTES_L) * (ch + 56) + 20, "L.",
+                "Tête fendue par une pousse",
+                "Face 18°, trois-quarts 45° (le jeu), profil 90°, trois-quarts dos 135°, dos 172°, course. ×6, puis "
+                "taille réelle. Réglages : STYLE_TETE (orientation.py), VARIANTE (tete_fendue.py).")
+    garde_s, garde_v = ori.STYLE_TETE, tf.VARIANTE
+    y = 170
+    for style, var, lab in VARIANTES_L:
+        ori.STYLE_TETE = style
+        tf.VARIANTE = var or garde_v
+        retenue = style == garde_s and (var or garde_v) == garde_v
+        P.d.text((64, y), lab, font=police("texte_m", 17), fill=ENCRE if retenue else GRIS)
+        x = 64
+        toiles = [ori.personnage("heros", a) for a in angles] + [mv.dessiner(ah.COURSE[0][0])]
+        for t in toiles:
+            im = Image.new("RGBA", (96, 96), FOND + (255,))
+            im.alpha_composite(t.image())
+            P.im.paste(agrandir(im.crop(cad), k), (x, y + 30))
+            x += cw + 12
+        for t in toiles:
+            im = Image.new("RGBA", (96, 96), FOND + (255,))
+            im.alpha_composite(t.image())
+            P.im.paste(im.crop((24, 12, 72, 96)), (x + 4, y + 30 + ch - 84))
+            x += 52
+        y += ch + 56
+    ori.STYLE_TETE, tf.VARIANTE = garde_s, garde_v
+    if r:
+        P.im.paste(r, (P.w - r.width - 64, 170))
+        P.d.text((P.w - r.width - 64, 170 + r.height + 10), "Référence : 4e concept de la planche de design",
+                 font=police("texte", 15), fill=DISCRET)
+    P.enregistrer("planche-L-tete-fendue.png")
+
+
 def verifier_palette(toiles):
     utilisees = couleurs_utilisees(toiles)
     hors = utilisees - set(NOMS)
@@ -1037,6 +1096,7 @@ if __name__ == "__main__":
     planche_expressions()
     planche_expressions_heros()
     planche_petales()
+    planche_tete_fendue()
     planche_variations()
     planche_ombrelle()
     planche_orientations()

@@ -75,6 +75,7 @@ class Toile:
     def __init__(self, w=64, h=64):
         self.w, self.h = w, h
         self.c = np.full((h, w), None, dtype=object)
+        self.sans_contour = np.zeros((h, w), bool)    # traits fins (tige) que le contour n'entoure pas
 
     @property
     def occ(self):
@@ -208,7 +209,8 @@ class Toile:
             self.c[y, x] = ASSOMBRIR.get(self.c[y, x], self.c[y, x])
 
     def contour(self, couleur="contour", diag=False):
-        occ = self.occ
+        vrai = self.occ
+        occ = vrai & ~self.sans_contour
         z = np.zeros_like(occ)
         z[1:, :] |= occ[:-1, :]
         z[:-1, :] |= occ[1:, :]
@@ -219,7 +221,7 @@ class Toile:
             z[1:, :-1] |= occ[:-1, 1:]
             z[:-1, 1:] |= occ[1:, :-1]
             z[:-1, :-1] |= occ[1:, 1:]
-        self.c[z & ~occ] = couleur
+        self.c[z & ~vrai] = couleur
 
     # utilitaires -------------------------------------------------------
     def silhouette(self, couleur="noir"):
