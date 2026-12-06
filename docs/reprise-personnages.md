@@ -14,15 +14,23 @@ jamais le sol, onde de choc à l'impact, temps de souffle après le balayage ; p
 sans effet lumineux, enchaînement de garde en garde (nouvel état `rangement`), estoc aérien plié. À lui faire juger
 en jouant (`attente_combo`, `temps_rangement`, impact de la plongeante, arc du balayage).
 **7 décembre** : déplacements ×1,15 (animations et cadence inchangées), saut de 93 px, jeu à la manette (DualSense),
-plongeante = bas + saut en l'air → `docs/sepale-mecanique.md` § 16. À confirmer avec une vraie manette.
+plongeante tolérante (bas + saut, ou bas + estoc, dans n'importe quel ordre en l'air) et **toujours en diagonale raide**
+(25°, du côté du regard ou du joystick) → `docs/sepale-mecanique.md` § 16. Manette confirmée par Raph sur le site.
+**Site provisoire « The Sun Shadow »** : https://raphgh31.github.io/new-game-test/ (écran de jeu seul, construit par
+`outils/site.py`, publié par `.github/workflows/site.yml` **depuis `main` seulement** : fusionner la PR pour mettre en
+ligne). L'artefact « Aperçu du Vagabond » reste l'atelier (la manette n'y marche pas).
 À faire ensuite, dans l'ordre que Raph choisira :
-1. Recueillir son avis sur la capuche en mouvement (pointe : amplitude et retard, `capuche.POINTES` ; yeux ; cou).
-2. Écrire à la main les états de la pointe pour les animations du Sépale (aujourd'hui une règle automatique,
+1. Recueillir son avis en jouant : `attente_combo`, `temps_rangement`, pente de la plongeante (`PLONGE_BIAIS`,
+   `pente_plonge`), hauteur et durée du saut, capuche en mouvement (pointe : `capuche.POINTES` ; yeux ; cou).
+2. Défauts connus : l'étincelle de touche de la salle apparaît encore sur le jab ; pieds qui glissent un peu
+   (cadence gardée, vitesse ×1,15) ; plongeante perchée sur un rebord plus haut ou au bord du vide sans glissade ;
+   l'aiguille peut entrer dans un mur. Pas encore essayé avec une vraie DualSense dans Godot sur PC.
+3. Écrire à la main les états de la pointe pour les animations du Sépale (aujourd'hui une règle automatique,
    `capuche._auto`), en les regardant à la vitesse du jeu (`outils/animer.py`).
-3. Redessiner la capuche de face (18°) et de dos (135°, 172°) : pour l'instant la grille de 45°, pointe toujours à
+4. Redessiner la capuche de face (18°) et de dos (135°, 172°) : pour l'instant la grille de 45°, pointe toujours à
    gauche (planches seulement, rien en jeu).
-4. Puis les « Pistes pour la suite » plus bas (sensations de jeu, peuple, animations restantes).
-Vérifier tout changement : `python3 outils/cou_vide.py` (aucun vide entre la capuche et le corps), planches 20/20, `outils/journal.sh`, démo du Sépale, `outils/test_web.js`, film avant / après.
+5. Puis les « Pistes pour la suite » plus bas (sensations de jeu, peuple, animations restantes).
+Vérifier tout changement : `python3 outils/cou_vide.py` (aucun vide entre la capuche et le corps), planches 20/20, `outils/journal.sh`, démo du Sépale, `outils/test_web.js`, `outils/test_plongeante_web.js`, manette (`outils/test_manette.gd`, `outils/test_manette_web.js`), `python3 outils/site.py /tmp/site`, film avant / après.
 
 ## Sources
 - **Image de référence de Raph** : `art/personnages/reference/planche-reference.webp` (Silencieux, Graines, Ombres voilées, Éclats, le héros, variations d'âge, expressions, poses, ambiance). La consulter en gros plan avant toute décision : Raph veut qu'on s'en approche fidèlement (proportions, expressions, poses).
