@@ -5,20 +5,21 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 ## Décisions prises (ne pas remettre en cause sans que Raph le demande)
 - **Moteur : Godot 4** (version 4.7.2 essayée le 30 novembre 2026). GDScript ; scènes et ressources en texte (`.tscn`, `.tres`). Consulter la documentation de Godot 4 à jour (Context7) : ne pas confondre avec Godot 3.
 - **Style : pixel art**, définitif.
-- **Image de jeu : 640×360**, agrandie en nombre entier seulement (×2 en 720p, ×3 en 1080p, ×4 en 1440p, ×6 en 4K), filtre « au plus proche », jamais de flou.
-- **Personnage : environ 46 px de haut, cornes comprises** (environ 13 % de la hauteur de l'image : le monde et le décor priment). Taille à confirmer par une planche de comparaison 40 / 46 / 52 px dans une vraie salle.
-- **Tuiles de 16 px** (le personnage fait environ 3 tuiles de haut).
+- **Image de jeu : 960×540** (décidé le 2 décembre 2026, remplace 640×360), agrandie en nombre entier (×2 en 1080p, ×4 en 4K), filtre « au plus proche », jamais de flou. 720p, 1440p et Steam Deck (1280×800) ne tombent pas juste : solution (bandes ou zoom de caméra) à essayer dans Godot.
+- **Héros : 55 px de haut**, capuche comprise (cornes comprises avant la capuche du 6 décembre) (environ 10 % de la hauteur de l'image ; 64 px jusqu'au 6 décembre 2026, corps tassé à la demande de Raph, réglage `art/personnages/outils/corps.py`). Le peuple : de 51 à 73 px selon l'âge.
+- **Tuiles de 16 px** (le héros fait environ 3,5 tuiles de haut).
 - Sortie visée : Steam d'abord, téléphones ensuite.
 
-## Le personnage (grandes lignes, planches à refaire)
-- Un **petit humain** (pas une créature, pas un bébé monstre), au style de **mendiant**.
-- **Une seule cape, avec une grande capuche**, qui couvre presque tout le corps. **Tête volontairement grosse.**
-- **Visage jamais visible** : le rebord de la capuche avance nettement au-dessus de l'ouverture, et c'est son ombre qui cache la tête.
-- **Deux cornes qui transpercent la capuche** (accroc dans le tissu à leur base). Cornes originales de petite créature, pas de monstre ; **vues de profil**, dans l'axe du personnage. Forme encore à choisir : spirale (peu lisible de profil à cette taille), rameaux, croissant.
-- **Pas de pieds** : sous la cape, seulement le bas des jambes, après le genou, aux bouts arrondis (bandés de chiffons).
-- Une petite main bandée peut retenir la cape ; tissu rapiécé, ourlet effiloché.
-- **Couleurs sobres** pour l'instant : une seule palette neutre, sans teintes vives.
-- Se démarquer nettement du héros de Hollow Knight (pas de masque blanc, pas de cornes claires et droites sur une silhouette noire).
+## Univers et personnages (détail dans `docs/`)
+- Univers : surface végétale et presque déserte ; sous terre, un peuple non humain réfugié depuis trois siècles à cause d'un virus mortel sensible à la lumière → `docs/univers.md`.
+- Le héros : enfant de ce peuple, abandonné à la surface par son père médecin, résistant au virus. Tête-bulbe, deux yeux noirs, ni bouche ni nez, rousseurs discrètes, pétales décolorés par le soleil ; cape courte brune ; l'ombrelle du père (doublure réfléchissante) → `docs/personnages.md`.
+- Ce design remplace celui du « petit humain mendiant à cornes » (abandonné le 2 décembre 2026).
+- **En jeu depuis le 6 décembre** : corps tassé (jambes ×0,75, buste ×0,78) et **capuche portée** à la place de toute la tête (calquée sur le concept de gauche de la planche des capuches : pointe qui repart en arrière, ouverture sombre, deux petits yeux blanc cassé ; col fin à la place du col roulé ; `outils/capuche.py`). Tête fendue et pétales restent à une ligne (`STYLE_TETE`) → `docs/reprise-personnages.md`.
+- Bible graphique (proportions, palette de 20 couleurs, règles) : `docs/personnages.md` ; sprites et générateur : `art/personnages/`.
+- Animations de déplacement du héros et aperçu jouable (`apercu-jeu/`, Godot et web) → `docs/animations-heros.md`.
+- L'arme, le **Sépale mécanique** (estoc, parade, planage ; dessin, machine d'états, réglages) → `docs/sepale-mecanique.md`.
+- **Reprendre le travail sur les personnages : lire d'abord `docs/reprise-personnages.md`** (état, décisions validées, en suspens, image de référence).
+- Méthode et outils de vérification (variantes, relevé au pixel, film Godot, test web) : skill `atelier-personnages` (`.claude/skills/`), scripts dans `outils/`.
 
 ## Façon de travailler
 - **Décider avant de produire** : sur le jeu précédent, trop de décisions ont été prises trop vite. On fixe l'univers, l'histoire, les piliers, les capacités et la carte du monde avant de coder ; on règle les sensations de jeu dans des salles grises avant le dessin.

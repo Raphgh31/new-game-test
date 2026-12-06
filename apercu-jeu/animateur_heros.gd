@@ -1,0 +1,438 @@
+extends Node2D
+## Les images du héros, choisies d'après l'état PHYSIQUE réel du corps (le parent).
+## L'animateur ne touche jamais à la vitesse ni aux commandes : il regarde et montre.
+##
+## - Marche et course avancent d'après la DISTANCE parcourue (px_par_image) : le pied
+##   d'appui recule exactement d'autant que le corps avance, sans glissade, quelle que
+##   soit la vitesse (démarrage, freinage).
+## - Passer de la marche à la course (et retour) garde la phase du pas : les deux cycles
+##   ont leurs contacts aux mêmes images.
+## - Les animations non bouclées (réception, arrêt, demi-tour) s'interrompent dès qu'une
+##   commande les contredit : elles habillent le mouvement, elles ne le retiennent pas.
+## - À l'arrêt, il prend la pose à 45° (celle de toutes les animations) et respire. Au bout de quelques
+##   secondes, il lève la tête, regarde le sol et autour de lui (« regard ») ; toute
+##   commande l'interrompt.
+## - Quand l'arme (sepale.gd) est dans un de ses états, ses animations prennent la main (seconde feuille,
+##   heros_sepale.png, cases de 208 × 152). Les coups et la parade suivent le minutage du jeu (phases
+##   étirées) ; le planage choisit sa case dans une table (inclinaison du corps et du Sépale, deux ressorts
+##   amortis dans sepale.gd), garde la phase de sa boucle d'une case à l'autre, et bat plus vite quand on va vite.
+
+const FEUILLE := "res://personnage/heros_deplacements.png"
+const DESCRIPTION := "res://personnage/heros_deplacements.json"
+const FEUILLE_ARME := "res://personnage/heros_sepale.png"
+const DESCRIPTION_ARME := "res://personnage/heros_sepale.json"
+const SEUIL_COURSE := 160.0 * Heros.VIF    # au-delà de la marche (144 px/s) : on court
+const SEUIL_DEMI_TOUR := 100.0  # en dessous, on se retourne sans freiner
+const SEUIL_SOMMET := 100.0    # |vitesse verticale| sous laquelle on est « au sommet »
+const SEUIL_CHUTE := 380.0     # vitesse de chute au-delà de laquelle on tombe pour de bon
+const SEUIL_ELAN := 40.0       # au-delà, on saute « en mouvement » : la cape reste couchée par la vitesse
+const SEUIL_IMPACT := 300.0    # réception complète au-delà (saut entier, chute) ; en dessous, juste un tassement
+
+var corps: Heros
+var sprite: Sprite2D
+var anims := {}
+var taille := Vector2i(96, 96)
+var nom := ""
+var image := 0
+var chrono := 0.0
+var distance := 0.0
+var fini := false
+var sens := 1
+var en_saut := false           # en l'air après un saut (et non après être tombé d'un rebord)
+var vitrine := ""
+var attente := 0.0             # temps passé immobile au repos
+var attente_regard := 2.5      # lus dans la description (secondes)
+var entre_regards := 4.5
+var feuilles := []             # {texture, taille, offset} : 0 déplacements, 1 arme
+var feuille := -1
+var sepale: Node = null
+var arme := false              # l'arme a la main à cette image
+var vent := []                 # pixels de vent le long de la corolle (planage) : [x, y, âge]
+var hasard := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	corps = get_parent()
+	hasard.seed = 7
+	var meta := _charger(DESCRIPTION, FEUILLE, 0)
+	attente_regard = float(meta.get("attente_regard", attente_regard))
+	entre_regards = float(meta.get("entre_regards", entre_regards))
+	if FileAccess.file_exists(DESCRIPTION_ARME):
+		_charger(DESCRIPTION_ARME, FEUILLE_ARME, 1)
+	sepale = corps.sepale
+	sprite = Sprite2D.new()
+	sprite.centered = false
+	sprite.region_enabled = true
+	add_child(sprite)
+	corps.a_saute.connect(_saute)
+	corps.a_atterri.connect(_atterrit)
+	jouer("repos")
+
+
+func _charger(description: String, chemin: String, f: int) -> Dictionary:
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(description))
+	var actif: Dictionary = meta.get("actif", {})
+	var tenue: Dictionary = meta.get("tenue", {})
+	for a in meta["animations"]:
+		var durees: Array[float] = []
+		for d in a["durees_ms"]:
+			durees.append(float(d) / 1000.0)
+		anims[a["nom"]] = {"ligne": int(a["ligne"]), "images": int(a["images"]), "boucle": bool(a["boucle"]),
+				"durees": durees, "px": float(a.get("px_par_image", 0)), "f": f, "actif": actif.get(a["nom"], []),
+				"tenue": int(tenue.get(a["nom"], int(actif.get(a["nom"], [0])[0]) + 1))}
+	feuilles.append({"texture": _texture(chemin),
+			"taille": Vector2i(int(meta["taille_image"][0]), int(meta["taille_image"][1])),
+			"offset": Vector2(-float(meta["axe_x"]), -float(meta["sol_y"]))})
+	if f == 0:
+		taille = feuilles[0]["taille"]
+	return meta
+
+
+func _texture(chemin: String) -> Texture2D:
+	if ResourceLoader.exists(chemin):
+		return load(chemin)
+	return ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(chemin)))
+
+
+func jouer(n: String, garder_phase := false, depart := 0) -> void:
+	if n == nom:
+		return
+	var a: Dictionary = anims[n]
+	image = (image % a["images"]) if garder_phase else depart
+	if not garder_phase:
+		distance = 0.0
+	nom = n
+	chrono = 0.0
+	fini = false
+
+
+func montrer(n: String) -> void:
+	## Vitrine : joue une animation telle quelle, en boucle ; bouger reprend la main.
+	vitrine = n
+	nom = ""
+	jouer(n)
+
+
+func _process(delta: float) -> void:
+	var vx := corps.velocity.x
+	var dir := corps.direction
+	var n_arme: String = sepale.anim() if sepale != null else ""
+	if n_arme != "":
+		vitrine = ""
+		arme = true
+		_arme(n_arme, delta, dir)
+		_afficher()
+		return
+	if arme:
+		# l'arme rend la main : on repart de l'état réel du corps (repos, marche, chute…)
+		arme = false
+		nom = ""
+		if not corps.is_on_floor():
+			en_saut = false
+	if vitrine != "":
+		if dir != 0.0 or Input.is_action_just_pressed("saut"):
+			vitrine = ""
+		else:
+			_avancer_vitrine(delta)
+			_afficher()
+			return
+	_orienter(dir, vx)
+	if corps.is_on_floor():
+		_au_sol(dir, absf(vx))
+	else:
+		_en_l_air(corps.velocity.y)
+	if nom in ["repos", "regard"]:
+		attente += delta
+	else:
+		attente = 0.0
+	_avancer(delta, absf(vx))
+	_afficher()
+
+
+func _orienter(dir: float, vx: float) -> void:
+	if dir == 0.0 or signf(dir) == sens:
+		return
+	if nom == "demi_tour":
+		return
+	# demi-tour lancé au sol : on freine encore une image dans l'ancien sens, puis on se retourne
+	if corps.is_on_floor() and absf(vx) > SEUIL_DEMI_TOUR and nom in ["marche", "course", "arret", "arret_marche"]:
+		jouer("demi_tour")
+	else:
+		sens = int(signf(dir))
+
+
+func _au_sol(dir: float, v: float) -> void:
+	match nom:
+		"demi_tour":
+			if image >= 1 and dir != 0.0:
+				sens = int(signf(dir))       # deuxième image : déjà retourné
+			if not fini:
+				return
+		"reception":
+			# l'impact (première image) se voit toujours ; ensuite marcher l'interrompt
+			if not fini and (dir == 0.0 or image == 0):
+				return
+		"reception_course":
+			if not fini:
+				return
+		"arret", "arret_marche":
+			if not fini and dir == 0.0:
+				return
+		"elan", "elan_c":
+			return
+	if v < 4.0:
+		if nom == "course":
+			jouer("arret")
+		elif nom == "marche":
+			jouer("arret_marche")
+		else:
+			_reposer()
+	elif dir == 0.0 and nom == "course":
+		jouer("arret")                   # on lâche en pleine allure : le pied se plante, la cape continue
+	elif dir == 0.0 and nom == "marche":
+		jouer("arret_marche")            # le même arrêt, plus doux
+	elif dir == 0.0 and nom == "reception_course":
+		jouer("arret")                   # on lâche en retombant d'un saut en pleine course
+	elif dir == 0.0 and nom == "reception":
+		jouer("arret_marche")
+	elif dir == 0.0 and nom in ["arret", "arret_marche", "repos", "regard"]:
+		pass
+	elif v > SEUIL_COURSE:
+		jouer("course", nom == "marche")
+	else:
+		jouer("marche", nom == "course")
+
+
+func _reposer() -> void:
+	## Immobile : la pose à 45° qui respire, puis de temps en temps le regard.
+	match nom:
+		"repos":
+			if attente >= attente_regard:
+				jouer("regard")
+		"regard":
+			if fini:
+				attente = attente_regard - entre_regards
+				jouer("repos")
+		_:
+			attente = 0.0
+			jouer("repos")
+
+
+func _vol(n: String) -> String:
+	## En l'air, la variante « en mouvement » (suffixe _c) quand le corps file à l'horizontale.
+	return n + "_c" if absf(corps.velocity.x) > SEUIL_ELAN and anims.has(n + "_c") else n
+
+
+func _base(n: String) -> String:
+	return n.trim_suffix("_c")
+
+
+func _jouer_vol(n: String) -> void:
+	# passer d'une variante à l'autre en plein vol (on lâche ou on reprend la direction)
+	# garde l'image en cours : pas de saut d'image
+	var v := _vol(n)
+	if _base(nom) == n and v != nom:
+		var i := image
+		var c := chrono
+		nom = ""
+		jouer(v)
+		image = mini(i, anims[v]["images"] - 1)
+		chrono = c
+	else:
+		jouer(v)
+
+
+func _en_l_air(vy: float) -> void:
+	var b := _base(nom)
+	if b == "elan" and not fini:
+		return
+	if b == "elan":
+		_jouer_vol("decollage")
+		return
+	if b == "decollage" and not fini and vy < 0.0:
+		_jouer_vol("decollage")
+		return
+	if en_saut and vy < -SEUIL_SOMMET:
+		_jouer_vol("montee")
+	elif en_saut and vy < SEUIL_SOMMET:
+		_jouer_vol("sommet")
+	elif vy > SEUIL_CHUTE:
+		jouer("chute")
+	elif vy > 0.0 or not en_saut:
+		if nom != "chute":
+			_jouer_vol("descente")
+
+
+func _saute() -> void:
+	en_saut = true
+	if arme:
+		return                             # l'arme a la main (saut depuis la garde) : elle enchaîne
+	vitrine = ""
+	nom = ""
+	jouer(_vol("elan"))
+
+
+func _atterrit(vy: float) -> void:
+	en_saut = false
+	if arme:
+		return                             # atterrissage plané : c'est l'arme qui le montre
+	if absf(corps.velocity.x) > SEUIL_COURSE and corps.direction != 0.0:
+		jouer("reception_course")
+	elif vy > SEUIL_IMPACT:
+		jouer("reception")
+	else:
+		jouer("reception", false, 2)       # petit saut : le tassement seul, sans l'impact
+
+
+# --- L'arme ---------------------------------------------------------------------------------------------
+func _arme(n: String, delta: float, dir: float) -> void:
+	if n == "planage":
+		n = _case_planage(dir)
+	elif n in ["fermeture_vol", "atterrissage_plane"] and dir != 0.0:
+		sens = int(signf(dir))
+	if n != nom:
+		var garder := n.begins_with("plane_") and nom.begins_with("plane_")
+		var i := image
+		var c := chrono
+		nom = n
+		image = sepale.depart_anim if n == "deploiement" else 0
+		chrono = 0.0
+		fini = false
+		if garder:
+			# d'une case à l'autre de la table, la boucle garde sa phase : pas de saut d'image
+			image = i % anims[n]["images"]
+			chrono = c
+	var a: Dictionary = anims[nom]
+	var p: Vector2 = sepale.progression()
+	if p.x < 0.0 or nom == "deploiement" or nom.begins_with("plane_") or nom == "demi_tour_vol":
+		var vite := 1.0
+		if nom.begins_with("plane_"):
+			vite = 1.0 + 0.35 * absf(corps.velocity.x) / (150.0 * Heros.VIF)     # plus vite quand on va vite (cadence inchangée)
+		_avancer_temps(delta * vite, a)
+	else:
+		image = _image_de(a, int(p.x), p.y)
+		if int(p.x) == 1 and sepale.a_touche and a["actif"].size() == 2 and int(a["actif"][1]) >= 2:
+			# le coup a touché : l'arrêt sur image tient l'extension et son éclat, pas l'image de traînée
+			image = maxi(image, int(a["tenue"]))
+	_vent(delta)
+
+
+func _case_planage(dir: float) -> String:
+	if nom == "deploiement" and not fini:
+		return "deploiement"                       # le déploiement va jusqu'au bout (prise d'air, rebond)
+	if nom == "demi_tour_vol":
+		if image >= 1 and dir != 0.0:
+			sens = int(signf(dir))                 # deuxième image : déjà retourné
+		if not fini:
+			return "demi_tour_vol"
+	elif dir != 0.0 and int(signf(dir)) != sens:
+		return "demi_tour_vol"
+	if sepale.descente():
+		return "plane_descente"
+	var b := clampi(roundi(2.0 * sepale.incl * sens), -2, 2)
+	var c := clampi(clampi(roundi(2.0 * sepale.incl_s * sens), -2, 2), b - 1, b + 1)
+	return "plane_%s%d_%s%d" % ["+" if b >= 0 else "-", absi(b), "+" if c >= 0 else "-", absi(c)]
+
+
+func _image_de(a: Dictionary, phase: int, avance: float) -> int:
+	## L'image d'une animation de l'arme, d'après la phase du jeu : anticipation, coup, récupération
+	## (repères « actif » de la description) ; chaque phase étire ses images à sa durée de jeu.
+	var n: int = a["images"]
+	var debut := 0
+	var fin := n
+	var act: Array = a["actif"]
+	if act.size() == 2:
+		var bornes := [0, int(act[0]), int(act[0]) + int(act[1]), n]
+		debut = bornes[clampi(phase, 0, 2)]
+		fin = bornes[clampi(phase, 0, 2) + 1]
+	var total := 0.0
+	for i in range(debut, fin):
+		total += a["durees"][i]
+	var cumul := 0.0
+	for i in range(debut, fin):
+		cumul += a["durees"][i]
+		if cumul / total > avance:
+			return i
+	return fin - 1
+
+
+func _vent(delta: float) -> void:
+	## Quelques pixels de vent qui filent le long de la corolle quand il plane (discrets, à l'horloge du jeu).
+	for v in vent:
+		v[2] += delta
+		v[0] -= 70.0 * delta
+		v[1] -= 40.0 * delta
+	vent = vent.filter(func(v): return v[2] < 0.3)
+	if nom.begins_with("plane_") and hasard.randf() < delta * 5.0:
+		vent.append([hasard.randf_range(-6.0, 18.0), hasard.randf_range(-74.0, -66.0), 0.0])
+	queue_redraw()
+
+
+func _draw() -> void:
+	for v in vent:
+		var x := roundf(v[0])
+		var y := roundf(v[1])
+		var c := Color8(242, 230, 204, int(150 * (1.0 - v[2] / 0.3)))
+		draw_rect(Rect2(x, y, 2, 1), c)
+
+
+func _avancer(delta: float, v: float) -> void:
+	var a: Dictionary = anims[nom]
+	if a["px"] > 0.0:
+		# le pas dessiné, étiré à la vitesse du jeu : la cadence des images reste celle du dessin
+		var px: float = a["px"] * Heros.RYTHME_DESSIN
+		distance += v * delta
+		while distance >= px:
+			distance -= px
+			image = (image + 1) % a["images"]
+		return
+	_avancer_temps(delta, a)
+
+
+func _avancer_temps(delta: float, a: Dictionary) -> void:
+	if fini:
+		return
+	chrono += delta
+	var durees: Array = a["durees"]
+	while chrono >= durees[image]:
+		chrono -= durees[image]
+		if image < a["images"] - 1:
+			image += 1
+		elif a["boucle"]:
+			image = 0
+		else:
+			fini = true
+			return
+
+
+func _avancer_vitrine(delta: float) -> void:
+	var a: Dictionary = anims[nom]
+	if a["px"] > 0.0:
+		# en vitrine, marche et course avancent à leur vitesse nominale
+		var vitesse := Heros.MARCHE if nom == "marche" else Heros.COURSE
+		_avancer(delta, vitesse)
+	else:
+		_avancer_temps(delta, a)
+		if fini:
+			image = 0
+			fini = false
+
+
+func _afficher() -> void:
+	var a: Dictionary = anims[nom]
+	if a["f"] != feuille:
+		feuille = a["f"]
+		sprite.texture = feuilles[feuille]["texture"]
+		sprite.offset = feuilles[feuille]["offset"]
+	var tl: Vector2i = feuilles[feuille]["taille"]
+	var h := float(tl.y)
+	if feuille == 1 and sepale != null and sepale.etat == "estoc":
+		# l'aiguille ne traverse jamais le sol : pendant les coups, rien ne se dessine sous le sol qui est sous
+		# les pieds (2 px de marge : la semelle)
+		var sol_y := -float(feuilles[feuille]["offset"].y)
+		h = minf(h, sol_y + sepale.sol_sous(h - sol_y) + 2.0)
+	sprite.region_rect = Rect2(image * tl.x, a["ligne"] * tl.y, tl.x, h)
+	corps.sens = sens
+	# retourné vers la gauche autour de la colonne des pieds (même pixel d'appui dans les deux sens)
+	scale.x = sens
+	position.x = 0.0 if sens > 0 else 1.0

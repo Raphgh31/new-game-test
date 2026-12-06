@@ -1,0 +1,187 @@
+{
+  "cellule": [
+    96,
+    96
+  ],
+  "origine": [
+    48,
+    93
+  ],
+  "note": "Origine = point des pieds (x = 48, y = 93) dans chaque cellule de 96 × 96. Feuilles en une rangée, de gauche à droite. Transparence = fond. Les images « orientations » sont nommées par l'angle en degrés (018 = face tournée de 18°, 090 = profil vers la droite, 172 = dos) ; pour regarder à gauche, retourner l'image.",
+  "feuilles": {
+    "heros_orientations": {
+      "fichier": "heros_orientations.png",
+      "images": [
+        "018",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "heros_marche": {
+      "fichier": "heros_marche.png",
+      "images": [
+        "marche_1",
+        "marche_2",
+        "marche_3",
+        "marche_4"
+      ],
+      "images_par_seconde": 8
+    },
+    "heros_course": {
+      "fichier": "heros_course.png",
+      "images": [
+        "course_1",
+        "course_2",
+        "course_3",
+        "course_4"
+      ],
+      "images_par_seconde": 12
+    },
+    "heros_attitudes": {
+      "fichier": "heros_attitudes.png",
+      "images": [
+        "debout",
+        "accroupi",
+        "assis",
+        "regard_haut",
+        "tete_inclinee",
+        "surprise",
+        "triste"
+      ],
+      "images_par_seconde": null
+    },
+    "heros_ombrelle": {
+      "fichier": "heros_ombrelle.png",
+      "images": [
+        "ombrelle_fermee",
+        "ombrelle_epaule",
+        "ombrelle_ouverte",
+        "parade",
+        "attaque",
+        "eblouir",
+        "vol_plane"
+      ],
+      "images_par_seconde": null
+    },
+    "heros_expressions": {
+      "fichier": "heros_expressions.png",
+      "images": [
+        "neutre",
+        "content",
+        "apaise",
+        "inquiet",
+        "triste",
+        "curieux",
+        "surpris",
+        "determine",
+        "emerveille"
+      ],
+      "images_par_seconde": null
+    },
+    "peuple": {
+      "fichier": "peuple.png",
+      "images": [
+        "enfant_pousses",
+        "enfant_goutte",
+        "ado_frange",
+        "ado_eclats",
+        "adulte_flamme",
+        "adulte_oignon",
+        "ancien_goutte",
+        "ancienne_tombante"
+      ],
+      "images_par_seconde": null
+    },
+    "enfant_pousses_orientations": {
+      "fichier": "enfant_pousses_orientations.png",
+      "images": [
+        "018",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "enfant_goutte_orientations": {
+      "fichier": "enfant_goutte_orientations.png",
+      "images": [
+        "018",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "ado_frange_orientations": {
+      "fichier": "ado_frange_orientations.png",
+      "images": [
+        "018",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "ado_eclats_orientations": {
+      "fichier": "ado_eclats_orientations.png",
+      "images": [
+        "018",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "adulte_flamme_orientations": {
+      "fichier": "adulte_flamme_orientations.png",
+      "images": [
+        "018",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "adulte_oignon_orientations": {
+      "fichier": "adulte_oignon_orientations.png",
+      "images": [
+        "018",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "ancien_goutte_orientations": {
+      "fichier": "ancien_goutte_orientations.png",
+      "images": [
+        "018",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    },
+    "ancienne_tombante_orientations": {
+      "fichier": "ancienne_tombante_orientations.png",
+      "images": [
+        "018",
+        "045",
+        "090",
+        "135",
+        "172"
+      ],
+      "images_par_seconde": null
+    }
+  }
+}
