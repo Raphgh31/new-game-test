@@ -738,10 +738,10 @@ def capuche_rabattue(t, S, V):
 
 def col_fin(t, S, V):
     """Le col sous la capuche portée (retour de Raph, 6 décembre : le col roulé épaississait le cou) : un rouleau
-    étroit, de la largeur du bas de la capuche, 2 px visibles sous elle. Il remonte sous la capuche : quand la tête
+    étroit (11 px, plus étroit que le bas de la capuche), 2 px visibles sous elle. Il remonte sous la capuche : quand la tête
     se soulève d'un pixel, il n'y a jamais de vide entre elle et le corps."""
     cx, (y0, _) = S["cx"], S["epaules"]
-    m = t.ellipse(cx + 1, y0 + 1, 7, 2.3) | t.poly([(cx - 5, y0 - 4), (cx + 7, y0 - 4), (cx + 7, y0), (cx - 5, y0)])
+    m = t.ellipse(cx + 0.5, y0 + 1, 5.5, 2.0) | t.poly([(cx - 4, y0 - 5), (cx + 5, y0 - 5), (cx + 5, y0), (cx - 4, y0)])
     t.assombrir_sous(m, dy=1)
     t.ombrer(m, S.get("col", S["manteau"]), lumiere=LUMIERE, haut=0.7, bas=-0.1)
     return m
@@ -1006,6 +1006,10 @@ def heros_tasse(S):
     """Le corps du héros selon le tassement (corps.py) : col, tête, ourlet, bas du vêtement, largeur.
     « souffle » : le buste se soulève d'autant de pixels (respiration du repos)."""
     c = co.col(SOL)
+    if capuche_portee(S):
+        # sous la capuche, les épaules de la cape se resserrent (12 px au lieu de 17) : un cou fin, la cape
+        # s'évase ensuite, comme sur la référence et comme dans les animations (retour de Raph, 6 décembre)
+        S = dict(S, larg_epaules=12)
     return dict(S, hy=c - 12, epaules=(c - S.get("souffle", 0), c + co.vetement()),
                 bas_vetement=c + co.r(26 * co.KY), larg_bas=27 * co.KX)
 

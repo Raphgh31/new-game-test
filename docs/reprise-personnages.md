@@ -4,16 +4,30 @@
 `atelier-personnages` (`.claude/skills/`) : méthode, réglages, outils de vérification (`outils/`).
 La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `docs/univers.md`.
 
+## Prochaine tâche (à lire en premier)
+État au 6 décembre au soir : le héros porte sa capuche dans toutes les animations (déplacements et Sépale), cou fin,
+55 px ; validé dans Godot et sur la page web (« Aperçu du Vagabond »). Raph doit encore juger la capuche en jouant.
+À faire ensuite, dans l'ordre que Raph choisira :
+1. Recueillir son avis sur la capuche en mouvement (pointe : amplitude et retard, `capuche.POINTES` ; yeux ; cou).
+2. Écrire à la main les états de la pointe pour les animations du Sépale (aujourd'hui une règle automatique,
+   `capuche._auto`), en les regardant à la vitesse du jeu (`outils/animer.py`).
+3. Redessiner la capuche de face (18°) et de dos (135°, 172°) : pour l'instant la grille de 45°, pointe toujours à
+   gauche (planches seulement, rien en jeu).
+4. Puis les « Pistes pour la suite » plus bas (sensations de jeu, peuple, animations restantes).
+Vérifier tout changement : `python3 outils/cou_vide.py` (aucun vide entre la capuche et le corps), planches 20/20, `outils/journal.sh`, démo du Sépale, `outils/test_web.js`, film avant / après.
+
 ## Sources
 - **Image de référence de Raph** : `art/personnages/reference/planche-reference.webp` (Silencieux, Graines, Ombres voilées, Éclats, le héros, variations d'âge, expressions, poses, ambiance). La consulter en gros plan avant toute décision : Raph veut qu'on s'en approche fidèlement (proportions, expressions, poses).
+- **Planche des huit capuches** (6 décembre) : `art/personnages/reference/planche-concepts-capuches.webp` ; le concept **le plus à gauche** est celui du héros (capuche portée, en jeu).
 - **Planche de design des têtes** (4 décembre) : `art/personnages/reference/planche-concepts-tetes.webp` ; le 4e concept (tête fendue par une pousse) est à l'essai sur le héros.
 - Planches produites : `art/personnages/planches/` (0, A à H4, C4 pétales, I animations, J et K le Sépale, L tête fendue, comparaison, salle d'essai, Steam Deck).
 - Sprites : `art/personnages/sprites/` (cellules 96 × 96, pieds en 48, 93, `feuilles.json`).
 - Tout se régénère : `cd art/personnages/outils && python3 planches.py` (Python, Pillow, NumPy). Ne jamais retoucher un PNG à la main.
 
 ## Décisions validées par Raph (ne pas y revenir sans lui)
-- Image de jeu 960 × 540 ; héros **55 px** (cornes comprises, depuis le 6 décembre ; 64 px avant) ; tuiles 16 px ; palette fermée de 20 couleurs.
-- **Le héros** : tête-bulbe 22 × 22, couronne de pétales décolorés (crâne mat moucheté de doré, fondu autour des racines qui débordent sur le crâne, front clair resserré : option 6c, planche C4), yeux 6 × 8 assez bas, **rousseurs très discrètes**, col roulé (capuche jamais portée), cape brune croisée, tunique claire, médaillon doré.
+- Image de jeu 960 × 540 ; héros **55 px** (capuche comprise, depuis le 6 décembre ; 64 px avant) ; tuiles 16 px ; palette fermée de 20 couleurs.
+- **Le héros, depuis le 6 décembre** : **capuche portée** à la place de la tête (concept de gauche de la planche des capuches ; `outils/capuche.py`), deux petits yeux crème 2 × 3 dans l'ouverture sombre, **cou fin** (col fin de 11 px, épaules de la cape resserrées à 12 px), corps tassé (`corps.py`), cape brune, tunique claire, médaillon doré. Ce qui suit décrit la tête d'avant, gardée à une ligne (`STYLE_TETE`).
+- **Le héros (avant la capuche)** : tête-bulbe 22 × 22, couronne de pétales décolorés (crâne mat moucheté de doré, fondu autour des racines qui débordent sur le crâne, front clair resserré : option 6c, planche C4), yeux 6 × 8 assez bas, **rousseurs très discrètes**, col roulé (capuche jamais portée), cape brune croisée, tunique claire, médaillon doré.
 - **Le peuple** : tête nue et pâle, comme les Silencieux et les variations d'âge (les capuches ont été abandonnées) ; **la silhouette de la tête distingue chacun** (ronde, goutte, flamme, pousses, mèche balayée, éclats, oignon, pointe tombante) ; un seul patron de manteau à col roulé ouvert devant. Huit individus types : 2 enfants, 2 adolescents, 2 adultes, 2 anciens.
 - **Expressions** : jamais de bouche ni de sourcil, l'œil change de forme. Héros : 9 expressions reprises fidèlement du panneau de la référence (variante A, planche C2). Peuple : 12 expressions (planche C).
 - **Pose de base** : tête tournée de **18°** (validée, ne plus y toucher), corps à 28°, jambes à 36°. Orientations : 18°, 45°, 90°, 135°, 172° (vers la droite ; retourner l'image pour la gauche). Gabarit : `outils/orientation.py`.
@@ -154,10 +168,13 @@ huit capuches (`art/personnages/reference/planche-concepts-capuches.webp`).
 - **Axe** (retour de Raph) : posée d'abord trop en avant (« comme coupée et décalée »), elle est reculée de 5 px : les
   yeux sont au-dessus du fermoir, comme sur la référence, et la capuche déborde vers l'arrière. Abaissée de 2 px, elle
   repose sur les épaules ; le héros garde ses 55 px.
-- **Col fin** (retours de Raph : le « gros rondin » épaississait le cou ; sans col du tout, il y avait par moments du
-  vide entre la tête et le corps) : `orientation.col_fin`, un rouleau étroit (14 px) qui remonte sous la capuche.
-  Sous chaque colonne de la capuche, un écart de 4 px au plus avec le corps se remplit de son ombre (brun foncé) :
-  plus jamais de vide, vérifié sur toutes les images de toutes les animations. Le reste du corps ne change pas.
+- **Cou fin, tête détachée** (retours de Raph : le « gros rondin » épaississait le cou ; sans col, du vide entre la
+  tête et le corps ; puis des pixels qui dépassaient de chaque côté du col et la capuche qui « pendait » derrière
+  dans la course) : `orientation.col_fin`, un rouleau de 11 px qui remonte sous la capuche (jamais de vide dans
+  l'axe du cou, vérifié sur les 478 images) ; le bas de la capuche se resserre (le menton rentre, deux dernières
+  rangées) ; sous la capuche, les épaules de la cape des poses de face passent de 17 à 12 px (`heros_tasse`) et la
+  cape s'évase ensuite. Le comblement des creux sous la capuche par de l'ombre a été retiré : il faisait un pan
+  sombre qui pendait derrière le col. Comme sur la référence, la capuche est plus large que le cou.
 - **La pointe vit** : états entiers (arrière −1 à 3 px, soulevée ou abaissée d'un pixel), choisis image par image dans
   `capuche.POINTES` (repos, regard, marche, course, saut, chute, réception, arrêts, demi-tour, planage) ; les autres
   animations du Sépale suivent une règle automatique (retard d'une image sur le buste). Jamais plus d'un pixel d'une

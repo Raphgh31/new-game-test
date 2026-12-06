@@ -45,8 +45,8 @@ GRILLE_45 = [
     "...FFBBBBBBBBTLNNNNNNNNNNNNNKKF.",   # 21
     "...FFFBBBBBBTTNNNNNNNNNNNNNNKKF.",   # 22
     "....FFFBBBBTTNNNNNNNNNNNNNNKFF..",   # 23
-    ".....FFFFFFFFNNNNNNNNNNNNNKFF...",   # 24
-    "......FFFFFFFFNNNNNNNNNNNFFF....",   # 25 le bas, posé sur le col
+    "......FFFFFFFNNNNNNNNNNNNNKF....",   # 24
+    "........FFFFFFNNNNNNNNNNNF......",   # 25 le bas, posé sur le col
 ]
 LEGENDE = {"L": "beige", "T": "taupe", "C": "brun_cl", "B": "brun", "F": "brun_f", "K": "contour", "N": "noir",
            "E": "creme", "I": "ivoire_ch"}
@@ -128,18 +128,6 @@ def dessiner(t, hx, hy, arriere=0, haut=0, expr="neutre", dx_yeux=0, dy_yeux=0, 
     avant = t.occ.copy()
     t.grille(g, x0, y0, LEGENDE)
     m = t.occ & ~avant | _masque(t, g, x0, y0)
-    # jamais de vide entre la capuche et le corps (retour de Raph) : sous chaque colonne de la capuche, si le corps
-    # reprend à 4 px ou moins, l'écart se remplit de l'ombre de la capuche (brun foncé), sans contour entre les deux
-    for x in range(t.w):
-        ys = [y for y in range(t.h) if m[y, x]]
-        if not ys:
-            continue
-        y = max(ys) + 1
-        if y < t.h and not t.occ[y, x]:
-            bas = next((k for k in range(1, 5) if y + k < t.h and t.occ[y + k, x]), None)
-            if bas:
-                for k in range(bas):
-                    t.c[y + k, x] = "brun_f"
     # les yeux, dans l'ouverture : ils ne sortent jamais du noir
     oeil = YEUX.get(expr, YEUX["neutre"])
     places = YEUX_45 if yeux is None else yeux
@@ -190,8 +178,8 @@ BAS_90 = [
     "...FFBBBBBBBBBCCCCTLNNNNNNNNKKF.",
     "...FFFBBBBBBBBCCCTLNNNNNNNNNKKF.",
     "....FFFBBBBBBBCCTLNNNNNNNNNKFF..",
-    ".....FFFFFFFFBBBTLNNNNNNNNKFF...",
-    "......FFFFFFFFBBTNNNNNNNNFFF....",   # 25
+    "......FFFFFFFBBBTLNNNNNNNNKF....",
+    "........FFFFFFBBTNNNNNNNNF......",   # 25
 ]
 # De dos (135° et plus) : plus d'ouverture, le tissu plein ; un pli clair descend du dôme.
 BAS_DOS = [
@@ -208,8 +196,8 @@ BAS_DOS = [
     "...FFBBBBBBBBCCBBBBBBBBBBBBBBFF.",
     "...FFFBBBBBBCCBBBBBBBBBBBBBBFFF.",
     "....FFFBBBBCCBBBBBBBBBBBBBBFFF..",
-    ".....FFFFFFFFBBBBBBBBBBBBBFFF...",
-    "......FFFFFFFFBBBBBBBBBBBFFF....",   # 25
+    "......FFFFFFFBBBBBBBBBBBBBFF....",
+    "........FFFFFFBBBBBBBBBBBF......",   # 25
 ]
 
 

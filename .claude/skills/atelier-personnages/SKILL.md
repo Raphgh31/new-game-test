@@ -51,6 +51,7 @@ Une pose qui porte `"vue"` (repos, regard) est dessinée par `orientation.dessin
 ## Outils de vérification (`outils/`, à lancer depuis la racine du dépôt)
 | Outil | Pour quoi |
 |---|---|
+| `python3 outils/cou_vide.py` | aucun vide entre la capuche et le corps, sur toutes les images |
 | `python3 outils/comparer.py -i MONTEE:0,marche:2 -v "actuel=" -v "B=mv.TUNIQUE_CUISSE=0.8" -c 26,52,70,96 -z 6` | planche de variantes (réglages `mv.`, `ori.`, `ah.`, `co.` (corps), `tf.` (tête fendue) remis après chaque rangée) |
 | `python3 outils/tassement.py /tmp/verif/t.png "moyen,0.8,0.85,1,0.9" 6 vues` | niveaux de tassement du corps côte à côte (vues, jeu, sepale), avec la hauteur |
 | `python3 outils/pixels.py REPOS:0,arret_marche:2 -l 56,94 -x 30,62` | relevé au pixel en lettres, côte à côte |
