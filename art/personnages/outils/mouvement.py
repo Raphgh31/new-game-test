@@ -540,8 +540,25 @@ def pointe(P, nx, ny):
     u = (math.sin(a), -math.cos(a))
     g = _main(P["bras"], nx, ny)
     dg = S_.get("glisse", 1.0)
-    lon = sp.MOYEU + S_.get("allonge", 0) + sp.POINTE - dg
+    lon = (sp.MOYEU + S_.get("allonge", 0) + sp.POINTE - dg) * math.cos(math.radians(S_.get("dessous", 0)))
     return (g[0] + u[0] * lon, g[1] + u[1] * lon), u
+
+
+# Le balayage (6 décembre) : vu de profil, un coup horizontal fait décrire à la pointe une ellipse aplatie autour
+# de la main (en avant de lui, elle passe devant le corps, plus bas ; derrière, plus haut). APLAT : hauteur / largeur.
+APLAT = 0.22
+
+
+def balai(theta, allonge=0.0):
+    """Angle et « dessous » du Sépale dont la pointe est à theta (degrés) sur l'ellipse du balayage :
+    0 devant, 90 vers nous (plus bas), 180 derrière, 270 loin de nous (plus haut)."""
+    import sepale as sp
+    L = sp.MOYEU + allonge + sp.POINTE - 1.0
+    th = math.radians(theta)
+    x, y = L * math.cos(th), L * APLAT * math.sin(th)
+    lon = max(1.0, math.hypot(x, y))
+    return dict(angle=math.degrees(math.atan2(x, -y)), dessous=math.degrees(math.acos(min(1.0, lon / L))),
+                allonge=allonge)
 
 
 def _bande(t, T, u, recul, avance, largeur, couleurs, sous=False):
@@ -563,6 +580,31 @@ def _bande(t, T, u, recul, avance, largeur, couleurs, sous=False):
         t.c[m] = couleurs[k]
 
 
+def _arc(t, fx, nx, ny, P):
+    """("arc", theta0, theta1, épaisseur) : la traînée du balayage, un croissant le long de l'ellipse de la pointe
+    (voir balai), de theta0 (la queue, effilée) à theta1 (la tête, la plus épaisse, là où est l'arme). Le croissant
+    s'épaissit vers l'intérieur ; la partie qui passe derrière lui (loin de nous) ne se peint que dans le vide."""
+    import sepale as sp
+    th0, th1, ep = fx[1], fx[2], fx[3]
+    S_ = P["sepale"]
+    g = _main(P["bras"], nx, ny)
+    L = sp.MOYEU + S_.get("allonge", 0) + sp.POINTE - 1.0
+    n = max(8, int(abs(th1 - th0) * L / 40))
+    occ = t.occ.copy()
+    for i in range(n + 1):
+        f = i / n
+        th = math.radians(th0 + (th1 - th0) * f)
+        w = ep * min(1.0, f / 0.6) ** 0.9 if f < 0.97 else ep * 0.6
+        derriere = math.sin(th) < -0.05
+        for k in range(int(w) + 1):
+            # vers l'intérieur, d'un pixel d'écran par pas (l'ellipse aplatie gardait un trait d'un pixel en bas)
+            x, y = _r(g[0] + (L - k) * math.cos(th)), _r(g[1] + max(0.0, L * APLAT - k) * math.sin(th))
+            if not (0 <= x < t.w and 0 <= y < t.h) or (derriere and occ[y, x]):
+                continue
+            q = k / max(1.0, w)
+            t.c[y, x] = "creme" if q < 0.34 else "reflet" if q < 0.7 else "ivoire_fr"
+
+
 def _effet(t, fx, nx, ny, P=None):
     """Effets discrets, peints dans la palette : éclats, traits de vent, étincelle ; et ceux du coup, ancrés
     sur la pointe de l'aiguille (recherche du 3 décembre, docs/sepale-mecanique.md) :
@@ -572,6 +614,9 @@ def _effet(t, fx, nx, ny, P=None):
     ("lueur", rayon) : l'aiguille brille pendant l'anticipation ;
     ("anneau", rayon) : l'onde du coup fort, en pointillé autour de la pointe."""
     sorte = fx[0]
+    if sorte == "arc":
+        _arc(t, fx, nx, ny, P)
+        return
     if sorte in ("traine", "eclat", "sillage", "lueur", "anneau"):
         T, u = pointe(P, nx, ny)
         v = (-u[1], u[0])
@@ -628,6 +673,25 @@ def _effet(t, fx, nx, ny, P=None):
             for i in range(0, 360, 30):
                 a = math.radians(i)
                 px(c[0] + math.cos(a) * ray, c[1] + math.sin(a) * ray, "ivoire_fr", sous=True)
+        return
+    if sorte == "poussiere":
+        # ("poussiere", rayon, étape) : la poussière soulevée là où la pointe frappe le sol, deux petits nuages
+        # qui s'écartent (étape 0 : l'impact, serrés et clairs ; 1 : plus loin, plus hauts, plus clairsemés)
+        T, _ = pointe(P, nx, ny)
+        ray, et = fx[1], fx[2] if len(fx) > 2 else 0
+        sol = SOL - 1
+        for cote in (-1, 1):
+            for i in range(ray):
+                cx = T[0] + cote * (3 + i * (2.4 + et * 1.2))
+                cy = sol - 1 - (i // 2) - et * (1 + i // 2)
+                rr = (2.2 if i < 2 else 1.6) if not et else (1.8 if i < 2 else 1.2)
+                if et and i % 2:
+                    continue
+                for yy in range(int(cy - rr), int(cy + rr) + 1):
+                    for xx in range(int(cx - rr), int(cx + rr) + 1):
+                        if (xx - cx) ** 2 + (yy - cy) ** 2 <= rr * rr + 0.3 and 0 <= xx < W and 0 <= yy < H \
+                                and t.c[yy, xx] is None:
+                            t.c[yy, xx] = "ivoire_fr" if (yy < cy or et) else "pierre_cl"
         return
     if sorte == "pixels":
         for x, y, c in fx[1]:

@@ -1,7 +1,7 @@
 {
  "taille_image": [
   208,
-  128
+  152
  ],
  "axe_x": 88,
  "sol_y": 117,
@@ -16,6 +16,14 @@
    2,
    3
   ],
+  "balayage": [
+   2,
+   4
+  ],
+  "plongee": [
+   3,
+   2
+  ],
   "estoc_air": [
    1,
    2
@@ -28,6 +36,10 @@
    2,
    2
   ]
+ },
+ "tenue": {
+  "balayage": 4,
+  "plongee": 4
  },
  "animations": [
   {
@@ -158,22 +170,58 @@
   {
    "nom": "estoc_2",
    "ligne": 10,
-   "images": 8,
+   "images": 9,
    "boucle": false,
    "durees_ms": [
     60,
-    70,
+    80,
     30,
     45,
-    35,
+    40,
+    70,
+    70,
+    70,
+    90
+   ]
+  },
+  {
+   "nom": "balayage",
+   "ligne": 11,
+   "images": 9,
+   "boucle": false,
+   "durees_ms": [
+    70,
+    90,
+    30,
+    30,
+    45,
+    45,
+    70,
+    70,
+    90
+   ]
+  },
+  {
+   "nom": "plongee",
+   "ligne": 12,
+   "images": 10,
+   "boucle": false,
+   "durees_ms": [
+    60,
+    110,
+    90,
+    40,
+    40,
+    70,
     80,
-    80,
-    80
+    70,
+    70,
+    90
    ]
   },
   {
    "nom": "estoc_air",
-   "ligne": 11,
+   "ligne": 13,
    "images": 5,
    "boucle": false,
    "durees_ms": [
@@ -186,22 +234,23 @@
   },
   {
    "nom": "riposte",
-   "ligne": 12,
-   "images": 7,
+   "ligne": 14,
+   "images": 8,
    "boucle": false,
    "durees_ms": [
     30,
     30,
     45,
-    35,
-    80,
-    80,
-    80
+    40,
+    70,
+    70,
+    70,
+    90
    ]
   },
   {
    "nom": "estoc_plongeant",
-   "ligne": 13,
+   "ligne": 15,
    "images": 6,
    "boucle": false,
    "durees_ms": [
@@ -215,7 +264,7 @@
   },
   {
    "nom": "plane_descente",
-   "ligne": 14,
+   "ligne": 16,
    "images": 24,
    "boucle": true,
    "durees_ms": [
@@ -247,70 +296,6 @@
   },
   {
    "nom": "plane_-2_-2",
-   "ligne": 15,
-   "images": 24,
-   "boucle": true,
-   "durees_ms": [
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130
-   ]
-  },
-  {
-   "nom": "plane_-2_-1",
-   "ligne": 16,
-   "images": 24,
-   "boucle": true,
-   "durees_ms": [
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130,
-    130
-   ]
-  },
-  {
-   "nom": "plane_-1_-2",
    "ligne": 17,
    "images": 24,
    "boucle": true,
@@ -342,7 +327,7 @@
    ]
   },
   {
-   "nom": "plane_-1_-1",
+   "nom": "plane_-2_-1",
    "ligne": 18,
    "images": 24,
    "boucle": true,
@@ -374,7 +359,7 @@
    ]
   },
   {
-   "nom": "plane_-1_+0",
+   "nom": "plane_-1_-2",
    "ligne": 19,
    "images": 24,
    "boucle": true,
@@ -406,7 +391,7 @@
    ]
   },
   {
-   "nom": "plane_+0_-1",
+   "nom": "plane_-1_-1",
    "ligne": 20,
    "images": 24,
    "boucle": true,
@@ -438,7 +423,7 @@
    ]
   },
   {
-   "nom": "plane_+0_+0",
+   "nom": "plane_-1_+0",
    "ligne": 21,
    "images": 24,
    "boucle": true,
@@ -470,7 +455,7 @@
    ]
   },
   {
-   "nom": "plane_+0_+1",
+   "nom": "plane_+0_-1",
    "ligne": 22,
    "images": 24,
    "boucle": true,
@@ -502,7 +487,7 @@
    ]
   },
   {
-   "nom": "plane_+1_+0",
+   "nom": "plane_+0_+0",
    "ligne": 23,
    "images": 24,
    "boucle": true,
@@ -534,7 +519,7 @@
    ]
   },
   {
-   "nom": "plane_+1_+1",
+   "nom": "plane_+0_+1",
    "ligne": 24,
    "images": 24,
    "boucle": true,
@@ -566,7 +551,7 @@
    ]
   },
   {
-   "nom": "plane_+1_+2",
+   "nom": "plane_+1_+0",
    "ligne": 25,
    "images": 24,
    "boucle": true,
@@ -598,7 +583,7 @@
    ]
   },
   {
-   "nom": "plane_+2_+1",
+   "nom": "plane_+1_+1",
    "ligne": 26,
    "images": 24,
    "boucle": true,
@@ -630,8 +615,72 @@
    ]
   },
   {
-   "nom": "plane_+2_+2",
+   "nom": "plane_+1_+2",
    "ligne": 27,
+   "images": 24,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_+2_+1",
+   "ligne": 28,
+   "images": 24,
+   "boucle": true,
+   "durees_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ]
+  },
+  {
+   "nom": "plane_+2_+2",
+   "ligne": 29,
    "images": 24,
    "boucle": true,
    "durees_ms": [

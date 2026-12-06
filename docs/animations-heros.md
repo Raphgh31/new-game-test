@@ -197,7 +197,7 @@ La marche se place ainsi entre le repos (droit) et la course (penche 5).
 - La démonstration `--demo` est identique, image par image, à celle d'avant l'arme (journal comparé sur 1200
   images) : physique et choix des images inchangés.
 - Les animations de l'arme (estoc, parade, planage) sont dans une seconde feuille, `heros_sepale` (cases de
-  208 × 128) ; l'animateur leur passe la main tant que l'arme est dans un de ses états.
+  208 × 152 depuis le 6 décembre) ; l'animateur leur passe la main tant que l'arme est dans un de ses états.
 
 ## Corps tassé (6 décembre 2026)
 Raph trouvait le héros « un peu trop grand et fin » : jambes ×0,75, buste ×0,78 (`art/personnages/outils/corps.py`,

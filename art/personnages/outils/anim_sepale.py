@@ -23,7 +23,8 @@ import anim_heros as ah
 import corps as co
 import sepale as _sp
 
-CELLULE = (208, 128, 40, 24)          # largeur, hauteur, décalage du gabarit 96 × 96 (pieds en 88, 117)
+CELLULE = (208, 152, 40, 24)          # largeur, hauteur, décalage du gabarit 96 × 96 (pieds en 88, 117)
+# (208 × 128 jusqu'au 6 décembre : l'attaque plongeante pointe l'aiguille sous ses pieds)
 # (160 × 128 jusqu'au 3 décembre : la fente plus longue et ses effets ne tenaient plus)
 
 # --- Le Sépale dans le dos (porté) ---------------------------------------------------------------------
@@ -31,7 +32,10 @@ CELLULE = (208, 128, 40, 24)          # largeur, hauteur, décalage du gabarit 9
 # pétales ; quand la cape se soulève (course, saut), on découvre le bouton. Il suit le buste (penché, tassé),
 # avec un pixel de retard à la course (il ballotte). Il se dessine DERRIÈRE chaque image existante, sans en
 # changer une seule pose (demande de Raph : ne pas toucher aux animations validées).
-DOS = dict(prise=(-5, 15), angle=-40, allonge=-6)      # depuis le centre du col (essais : -24°, trop caché ; -52°)
+# Retour de Raph (6 décembre au soir) : « un peu trop grande, trop éloignée du dos ; plus collée au dos et un peu
+# plus cachée ». Variantes : B près (-3, 14), -42°, -9 ; C collé (retenu) ; D collé bas (0, 15), -40°, -10 (presque
+# caché). Avant : prise (-5, 15), -40°, allonge -6.
+DOS = dict(prise=(-1, 13), angle=-45, allonge=-10)     # depuis le centre du col (essais : -24°, trop caché ; -52°)
 ARME_PORTEE = True
 
 
@@ -428,6 +432,134 @@ ESTOC_2 = [
     (_estoc((11, 5), 89, 2, 2, [(-8, 0), (10, 0)], bob=1, x=2, ouv=0.04, cape=dict(leve=16, devant=2, avant=(1, 0))), 80),
     (_estoc((6, 7), 40, -6, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=6, devant=0)), 80),
 ]
+# --- Fente éclair (6 décembre, ligne 1 de la planche de Raph) -------------------------------------------
+# Le deuxième coup refait d'après la référence : il ramène l'arme en arrière et s'assoit sur la jambe arrière
+# (deux images d'anticipation, le buste recule), puis tout part d'un coup : le buste se jette en avant, la jambe
+# arrière se tend, la hampe sort jusqu'au bout. L'extension complète est tenue un instant (suspension à
+# l'impact), la cape arrive en retard (elle se lève encore pendant la tenue, puis dépasse en avant au retour).
+# Le retour est court mais souple : la hampe rentre, il se redresse, glisse l'arme dans son dos, et la dernière
+# image est la pose de repos elle-même (l'arme sanglée), pour que le passage au repos ne saute pas.
+def _au_dos(pose, retard=0):
+    """Le Sépale sanglé dans le dos, pour une pose de profil (même place que porte_dos)."""
+    a, b = DOS["prise"]
+    inc = pose.get("incline", 0)
+    return dict(prise=(a - inc * b / 24, b * co.KY + retard), angle=DOS["angle"] + inc * 2.4,
+                allonge=DOS["allonge"], ouverture=0, plan="fond")
+
+
+def _rangee(duree=90):
+    """La première image du repos, l'arme au dos : la fin des coups (la pose de repos elle-même)."""
+    import anim_heros as ah
+    return (dict(ah.REPOS[0][0], porte=True), duree)
+
+
+_FENTE_PIEDS = [(-18, 0), (17, 0)]          # essais : (-15, 16), buste penché de 8 (moins étiré)
+FENTE_ECLAIR = [
+    # anticipation : l'arme ramenée en arrière, le poids sur la jambe arrière, le buste recule
+    (_estoc((-5, 7), 96, -8, -2, [(-8, 0), (5, 0)], bob=2, cou_dy=1,
+            cape=dict(leve=6, devant=-7, avant=(3, -1), ourlet=(2, 0))), 60),
+    (_estoc((-8, 8), 99, -9, -4, [(-10, 0), (5, 0)], bob=4, cou_dy=1,
+            cape=dict(leve=2, devant=-10, avant=(3, -1), ourlet=(2, 0)), effets=[("lueur", 2)]), 80),
+    # le départ : le buste se jette, la hampe sort, la cape n'a pas encore suivi (traînée, une image)
+    (_estoc((20, 4), 90, 20, 9, [(-16, 0), (17, 0)], bob=4, x=3, cape=dict(leve=24, devant=4, long=1, avant=(2, -1)),
+            effets=[("traine", 54, 4.0)]), 30),
+    # extension complète : la silhouette étirée, l'éclat de la pointe
+    (_estoc((22, 5), 90, 23, 10, _FENTE_PIEDS, bob=5, x=4, cape=dict(leve=46, devant=11, long=1, onde=2, gonfle=1, avant=(2, -1)),
+            effets=[("eclat", 7)]), 45),
+    # suspension à l'impact : le corps tient, la cape arrive encore (elle se lève tout en haut)
+    (_estoc((22, 5), 90, 23, 10, _FENTE_PIEDS, bob=5, x=4, cape=dict(leve=58, devant=13, long=1, onde=-1, gonfle=1, avant=(2, -1)),
+            effets=[("eclat", 2), ("anneau", 6), ("sillage", 30, 8)]), 40),
+    # retour : la hampe rentre, le buste se relève, la cape retombe et dépasse
+    (_estoc((15, 5), 91, 8, 5, [(-14, 0), (15, 0)], bob=3, x=3, ouv=0.08, cape=dict(leve=40, devant=8, avant=(1, -1)),
+            effets=[("sillage", 20, 9)]), 70),
+    (_estoc((9, 6), 88, -2, 1, [(-8, 0), (9, 0)], bob=1, x=2, ouv=0.03, cape=dict(leve=14, devant=1, avant=(0, 0))), 70),
+    # il glisse l'arme dans son dos, par-dessus l'épaule
+    (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
+            sepale=dict(_au_dos({}, -4), angle=-35)), 70),
+    _rangee(90),
+]
+# « eclair » : la fente de la planche (6 décembre) ; « avant » : celle du 3 décembre
+FENTE = "eclair"
+ESTOC_2_AVANT_ECLAIR = ESTOC_2
+if FENTE == "eclair":
+    ESTOC_2 = FENTE_ECLAIR
+
+# --- Balayage horizontal (6 décembre, ligne 3 de la planche) : le troisième coup de l'enchaînement ----------
+# L'arme part de derrière lui, sur le côté, et la pointe décrit une large ellipse horizontale (mouvement.balai) :
+# derrière et loin de nous, puis devant lui en passant de notre côté, plus bas, et finit loin devant, un peu
+# relevée. L'arc s'accélère (peu d'écart entre les deux premières images de préparation, beaucoup ensuite).
+# Chaque partie a son retard : les épaules partent d'abord, le buste suit, les jambes pivotent (le pied avant
+# se soulève un instant), la cape s'ouvre en dernier, gonfle, et retombe pendant que lui est déjà en garde.
+def _balai(main, theta, penche, pieds, bob=2, allonge=14, cape=None, effets=None, **k):
+    sp_ = dict(mv_.balai(theta, allonge), ouverture=0,
+               plan="devant" if 0 <= theta % 360 <= 180 else "fond")
+    return _estoc(main, 0, 0, penche, pieds, bob, cape, effets=effets, sepale=sp_, **k)
+
+
+import mouvement as mv_
+BALAYAGE = [
+    # préparation : l'arme ramenée sur le côté, derrière, le poids en arrière, les épaules tournées
+    (_balai((-7, 3), 200, -3, [(-9, 0), (6, 0)], bob=2, allonge=4, cape=dict(leve=6, devant=-6, avant=(2, -1), ourlet=(1, 0))), 70),
+    (_balai((-9, 2), 212, -4, [(-10, 0), (6, 0)], bob=3, allonge=6, cou_dy=1, cape=dict(leve=4, devant=-9, avant=(3, -1), ourlet=(2, 0)),
+            effets=[("lueur", 1)]), 90),
+    # l'arc : il passe de notre côté, bas, le buste suit, la cape n'a pas encore bougé
+    (_balai((1, 2), 130, 3, [(-11, 0), (10, 0)], bob=3, allonge=12, cape=dict(leve=12, devant=0, avant=(2, -1)),
+            effets=[("arc", 215, 130, 5)]), 30),
+    (_balai((10, 1), 55, 7, [(-14, 0), (13, -1)], bob=4, x=2, cape=dict(leve=30, devant=8, long=1, onde=1, avant=(2, -1)),
+            effets=[("arc", 190, 55, 8)]), 30),
+    # pleine amplitude, l'arme droit devant : l'éclat
+    (_balai((16, 1), 0, 8, [(-15, 0), (14, 0)], bob=4, x=3, cape=dict(leve=50, devant=12, long=1, onde=2, gonfle=1, avant=(2, -1)),
+            effets=[("arc", 125, 0, 7), ("eclat", 5)]), 45),
+    # l'élan continue, la pointe file loin de nous ; la cape s'ouvre tout en haut
+    (_balai((15, 0), -35, 6, [(-13, 0), (14, 0)], bob=3, x=3, cape=dict(leve=58, devant=13, long=1, onde=-1, gonfle=1, avant=(2, -1)),
+            effets=[("arc", 60, -35, 4)]), 45),
+    # fin équilibrée, puis l'arme rangée
+    (_balai((11, 3), -70, 3, [(-10, 0), (11, 0)], bob=2, x=2, cape=dict(leve=34, devant=7, avant=(1, -1))), 70),
+    (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=6, devant=-2, ourlet=(1, 0)),
+            sepale=dict(_au_dos({}, -4), angle=-35)), 70),
+    _rangee(90),
+]
+
+# --- Attaque plongeante (6 décembre, ligne 6 de la planche) : bas + estoc, au sol comme en l'air ---------------
+# Deux temps : en l'air, tout flotte (il bondit, replie les jambes, lève l'arme en l'armant et pivote pour la
+# pointer vers le bas) ; puis la chute, rapide, l'aiguille droit sous lui, la cape tirée vers le haut. La pointe
+# frappe le sol (éclat, poussière), il amortit en se ramassant, arrache l'arme et la range.
+def _pointe_au_sol(main, angle, bob=0, cou_dy=0, enfonce=1):
+    """L'allonge qui pose la pointe sur le sol (enfoncée de quelques pixels), la main en main (depuis le col)."""
+    sol = 93 + CELLULE[3]
+    ny = co.col(sol) + bob + cou_dy
+    gy = ny + main[1]
+    lon = (sol - 1 + enfonce - gy) / max(0.2, -math.cos(math.radians(angle)))
+    return lon - _sp.MOYEU - _sp.POINTE + 1.0
+
+
+_PLONGE_AIR = [(-5, -6), (3, -7)]
+_PLONGE_CHUTE = [(-6, -9), (1, -11)]
+PLONGEE = [
+    # l'impulsion : il se ramasse, saisit l'arme
+    (_estoc((3, 6), 118, -10, 1, [(-6, 0), (6, 0)], bob=3, cou_dy=1, cape=dict(leve=6, devant=-4, avant=(1, 0))), 60),
+    # en l'air, ça flotte : jambes repliées, l'arme levée et armée derrière la tête
+    (_estoc((0, -1), -25, -6, -1, _PLONGE_AIR, bob=-2, cape=dict(leve=24, devant=-6, avant=(2, -1), ourlet=(1, 0)),
+            sepale=dict(ouverture=0, angle=-25, allonge=-6, plan="fond")), 110),
+    # il pivote : la pointe vers le bas, le buste au-dessus
+    (_estoc((6, 6), 165, 0, 3, _PLONGE_AIR, bob=-2, cape=dict(leve=34, devant=2, avant=(2, -1))), 90),
+    # la chute : l'aiguille droit sous lui, la cape tirée vers le haut
+    (_estoc((4, 9), 180, 10, 2, _PLONGE_CHUTE, bob=-3, cape=dict(leve=70, devant=-4, long=1, onde=1, avant=(0, -2)),
+            effets=[("traine", 26, 2.5)]), 40),
+    (_estoc((4, 9), 180, 10, 2, _PLONGE_CHUTE, bob=-3, cape=dict(leve=74, devant=-6, long=1, onde=-1, avant=(0, -2)),
+            effets=[("sillage", 22, 7)]), 40),
+    # l'impact : la pointe dans le sol, il se ramasse, la cape retombe en avant
+    (_estoc((11, 4), 142, _pointe_au_sol((11, 4), 142, 5, 1), 3, [(-7, 0), (7, 0)], bob=5, cou_dy=1,
+            cape=dict(leve=40, devant=10, gonfle=1, avant=(1, 0)), effets=[("eclat", 3), ("poussiere", 4, 0)]), 70),
+    (_estoc((11, 4), 142, _pointe_au_sol((11, 4), 142, 4, 1), 2, [(-7, 0), (7, 0)], bob=4, cou_dy=1,
+            cape=dict(leve=16, devant=8, avant=(1, 0)), effets=[("poussiere", 5, 1)]), 80),
+    # il arrache l'arme, se relève, la range
+    (_estoc((8, 1), 140, _pointe_au_sol((8, 1), 140, 2, 0, -3), 1, [(-6, 0), (6, 0)], bob=2, cape=dict(leve=8, devant=2, avant=(0, 0))), 70),
+    (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
+            sepale=dict(_au_dos({}, -4), angle=-35)), 70),
+    _rangee(90),
+]
+
 # En l'air : le même geste, jambes repliées ; la récupération est plus courte (on retombe).
 _air = [(-4, -3), (5, -4)]
 ESTOC_AIR = [
@@ -481,7 +613,10 @@ ESTOC_2_AVANT = [
 ]
 
 # Repères pour le jeu : image (0-indexée) où la zone active commence et sa durée en images
-ACTIF = {"estoc_1": (1, 2), "estoc_2": (2, 3), "estoc_air": (1, 2), "riposte": (1, 3), "estoc_plongeant": (2, 2)}
+# Image tenue pendant l'arrêt sur image quand le coup touche (l'extension avec son éclat, jamais la traînée) ;
+# sans repère : l'image qui suit la première du coup
+TENUE = {"balayage": 4, "plongee": 4}
+ACTIF = {"estoc_1": (1, 2), "estoc_2": (2, 3), "balayage": (2, 4), "plongee": (3, 2), "estoc_air": (1, 2), "riposte": (1, 3), "estoc_plongeant": (2, 2)}
 
 ANIMATIONS = {
     "deploiement": dict(images=DEPLOIEMENT, boucle=False),
@@ -495,6 +630,8 @@ ANIMATIONS = {
     "fermeture_parade": dict(images=FERMETURE_PARADE, boucle=False),
     "estoc_1": dict(images=ESTOC_1, boucle=False),
     "estoc_2": dict(images=ESTOC_2, boucle=False),
+    "balayage": dict(images=BALAYAGE, boucle=False),
+    "plongee": dict(images=PLONGEE, boucle=False),
     "estoc_air": dict(images=ESTOC_AIR, boucle=False),
     "riposte": dict(images=RIPOSTE, boucle=False),
     "estoc_plongeant": dict(images=ESTOC_PLONGEANT, boucle=False),
@@ -516,6 +653,15 @@ _cp.poser(ANIMATIONS)
 
 def dessiner(pose):
     import mouvement as mv
+    if pose.get("porte"):
+        # une pose de repos (vue à 45°) avec l'arme au dos, posée dans la cellule
+        from moteur import Toile
+        w, h, dx, dy = CELLULE
+        s = dessiner_porte({k: v for k, v in pose.items() if k != "porte"})
+        t = Toile(w, h)
+        t.c[dy:dy + s.h, dx:dx + s.w] = s.c
+        t.sans_contour[dy:dy + s.h, dx:dx + s.w] = s.sans_contour
+        return t
     with mv.cellule(*CELLULE):
         return mv.dessiner(pose)
 
@@ -549,7 +695,7 @@ def exporter(dossier, nom="heros_sepale"):
     doc = {"taille_image": [w, h], "axe_x": 48 + dx, "sol_y": 93 + dy,
            "note": "Le héros avec le Sépale mécanique : une rangée par animation, tourné vers la droite. Pieds en "
                    "(axe_x, sol_y). Planage : plane_<corps>_<sépale>, inclinaisons de -2 à +2, 8 phases.",
-           "phases_planage": PHASES_PLANE, "actif": ACTIF, "animations": []}
+           "phases_planage": PHASES_PLANE, "actif": ACTIF, "tenue": TENUE, "animations": []}
     toiles = []
     for ligne, (an, a) in enumerate(ANIMATIONS.items()):
         for i, (pose, _) in enumerate(a["images"]):

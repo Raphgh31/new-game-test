@@ -7,6 +7,9 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 ## Prochaine tâche (à lire en premier)
 État au 6 décembre au soir : le héros porte sa capuche dans toutes les animations (déplacements et Sépale), cou fin,
 55 px ; validé dans Godot et sur la page web (« Aperçu du Vagabond »). Raph doit encore juger la capuche en jouant.
+**Dernier ajout (6 décembre, nuit)** : arme fermée en fuseau lisse, rangée plus près du dos ; trois coups d'après sa
+planche (fente éclair, balayage en troisième coup, attaque plongeante avec bas + estoc) → `docs/sepale-mecanique.md`
+§ 13. À lui faire juger en jouant d'abord (hauteur du bond de la plongeante, arc du balayage).
 À faire ensuite, dans l'ordre que Raph choisira :
 1. Recueillir son avis sur la capuche en mouvement (pointe : amplitude et retard, `capuche.POINTES` ; yeux ; cou).
 2. Écrire à la main les états de la pointe pour les animations du Sépale (aujourd'hui une règle automatique,
@@ -87,7 +90,7 @@ Vérifier tout changement : `python3 outils/cou_vide.py` (aucun vide entre la ca
   même parapluie que la parade**, pivoté (plus de fouillis au centre) ; **balancier** lent en vol (boucle de
   24 images, ~3 s) ; estocs différenciés (jab +66 px, fente +92 px) avec effets blancs ancrés sur la pointe
   et effets d'impact (étoile, gerbe, éclair, secousse, arrêt sur image plus long au coup fort). Zone de dégâts
-  calée sur l'aiguille (`V` l'affiche). Cases de la feuille : 208 × 128.
+  calée sur l'aiguille (`V` l'affiche). Cases de la feuille : 208 × 128 (208 × 152 depuis le 6 décembre).
 
 ## Fait le 4 décembre 2026 : la tête fendue par une pousse (à l'essai)
 - Le 4e concept de la planche de design est **dans le jeu pour test** : crâne rond qui s'effile en deux petites
@@ -232,3 +235,12 @@ Retours de Raph : « il faut que chaque fin d'animation soit quasiment identique
   chaque côté au plus large : 25 px au lieu de 29)**, fort (3 px : les yeux touchent presque le bord de
   l'ouverture). La grille d'origine reste écrite à la main (`GRILLE_45_LARGE`) ; 90° et dos suivent.
 - Vérifié : 20 couleurs sur 20, `cou_vide.py` 0 / 478, journal Godot, démo du Sépale, `test_web.js`, film.
+
+## Fait le 6 décembre 2026 (nuit, fin) : arme simplifiée, trois coups de la planche de combat
+Détail, réglages et ce qui reste imparfait : `docs/sepale-mecanique.md` § 13. Référence :
+`art/personnages/reference/planche-animations-combat.webp` (lignes 1, 3 et 6 seulement).
+- Arme fermée : fuseau lisse sans stries (`sepale.FERME_STYLE`, `FUSEAU = "fin"`), au dos variante C « collé ».
+- Fente éclair (deuxième coup), balayage horizontal (troisième coup, nouvel effet d'arc), attaque plongeante
+  (bas + estoc) ; chaque coup finit sur la pose de repos, arme au dos.
+- La feuille du Sépale passe à des cases de 208 × 152 ; après une régénération, lancer
+  `godot --headless --path apercu-jeu --import` avant un film (sinon Godot montre l'ancienne feuille).

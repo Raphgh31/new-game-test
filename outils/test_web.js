@@ -61,6 +61,14 @@ async function ouvrir(b, opts) {
   await p.waitForTimeout(500); await p.keyboard.down('KeyK'); await p.waitForTimeout(200); log.push('garde: ' + await etat());
   await p.screenshot({ path: SORTIE + 'web_garde.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
   await p.keyboard.up('KeyK'); await p.waitForTimeout(300); log.push('rangé: ' + await etat());
+  // l'enchaînement en trois coups (jab, fente éclair, balayage), puis bas + estoc (attaque plongeante)
+  await p.waitForTimeout(400);
+  for (const n of ['1', '2', '3']) { await p.keyboard.press('KeyJ'); await p.waitForTimeout(n === '3' ? 230 : 200); log.push('coup ' + n + ': ' + await etat()); }
+  await p.screenshot({ path: SORTIE + 'web_balayage.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
+  await p.waitForTimeout(900);
+  await p.keyboard.down('ArrowDown'); await p.keyboard.press('KeyJ'); await p.waitForTimeout(200); log.push('plongeante (bond): ' + await etat());
+  await p.keyboard.up('ArrowDown'); await p.waitForTimeout(150); log.push('plongeante (impact): ' + await etat());
+  await p.waitForTimeout(700); log.push('après la plongeante: ' + await etat());
   console.log(log.join('\n')); console.log('erreurs', err);
   const m = await ouvrir(b, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await m.goto('http://apercu.test/web/index.html'); await m.waitForTimeout(800);

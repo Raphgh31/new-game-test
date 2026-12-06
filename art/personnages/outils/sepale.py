@@ -222,8 +222,98 @@ def _proj(p):
     return (float(p[0]), float(p[1]))
 
 
+# --- Fermé : un fuseau lisse (retour de Raph, 6 décembre au soir) ------------------------------------------
+# « L'arme est beaucoup trop détaillée avec les stries, ça fait un peu clafoutis et trop lourd ; ça ne rend pas
+# propre et simple » ; « amincir légèrement l'arme, mieux lisser la lame et la pointe ». Comme sur sa planche
+# d'animations de combat : fermé, le Sépale se lit comme une seule lame conique, large à la base, effilée jusqu'à
+# l'aiguille, en deux ou trois tons, sans nervure ni veine. La poignée et le pommeau restent.
+# FERME_STYLE : "fleur" (le bouton calculé en 3D, jusqu'au 6 décembre) ou "fuseau".
+# FUSEAU : largeur à la base (px), où commence la lame (u depuis la main), bandes en spirale (0 : aucune),
+# longueur de la pointe de métal.
+FERME_STYLE = "fuseau"
+FUSEAUX = {"fin": dict(base=3.2, debut=9, bandes=0, metal=3),
+           "moyen": dict(base=4.0, debut=9, bandes=0, metal=3),
+           "bandes": dict(base=3.6, debut=9, bandes=2, metal=3)}
+# Quand la hampe sort (allonge > 0 : l'estoc), la lame garde au plus LAME_MAX px et la hampe de bois apparaît
+# entre la poignée et elle ; None : une seule lance effilée de la main à la pointe.
+LAME_MAX = 34
+FUSEAU = "fin"
+SEUIL_FUSEAU = 0.16     # au-delà de cette ouverture, les pétales s'écartent : on revient au modèle 3D
+
+
+def _fuseau(t, G, E):
+    """Le Sépale fermé : poignée, pommeau, une bague dorée, puis la lame conique lisse jusqu'à la pointe.
+    Une ouverture faible (le bouton qui se desserre après un coup) l'élargit d'un pixel au plus."""
+    F = FUSEAUX[FUSEAU]
+    d, _, _ = _base(E["angle"], E["dessous"])
+    dx, dy = float(d[0]), float(d[1])
+    n = math.hypot(dx, dy) or 1.0
+    dx, dy = dx / n, dy / n
+    k = n                                          # raccourci quand la hampe s'incline loin de nous
+    al = E.get("allonge", 0.0)
+    o = max(_par(E["ouverture"], i, None) for i in range(12)) if isinstance(E["ouverture"], (list, tuple)) else E["ouverture"]
+    u0, u1 = F["debut"], MOYEU + al + POINTE
+    if u1 - u0 < 8:
+        u0 = u1 - 8
+    ub = u0                                        # fin de la poignée
+    if LAME_MAX and u1 - u0 > LAME_MAX:
+        u0 = u1 - LAME_MAX
+    w0 = F["base"] + 6 * max(0.0, o)
+    gx, gy = G
+    m = t.vide()
+    ys, xs = np.mgrid[0:t.h, 0:t.w]
+    rx, ry = xs + 0.5 - (gx + 0.5), ys + 0.5 - (gy + 0.5)
+    u = (rx * dx + ry * dy) / k
+    v = -rx * dy + ry * dx
+    # largeur : elle s'effile en droite ligne de la bague à la pointe (0,9 px), sans épaulement
+    f = np.clip((u - u0) / max(1.0, (u1 - u0)), 0, 1)
+    w = w0 + (0.9 - w0) * f
+    # largeurs impaires seulement (3 puis 1 px…) : une largeur paire ne se centre pas sur l'axe, la lame
+    # s'effilait d'un seul côté
+    w = 1 + 2 * np.floor((w - 1) / 2 + 0.35) + 0.2
+    lame = (u >= u0) & (u <= u1) & (np.abs(v) <= w / 2)
+    # éclairage : la lumière vient d'en haut à gauche
+    lx, ly = float(LUMIERE[0]), float(LUMIERE[1])
+    cote = np.sign(v) * (-dy * lx + dx * ly)        # > 0 : le flanc tourné vers la lumière
+    rel = np.abs(v) / np.maximum(w / 2, 0.5)
+    metal = u > u1 - F["metal"]
+    clair = lame & (cote > 0) & (rel > 0.25)
+    ombre = lame & (cote < 0) & (rel > 0.3)
+    t.c[lame] = "ivoire_ch"
+    t.c[ombre] = "ivoire_ch_o"
+    t.c[clair] = "creme"
+    if F["bandes"]:
+        for b in range(F["bandes"]):
+            ub = u0 + (u1 - F["metal"] - u0) * (b + 1) / (F["bandes"] + 1)
+            bande = lame & ~metal & (np.abs(u - ub - 0.6 * v) < 0.5)
+            t.c[bande] = "ivoire_ch_o"
+    t.c[lame & metal] = "reflet"
+    t.c[lame & metal & (cote < 0) & (rel > 0.3)] = "pierre_cl"
+    m |= lame
+
+    def p(uu):
+        return (gx + dx * uu * k, gy + dy * uu * k)
+
+    def seg(a, b, col, ep=1):
+        mm = t.trait([p(a), p(b)], ep)
+        t.c[mm] = col
+        return mm
+    # la hampe sortie (bois sombre, fine), la poignée, le pommeau, la bague dorée qui tient la lame
+    if u0 > ub:
+        m |= seg(ub - 1, u0 - 1, "brun_f")
+    m |= seg(MANCHE[0], min(MANCHE[1], ub - 1), "brun", 2)
+    m |= seg(MANCHE[0] - 1, MANCHE[0], "or", 2)
+    m |= seg(u0 - 1, u0 - 0.5, "or", 2)
+    return m
+
+
 def dessiner(t, G, E, variante=None, ordre=None):
     """Peint le Sépale sur la toile t, main en G (x, y), dans l'état E. Rend le masque peint."""
+    ouv = E["ouverture"]
+    o_max = max(ouv) if isinstance(ouv, (list, tuple)) else ouv
+    if FERME_STYLE == "fuseau" and o_max <= SEUIL_FUSEAU and E.get("taille", 1.0) <= 1.0 + 1e-6 or (
+            FERME_STYLE == "fuseau" and o_max <= 0.001):
+        return _fuseau(t, G, E)
     V = VARIANTES[variante or VARIANTE]
     pieces, H, d = _petales(G, E, V)
     g3 = np.array([G[0], G[1], 0.0])

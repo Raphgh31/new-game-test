@@ -52,7 +52,7 @@ ul.etats li{margin:3px 0}
   <div class="ecran" id="cadre"><canvas id="jeu" width="960" height="540" tabindex="0" aria-label="Écran de jeu"></canvas></div>
   <div class="etat"><span>Animation : <b id="nom">chargement…</b></span><span>Image <b id="img">–</b></span><span>Vitesse <b id="vit">–</b></span><span><b id="zoom">salle entière</b></span><span id="lent"></span><span id="echelle"></span></div>
   <div class="tactile" id="tactile">
-    <div><button data-t="gauche" aria-label="Gauche">←</button><button data-t="droite" aria-label="Droite">→</button><button data-t="courir" aria-pressed="false">Courir</button></div>
+    <div><button data-t="gauche" aria-label="Gauche">←</button><button data-t="droite" aria-label="Droite">→</button><button data-t="bas" aria-label="Bas">↓</button><button data-t="courir" aria-pressed="false">Courir</button></div>
     <div><button data-t="saut">Saut</button><button data-t="estoc">Estoc</button><button data-t="sepale">Sépale</button></div>
     <div><button data-t="promontoire">Promontoire</button><button data-t="ralenti" aria-pressed="false">Ralenti</button><button data-t="zoom">Zoom</button></div>
   </div>
@@ -63,7 +63,8 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>←</kbd> <kbd>→</kbd> ou <kbd>Q</kbd> <kbd>D</kbd></td><td>Marcher ; changer de sens en marchant ou en courant fait un demi-tour</td></tr>
         <tr><td><kbd>Maj</kbd> (tenir)</td><td>Courir ; lâcher en pleine course : arrêt, la cape continue</td></tr>
         <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court</td></tr>
-        <tr><td><kbd>J</kbd> ou <kbd>X</kbd></td><td>Estoc ; appuyer de nouveau pendant le coup enchaîne le deuxième</td></tr>
+        <tr><td><kbd>J</kbd> ou <kbd>X</kbd></td><td>Estoc ; appuyer de nouveau pendant le coup enchaîne le suivant : jab, fente éclair, balayage</td></tr>
+        <tr><td><kbd>↓</kbd> ou <kbd>S</kbd> + <kbd>J</kbd></td><td>Attaque plongeante : un bond, l'arme pointée vers le bas, le piqué, l'impact au sol</td></tr>
         <tr><td><kbd>K</kbd> ou <kbd>C</kbd> (tenir)</td><td>Ouvrir le Sépale. Au sol, on pare : la parade est parfaite si l'on appuie au dernier moment, et l'estoc suivant est une riposte. En l'air, on plane : ouvert en pleine chute, il prend l'air. La direction incline le Sépale, puis le vol suit.</td></tr>
         <tr><td><kbd>H</kbd> · <kbd>L</kbd></td><td>Monter sur le promontoire · arrêter ou relancer le lance-graines</td></tr>
         <tr><td><kbd>V</kbd></td><td>Montrer la zone de dégâts des coups</td></tr>
@@ -72,7 +73,7 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
         <tr><td><kbd>1</kbd> à <kbd>0</kbd></td><td>Jouer une animation telle quelle</td></tr>
       </table>
-      <p class="note">À essayer : planer depuis le promontoire jusqu'à la colonne d'air ; parer une graine au dernier moment puis riposter ; un estoc plongeant depuis le planage ; deux estocs sur le mannequin.</p>
+      <p class="note">À essayer : planer depuis le promontoire jusqu'à la colonne d'air ; parer une graine au dernier moment puis riposter ; un estoc plongeant depuis le planage ; les trois coups enchaînés sur le mannequin ; bas + estoc.</p>
     </section>
     <section>
       <h2>Regarder une animation</h2>
@@ -96,7 +97,10 @@ const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 150, ac
   temps_ouverture: 0.10, protege_des: 0.05, fenetre_parfaite: 0.13, recul_parade: 110, blocage_impact: 0.20,
   duree_parfaite: 0.24, temps_fermeture: 0.11, vitesse_garde: 45, riposte_prete: 0.5, rebond_parfaite_air: -160,
   anticipation_1: 0.07, coup_1: 0.06, recuperation_1: 0.18, portee_1: 60, anticipation_2: 0.13, coup_2: 0.10,
-  recuperation_2: 0.24, portee_2: 86, fente_2: 110, anticipation_riposte: 0.03, coup_riposte: 0.10,
+  recuperation_2: 0.24, portee_2: 86, fente_2: 110, anticipation_3: 0.15, coup_3: 0.12, recuperation_3: 0.26,
+  portee_3: 74, pas_3: 70, anticipation_plonge: 0.26, coup_plonge: 0.10, recuperation_plonge: 0.34, portee_plonge: 34,
+  bond_plonge: 190, sursaut_plonge: 70, gravite_plonge: 520, depart_plonge: 200, accel_plonge: 2600, chute_plonge: 460,
+  impact_plonge: 0.06, anticipation_riposte: 0.03, coup_riposte: 0.10,
   recuperation_riposte: 0.24, portee_riposte: 86, anticipation_plongeant: 0.08, coup_plongeant: 0.13,
   recuperation_plongeant: 0.20, impulsion_plongeant: 90, chute_plongeant: 120, portee_plongeant: 68,
   arret_sur_image: 0.055, arret_sur_image_fort: 0.085, secousse: 1, secousse_fort: 3,
@@ -129,13 +133,13 @@ const obs = new ResizeObserver(ajuster); obs.observe(cadre); addEventListener("r
 
 // ---- entrées
 const tenu = new Set(), appuye = new Set(), lache = new Set();
-const CARTE = {ArrowLeft:"gauche", KeyA:"gauche", KeyQ:"gauche", ArrowRight:"droite", KeyD:"droite",
+const CARTE = {ArrowLeft:"gauche", KeyA:"gauche", KeyQ:"gauche", ArrowRight:"droite", KeyD:"droite", ArrowDown:"bas", KeyS:"bas",
   ShiftLeft:"courir", ShiftRight:"courir", Space:"saut", KeyZ:"saut", KeyW:"saut", ArrowUp:"saut",
   Tab:"ralenti", KeyG:"grille", KeyR:"retour", KeyF:"zoom", KeyJ:"estoc", KeyX:"estoc", KeyK:"sepale", KeyC:"sepale",
   KeyH:"promontoire", KeyL:"lanceur", KeyV:"zones"};
 function action(e) {
   if (CARTE[e.code]) return CARTE[e.code];
-  return {q:"gauche", a:"gauche", d:"droite", z:"saut", w:"saut", g:"grille", r:"retour", f:"zoom", j:"estoc", x:"estoc",
+  return {q:"gauche", a:"gauche", d:"droite", s:"bas", z:"saut", w:"saut", g:"grille", r:"retour", f:"zoom", j:"estoc", x:"estoc",
     k:"sepale", c:"sepale", h:"promontoire", l:"lanceur", v:"zones"}[(e.key || "").toLowerCase()];
 }
 const presser = a => { if (!tenu.has(a)) appuye.add(a); tenu.add(a); };
@@ -162,7 +166,9 @@ for (const b of document.querySelectorAll("#tactile button")) {
 const corps = {x: DEPART.x, y: DEPART.y, vx: 0, vy: 0, sol: true, dir: 0, enAir: 0};
 
 // ---- le Sépale : copie de sepale.gd (machine d'états de l'arme ; elle ne dessine rien)
-const ANIM_ESTOC = {"1": "estoc_1", "2": "estoc_2", air: "estoc_air", riposte: "riposte", plongeant: "estoc_plongeant"};
+const ANIM_ESTOC = {"1": "estoc_1", "2": "estoc_2", "3": "balayage", air: "estoc_air", riposte: "riposte", plongeant: "estoc_plongeant",
+  plonge: "plongee"};
+const SUITE = {"1": "2", "2": "3", "3": "1", riposte: "3"};   // jab, fente éclair, balayage, et l'on repart
 const ANIM_ETAT = {ouverture: "ouverture_parade", garde: "garde", impact: "impact_parade", parfaite: "parade_parfaite",
   fermeture: "fermeture_parade", deploiement: "deploiement", planage: "planage", fermeture_vol: "fermeture_vol",
   atterrissage: "atterrissage_plane"};
@@ -182,7 +188,8 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     this.t += dt;
     switch (this.etat) {
       case "range":
-        if (this.tampon > 0) this.estoc(this.riposte > 0 && sol ? "riposte" : (sol ? "1" : "air"));
+        if (this.tampon > 0 && tenu.has("bas")) this.estoc("plonge");   // bas + estoc : l'attaque plongeante
+        else if (this.tampon > 0) this.estoc(this.riposte > 0 && sol ? "riposte" : (sol ? "1" : "air"));
         else if (tient && sol) { this.vers("ouverture"); this.son("fermoir"); }
         else if (tient && !sol && this.reouverture <= 0) { this.vers("deploiement"); this.son("fermoir"); }
         break;
@@ -218,6 +225,8 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
   fermerVol() { this.vers("fermeture_vol"); this.reouverture = R.delai_reouverture; this.son("fermoir"); },
   durees(c) {
     if (c === "2") return [R.anticipation_2, R.coup_2, R.recuperation_2, R.portee_2];
+    if (c === "3") return [R.anticipation_3, R.coup_3, R.recuperation_3, R.portee_3];
+    if (c === "plonge") return [R.anticipation_plonge, R.coup_plonge, R.recuperation_plonge, R.portee_plonge];
     if (c === "riposte") return [R.anticipation_riposte, R.coup_riposte, R.recuperation_riposte, R.portee_riposte];
     if (c === "plongeant") return [R.anticipation_plongeant, R.coup_plongeant, R.recuperation_plongeant, R.portee_plongeant];
     return [R.anticipation_1, R.coup_1, R.recuperation_1, R.portee_1];
@@ -225,6 +234,9 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
   estoc(c) {
     this.vers("estoc"); this.coup = c; this.phase = 0; this.tPhase = 0; this.aTouche = false; this.tampon = 0;
     if (c === "riposte") this.riposte = 0;
+    else if (c === "plonge") {   // un petit bond depuis le sol, ou un sursaut en l'air
+      if (corps.sol) { corps.vy = -R.bond_plonge; corps.sol = false; } else corps.vy = Math.min(corps.vy, -R.sursaut_plonge);
+    }
     this.son("estoc");
   },
   avancerEstoc(dt, sol) {
@@ -233,22 +245,36 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     if (this.phase === 0 && this.tPhase >= d[0]) {
       this.phase = 1; this.tPhase -= d[0];
       if (this.coup === "2") corps.vx = s * R.fente_2;
+      else if (this.coup === "3") corps.vx = s * R.pas_3;
+      else if (this.coup === "plonge") { corps.vx = 0; corps.vy = R.depart_plonge; }
       else if (this.coup === "riposte") corps.vx = s * 60;
       else if (this.coup === "plongeant") { corps.vx = s * (Math.abs(corps.vx) + R.impulsion_plongeant); corps.vy = Math.max(corps.vy, R.chute_plongeant); }
+    } else if (this.phase === 1 && this.coup === "plonge") {   // le piqué dure jusqu'au sol (au plus 1,5 s)
+      if (sol || this.tPhase >= 1.5) { this.phase = 2; this.tPhase = 0; this.son("impact"); }
     } else if (this.phase === 1 && this.tPhase >= d[1]) { this.phase = 2; this.tPhase -= d[1]; }
     else if (this.phase === 2) {
-      if (this.tampon > 0 && ["1", "2", "riposte"].includes(this.coup) && sol) this.estoc(this.coup === "2" ? "1" : "2");
+      if (this.tampon > 0 && SUITE[this.coup] && sol) this.estoc(SUITE[this.coup]);
       else if (this.tampon > 0 && this.coup === "air" && !sol) this.estoc("air");
       else if (this.tPhase >= d[2] || (corps.dir && this.tPhase > d[2] * 0.4)) this.vers("range");
     }
   },
   zone() {
+    const s = anim.sens;
+    if (this.etat === "estoc" && this.coup === "plonge" && this.phase === 2 && this.tPhase < R.impact_plonge) {
+      const xi = corps.x + s * 6, xj = xi + s * 34;
+      return {x: Math.min(xi, xj), y: corps.y - 14, w: 28, h: 14};
+    }
     if (this.etat !== "estoc" || this.phase !== 1) return null;
     const portee = this.durees(this.coup)[3], p = this.coup === "plongeant";
+    if (this.coup === "3") {   // le balayage : de derrière lui à loin devant, de la tête aux genoux
+      const xa = corps.x - s * 14, xb = corps.x + s * portee;
+      return {x: Math.min(xa, xb), y: corps.y - 34, w: Math.abs(xb - xa), h: 28};
+    }
+    if (this.coup === "plonge") return {x: corps.x + s * 6 - 8, y: corps.y - 4, w: 16, h: portee};
     const x0 = corps.x + anim.sens * 6, x1 = x0 + anim.sens * portee;
     return {x: Math.min(x0, x1), y: corps.y - (p ? 12 : 20) - 4, w: Math.abs(x1 - x0), h: p ? 14 : 8};
   },
-  fort() { return ["2", "riposte", "plongeant"].includes(this.coup); },   // fente, riposte, plongeant : coups forts
+  fort() { return ["2", "3", "riposte", "plongeant", "plonge"].includes(this.coup); },   // les coups forts
   touche(lourd) {
     if (this.aTouche) return;
     this.aTouche = true; this.figer(this.fort() ? R.arret_sur_image_fort : R.arret_sur_image); this.son("touche");
@@ -270,10 +296,16 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     }
     return "";
   },
-  plane() { return this.etat === "planage" || (this.etat === "estoc" && this.coup === "plongeant" && this.phase === 0); },
+  plane() {
+    return this.etat === "planage" || (this.etat === "estoc" && this.coup === "plongeant" && this.phase === 0) ||
+      (this.etat === "estoc" && this.coup === "plonge" && this.phase < 2);
+  },
   sautPermis() { return ["range", "fermeture", "atterrissage", "ouverture", "garde"].includes(this.etat) || (this.etat === "estoc" && this.phase === 2); },
   aSaute() { if (["estoc", "fermeture", "atterrissage"].includes(this.etat)) this.vers("range"); },
   verticalPlane(vy, dt) {
+    if (this.etat === "estoc" && this.coup === "plonge") {   // le piqué accélère ; avant, en l'air, tout flotte
+      return this.phase === 1 ? Math.min(vy + R.accel_plonge * dt, R.chute_plonge) : Math.min(vy + R.gravite_plonge * dt, 40);
+    }
     if (this.courant > 0) return Math.min(R.chute_max_planage, Math.max(-R.courant_vitesse_max, vy + (R.gravite_planage - this.courant) * dt));
     if (vy < 0) return vy + GRAVITE_MONTEE * dt;   // monter sous le Sépale ne fait pas sauter plus haut
     if (vy > R.chute_max_planage) return vers(vy, R.chute_max_planage, R.frein_ouverture * dt);
@@ -292,6 +324,10 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
       case "impact": case "parfaite": return [0, sol ? 500 : a];
       case "estoc":
         if (this.coup === "plongeant" && this.phase >= 1) return [corps.vx, 60];
+        if (this.coup === "plonge") {
+          if (this.phase === 0) return [cible * 0.4, a];
+          if (this.phase === 1 || this.tPhase < R.impact_plonge * 2) return [0, 2000];
+        }
         if (sol) return this.phase < 2 ? [0, 400] : [cible * 0.5, a];
         break;
       case "atterrissage": return [cible * 0.6, a];
@@ -361,7 +397,7 @@ function physique(dt) {
 
 // ---- l'animateur : regarde le corps, choisit l'image, ne touche jamais aux commandes
 let meta, A = {};
-const feuilles = [];     // 0 : déplacements (96 × 96) ; 1 : le Sépale (160 × 128)
+const feuilles = [];     // 0 : déplacements (96 × 96) ; 1 : le Sépale (208 × 152)
 const vent = [];         // pixels de vent le long de la corolle (planage)
 const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, enSaut: false, vitrine: "", attente: 0, arme: false,
   jouer(n, garderPhase = false, depart = 0) {
@@ -455,7 +491,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     else {
       this.image = imageDe(a, p[0], p[1]);
       // le coup a touché : l'arrêt sur image tient l'extension et son éclat, pas l'image de traînée
-      if (p[0] === 1 && sep.aTouche && a.actif && a.actif.length === 2 && a.actif[1] >= 2) this.image = Math.max(this.image, a.actif[0] + 1);
+      if (p[0] === 1 && sep.aTouche && a.actif && a.actif.length === 2 && a.actif[1] >= 2) this.image = Math.max(this.image, a.tenue);
     }
     for (const v of vent) { v[2] += dt; v[0] -= 70 * dt; v[1] -= 40 * dt; }
     while (vent.length && vent[0][2] >= 0.3) vent.shift();
@@ -516,7 +552,7 @@ function coupPorte(x, y, fort) {
   eclater(x, y, fort ? 2 : 1, -anim.sens);
   // l'arrêt sur image tient l'extension et son éclat (la boucle n'avance presque plus pendant le gel)
   const a = A[anim.nom];
-  if (a && a.actif && a.actif.length === 2 && a.actif[1] >= 2) anim.image = Math.max(anim.image, a.actif[0] + 1);
+  if (a && a.actif && a.actif.length === 2 && a.actif[1] >= 2) anim.image = Math.max(anim.image, a.tenue);
 }
 function eclater(x, y, n, cote) { for (let i = 0; i < n; i++) eclats.push({x, y, vx: cote * (30 + Math.random() * 80), vy: -20 - Math.random() * 100, age: 0}); }
 function salle(dt) {
@@ -680,7 +716,8 @@ charger("").catch(() => charger("../personnage/")).then(async ({m, base}) => {
   try {
     const ma = await fetch(base + "heros_sepale.json").then(r => { if (!r.ok) throw 0; return r.json(); });
     feuilles[1] = {img: await image(base + "heros_sepale.png"), meta: ma};
-    for (const a of ma.animations) { a.f = 1; a.actif = (ma.actif || {})[a.nom] || []; A[a.nom] = a; }
+    for (const a of ma.animations) { a.f = 1; a.actif = (ma.actif || {})[a.nom] || [];
+      a.tenue = (ma.tenue || {})[a.nom] ?? ((a.actif[0] || 0) + 1); A[a.nom] = a; }
   } catch (e) { /* pas d'arme */ }
   anim.jouer("repos");
 }).catch(() => { elNom.textContent = "images introuvables"; });

@@ -240,7 +240,7 @@ sa place (fermoir, verrouillage, impact) sont repérés dans le code par un sign
 
 ### Dessin (`art/personnages/outils/`)
 - `sepale.py` : le modèle articulé et la peinture (pistes A, B, C ; `VARIANTE = "A"`).
-- `anim_sepale.py` : toutes les poses de l'arme, image par image. Cases de **208 × 128**, pieds en (88, 117)
+- `anim_sepale.py` : toutes les poses de l'arme, image par image. Cases de **208 × 152** (128 de haut jusqu'au 6 décembre), pieds en (88, 117)
   (160 × 128 jusqu'au 3 décembre : la fente allongée n'y tenait plus).
   Exportées par `python3 planches.py` dans `heros_sepale.png` et `.json`. Le JSON donne, pour chaque coup, les
   images où la zone est active (`actif`).
@@ -362,3 +362,75 @@ poses et suivent le corps, 8 px plus bas.
 - La main libre qui retient la cape et l'arme portée dans le dos descendent avec le buste (× `KY`).
 - **Zone de dégâts** (`sepale.gd`, copie dans la page web) : 8 px plus bas, calée sur l'aiguille relevée au calcul
   (`haut` 28 → 20, estoc plongeant 20 → 12). Vérifié dans la démonstration : l'estoc touche toujours le mannequin.
+
+## 13. Arme fermée simplifiée et trois coups d'après la planche de Raph (6 décembre 2026)
+Référence : `art/personnages/reference/planche-animations-combat.webp`. Seules les lignes 1 (fente éclair),
+3 (balayage horizontal) et 6 (attaque plongeante) comptent ; les lignes 2, 4 et 5 sont à oublier. L'arme de la
+planche est plus courte que la nôtre : on garde la longueur du jeu, les gestes sont un peu plus amples.
+
+### Arme fermée (avant les coups)
+Retour de Raph : au repos et dans l'estoc, l'arme était « trop détaillée, avec les stries, un clafoutis, trop
+lourde » ; au repos un peu trop grande et trop éloignée du dos.
+- **Fuseau lisse** (`sepale.py`, `FERME_STYLE = "fuseau"`, `"fleur"` pour revenir au bouton en 3D) : poignée brune,
+  pommeau et bague dorés, puis une lame conique crème lisse, sans bandes, qui s'effile en ligne droite jusqu'à une
+  pointe de métal clair de 3 px. Largeurs impaires seulement (3 puis 1 px) : une largeur paire ne se centre pas sur
+  l'axe. Variantes dans `FUSEAUX` (`fin` retenu, `moyen`, `bandes`). Le bouton 3D ne revient qu'au-delà d'une
+  ouverture de 0,16 (`SEUIL_FUSEAU`) : les images où l'arme commence à s'ouvrir (déploiement, fermeture en vol,
+  première image de la riposte) gardent le dessin 3D, une image chacune.
+- **Hampe sortie** : au-delà de 34 px de lame (`LAME_MAX`), la hampe télescopique apparaît en bois sombre entre la
+  poignée et la lame (sinon, à pleine allonge, un long bâton crème uniforme).
+- **Au dos** (`anim_sepale.DOS`) : prise (-1, 13), -45°, allonge -10 (variante C « collé » ; B près, D collé bas et
+  l'ancienne valeur sont notées dans le code) : plus courte, contre le dos, en partie cachée par la capuche.
+
+### Fente éclair : le deuxième coup (`FENTE_ECLAIR`, `FENTE = "eclair"` ; `"avant"` rend la fente du 3 décembre)
+Deux images d'anticipation (il ramène l'arme en arrière, s'assoit sur la jambe arrière, le buste recule, l'aiguille
+brille), le départ (traînée, une image : le buste se jette, la cape n'a pas encore suivi), l'extension complète
+(pieds écartés de 35 px, buste penché de 10, corps abaissé de 5 : la silhouette s'étire ; éclat), la suspension à
+l'impact (le corps tient, la cape arrive encore tout en haut ; onde et sillage), puis un retour court mais souple :
+la hampe rentre, il se redresse, glisse l'arme dans son dos par-dessus l'épaule, et la dernière image est la pose de
+repos elle-même, l'arme sanglée (`_rangee`). Même logique de jeu que la fente d'avant (`fente_2`, `portee_2`).
+
+### Balayage horizontal : le troisième coup de l'enchaînement (`BALAYAGE`)
+Vu de profil, un coup horizontal fait décrire à la pointe une ellipse aplatie autour de la main
+(`mouvement.balai(theta)`, `APLAT` = 0,22) : derrière lui et loin de nous (plus haut, l'arme passe derrière le
+corps), de notre côté (plus bas, raccourcie, devant le corps), puis loin devant. L'arme se raccourcit d'elle-même
+(clé `dessous` du Sépale, que la pointe suit aussi). Préparation sur deux images (l'arme sur le côté, derrière, le
+poids en arrière, la hampe encore courte), l'arc sur quatre images qui accélèrent (215° → 130° → 55° → 0° → -35°),
+fin équilibrée, l'arme rangée, le repos. Chaque partie a son retard : épaules d'abord, buste, jambes (le pied avant
+se soulève un instant), la cape en dernier, qui s'ouvre, gonfle, et retombe quand lui est déjà en garde.
+Effet nouveau `("arc", theta0, theta1, épaisseur)` (`mouvement._arc`) : un croissant le long de l'ellipse,
+effilé vers la queue, crème au bord, la partie qui passe derrière lui peinte seulement dans le vide.
+- **Jeu** : l'enchaînement au sol devient jab → fente éclair → balayage → jab (`SUITE` dans `sepale.gd` ; une
+  riposte enchaîne sur le balayage). Réglages `anticipation_3` 0,15, `coup_3` 0,12, `recuperation_3` 0,26,
+  `pas_3` 70 px/s ; zone de dégâts de 14 px derrière lui à 74 px devant (`portee_3`), de la tête aux genoux (28 px).
+  Coup fort (arrêt sur image et secousse forts).
+
+### Attaque plongeante (`PLONGEE`, commande **bas + estoc**, au sol comme en l'air)
+Deux temps. En l'air, tout flotte : un bond (`bond_plonge` 190 px/s ; en l'air, un sursaut de 70 px/s), une gravité
+douce (`gravite_plonge` 520), jambes repliées, l'arme levée et armée derrière la tête, puis il pivote, la pointe
+vers le bas (`anticipation_plonge` 0,26 s). Puis le piqué, droit, qui part à 200 px/s et accélère (2 600 px/s²)
+jusqu'à 460 px/s ; il dure jusqu'au sol (1,5 s au plus), l'aiguille sous les pieds (zone de 16 × 34 px), la cape
+tirée vers le haut. À l'impact, la pointe plantée devant lui (calculée pour toucher le sol, `_pointe_au_sol`),
+éclat, poussière en deux petits nuages (effet `("poussiere", rayon, étape)`), la zone touche encore 0,06 s autour de
+la pointe ; il amortit, arrache l'arme, la range, et finit au repos (`recuperation_plonge` 0,34 s). Commande `bas`
+ajoutée (flèche bas, S, croix bas et stick de la manette ; bouton ↓ sur la page web). L'estoc plongeant depuis le
+planage (§ 11) ne change pas.
+- La case de la feuille passe de 208 × 128 à **208 × 152** (pieds toujours en 88, 117) : l'aiguille du piqué
+  dépasse sous les pieds.
+- Nouveau repère `tenue` dans la description de la feuille : l'image tenue pendant l'arrêt sur image quand le coup
+  touche (l'extension avec son éclat, jamais l'arc ni la traînée) ; sans repère, l'image qui suit la première du coup.
+
+### Vérifié
+Planches 20/20, `cou_vide.py` (0 sur 499), `outils/journal.sh` (déplacements inchangés), démonstration du Sépale
+(enchaînement des trois coups sur le mannequin, plongeante au sol puis en l'air, sans erreur), `outils/test_web.js`
+(mêmes coups et plongeante, aucune erreur, 390 px en mobile), film Godot.
+
+### Ce qui reste imparfait
+- Depuis le sol, le bond de la plongeante monte d'une trentaine de pixels : le piqué ne dure que 4 images. C'est
+  surtout en l'air (depuis un saut) qu'elle se lit bien ; à régler en jouant (`bond_plonge`, `anticipation_plonge`).
+- L'image d'arc du balayage la plus large (55°) couvre une bonne part du corps : elle ne dure que 30 ms en jeu et
+  n'est jamais tenue, mais en gros plan elle se voit.
+- En chute, la cape levée (`leve` 70) se lit plus comme une aile tendue derrière lui que comme un tissu tiré vers le
+  haut ; la vue de profil du générateur de cape ne sait pas la relever à la verticale.
+- Le passage du dernier coup (profil) à la pose de repos (vue à 45°) reste un changement d'angle, comme pour les
+  autres animations ; l'arme au dos est à la même place des deux côtés.

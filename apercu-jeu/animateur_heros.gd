@@ -13,7 +13,7 @@ extends Node2D
 ##   secondes, il lève la tête, regarde le sol et autour de lui (« regard ») ; toute
 ##   commande l'interrompt.
 ## - Quand l'arme (sepale.gd) est dans un de ses états, ses animations prennent la main (seconde feuille,
-##   heros_sepale.png, cases de 208 × 128). Les coups et la parade suivent le minutage du jeu (phases
+##   heros_sepale.png, cases de 208 × 152). Les coups et la parade suivent le minutage du jeu (phases
 ##   étirées) ; le planage choisit sa case dans une table (inclinaison du corps et du Sépale, deux ressorts
 ##   amortis dans sepale.gd), garde la phase de sa boucle d'une case à l'autre, et bat plus vite quand on va vite.
 
@@ -72,12 +72,14 @@ func _ready() -> void:
 func _charger(description: String, chemin: String, f: int) -> Dictionary:
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(description))
 	var actif: Dictionary = meta.get("actif", {})
+	var tenue: Dictionary = meta.get("tenue", {})
 	for a in meta["animations"]:
 		var durees: Array[float] = []
 		for d in a["durees_ms"]:
 			durees.append(float(d) / 1000.0)
 		anims[a["nom"]] = {"ligne": int(a["ligne"]), "images": int(a["images"]), "boucle": bool(a["boucle"]),
-				"durees": durees, "px": float(a.get("px_par_image", 0)), "f": f, "actif": actif.get(a["nom"], [])}
+				"durees": durees, "px": float(a.get("px_par_image", 0)), "f": f, "actif": actif.get(a["nom"], []),
+				"tenue": int(tenue.get(a["nom"], int(actif.get(a["nom"], [0])[0]) + 1))}
 	feuilles.append({"texture": _texture(chemin),
 			"taille": Vector2i(int(meta["taille_image"][0]), int(meta["taille_image"][1])),
 			"offset": Vector2(-float(meta["axe_x"]), -float(meta["sol_y"]))})
@@ -311,7 +313,7 @@ func _arme(n: String, delta: float, dir: float) -> void:
 		image = _image_de(a, int(p.x), p.y)
 		if int(p.x) == 1 and sepale.a_touche and a["actif"].size() == 2 and int(a["actif"][1]) >= 2:
 			# le coup a touché : l'arrêt sur image tient l'extension et son éclat, pas l'image de traînée
-			image = maxi(image, int(a["actif"][0]) + 1)
+			image = maxi(image, int(a["tenue"]))
 	_vent(delta)
 
 
