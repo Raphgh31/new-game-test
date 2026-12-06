@@ -525,7 +525,7 @@ def tete_capuche(t, S, V, hx, hy):
     capuche ne monte ou ne descend que d'un pixel (dy_tete), sans quitter le col ; le regard (y_yeux, dx_tete,
     angle de la tête) déplace les yeux dans l'ouverture."""
     dyt, dxt = S.get("dy_tete", 0), S.get("dx_tete", 0)
-    dy = max(-1, min(1, dyt)) - dyt
+    dy = max(-1, min(1, dyt)) - dyt + S.get("baisse_capuche", 0)
     a = math.degrees(V.a)
     g, yeux = cp.grille_angle(a)
     arriere, haut = S.get("capuche", (0, 0))
@@ -736,12 +736,32 @@ def capuche_rabattue(t, S, V):
     t.c[t.trait([(round(x - 4), y0 + 5), (round(x), y0 + 8), (round(x + 4), y0 + 5)]) & m] = "brun"
 
 
+COU_MAX = 2      # rangées de col visibles entre la capuche et la cape, au plus (retour de Raph : cou trop long)
+
+
+def haut_cape(t, cx, y0):
+    """Premier pixel du corps sous y0 dans l'axe du cou (avant de poser le col et la tête)."""
+    occ = t.occ
+    ys = [y for x in range(round(cx) - 1, round(cx) + 3) for y in range(y0, t.h) if occ[y, x]]
+    return min(ys) if ys else y0
+
+
+def baisse_capuche(t, cx, bas_capuche):
+    """De combien descendre la capuche pour que le cou ne montre pas plus de COU_MAX rangées."""
+    return max(0, haut_cape(t, cx, bas_capuche + 1) - bas_capuche - 1 - COU_MAX)
+
+
 def col_fin(t, S, V):
-    """Le col sous la capuche portée (retour de Raph, 6 décembre : le col roulé épaississait le cou) : un rouleau
-    étroit (11 px, plus étroit que le bas de la capuche), 2 px visibles sous elle. Il remonte sous la capuche : quand la tête
-    se soulève d'un pixel, il n'y a jamais de vide entre elle et le corps."""
-    cx, (y0, _) = S["cx"], S["epaules"]
-    m = t.ellipse(cx + 0.5, y0 + 1, 5.5, 2.0) | t.poly([(cx - 4, y0 - 5), (cx + 5, y0 - 5), (cx + 5, y0), (cx - 4, y0)])
+    """Le col sous la capuche portée (retours de Raph, 6 décembre : le col roulé épaississait le cou ; puis le cou
+    trop long à certaines images) : un rouleau de 12 px, accroché au bas de la capuche (S["bas_capuche"]), qui
+    descend jusqu'au haut de la cape (jamais de vide) et remonte sous la capuche."""
+    cx = S["cx"]
+    yb = S.get("bas_capuche", S["epaules"][0] - 2)
+    y1 = max(yb + 2, haut_cape(t, cx, yb + 1))
+    # une bande droite : rien ne dépasse à gauche ni à droite (retour de Raph)
+    x0 = round(cx) - 5
+    m = t.vide()
+    m[yb - 4:y1 + 1, x0:x0 + 12] = True
     t.assombrir_sous(m, dy=1)
     t.ombrer(m, S.get("col", S["manteau"]), lumiere=LUMIERE, haut=0.7, bas=-0.1)
     return m
@@ -974,7 +994,14 @@ def dessiner(S, a, expr=None, a_tete=None):
     porte = capuche_portee(S)
     # le col roulé ; avec la capuche portée, un col fin (retour de Raph, 6 décembre : le « gros rondin »
     # épaississait le cou ; sans col du tout, la capuche se détachait du corps)
-    (col_fin if porte else col)(t, S, Vc)
+    if porte:
+        dyt = S.get("dy_tete", 0)
+        yb = cp.bas(S["hy"] + max(-1, min(1, dyt)))
+        baisse = baisse_capuche(t, S["cx"], yb)
+        S["baisse_capuche"] = baisse
+        col_fin(t, dict(S, bas_capuche=yb + baisse), Vc)
+    else:
+        col(t, S, Vc)
     if S["forme"] == "heros" and not porte:
         capuche_rabattue(t, S, Vc)
     zc = S.get("voute", 0)

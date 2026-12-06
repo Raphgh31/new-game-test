@@ -52,6 +52,11 @@ LEGENDE = {"L": "beige", "T": "taupe", "C": "brun_cl", "B": "brun", "F": "brun_f
            "E": "creme", "I": "ivoire_ch"}
 DX, DY = -18, -15
 
+
+def bas(hy, dy=0):
+    """y de la dernière rangée de la capuche (le col fin s'y accroche : il ne montre que 3 rangées sous elle)."""
+    return round(hy) + DY + dy + len(GRILLE_45) - 1
+
 # --- Les yeux : deux petites barres blanc cassé, symétriques (2 × 3 px) ----------------------------------------
 # (x, y) du coin haut gauche de chaque œil dans la grille, puis les grilles par expression.
 YEUX_45 = ((18, 20), (23, 20))

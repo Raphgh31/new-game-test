@@ -435,7 +435,14 @@ def dessiner(P):
     # le col roulé et le médaillon (pièces de la pose de profil)
     S = dict(ori.HEROS, cx=nx, epaules=(ny, ny + co.vetement()))
     # avec la capuche portée, le col fin (orientation.col_fin)
-    (ori.col_fin if ori.capuche_portee(S) else ori.col)(t, S, ori.Vue(ANGLE_CORPS))
+    tdy_capuche = 0
+    if ori.capuche_portee(S):
+        # le cou ne montre jamais plus de COU_MAX rangées : sinon la capuche descend d'autant
+        tdy = P.get("tete", (0, 0))[1]
+        tdy_capuche = ori.baisse_capuche(t, nx, ori.cp.bas(ny - 12 + tdy))
+        ori.col_fin(t, dict(S, bas_capuche=ori.cp.bas(ny - 12 + tdy) + tdy_capuche), ori.Vue(ANGLE_CORPS))
+    else:
+        ori.col(t, S, ori.Vue(ANGLE_CORPS))
     if P.get("medaillon", True):
         mx, my = P.get("medaillon_pos", (MEDAILLON_X, 6))
         my = co.r(my * co.KY)
@@ -449,7 +456,7 @@ def dessiner(P):
         _bras(t, P["bras_libre"], nx, ny, proche=True, couvre=pan_proche)
     # la tête, telle quelle, posée sur le col
     tdx, tdy = P.get("tete", (0, 0))
-    thx, thy = nx + 1 + tdx, ny - 12 + tdy
+    thx, thy = nx + 1 + tdx, ny - 12 + tdy + tdy_capuche
     S = dict(ori.HEROS, expr=P.get("expr", "neutre"), vent_petales=P.get("vent", (0, 0)), capuche=P.get("capuche", (0, 0)))
     if not ori.capuche_portee(S):
         t.remplir(t.trait([(nx - 1, ny - 2), (nx + 1, ny - 2)]), "brun_f")     # le cou (sans la capuche)
