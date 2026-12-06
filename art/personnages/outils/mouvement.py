@@ -696,12 +696,15 @@ def _effet(t, fx, nx, ny, P=None):
                     t.c[y, x] = "creme" if k == 0 else "reflet" if k == 1 else "ivoire_fr"
         return
     if sorte == "vitesse":
-        # ("vitesse", décalage) : traits de vitesse verticaux au-dessus de lui pendant le piqué (dans le vide)
+        # ("vitesse", décalage[, biais]) : traits de vitesse au-dessus de lui pendant le piqué (dans le vide), dans la
+        # pente du piqué : biais en degrés depuis la verticale (7 décembre : la plongeante en diagonale)
         dec = fx[1]
+        tb = math.tan(math.radians(fx[2])) if len(fx) > 2 else 0.0
         for dx, l, dy in ((-11, 9, 0), (-5, 6, 7), (7, 8, 3), (13, 5, 9), (2, 7, 12)):
             y0 = ny - 34 - dy + dec * 3
             for j in range(l):
-                x, y = _r(nx + dx), _r(y0 - j)
+                yy = y0 - j
+                x, y = _r(nx + dx - (ny - 20 - yy) * tb), _r(yy)
                 if 0 <= x < W and 0 <= y < H and t.c[y, x] is None:
                     t.c[y, x] = "ivoire_fr" if j > l // 2 else "reflet"
         return

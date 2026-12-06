@@ -610,39 +610,53 @@ _PLONGE_CHUTE = [(-6, -9), (1, -11)]
 # instant perché sur son arme plantée (onde de choc, éclat, éclats de sol), puis se laisse tomber sur ses pieds
 # pendant que la hampe rentre, amortit (poussière), arrache l'arme et la range.
 _CHUTE = dict(leve=70, devant=-4, long=1, avant=(0, -2))
-PLONGEE = [
-    # en l'air, ça flotte : un sursaut, les jambes se replient, l'arme levée et armée derrière la tête
-    (_estoc((0, -1), -25, -6, -1, _PLONGE_AIR, bob=-2, cape=dict(leve=30, devant=-4, avant=(2, -1), ourlet=(1, 0)),
-            sepale=dict(ouverture=0, angle=-25, allonge=-6, plan="fond")), 90),
-    # il pivote : la pointe vers le bas, le buste au-dessus
-    (_estoc((6, 5), 160, -4, 3, _PLONGE_AIR, bob=-2, cape=dict(leve=38, devant=2, avant=(2, -1))), 90),
-    # dernier armé : il se ramasse sur l'arme, l'aiguille brille
-    (_estoc((5, 4), 176, -2, 2, [(-5, -8), (2, -9)], bob=-3, cape=dict(leve=46, devant=0, avant=(1, -1)),
-            effets=[("lueur", 2)]), 60),
-    # le piqué : l'aiguille droit sous lui, sortie jusqu'au bout ; traînée, traits de vitesse
-    (_estoc((4, 9), 180, 10, 2, _PLONGE_CHUTE, bob=-3, cape=dict(_CHUTE, onde=1),
-            effets=[("traine", 26, 2.5), ("vitesse", 0)]), 40),
-    (_estoc((4, 9), 180, 10, 2, _PLONGE_CHUTE, bob=-3, cape=dict(_CHUTE, leve=74, devant=-6, onde=-1),
-            effets=[("sillage", 22, 7), ("vitesse", 1)]), 40),
-    # la pointe touche : il reste perché sur l'arme plantée (même pose, la cape continue de monter) ; l'onde part
-    (_estoc((4, 9), 180, 10, 2, _PLONGE_CHUTE, bob=-3, cape=dict(_CHUTE, leve=78, devant=-2, onde=1, gonfle=1),
-            effets=[("eclat", 5), ("onde", 12, 3), ("debris", 0)]), 70),
-    # il se laisse tomber sur ses pieds, la hampe rentre ; l'onde s'élargit, les éclats retombent
-    (_estoc((7, 6), 164, _pointe_au_sol((7, 6), 164, 2, 0, 0), 3, [(-7, -2), (5, -1)], bob=2,
-            cape=dict(leve=52, devant=6, avant=(1, -1)),
-            effets=[("sillage", 10, 6)]), 60),         # en l'air : pas d'effet au sol (il tombe encore)
-    # l'amorti : accroupi, l'arme plantée devant lui, la cape retombe en avant
-    (_estoc((11, 4), 142, _pointe_au_sol((11, 4), 142, 5, 1, 0), 3, [(-7, 0), (7, 0)], bob=5, cou_dy=1,
-            cape=dict(leve=30, devant=10, gonfle=1, avant=(1, 0)), effets=[("poussiere", 4, 0), ("onde", 20, 2, True), ("debris", 1)]), 70),
-    (_estoc((11, 4), 142, _pointe_au_sol((11, 4), 142, 4, 1, 0), 2, [(-7, 0), (7, 0)], bob=4, cou_dy=1,
-            cape=dict(leve=14, devant=7, avant=(1, 0)), effets=[("poussiere", 5, 1), ("onde", 25, 1, True)]), 80),
-    # il arrache l'arme, se relève, la range
-    (_estoc((8, 1), 140, _pointe_au_sol((8, 1), 140, 2, 0, -3), 1, [(-6, 0), (6, 0)], bob=2,
-            cape=dict(leve=8, devant=2, avant=(0, 0))), 70),
-    (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
-            sepale=dict(_au_dos({}, -4), angle=-35)), 70),
-    _rangee(90),
-]
+# 7 décembre (Raph) : la plongeante n'est jamais verticale, toujours en diagonale raide, du côté où il regarde (ou
+# celui où penche le joystick) : « plus verticale que horizontale ». BIAIS : l'écart à la verticale, en degrés
+# (0 : la plongeante verticale du 6 décembre). Le jeu suit la même pente (sepale.gd, pente_plonge).
+PLONGE_BIAIS = 25
+
+
+def _plongee(b):
+    a = 180 - b                      # l'aiguille vers le bas, inclinée vers l'avant
+    m = (4 + round(b / 8), 9)        # la main avance un peu avec la pente
+    pc = 2 + round(b / 10)           # le buste se penche derrière l'aiguille
+    return [
+        # en l'air, ça flotte : un sursaut, les jambes se replient, l'arme levée et armée derrière la tête
+        (_estoc((0, -1), -25, -6, -1, _PLONGE_AIR, bob=-2, cape=dict(leve=30, devant=-4, avant=(2, -1), ourlet=(1, 0)),
+                sepale=dict(ouverture=0, angle=-25, allonge=-6, plan="fond")), 90),
+        # il pivote : la pointe vers le bas et vers l'avant, le buste au-dessus
+        (_estoc((6, 5), 160 - b // 2, -4, 3, _PLONGE_AIR, bob=-2, cape=dict(leve=38, devant=2, avant=(2, -1))), 90),
+        # dernier armé : il se ramasse sur l'arme, l'aiguille brille
+        (_estoc((5, 4), a - 4, -2, 2, [(-5, -8), (2, -9)], bob=-3, cape=dict(leve=46, devant=0, avant=(1, -1)),
+                effets=[("lueur", 2)]), 60),
+        # le piqué : l'aiguille sortie jusqu'au bout, dans la pente ; traînée, traits de vitesse
+        (_estoc(m, a, 10, pc, _PLONGE_CHUTE, bob=-3, cape=dict(_CHUTE, onde=1),
+                effets=[("traine", 26, 2.5), ("vitesse", 0, b)]), 40),
+        (_estoc(m, a, 10, pc, _PLONGE_CHUTE, bob=-3, cape=dict(_CHUTE, leve=74, devant=-6, onde=-1),
+                effets=[("sillage", 22, 7), ("vitesse", 1, b)]), 40),
+        # la pointe touche : il reste perché sur l'arme plantée (même pose, la cape continue de monter) ; l'onde part
+        (_estoc(m, a, 10, pc, _PLONGE_CHUTE, bob=-3, cape=dict(_CHUTE, leve=78, devant=-2, onde=1, gonfle=1),
+                effets=[("eclat", 5), ("onde", 12, 3), ("debris", 0)]), 70),
+        # il se laisse tomber sur ses pieds, la hampe rentre ; l'onde s'élargit, les éclats retombent
+        (_estoc((7, 6), 164 - b // 2, _pointe_au_sol((7, 6), 164 - b // 2, 2, 0, 0), 3, [(-7, -2), (5, -1)], bob=2,
+                cape=dict(leve=52, devant=6, avant=(1, -1)),
+                effets=[("sillage", 10, 6)]), 60),         # en l'air : pas d'effet au sol (il tombe encore)
+        # l'amorti : accroupi, l'arme plantée devant lui, la cape retombe en avant
+        (_estoc((11, 4), 142, _pointe_au_sol((11, 4), 142, 5, 1, 0), 3, [(-7, 0), (7, 0)], bob=5, cou_dy=1,
+                cape=dict(leve=30, devant=10, gonfle=1, avant=(1, 0)), effets=[("poussiere", 4, 0), ("onde", 20, 2, True), ("debris", 1)]), 70),
+        (_estoc((11, 4), 142, _pointe_au_sol((11, 4), 142, 4, 1, 0), 2, [(-7, 0), (7, 0)], bob=4, cou_dy=1,
+                cape=dict(leve=14, devant=7, avant=(1, 0)), effets=[("poussiere", 5, 1), ("onde", 25, 1, True)]), 80),
+        # il arrache l'arme, se relève, la range
+        (_estoc((8, 1), 140, _pointe_au_sol((8, 1), 140, 2, 0, -3), 1, [(-6, 0), (6, 0)], bob=2,
+                cape=dict(leve=8, devant=2, avant=(0, 0))), 70),
+        (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
+                sepale=dict(_au_dos({}, -4), angle=-35)), 70),
+        _rangee(90),
+    ]
+
+
+PLONGEE_VERTICALE = _plongee(0)
+PLONGEE = _plongee(PLONGE_BIAIS)
 
 # En l'air (6 décembre, nuit : « plus penché, plus plié, mieux décomposé ») : il se ramasse en boule (genoux
 # remontés, l'arme tirée contre lui, le buste en arrière), puis se déplie d'un coup : le buste se couche derrière

@@ -60,8 +60,14 @@ extends Resource
 @export var anticipation_plonge := 0.24     ## attaque plongeante (estoc en redescente) : en l'air, ça flotte
 @export var coup_plonge := 0.08             ## durée des images du piqué ; le piqué lui-même dure jusqu'au contact
 @export var recuperation_plonge := 0.52     ## perché sur l'arme, la chute sur les pieds, l'amorti, l'arme rangée
-@export var portee_plonge := 31.0          ## (pour mémoire : la zone du piqué suit aiguille_plonge)
-@export var aiguille_plonge := 31.0         ## la pointe sous les pieds pendant le piqué (relevé sur la feuille)
+@export var portee_plonge := 26.0          ## (pour mémoire : la zone du piqué suit aiguille_plonge)
+## 7 décembre : le piqué en diagonale raide (25° depuis la verticale, anim_sepale.PLONGE_BIAIS), du côté où il
+## regarde ou de celui où penche le joystick. La pointe : 26 px sous les pieds et 32 px devant (relevé sur la feuille ;
+## 31 et 6 quand il piquait à la verticale).
+@export var aiguille_plonge := 26.0         ## la pointe sous les pieds pendant le piqué
+@export var pointe_plonge_x := 32.0         ## la pointe devant lui pendant le piqué
+@export var pente_plonge := 0.466           ## vitesse horizontale / verticale du piqué (tan 25°)
+@export var choix_cote_plonge := 0.15       ## joystick penché au-delà : il pique de ce côté (sous la zone morte de la marche)
 @export var sursaut_plonge := 70.0          ## la chute s'arrête : un petit sursaut (px/s vers le haut)
 @export var gravite_plonge := 520.0         ## la gravité douce du temps en l'air
 @export var depart_plonge := 200.0          ## la vitesse du piqué à son départ…

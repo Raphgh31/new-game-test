@@ -29,5 +29,21 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
   await essai('↓ tenu dès le sol + saut (sans 2e appui : saut normal attendu)', async p => { await p.keyboard.down('ArrowDown'); await p.keyboard.press('Space'); await w(p, 500); await p.keyboard.up('ArrowDown'); });
   await essai('J en l\'air sans ↓ (estoc aérien attendu)', async p => { await p.keyboard.press('Space'); await w(p, 300); await p.keyboard.press('KeyJ'); await w(p, 300); });
   await essai('↓ en l\'air 300 ms après Espace (rien attendu)', async p => { await p.keyboard.press('Space'); await w(p, 150); await p.keyboard.press('Space'); await w(p, 300); await p.keyboard.down('ArrowDown'); await w(p, 100); await p.keyboard.up('ArrowDown'); });
+  // le côté du piqué en diagonale (7 décembre) : devant lui, ou du côté de la flèche tenue
+  for (const [nom, fleche] of [['devant lui (regarde à droite)', null], ['flèche gauche tenue', 'ArrowLeft']]) {
+    const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+    await p.route('http://site.test/**', r => { const f = path.join(D, new URL(r.request().url()).pathname);
+      fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ status: 200, contentType: types[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
+    await p.goto('http://site.test/index.html'); await p.waitForTimeout(900);
+    await p.keyboard.press('Space'); await p.waitForTimeout(300);
+    const x0 = await p.evaluate(() => __jeu.corps.x);
+    if (fleche) await p.keyboard.down(fleche);
+    await p.keyboard.down('ArrowDown'); await p.keyboard.press('Space'); await p.waitForTimeout(60); await p.keyboard.up('ArrowDown');
+    await p.waitForTimeout(450);
+    const r = await p.evaluate(() => [__jeu.corps.x, __jeu.sep.sensPlonge, __jeu.sep.perche, __jeu.anim.sens]);
+    if (fleche) await p.keyboard.up(fleche);
+    console.log(`piqué ${nom} : vers ${r[1] > 0 ? '+1' : '-1'}, avance de ${Math.round(r[0] - x0)} px, image tournée ${r[3] > 0 ? '+1' : '-1'}, perché à ${Math.round(r[2])} px`);
+    await p.close();
+  }
   await b.close();
 })();

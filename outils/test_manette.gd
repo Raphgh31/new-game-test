@@ -126,4 +126,25 @@ func _deroule() -> void:
 	_bouton(JOY_BUTTON_X, false)
 	await _attendre(0.05)
 	_etat("en l'air, carré seul (estoc aérien)")
+	# le côté du piqué en diagonale : devant lui, ou du côté où penche (un peu) le joystick
+	for cote in [0.0, -0.22]:
+		await _attendre(1.5)
+		var h: Heros = salle.heros
+		var sens0 := h.sens
+		_bouton(JOY_BUTTON_A, true)
+		await _attendre(0.25)
+		_bouton(JOY_BUTTON_A, false)
+		await _attendre(0.1)
+		var x0 := h.position.x
+		_axe(JOY_AXIS_LEFT_X, cote)
+		_axe(JOY_AXIS_LEFT_Y, 0.9)
+		_bouton(JOY_BUTTON_A, true)
+		await _attendre(0.05)
+		_bouton(JOY_BUTTON_A, false)
+		_axe(JOY_AXIS_LEFT_Y, 0.0)
+		await _attendre(0.5)
+		_axe(JOY_AXIS_LEFT_X, 0.0)
+		await _attendre(0.3)
+		print("piqué, joystick x %+.2f (regardait %+d) : il pique vers %+d, avance de %+d px, finit à %d px du sol" % [
+				cote, sens0, h.sepale.sens_plonge, roundi(h.position.x - x0), roundi(496.0 - h.position.y)])
 	quit()

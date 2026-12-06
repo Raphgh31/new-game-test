@@ -302,6 +302,8 @@ func _arme(n: String, delta: float, dir: float) -> void:
 			# d'une case à l'autre de la table, la boucle garde sa phase : pas de saut d'image
 			image = i % anims[n]["images"]
 			chrono = c
+	if nom == "plongee":
+		sens = sepale.sens_plonge                  # le piqué en diagonale part du côté choisi (joystick ou devant)
 	var a: Dictionary = anims[nom]
 	var p: Vector2 = sepale.progression()
 	if p.x < 0.0 or nom == "deploiement" or nom.begins_with("plane_") or nom == "demi_tour_vol":
