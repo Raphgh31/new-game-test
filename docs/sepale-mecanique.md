@@ -545,3 +545,12 @@ course R2, zone morte, saut, estoc, garde, plongeante, bas à peine poussé sans
 - Les pieds glissent un peu en marche et en course (le prix de la cadence inchangée).
 - La démonstration automatique a été écrite pour l'ancien saut : ses minutages restent bons, mais certains sauts
   vont plus haut qu'avant.
+
+### Retour de Raph sur le site (7 décembre) : « le coup vers le sol ne marche plus »
+La commande ne partait que si bas était DÉJÀ tenu à l'instant exact de l'appui sur saut : bas poussé une fraction de
+seconde après (le geste naturel), un appui bref sur bas, ou bas + attaque ne donnaient rien. Elle est maintenant
+tolérante (`sepale.gd`, `plonge_demandee`, copie web) : en l'air, **bas + saut ou bas + estoc**, dans un ordre ou
+l'autre, à 0,15 s près (`tampon`) ; un estoc aérien qui vient de partir se change en plongeante si bas arrive
+pendant son anticipation. Sans bas, l'estoc en l'air reste l'estoc aérien ; bas tenu au sol puis saut donne un saut
+normal. Vérifié par `outils/test_plongeante_web.js` (neuf gestes au clavier), `outils/test_manette.gd` et
+`outils/test_manette_web.js` (croix puis bas, bas + carré, carré seul).

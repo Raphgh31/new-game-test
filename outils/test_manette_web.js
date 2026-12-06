@@ -44,6 +44,14 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
   await bouton(0, 1); await p.waitForTimeout(250); await bouton(0, 0); await p.waitForTimeout(100);
   await axe(1, 0.3); await bouton(0, 1); await p.waitForTimeout(50); await bouton(0, 0); await axe(1, 0);
   await p.waitForTimeout(120); log.push('bas à peine poussé + croix (pas de plongeante): ' + await etat());
+  await p.waitForTimeout(800);
+  await bouton(0, 1); await p.waitForTimeout(250); await bouton(0, 0); await p.waitForTimeout(100);
+  await bouton(0, 1); await p.waitForTimeout(50); await axe(1, 0.9); await p.waitForTimeout(50); await bouton(0, 0); await axe(1, 0);
+  await p.waitForTimeout(80); log.push('croix puis bas 50 ms après (plongeante): ' + await etat());
+  await p.waitForTimeout(1300);
+  await bouton(0, 1); await p.waitForTimeout(250); await bouton(0, 0); await p.waitForTimeout(100);
+  await axe(1, 0.9); await bouton(2, 1); await p.waitForTimeout(50); await bouton(2, 0); await axe(1, 0);
+  await p.waitForTimeout(80); log.push('en l\'air, bas + carré (plongeante): ' + await etat());
   log.push('vibrations: ' + await p.evaluate(() => window.__pad.vibrations));
   console.log(log.join('\n')); console.log('erreurs', err);
   await b.close();

@@ -37,6 +37,8 @@ var phase := 0                  # 0 anticipation, 1 coup porté (zone active), 2
 var t_phase := 0.0
 var a_touche := false
 var tampon_estoc := 0.0
+var tampon_bas := 0.0           # bas poussé il y a peu (un appui bref compte)
+var tampon_saut := 0.0          # un saut demandé EN L'AIR il y a peu (plongeante : bas + saut, dans un sens ou l'autre)
 var attente := 0.0              # > 0 : l'enchaînement vient de finir sur le balayage, pas de nouveau jab au sol
 var perche := 0.0               # plongeante : hauteur des pieds au-dessus du sol quand la pointe a touché
 # parade
@@ -71,6 +73,11 @@ func avant_physique(delta: float) -> void:
 		tampon_estoc = R.tampon
 	else:
 		tampon_estoc = maxf(0.0, tampon_estoc - delta)
+	tampon_bas = R.tampon if Input.is_action_just_pressed("bas") else maxf(0.0, tampon_bas - delta)
+	if Input.is_action_just_pressed("saut") and not sol:
+		tampon_saut = R.tampon
+	else:
+		tampon_saut = maxf(0.0, tampon_saut - delta)
 	riposte = maxf(0.0, riposte - delta)
 	attente = maxf(0.0, attente - delta)
 	reouverture = maxf(0.0, reouverture - delta)
@@ -157,8 +164,10 @@ func avant_physique(delta: float) -> void:
 
 
 ## L'attaque plongeante est demandée : en l'air, bas tenu (joystick ou flèche) et saut appuyé.
+## 7 décembre (retour de Raph : « ne marche plus ») : tolérante. Bas peut venir un peu avant ou un peu après le bouton
+## (tampon de 0,15 s), et bas + estoc marche aussi (comme bas + saut).
 func plonge_demandee(sol: bool) -> bool:
-	return not sol and Input.is_action_pressed("bas") and Input.is_action_just_pressed("saut")
+	return not sol and (Input.is_action_pressed("bas") or tampon_bas > 0.0) and (tampon_saut > 0.0 or tampon_estoc > 0.0)
 
 
 ## Vibration de la manette (toutes celles branchées) : faible et fort de 0 à 1, durée en secondes.
@@ -210,6 +219,8 @@ func _estoc(c: String) -> void:
 	t_phase = 0.0
 	a_touche = false
 	tampon_estoc = 0.0
+	tampon_saut = 0.0
+	tampon_bas = 0.0
 	if c == "riposte":
 		riposte = 0.0
 	elif c == "plonge":
@@ -218,6 +229,9 @@ func _estoc(c: String) -> void:
 
 
 func _avancer_estoc(delta: float, sol: bool) -> void:
+	if coup == "air" and phase == 0 and not sol and (Input.is_action_pressed("bas") or tampon_bas > 0.0):
+		_estoc("plonge")                # l'estoc aérien vient de partir et bas arrive juste après : la plongeante
+		return
 	t_phase += delta
 	var d := durees(coup)
 	if phase == 0 and t_phase >= d[0]:

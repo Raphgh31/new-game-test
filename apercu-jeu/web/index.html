@@ -64,8 +64,8 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>Maj</kbd> (tenir)</td><td>Courir ; lâcher en pleine course : arrêt, la cape continue</td></tr>
         <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court</td></tr>
         <tr><td><kbd>J</kbd> ou <kbd>X</kbd></td><td>Estoc ; appuyer de nouveau pendant le coup enchaîne le suivant : jab, fente éclair, balayage ; après le balayage, un court temps avant de recommencer</td></tr>
-        <tr><td>En l'air : <kbd>↓</kbd> (ou <kbd>S</kbd>) + <kbd>Espace</kbd></td><td>Attaque plongeante : l'arme pointée vers le bas, le piqué, l'impact au sol (aussi en planant)</td></tr>
-        <tr><td>Manette (DualSense…)</td><td>Croix sauter · carré estoc · rond ou L2 (tenir) le Sépale · joystick gauche ou croix directionnelle se déplacer · R2 ou R1 courir · en l'air, bas + croix : plongeante · Options retour · Créer ralenti. La manette vibre quand un coup touche.</td></tr>
+        <tr><td>En l'air : <kbd>↓</kbd> (ou <kbd>S</kbd>) + <kbd>Espace</kbd> ou <kbd>J</kbd></td><td>Attaque plongeante : l'arme pointée vers le bas, le piqué, l'impact au sol (aussi en planant)</td></tr>
+        <tr><td>Manette (DualSense…)</td><td>Croix sauter · carré estoc · rond ou L2 (tenir) le Sépale · joystick gauche ou croix directionnelle se déplacer · R2 ou R1 courir · en l'air, bas + croix ou carré : plongeante · Options retour · Créer ralenti. La manette vibre quand un coup touche.</td></tr>
         <tr><td><kbd>K</kbd> ou <kbd>C</kbd> (tenir)</td><td>Ouvrir le Sépale. Au sol, on pare : la parade est parfaite si l'on appuie au dernier moment, et l'estoc suivant est une riposte. En l'air, on plane : ouvert en pleine chute, il prend l'air. La direction incline le Sépale, puis le vol suit.</td></tr>
         <tr><td><kbd>H</kbd> · <kbd>L</kbd></td><td>Monter sur le promontoire · arrêter ou relancer le lance-graines</td></tr>
         <tr><td><kbd>V</kbd></td><td>Montrer la zone de dégâts des coups</td></tr>
@@ -201,17 +201,20 @@ const ANIM_ETAT = {ouverture: "ouverture_parade", garde: "garde", impact: "impac
   atterrissage: "atterrissage_plane", rangement: "rangement"};
 const DUREE_ATTERRISSAGE = 0.30;
 let arret = 0;   // arrêt sur image restant (ms, temps réel)
-const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTouche: false, tampon: 0, tAppui: 9,
+const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTouche: false, tampon: 0, tamponSaut: 0, tamponBas: 0, tAppui: 9,
   riposte: 0, attente: 0, perche: 0, priseFaite: false, reouverture: 0, incl: 0, vIncl: 0, inclS: 0, vInclS: 0, sansCommande: 0, courant: 0,
   enDescente: false, dernier: "",
   vers(e, d = 0) { this.etat = e; this.t = 0; this.depart = d; },
-  plongeDemandee(sol) { return !sol && tenu.has("bas") && appuye.has("saut"); },   // en l'air, bas + saut
+  // en l'air, bas + saut ou bas + estoc ; bas peut venir un peu avant ou après le bouton (tampon de 0,15 s)
+  plongeDemandee(sol) { return !sol && (tenu.has("bas") || this.tamponBas > 0) && (this.tamponSaut > 0 || this.tampon > 0); },
   son(n) { this.dernier = n; },
   figer(d) { arret = Math.max(arret, d * 1000); },
   avant(dt) {
     const sol = corps.sol, tient = tenu.has("sepale");
     this.tAppui = appuye.has("sepale") ? 0 : this.tAppui + dt;
     this.tampon = appuye.has("estoc") ? R.tampon : Math.max(0, this.tampon - dt);
+    this.tamponBas = appuye.has("bas") ? R.tampon : Math.max(0, this.tamponBas - dt);   // un appui bref compte
+    this.tamponSaut = appuye.has("saut") && !sol ? R.tampon : Math.max(0, this.tamponSaut - dt);
     this.riposte = Math.max(0, this.riposte - dt); this.attente = Math.max(0, this.attente - dt); this.reouverture = Math.max(0, this.reouverture - dt);
     this.t += dt;
     switch (this.etat) {
@@ -268,12 +271,14 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     return [R.anticipation_1, R.coup_1, R.recuperation_1, R.portee_1];
   },
   estoc(c) {
-    this.vers("estoc"); this.coup = c; this.phase = 0; this.tPhase = 0; this.aTouche = false; this.tampon = 0;
+    this.vers("estoc"); this.coup = c; this.phase = 0; this.tPhase = 0; this.aTouche = false; this.tampon = 0; this.tamponSaut = 0; this.tamponBas = 0;
     if (c === "riposte") this.riposte = 0;
     else if (c === "plonge") corps.vy = -R.sursaut_plonge;   // la chute s'arrête : un petit sursaut, puis tout flotte
     this.son("estoc");
   },
   avancerEstoc(dt, sol) {
+    // l'estoc aérien vient de partir et bas arrive juste après : la plongeante
+    if (this.coup === "air" && this.phase === 0 && !sol && (tenu.has("bas") || this.tamponBas > 0)) { this.estoc("plonge"); return; }
     this.tPhase += dt;
     const d = this.durees(this.coup), s = anim.sens;
     if (this.phase === 0 && this.tPhase >= d[0]) {
