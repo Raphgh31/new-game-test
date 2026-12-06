@@ -810,7 +810,7 @@ def planche_animations():
             P.d.text((x, y), TITRES_ANIM[nom], font=police("texte_m", 17), fill=ENCRE)
             info = f"{len(a['images'])} im."
             if a.get("px_par_image"):
-                info += f" · {a['px_par_image']} px par image"
+                info += f" · {ah.px_par_image(a):g} px par image"
             else:
                 info += " · " + "/".join(str(d) for _, d in a["images"]) + " ms"
             P.d.text((x, y + 22), info, font=police("texte", 14), fill=DISCRET)

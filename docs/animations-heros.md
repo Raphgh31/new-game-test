@@ -27,7 +27,7 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 |---|---|---|---|
 | repos | 4 | 560/420/560/420 ms | pose **trois-quarts (45°)** de la planche G : à l'arrêt, il se tourne à demi vers nous ; le buste et la tête se soulèvent d'un pixel ; cuisses à 3 px (style `repos_jeu`) pour que les jambes ne se touchent pas et aient la finesse de celles des animations |
 | regard | 12 | 6 s en tout | après **2,5 s** de repos, puis toutes les 4,5 s (voir plus bas) |
-| marche | 6 | une image tous les 10,5 px (11,9 im./s) | deux pas de 31 px ; par pas : contact, passage (le plus bas), poussée (le plus haut) ; buste penché (3 px au contact, 4 px pendant la poussée), tête en avance d'un pixel |
+| marche | 6 | une image tous les 9,19 px (13,6 im./s ; 10,5 px et 11,9 im./s avant le corps tassé) | deux pas de 31 px ; par pas : contact, passage (le plus bas), poussée (le plus haut) ; buste penché (3 px au contact, 4 px pendant la poussée), tête en avance d'un pixel |
 | course | 6 | une image tous les 15 px (14,3 im./s) | buste penché, tête en avant ; par foulée : contact, poussée, suspension ; pétales couchés par le vent |
 | elan | 1 | 50 ms | accroupi ; le corps décolle déjà (l'impulsion ne l'attend pas) |
 | decollage | 2 | 85/95 ms | étirement, jambes tendues |
@@ -146,7 +146,7 @@ La marche se place ainsi entre le repos (droit) et la course (penche 5).
   - saut un peu plus haut (**74 px** au lieu de 64) et surtout plus aérien : gravité 1000 à la montée, **820 à la
     descente** ; il dure 0,8 s au lieu de 0,67 s ; vitesse de chute plafonnée à 520 px/s ;
   - relâcher le saut pendant la montée le coupe (×0,45) : saut à hauteur variable ;
-  - boîte de collision 18 × 45.
+  - boîte de collision 18 × 37 (18 × 45 jusqu'au corps tassé du 6 décembre).
 - Vitesse, cadence et longueur du pas sont liées (vitesse = pixels par image × images par seconde). Pour aller
   1,5 fois plus vite avec une cadence un peu plus lente, le pas dessiné est passé de 4 à 6 px par image (marche)
   et de 7 à 9 px (course). Le jeu avance l'image tous les 6,5 et 10 px.
@@ -197,3 +197,18 @@ La marche se place ainsi entre le repos (droit) et la course (penche 5).
   images) : physique et choix des images inchangés.
 - Les animations de l'arme (estoc, parade, planage) sont dans une seconde feuille, `heros_sepale` (cases de
   208 × 128) ; l'animateur leur passe la main tant que l'arme est dans un de ses états.
+
+## Corps tassé (6 décembre 2026)
+Raph trouvait le héros « un peu trop grand et fin » : jambes ×0,75, buste ×0,78 (`art/personnages/outils/corps.py`,
+lu par `mouvement.py`, `orientation.py` et `anim_sepale.py` ; détail dans `docs/personnages.md`). **55 px** au lieu de 63.
+- Les poses de `anim_heros.py` n'ont pas été réécrites : elles sont tassées au dessin. Les y du vêtement (cape,
+  tunique, plis, médaillon) sont multipliés par `KY` avant que la cape ne pivote ; hanches et col se calculent depuis
+  le sol (`co.hanche`, `co.col`) ; le lever des pieds et les genoux imposés suivent `KL`. Le repos et le regard
+  donnent `souffle=1` au lieu de `epaules=(59, 84)`.
+- **Foulée de marche** : même foulée, les jambes courtes s'écartaient presque à l'horizontale. Le x des pieds est
+  multiplié par `KF = 0,875` (pied d'appui de +9 à −9 px) et le jeu avance l'image tous les 10,5 × 0,875 = 9,19 px
+  (`anim_heros.px_par_image`, exporté dans le JSON) : même vitesse, pas de glissade cumulée, lecture à 13,6 images/s
+  au lieu de 11,9.
+- **Course** : foulée inchangée (`KF_COURSE = 1`) : jambes en l'air, l'écart se voit moins, et la lecture reste à
+  14,3 images/s comme demandé le 3 décembre (essai à 0,875 : 16,4 images/s).
+- Jeu : boîte de collision 18 × 37, repère de la salle à 55 px ; les sprites gardent leurs pieds en (48, 93).

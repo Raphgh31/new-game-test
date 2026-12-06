@@ -1,4 +1,4 @@
-# Reprise : création des personnages (état au 4 décembre 2026)
+# Reprise : création des personnages (état au 6 décembre 2026)
 
 À lire en premier par la conversation qui reprend le travail sur le héros et le peuple, avec la skill
 `atelier-personnages` (`.claude/skills/`) : méthode, réglages, outils de vérification (`outils/`).
@@ -12,7 +12,7 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 - Tout se régénère : `cd art/personnages/outils && python3 planches.py` (Python, Pillow, NumPy). Ne jamais retoucher un PNG à la main.
 
 ## Décisions validées par Raph (ne pas y revenir sans lui)
-- Image de jeu 960 × 540 ; héros 64 px (pétales compris) ; tuiles 16 px ; palette fermée de 20 couleurs.
+- Image de jeu 960 × 540 ; héros **55 px** (cornes comprises, depuis le 6 décembre ; 64 px avant) ; tuiles 16 px ; palette fermée de 20 couleurs.
 - **Le héros** : tête-bulbe 22 × 22, couronne de pétales décolorés (crâne mat moucheté de doré, fondu autour des racines qui débordent sur le crâne, front clair resserré : option 6c, planche C4), yeux 6 × 8 assez bas, **rousseurs très discrètes**, col roulé (capuche jamais portée), cape brune croisée, tunique claire, médaillon doré.
 - **Le peuple** : tête nue et pâle, comme les Silencieux et les variations d'âge (les capuches ont été abandonnées) ; **la silhouette de la tête distingue chacun** (ronde, goutte, flamme, pousses, mèche balayée, éclats, oignon, pointe tombante) ; un seul patron de manteau à col roulé ouvert devant. Huit individus types : 2 enfants, 2 adolescents, 2 adultes, 2 anciens.
 - **Expressions** : jamais de bouche ni de sourcil, l'œil change de forme. Héros : 9 expressions reprises fidèlement du panneau de la référence (variante A, planche C2). Peuple : 12 expressions (planche C).
@@ -48,7 +48,8 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 
 ## État du héros en jeu (fin du 3 décembre)
 - Toutes les animations à **45°** ; repos qui respire ; regard après 2,5 s puis toutes les 4,5 s.
-- Marche **125 px/s**, cycle de 6 images (11,9 im./s) ; course **215 px/s**, 6 images (14,3 im./s) ; pas de glissade.
+- Marche **125 px/s**, cycle de 6 images (11,9 im./s ; 13,6 depuis le corps tassé du 6 décembre) ; course **215 px/s**,
+  6 images (14,3 im./s, inchangé) ; pas de glissade.
 - Arrêt après la course, arrêt après la marche (plus doux), demi-tour, saut en cinq temps (sur place ou en
   mouvement), chute, réceptions. Au saut, la tunique couvre la cuisse levée (la jambe ne sort plus du ventre).
 - Aperçu jouable : `apercu-jeu/` (Godot, `--demo` et `--journal`) et la page web publiée en artefact
@@ -82,48 +83,33 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 - Deux retours de Raph appliqués le jour même : fente plus étroite et pics penchés vers elle, 1 px plus hauts ;
   puis « mix entre corne et fente » (référence : Hornet de Silksong, en bien plus court) → variante A.
 - Hauteur : 72 px feuilles comprises au lieu de 64 → Raph a tranché : tête h1 **sans plante** et corps plus compact
-  (voir « Prochaine tâche »). La tête fendue n'est pas encore validée comme design définitif (les pétales restent à
+  (fait le 6 décembre, voir plus bas). La tête fendue n'est pas encore validée comme design définitif (les pétales restent à
   une ligne).
 
-## PROCHAINE TÂCHE (demandée par Raph le 4 décembre, pas encore faite)
+## Fait le 6 décembre 2026 : tête h1 sans plante, corps tassé (demande de Raph du 4)
 Raph : « retrouve la version H1F10 corner R3,6 H 7.5 raccord 3.5 et mets-la dans le jeu. Pour remédier au problème
-de taille, supprime la plante qui sort de la tête du personnage et baisse un peu le personnage, notamment au niveau
-de ses jambes que tu peux faire un peu plus courtes et au niveau de son corps et de sa tunique que tu peux un peu
-plus compacter, car là il est un peu trop grand et fin, ce qui le rend un peu moins mignon et agréable à jouer.
-Prends ton temps pour bien remédier à ces problèmes et faire cela bien. »
-
-**Déjà fait (préparation, rien n'a changé en jeu)** :
-- la tête h1 existe : `tete_fendue.VARIANTES["h1"]` (sans plante) et `"h1_pousse"` (avec). L'étiquette du balayage
-  disait « H 7.5 » mais la valeur réelle était `pic_h=7.0` ; les cornes culminent à 15 px au-dessus du centre de la tête ;
-- réglage `pousse` (`False` = ni tige ni feuilles), respecté par `orientation.crane_fendu`. Gros plan :
-  `cd /tmp/verif/fendue && python3 zoom.py sortie.png h1 18,45,90` (scripts de brouillon, à recréer s'ils ont disparu).
-
-**À faire** :
-1. `VARIANTE = "h1"` dans `tete_fendue.py` (garder A et les autres). Vérifier le fond de la fente sans la tige : il
-   reste un ou deux pixels brun / or au fond (c'est la paroi de la fente, `brun_cl` au fond) ; juger si c'est joli.
-2. Compacter le corps, **variantes d'abord** (2 ou 3 niveaux côte à côte, gros plan ×8 sur fond clair + taille réelle,
-   aux angles 18 / 45 / 90 et sur les images de jeu : repos, regard, marche, course, saut, chute, Sépale en garde,
-   estoc, planage). Piste : deux facteurs centralisés dans `mouvement.py` :
-   - `KL` (jambes) : `CUISSE`, `MOLLET` × KL, `HANCHE_Y = SOL − 16·KL` ; mettre aussi à l'échelle `fy` des pieds et les
-     genoux explicites, **jamais la foulée `fx`** (sinon les pieds glissent) ;
-   - `KY` (buste, tunique, cape) : les y relatifs au col dans `rel()`, la longueur et l'ourlet de la cape (`L=24+long`,
-     points du dos et de l'avant), la tunique, les plis, `col(... epaules=(ny, ny+24·KY))`, le médaillon ;
-     `COU_y = HANCHE_Y − 17·KY`, la tête reste à `COU − 12` ;
-   - éventuellement `KX` un peu plus large pour une silhouette plus trapue (**pas de ventre**, cape jamais trouée) ;
-   - bras et mains restent relatifs au col (les poses du Sépale sont réglées près de la tête : les revérifier) ;
-   - reporter les mêmes valeurs dans `orientation.HEROS` (`hy`, `epaules`, `bas_vetement`) et ses jambes (`SOL`,
-     `une_jambe`), qui dessinent les poses « vue » (repos, regard) et les planches ;
-   - la classe `cellule` de `mouvement.py` recopie `SOL=93`, `COU=(48, 60)`, `HANCHE_Y=77` en dur : les dériver des
-     constantes ;
-   - Godot : forme de collision et décalage du sprite (`apercu-jeu/heros.gd`, scène du héros) et leur **copie dans
-     `apercu-jeu/web/index.html`** si la hauteur change.
-   Ordre de grandeur : aujourd'hui, tête h1 sans plante = 61 px ; KL = KY = 0,85 ≈ 56 px.
-3. Appliquer la variante choisie partout, `python3 planches.py` (20 couleurs sur 20), puis les vérifications
-   habituelles (skill `atelier-personnages`) : import Godot, `outils/journal.sh`, démonstration du Sépale sans erreur,
-   film + images clés, `test_web.js`.
-4. Documents : nouvelle hauteur du héros (CLAUDE.md « Héros : 64 px » à corriger **si Raph valide**),
-   `docs/personnages.md` (h1, plante retirée), ce fichier. Commit, push, republier « Aperçu du Vagabond ».
-   Envoyer à Raph les planches et les vidéos avant / après ; dire ce qui reste imparfait.
+de taille, supprime la plante […] et baisse un peu le personnage, notamment au niveau de ses jambes […] et de son corps
+et de sa tunique […] car là il est un peu trop grand et fin, ce qui le rend un peu moins mignon et agréable à jouer. »
+- **Tête** : `tete_fendue.VARIANTE = "h1"`, sans tige ni feuilles. Sans la tige, le fond doré de la fente faisait une
+  traînée sur le front (« fissure ») : la paroi prend les tons de la peau (`paroi="peau"`). Variantes gardées : `h1_or`,
+  `h1_f7`, `h1_pousse`, `A` et les autres (`docs/personnages.md`).
+- **Corps** : réglage centralisé dans `art/personnages/outils/corps.py` : `KL` jambes, `KY` buste, `KX` largeur,
+  `KF` foulée de marche, `KF_COURSE` foulée de course. Variantes montrées à Raph (léger 59 px, moyen 57 px, fort 54 px) ; **retenu : un entre-deux entre moyen
+  et fort**, `KL = 0,75`, `KY = 0,78`, `KF = 0,875` → **55 px** au lieu de 63 (contour compris). Le col descend de 8 px.
+- **Foulée de marche** : avec la même foulée, les jambes courtes s'écartaient presque à l'horizontale ; elle est
+  raccourcie (`KF` ×0,875) et le jeu avance l'image d'autant plus souvent : 9,19 px par image (13,6 images/s au lieu de
+  11,9), **même vitesse (125 px/s), sans glissade**. La course garde sa foulée (`KF_COURSE = 1`, jambes en l'air :
+  l'écart se voit moins) et sa lecture à 14,3 images/s (essai à 0,875 : 16,4 images/s, plus vite que demandé).
+- **Sépale** : estocs et planage inchangés par rapport à la tête ; en parade, la main armée garde sa hauteur au-dessus
+  du sol (`arme_au_sol`) sinon la corolle passait sous le sol ; l'arme portée dans le dos suit le buste tassé.
+- **Jeu** (Godot et page web) : boîte de collision 18 × 37 (18 × 45 avant), zone de dégâts de l'estoc 8 px plus bas
+  (calée sur l'aiguille), milieu du corps pour la colonne d'air à −18, repère de taille de la salle à 55 px.
+- Vérifié : feuilles identiques au pixel près avec tous les facteurs à 1 (avant de régler), 20 couleurs sur 20,
+  import Godot, démonstrations (déplacements et Sépale : l'estoc touche le mannequin, la parade arrête les graines),
+  film et images clés, `test_web.js` (états, aucune erreur, 390 px).
+- **Reste imparfait** : la marche se lit un peu plus vite (13,6 images/s) ; les jambes tendues du pas s'étirent un peu
+  plus qu'avant (≈ 3 %) ; en garde, la main qui tient l'arme est à hauteur du menton ; `KX` (cape plus large) n'a pas
+  été essayé. À juger en jouant.
 
 ## Outils (depuis le 3 décembre)
 - Skill `atelier-personnages` : règles, où sont les réglages, boucle de travail, pièges connus.

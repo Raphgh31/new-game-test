@@ -13,13 +13,19 @@ Les mesures (16, 17, 24…) sont celles du héros avant le tassement, pieds en (
 """
 import math
 
-KL = 1.0          # jambes (1 = avant le 4 décembre)
-KY = 1.0          # buste
-KX = 1.0          # largeur de la cape et de la tunique
+# Retenu par Raph le 6 décembre : « un entre-deux entre la version moyenne et forte » (55 px de haut, tête h1
+# comprise, au lieu de 63). Essais (planche de variantes) : léger 0,9 / 0,9 / foulée 0,95 (59 px) ; moyen 0,8 / 0,85
+# / 0,9 (57 px) ; fort 0,7 / 0,75 / 0,85 (54 px) ; 0,75 / 0,8 ne donnait que 56 px (arrondi au pixel).
+KL = 0.75         # jambes (1 = avant le 4 décembre) : hanches à 12 px du sol au lieu de 16
+KY = 0.78         # buste : col à 13 px au-dessus des hanches au lieu de 17, cape de 19 px au lieu de 24
+KX = 1.0          # largeur de la cape et de la tunique (inchangée : le corps plus court suffit à l'arrondir)
 # La foulée : x des pieds × KF. Le jeu avance l'image tous les PAS_MARCHE × KF (ou PAS_COURSE × KF) pixels : le
 # pied d'appui recule toujours de la distance que parcourt le corps (pas de glissade), à la même vitesse ; des pas
 # plus courts se lisent un peu plus vite (plus d'images par seconde).
-KF = 1.0
+KF = 0.875       # marche : 9 px par image au lieu de 10, 13,6 images/s à 125 px/s (11,9 avant)
+# La course garde sa foulée (les jambes sont en l'air, l'écart se voit moins) : elle reste lue à 14,3 images/s,
+# comme Raph l'avait demandé le 3 décembre (« course ×0,8 »). Essai à 0,875 : 16,4 images/s.
+KF_COURSE = 1.0
 
 HANCHE = 16       # hanches au-dessus du sol
 BUSTE = 17        # centre du col au-dessus des hanches

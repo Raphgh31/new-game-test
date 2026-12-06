@@ -39,9 +39,11 @@ var _en_l_air := false
 func _ready() -> void:
 	var forme := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(18, 45)          # 12×30 de l'ancien aperçu, ×1,5 (inchangé)
+	# 18×45 jusqu'au 6 décembre ; le corps tassé (55 px au lieu de 63, art/personnages/outils/corps.py) : le col
+	# descend de 8 px, la boîte aussi (la tête, inchangée, dépasse toujours au-dessus)
+	rect.size = Vector2(18, 37)
 	forme.shape = rect
-	forme.position = Vector2(0, -22.5)
+	forme.position = Vector2(0, -18.5)
 	add_child(forme)
 
 

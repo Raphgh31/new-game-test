@@ -143,10 +143,10 @@ func _draw() -> void:
 			draw_line(Vector2(x + 0.5, 0), Vector2(x + 0.5, HAUTEUR), c)
 		for y in range(0, HAUTEUR + 1, TUILE):
 			draw_line(Vector2(0, y + 0.5), Vector2(LARGEUR, y + 0.5), c)
-		# repère de hauteur du héros (64 px, pétales compris) au point de départ
+		# repère de hauteur du héros (55 px, cornes comprises ; 64 avant le 6 décembre) au point de départ
 		var x0 := DEPART.x - 48
-		draw_line(Vector2(x0, SOL - 64), Vector2(x0, SOL), Color8(214, 206, 186, 120))
-		draw_line(Vector2(x0 - 2, SOL - 64), Vector2(x0 + 2, SOL - 64), Color8(214, 206, 186, 120))
+		draw_line(Vector2(x0, SOL - 55), Vector2(x0, SOL), Color8(214, 206, 186, 120))
+		draw_line(Vector2(x0 - 2, SOL - 55), Vector2(x0 + 2, SOL - 55), Color8(214, 206, 186, 120))
 
 
 func _murs() -> void:
@@ -232,7 +232,7 @@ func _demo() -> void:
 
 # --- La salle du Sépale ----------------------------------------------------------------------------------
 func _salle(delta: float) -> void:
-	var c := heros.position + Vector2(0, -22)
+	var c := heros.position + Vector2(0, -18)          # milieu du corps (-22 avant le corps tassé)
 	# colonne d'air : elle ne porte que le Sépale ouvert
 	sepale.courant = sepale.R.courant_montee if COLONNE.has_point(c) else 0.0
 	# le coup porté touche le mannequin
@@ -247,7 +247,7 @@ func _salle(delta: float) -> void:
 		if prochaine_graine <= 0.0:
 			prochaine_graine = CADENCE_GRAINES
 			tirer()
-	var corps := Rect2(heros.position.x - 9, heros.position.y - 45, 18, 45)
+	var corps := Rect2(heros.position.x - 9, heros.position.y - 37, 18, 37)
 	for g in graines:
 		g[0] += g[1] * delta
 		if not g[2] and corps.has_point(g[0]):

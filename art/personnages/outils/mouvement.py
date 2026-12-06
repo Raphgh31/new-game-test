@@ -326,7 +326,8 @@ def dessiner(P):
         lat = JAMBE_LOIN_DX if k == 0 else 0
         dxh += lat
         # le pied se lève moins haut avec des jambes plus courtes ; il ne recule ni n'avance (pas de glissade)
-        pied = (CX + x0 + co.r(fx * co.KF) + lat, SOL + fy * kl)
+        kf = co.KF_COURSE if P.get("foulee") == "course" else co.KF
+        pied = (CX + x0 + co.r(fx * kf) + lat, SOL + fy * kl)
         hanche = (hx + dxh, hy)
         g = P.get("genoux", [None, None])[k]
         if g is None:

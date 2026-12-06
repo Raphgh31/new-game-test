@@ -4,7 +4,7 @@
 
 ## Cadre technique
 - Image de jeu **960 × 540**, agrandie en nombre entier, au plus proche (×2 en 1080p, ×4 en 4K).
-- **Héros : 64 px** de haut, pétales compris. Le peuple : de 50 px (enfant) à 73 px (adulte). Tuiles de 16 px (le héros = 4 tuiles).
+- **Héros : 55 px** de haut, cornes comprises (64 px pétales compris jusqu'au 6 décembre 2026 : voir « Corps tassé »). Le peuple : de 50 px (enfant) à 73 px (adulte). Tuiles de 16 px (le héros = 4 tuiles).
 - Vrai pixel art : chaque pixel est posé sur la grille par le générateur ; ni flou, ni anticrénelage, ni dégradé.
 - **Palette fermée de 20 couleurs** pour tout le casting (le générateur refuse toute autre couleur). Voir la planche 0 et `outils/moteur.py`.
 - Lumière unique en haut à gauche, trois tons par matière (ombre, base, lumière), contour extérieur d'un pixel `#262027`.
@@ -74,10 +74,30 @@ Proportions relevées sur l'image de référence (vue de face mesurée à 169 px
     lisible sur fond sombre (`Toile.sans_contour`, dans `moteur.py`).
   - **Hauteur : le héros passe à 72 px feuilles comprises** (61 px jusqu'à la pointe des cornes) au lieu de 64.
     La variante `compacte` descend à 69 px, mais les feuilles se posent sur les cornes.
-  - **Tranché par Raph (4 décembre, à appliquer)** : la tête **h1** de son balayage (pics plus proches et plus fins,
-    raccord doux), **sans la plante** (`pousse=False`), et un corps plus compact (jambes plus courtes, buste et
-    tunique tassés) : « un peu trop grand et fin, ce qui le rend un peu moins mignon et agréable à jouer ».
-    Plan et état : `docs/reprise-personnages.md`, « Prochaine tâche ».
+  - **Tranché par Raph (4 décembre), appliqué le 6** : la tête **h1** de son balayage (pics plus proches et plus fins,
+    raccord doux), **sans la plante** (`pousse=False`, `VARIANTE = "h1"`), et un corps plus compact (voir « Corps
+    tassé ») : « un peu trop grand et fin, ce qui le rend un peu moins mignon et agréable à jouer ».
+  - **Fond de la fente sans la tige** : la paroi dorée et le fond brun, faits pour accompagner la tige, descendaient
+    en traînée de 2 à 3 px sur le front à 45° et 90° (on aurait dit une fissure). La paroi prend maintenant les tons
+    de la peau (`paroi="peau"`) : un pli d'ombre, même profondeur et mêmes cornes. Gardées : `h1_or` (paroi
+    d'origine), `h1_f7` (fente moins profonde, `fond` −7 : propre aussi, mais cornes moins séparées), `h1_pousse`.
+
+### Corps tassé (6 décembre 2026)
+Demande de Raph : « baisse un peu le personnage, notamment au niveau de ses jambes […] et de son corps et de sa
+tunique […] car là il est un peu trop grand et fin ». Retenu : **un entre-deux entre les niveaux « moyen » et
+« fort »** de la planche de variantes.
+- Réglage unique : `art/personnages/outils/corps.py`, lu par tout le dessin du héros (animations, poses de repos et
+  de regard, planches, Sépale). `KL = 0,75` (jambes : hanches à 12 px du sol au lieu de 16, cuisse et mollet, lever
+  des pieds, genoux imposés), `KY = 0,78` (buste : col à 13 px au-dessus des hanches au lieu de 17, cape de 19 px au
+  lieu de 24, tunique, plis, médaillon), `KX = 1` (largeur inchangée), `KF = 0,875` et `KF_COURSE = 1`
+  (foulées de marche et de course, voir `docs/animations-heros.md`). Tout à 1 redonne les images d'avant au pixel près.
+- La tête, les yeux, les bras et l'arme ne changent pas : la tête paraît plus grande, la silhouette plus ronde et
+  trapue, sans ventre ; la cape reste entière.
+- **Hauteur : 55 px** contour compris (54 du sommet des cornes à la semelle) au lieu de 63 avec la tête h1 ; jambe
+  visible au repos : 5 px au lieu de 7. Le col descend de 8 px.
+- Niveaux essayés (pose de repos, contour compris) : léger 0,9 / 0,9 (59 px, se voit à peine), moyen 0,8 / 0,85
+  (57 px), fort 0,7 / 0,75 (54 px : jambes de 4 px, médaillon serré sous le col, main de garde à hauteur des
+  yeux) ; 0,75 / 0,8 ne donnait que 56 px (arrondi au pixel), d'où le buste à 0,78.
 - **Rousseurs discrètes** : cinq ou six points à peine plus foncés que l'ombre de la peau, sur le haut du crâne et les joues (trop visibles dans la première version).
 - **Cape courte brune**, croisée, ouverte sur une **tunique claire** ; **médaillon doré** pendu au col (l'unique détail précieux).
 - On n'a **pas repris la fine « queue »** visible derrière le grand dessin de la référence : le brief exclut les traits animaux évidents.

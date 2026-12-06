@@ -204,7 +204,7 @@ func zone_active() -> Rect2:
 	if etat != "estoc" or phase != 1:
 		return Rect2()
 	var portee: float = durees(coup)[3]
-	var haut := 28.0 if coup != "plongeant" else 20.0
+	var haut := 20.0 if coup != "plongeant" else 12.0      # 28 et 20 avant le corps tassé (l'aiguille descend de 8 px)
 	var x0 := corps.position.x + corps.sens * 6.0
 	var x1 := x0 + corps.sens * portee
 	return Rect2(minf(x0, x1), corps.position.y - haut - 4.0, absf(x1 - x0), 8.0 if coup != "plongeant" else 14.0)

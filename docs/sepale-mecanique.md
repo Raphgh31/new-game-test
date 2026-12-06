@@ -351,3 +351,14 @@ GDQuest, [Juicy attack](https://gdquest.com/library/juicy_attack) ;
 - Une image de l'atterrissage plané rapproche encore la corolle de la tête.
 - Le balancier ne vaut qu'en planage ; la longue descente le porte aussi, sur 3,6 s.
 
+## 12. Corps tassé (6 décembre 2026)
+Le héros passe à 55 px (jambes ×0,75, buste ×0,78 : `art/personnages/outils/corps.py`, `docs/personnages.md`). Les
+bras, les mains et l'arme restent placés par rapport au col, donc à la tête : estocs, planage et effets gardent leurs
+poses et suivent le corps, 8 px plus bas.
+- **Parade** : la corolle ouverte, déjà presque au sol, passait dessous de 4 à 9 px. Dans `ouverture_parade`, `garde`,
+  `impact_parade`, `parade_parfaite` et `fermeture_parade`, la main armée garde sa hauteur au-dessus du sol
+  (`arme_au_sol`, `mouvement.dessiner`) : le bras se lève de 8 px, la corolle s'arrête 1 à 2 px au-dessus du sol
+  comme avant. Le poing est alors à hauteur du menton.
+- La main libre qui retient la cape et l'arme portée dans le dos descendent avec le buste (× `KY`).
+- **Zone de dégâts** (`sepale.gd`, copie dans la page web) : 8 px plus bas, calée sur l'aiguille relevée au calcul
+  (`haut` 28 → 20, estoc plongeant 20 → 12). Vérifié dans la démonstration : l'estoc touche toujours le mannequin.

@@ -145,7 +145,7 @@ _cape_course6 = [0, 1, 3, 4, 5, 7]
 COURSE = []
 for i in range(6):
     proche, loin = _foulee6[i], _foulee6[(i + 3) % 6]
-    COURSE.append((dict(pieds=[loin, proche], bob=_bob_course6[i % 3], penche=5, incline=5,
+    COURSE.append((dict(pieds=[loin, proche], bob=_bob_course6[i % 3], penche=5, incline=5, foulee="course",
                         tete=(2, 1 if i % 3 == 0 else 0), cape=_cape_course[_cape_course6[i]], tunique=_tunique_course,
                         vent=(14, 180)), 0))
 
@@ -313,7 +313,9 @@ ANIMATIONS = {
 def px_par_image(a):
     """Pas du jeu d'une animation au pas : il suit la foulée (corps.KF), sinon les pieds glisseraient."""
     import corps as co
-    return round(a.get("px_par_image", 0) * co.KF, 3)
+    v = a.get("px_par_image", 0)
+    kf = co.KF_COURSE if a["images"][0][0].get("foulee") == "course" else co.KF
+    return round(v * kf, 3) if v else 0
 
 
 def _retard_dos(a, i):

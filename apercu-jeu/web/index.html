@@ -68,7 +68,7 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>H</kbd> · <kbd>L</kbd></td><td>Monter sur le promontoire · arrêter ou relancer le lance-graines</td></tr>
         <tr><td><kbd>V</kbd></td><td>Montrer la zone de dégâts des coups</td></tr>
         <tr><td><kbd>Tab</kbd></td><td>Ralenti ×0,25, pour juger la fluidité</td></tr>
-        <tr><td><kbd>F</kbd></td><td>Gros plan ×2 (le héros fait alors 24 % de la hauteur au lieu de 12 %), ×3, puis retour à la salle entière</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Gros plan ×2 (le héros fait alors 20 % de la hauteur au lieu de 10 %), ×3, puis retour à la salle entière</td></tr>
         <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
         <tr><td><kbd>1</kbd> à <kbd>0</kbd></td><td>Jouer une animation telle quelle</td></tr>
       </table>
@@ -104,7 +104,7 @@ const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 150, ac
 // physique : même réglage que heros.gd (3 décembre : plus vif, saut plus haut et plus aérien)
 const MARCHE = 125, COURSE = 215, ACCEL = 1050, FREIN = 1250, DEMI_TOUR = 2400, ACCEL_AIR = 900;
 const IMPULSION = -385, GRAVITE_MONTEE = 1000, GRAVITE_DESCENTE = 820, CHUTE_MAX = 520;
-const COUPE_SAUT = 0.45, LARG = 18, HAUT = 45;
+const COUPE_SAUT = 0.45, LARG = 18, HAUT = 37;   // 45 avant le corps tassé (6 décembre)
 // animateur : mêmes seuils que animateur_heros.gd
 const SEUIL_DEMI_TOUR = 100, SEUIL_COURSE = 160, SEUIL_SOMMET = 100, SEUIL_CHUTE = 380, SEUIL_IMPACT = 300, SEUIL_ELAN = 40;
 const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
@@ -246,7 +246,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     if (this.etat !== "estoc" || this.phase !== 1) return null;
     const portee = this.durees(this.coup)[3], p = this.coup === "plongeant";
     const x0 = corps.x + anim.sens * 6, x1 = x0 + anim.sens * portee;
-    return {x: Math.min(x0, x1), y: corps.y - (p ? 20 : 28) - 4, w: Math.abs(x1 - x0), h: p ? 14 : 8};
+    return {x: Math.min(x0, x1), y: corps.y - (p ? 12 : 20) - 4, w: Math.abs(x1 - x0), h: p ? 14 : 8};
   },
   fort() { return ["2", "riposte", "plongeant"].includes(this.coup); },   // fente, riposte, plongeant : coups forts
   touche(lourd) {
@@ -520,7 +520,7 @@ function coupPorte(x, y, fort) {
 }
 function eclater(x, y, n, cote) { for (let i = 0; i < n; i++) eclats.push({x, y, vx: cote * (30 + Math.random() * 80), vy: -20 - Math.random() * 100, age: 0}); }
 function salle(dt) {
-  const cx = corps.x, cy = corps.y - 22;
+  const cx = corps.x, cy = corps.y - 18;
   sep.courant = cx >= COLONNE.x && cx < COLONNE.x + COLONNE.w && cy >= COLONNE.y && cy < COLONNE.y + COLONNE.h ? R.courant_montee : 0;
   const z = sep.zone();
   if (z && touche(z, {x: MANNEQUIN.x - 7, y: MANNEQUIN.y - 40, w: 14, h: 40})) {
@@ -616,8 +616,8 @@ function dessiner(t) {
     ctx.fillStyle = "rgba(255,255,255,.07)";
     for (let x = 0; x <= L; x += TUILE) ctx.fillRect(x, 0, 1, H);
     for (let y = 0; y <= H; y += TUILE) ctx.fillRect(0, y, L, 1);
-    ctx.fillStyle = "rgba(214,206,186,.45)";   // repère : le héros fait 64 px, pétales compris
-    ctx.fillRect(DEPART.x - 48, SOL - 64, 1, 64); ctx.fillRect(DEPART.x - 50, SOL - 64, 5, 1);
+    ctx.fillStyle = "rgba(214,206,186,.45)";   // repère : le héros fait 55 px, cornes comprises
+    ctx.fillRect(DEPART.x - 48, SOL - 55, 1, 55); ctx.fillRect(DEPART.x - 50, SOL - 55, 5, 1);
   }
   const a = A[anim.nom], fe = a && feuilles[a.f];
   if (fe) {
