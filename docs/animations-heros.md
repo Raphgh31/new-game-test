@@ -213,3 +213,6 @@ lu par `mouvement.py`, `orientation.py` et `anim_sepale.py` ; détail dans `docs
 - **Course** : foulée inchangée (`KF_COURSE = 1`) : jambes en l'air, l'écart se voit moins, et la lecture reste à
   14,3 images/s comme demandé le 3 décembre (essai à 0,875 : 16,4 images/s).
 - Jeu : boîte de collision 18 × 37, repère de la salle à 55 px ; les sprites gardent leurs pieds en (48, 93).
+
+## Carrure (6 décembre, nuit)
+Même carrure au repos et en mouvement : épaules de la cape rentrées de 2 px en mouvement (`mouvement.EPAULE_RENTRE`), élargies au repos (`orientation.EPAULES_CAPUCHE`, `EVASE_CAPUCHE`, `BAS_CAPUCHE`). Détail et mesures : `docs/reprise-personnages.md`.

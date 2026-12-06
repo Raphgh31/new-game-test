@@ -664,7 +664,7 @@ def manteau(t, S, V):
 
     def coupe(y):
         tt = (y - y0) / (y1 - y0)
-        wx = wh + (wb - wh) * tt ** 0.85
+        wx = wh + (wb - wh) * tt ** S.get("evase", 0.85)
         zc = voute * (1 - tt) ** 1.5 - traine * tt ** 1.5
         return wx, wx * kz, zc
 
@@ -707,7 +707,7 @@ def manteau(t, S, V):
             ya, yb = ys[j], ys[j + 1]
             da = 0.06 + 0.32 * (ya - y0) / (y1 - y0)
             db = 0.06 + 0.32 * (yb - y0) / (y1 - y0)
-            if ya < y0 + 4:
+            if ya < y0 + S.get("ouverture", 4):
                 continue
             q = [pt(-da, ya)[:2], pt(da, ya)[:2], pt(db, yb, j == NY - 1)[:2], pt(-db, yb, j == NY - 1)[:2]]
             od |= t.poly(q)
@@ -1043,6 +1043,17 @@ HEROS = dict(titre="Le héros", forme="heros", cx=CX, hy=hr.HY, rx=hr.RX, ry=hr.
 
 
 
+# Les épaules de la cape sous la capuche, poses « vue » (repos, regard) : largeur en haut et vitesse
+# d'évasement (exposant : plus petit = les épaules s'arrondissent plus vite sous le cou). Réglées avec la
+# cape des animations (mouvement.EPAULE_RENTRE) pour que le buste ne change pas de carrure entre le repos et
+# le mouvement (retour de Raph du 6 décembre : « un entre-deux », mignon et pas trop fin). Variantes montrées :
+# léger 13 / 0,75 ; milieu 14 / 0,7 (retenu) ; trapu 15 / 0,6. Avant : 12 / 0,85, bas 27, ouverture 4.
+EPAULES_CAPUCHE = 14
+EVASE_CAPUCHE = 0.7
+BAS_CAPUCHE = 29      # largeur du bas de la cape (avant le facteur corps.KX) : le buste du repos rejoint celui du mouvement
+OUVERTURE_CAPUCHE = 5   # l'ouverture en V commence sous le haut du médaillon (à 4, la tunique pointait au-dessus)
+
+
 def heros_tasse(S):
     """Le corps du héros selon le tassement (corps.py) : col, tête, ourlet, bas du vêtement, largeur.
     « souffle » : le buste se soulève d'autant de pixels (respiration du repos)."""
@@ -1051,12 +1062,12 @@ def heros_tasse(S):
         # sous la capuche, les épaules de la cape se resserrent (12 px au lieu de 17) : un cou fin, la cape
         # s'évase ensuite, comme sur la référence et comme dans les animations (retour de Raph, 6 décembre) ;
         # le haut de la cape descend d'un pixel : deux rangées de col visibles, comme dans les animations
-        S = dict(S, larg_epaules=12)
+        S = dict(S, larg_epaules=EPAULES_CAPUCHE, evase=EVASE_CAPUCHE, larg_bas=BAS_CAPUCHE, ouverture=OUVERTURE_CAPUCHE)
         c_cape = c + 1
     else:
         c_cape = c
     return dict(S, hy=c - 12, epaules=(c_cape - S.get("souffle", 0), c + co.vetement()),
-                bas_vetement=c + co.r(26 * co.KY), larg_bas=27 * co.KX)
+                bas_vetement=c + co.r(26 * co.KY), larg_bas=S["larg_bas"] * co.KX)
 
 
 PEUPLE = {

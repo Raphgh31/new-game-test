@@ -189,3 +189,26 @@ huit capuches (`art/personnages/reference/planche-concepts-capuches.webp`).
   fente et un œil ; de dos, plus d'ouverture. À redessiner si l'on s'en sert en jeu (le dos garde la pointe à gauche).
 - Retour en arrière : `STYLE_TETE = "fendue"` (`orientation.py`) rend la tête fendue et le col roulé.
 - Originaux d'avant la capuche : commit 2da7e3b.
+
+## Fait le 6 décembre 2026 (nuit) : même carrure au repos et en mouvement
+Retour de Raph : en animation, les épaules étaient larges et bombées ; au repos, fines et plaquées au corps ; au
+passage au repos, « le changement de dimension des épaules et du buste se voit beaucoup trop ». Il veut un
+entre-deux appliqué à toutes les animations, « beau, pertinent, pas trop lourd », mignon et pas trop fin.
+- Mesure (largeur de la silhouette rangée par rangée sous le cou) : repos 14 14 16 16 17 17 19 19 20 ; arrêt
+  18 19 19 23 24 25 26 26 27. La cape des animations s'évasait d'un coup sous le col (patron de profil : épaules à
+  −8 / +7 puis bosse à −10), celle du repos partait de 12 px et s'évasait lentement.
+- **Retenu : variante C « milieu »** (planche de quatre variantes : avant, B léger, C milieu, D trapu) :
+  - en mouvement, `mouvement.EPAULE_RENTRE = (2, 2)` : les points du haut de la cape (dos, devant, tunique)
+    rentrent de 2 px vers le cou, effet effacé sur `EPAULE_FONDU = 18` px ; plus de bosse d'épaule ;
+  - au repos et au regard, `orientation.EPAULES_CAPUCHE = 14` (12 avant), `EVASE_CAPUCHE = 0,7` (0,85 : les
+    épaules s'arrondissent plus vite sous le cou), `BAS_CAPUCHE = 29` (27 : le buste rejoint celui du mouvement) ;
+  - `OUVERTURE_CAPUCHE = 5` : l'ouverture en V commence sous le haut du médaillon (sinon deux pointes de tunique
+    claire dépassaient au-dessus avec les épaules élargies).
+  - Résultat : repos 15 16 16 18 19 21 21 23 23 24 ; arrêt après la marche 14 14 15 17 20 21 22 23 24 25 ;
+    réception 14 16 17 18 20 21 22 22 23 23. B était trop timide (la bosse restait), D rendait le repos plus
+    large que le mouvement.
+- Vérifié : 20 couleurs sur 20, `cou_vide.py` (0 sur 478), journal Godot et démo du Sépale sans erreur,
+  `test_web.js` (0 erreur, 390 px), film avant / après. Pour revenir en arrière : `EPAULE_RENTRE = (0, 0)` et
+  12 / 0,85 / 27 / 4 dans `orientation.py`.
+- Reste imparfait : le bas de la cape de l'arrêt reste plus ample que celui du repos (c'est le tissu qui retombe,
+  pas les épaules) ; en garde du Sépale, la manche sort de la cape un pixel plus tôt à l'avant.

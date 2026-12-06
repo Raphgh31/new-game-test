@@ -230,6 +230,21 @@ def _tourne(p, c, a):
     return (c[0] + x * ca - y * sa, c[1] + x * sa + y * ca)
 
 
+# Les épaules de la cape en mouvement : pixels rentrés vers le cou (dos, devant) à la ligne des épaules,
+# effacés progressivement jusqu'à EPAULE_FONDU pixels sous le col (mesures tassées). Réglés avec les épaules du
+# repos (orientation.EPAULES_CAPUCHE) : même carrure au repos et en mouvement (retour de Raph du 6 décembre).
+# (0, 0) avant : épaules larges et bombées. Variantes : léger (1,5, 1,5) sur 16 ; milieu (2, 2) sur 18 (retenu) ;
+# trapu (2,5, 2) sur 18.
+EPAULE_RENTRE = (2.0, 2.0)
+EPAULE_FONDU = 18.0
+
+
+def _rentre(p, cote):
+    """Rapproche du cou un point du patron de la cape (cote 0 : dos, 1 : devant), d'autant plus qu'il est haut."""
+    d = EPAULE_RENTRE[cote] * max(0.0, 1 - (p[1] - 1) / EPAULE_FONDU)
+    return (p[0] + d if cote == 0 else p[0] - d, p[1])
+
+
 def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0), long=0, pointes=(1, 1)):
     """Contour de la cape pour une pose (coordonnées depuis le centre du col).
 
@@ -245,9 +260,9 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
     # le patron est celui d'avant le tassement : on le tasse (corps.KY) et on l'élargit (corps.KX) avant de le
     # faire pivoter ; long (étirement, écrasement) reste en pixels
     ky, kx = co.KY, co.KX
-    pa, pf = (-8 * kx, 1), (7 * kx, 1)
+    pa, pf = _rentre((-8 * kx, 1), 0), _rentre((7 * kx, 1), 1)
     L = 24 * ky + long
-    dos = [(-10 * kx, 5 * ky), (-13 * kx, 14 * ky + long // 2), (-15 * kx, 25 * ky + long)]
+    dos = [_rentre(p, 0) for p in [(-10 * kx, 5 * ky), (-13 * kx, 14 * ky + long // 2), (-15 * kx, 25 * ky + long)]]
     dos = [_tourne(p, pa, leve) for p in dos]
     # creux ou bosse du bord arrière, perpendiculaire à sa direction
     (ax, ay), (bx, by) = pa, dos[-1]
@@ -257,12 +272,13 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
     dos[-1] = (dos[-1][0] + ourlet[0], dos[-1][1] + ourlet[1])
     if VUE_45:
         # le pan proche s'ouvre en V sous le médaillon ; le pan lointain borde l'avant
-        av = [(8 * kx, 7 * ky), (3 * kx, 9 * ky), (0, 25 * ky + long)]
+        av = [_rentre(p, 1) for p in [(8 * kx, 7 * ky), (3 * kx, 9 * ky), (0, 25 * ky + long)]]
         # le bord intérieur reste contre la tunique ; le bord extérieur et l'ourlet suivent l'élan du pan
         # (avant) : quand la cape file vers l'avant, on voit l'intérieur du pan lointain, sans trou
-        dedans = [_tourne(p, pf, devant) for p in [(8 * kx, 7 * ky), (7.5 * kx, 8 * ky), (8 * kx, 25 * ky + long)]]
-        dehors = [_tourne(p, pf, devant) for p in [(2 * kx, 25 * ky + long), (9.4 * kx, 25 * ky + long),
-                                                   (9.4 * kx, 8 * ky)]]
+        dedans = [_tourne(_rentre(p, 1), pf, devant)
+                  for p in [(8 * kx, 7 * ky), (7.5 * kx, 8 * ky), (8 * kx, 25 * ky + long)]]
+        dehors = [_tourne(_rentre(p, 1), pf, devant) for p in [(2 * kx, 25 * ky + long), (9.4 * kx, 25 * ky + long),
+                                                               (9.4 * kx, 8 * ky)]]
         ax = max(0, avant[0])
         dehors = [(x + ax * (y - 1) / L, y + avant[1] * (y - 1) / L) for x, y in dehors]
         loin = dedans + dehors
@@ -365,6 +381,7 @@ def dessiner(P):
     # le buste, en tunique claire : on le voit à l'avant, sous l'ourlet, et dès que la cape se soulève
     tun = P.get("tunique", [(-3, 3), (5, 3), (8, 9), (9, 23), (6, 25), (1, 24), (-4, 23), (-5, 10)])
     tun = [(a * co.KX, b * co.KY) for a, b in tun]
+    tun = [_rentre(p, 0 if p[0] < 0 else 1) for p in tun]     # la tunique suit les épaules de la cape
     mt = t.poly(rel(tun))
     t.tissu(mt, "tunique", part_ombre=0.35, lisiere=False)
     # la cape
