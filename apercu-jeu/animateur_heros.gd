@@ -423,7 +423,13 @@ func _afficher() -> void:
 		sprite.texture = feuilles[feuille]["texture"]
 		sprite.offset = feuilles[feuille]["offset"]
 	var tl: Vector2i = feuilles[feuille]["taille"]
-	sprite.region_rect = Rect2(image * tl.x, a["ligne"] * tl.y, tl.x, tl.y)
+	var h := float(tl.y)
+	if feuille == 1 and sepale != null and sepale.etat == "estoc":
+		# l'aiguille ne traverse jamais le sol : pendant les coups, rien ne se dessine sous le sol qui est sous
+		# les pieds (2 px de marge : la semelle)
+		var sol_y := -float(feuilles[feuille]["offset"].y)
+		h = minf(h, sol_y + sepale.sol_sous(h - sol_y) + 2.0)
+	sprite.region_rect = Rect2(image * tl.x, a["ligne"] * tl.y, tl.x, h)
 	corps.sens = sens
 	# retourné vers la gauche autour de la colonne des pieds (même pixel d'appui dans les deux sens)
 	scale.x = sens

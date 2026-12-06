@@ -8,8 +8,10 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 État au 6 décembre au soir : le héros porte sa capuche dans toutes les animations (déplacements et Sépale), cou fin,
 55 px ; validé dans Godot et sur la page web (« Aperçu du Vagabond »). Raph doit encore juger la capuche en jouant.
 **Dernier ajout (6 décembre, nuit)** : arme fermée en fuseau lisse, rangée plus près du dos ; trois coups d'après sa
-planche (fente éclair, balayage en troisième coup, attaque plongeante avec bas + estoc) → `docs/sepale-mecanique.md`
-§ 13. À lui faire juger en jouant d'abord (hauteur du bond de la plongeante, arc du balayage).
+planche (fente éclair, balayage en troisième coup, attaque plongeante) → `docs/sepale-mecanique.md` § 13, puis son
+retour du soir (§ 14) : jab réduit à la lame seule, plongeante = estoc en redescente, aiguille qui ne traverse
+jamais le sol, onde de choc à l'impact, temps de souffle après le balayage. À lui faire juger en jouant
+(`attente_combo`, impact de la plongeante, arc du balayage).
 À faire ensuite, dans l'ordre que Raph choisira :
 1. Recueillir son avis sur la capuche en mouvement (pointe : amplitude et retard, `capuche.POINTES` ; yeux ; cou).
 2. Écrire à la main les états de la pointe pour les animations du Sépale (aujourd'hui une règle automatique,

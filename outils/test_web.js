@@ -61,14 +61,19 @@ async function ouvrir(b, opts) {
   await p.waitForTimeout(500); await p.keyboard.down('KeyK'); await p.waitForTimeout(200); log.push('garde: ' + await etat());
   await p.screenshot({ path: SORTIE + 'web_garde.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
   await p.keyboard.up('KeyK'); await p.waitForTimeout(300); log.push('rangé: ' + await etat());
-  // l'enchaînement en trois coups (jab, fente éclair, balayage), puis bas + estoc (attaque plongeante)
+  // l'enchaînement en trois coups (jab, fente éclair, balayage), puis le souffle : un 4e appui juste après ne relance rien
   await p.waitForTimeout(400);
   for (const n of ['1', '2', '3']) { await p.keyboard.press('KeyJ'); await p.waitForTimeout(n === '3' ? 230 : 200); log.push('coup ' + n + ': ' + await etat()); }
   await p.screenshot({ path: SORTIE + 'web_balayage.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
-  await p.waitForTimeout(900);
-  await p.keyboard.down('ArrowDown'); await p.keyboard.press('KeyJ'); await p.waitForTimeout(200); log.push('plongeante (bond): ' + await etat());
-  await p.keyboard.up('ArrowDown'); await p.waitForTimeout(150); log.push('plongeante (impact): ' + await etat());
-  await p.waitForTimeout(700); log.push('après la plongeante: ' + await etat());
+  await p.waitForTimeout(420); await p.keyboard.press('KeyJ'); await p.waitForTimeout(60); log.push('4e appui (souffle, pas de jab): ' + await etat());
+  await p.waitForTimeout(700); await p.keyboard.press('KeyJ'); await p.waitForTimeout(60); log.push('après le souffle (jab): ' + await etat());
+  // l'attaque plongeante : un estoc en redescente d'un saut
+  await p.waitForTimeout(800);
+  await p.keyboard.down('Space'); await p.waitForTimeout(230); await p.keyboard.up('Space'); await p.waitForTimeout(80); log.push('redescente: ' + await etat());
+  await p.keyboard.press('KeyJ'); await p.waitForTimeout(150); log.push('plongeante (en l\'air): ' + await etat());
+  await p.waitForTimeout(250); log.push('plongeante (piqué / impact): ' + await etat());
+  await p.screenshot({ path: SORTIE + 'web_plongee.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
+  await p.waitForTimeout(800); log.push('après la plongeante: ' + await etat());
   console.log(log.join('\n')); console.log('erreurs', err);
   const m = await ouvrir(b, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await m.goto('http://apercu.test/web/index.html'); await m.waitForTimeout(800);

@@ -405,7 +405,7 @@ effilé vers la queue, crème au bord, la partie qui passe derrière lui peinte 
   `pas_3` 70 px/s ; zone de dégâts de 14 px derrière lui à 74 px devant (`portee_3`), de la tête aux genoux (28 px).
   Coup fort (arrêt sur image et secousse forts).
 
-### Attaque plongeante (`PLONGEE`, commande **bas + estoc**, au sol comme en l'air)
+### Attaque plongeante (`PLONGEE`) — commande et impact revus au § 14
 Deux temps. En l'air, tout flotte : un bond (`bond_plonge` 190 px/s ; en l'air, un sursaut de 70 px/s), une gravité
 douce (`gravite_plonge` 520), jambes repliées, l'arme levée et armée derrière la tête, puis il pivote, la pointe
 vers le bas (`anticipation_plonge` 0,26 s). Puis le piqué, droit, qui part à 200 px/s et accélère (2 600 px/s²)
@@ -434,3 +434,40 @@ Planches 20/20, `cou_vide.py` (0 sur 499), `outils/journal.sh` (déplacements in
   haut ; la vue de profil du générateur de cape ne sait pas la relever à la verticale.
 - Le passage du dernier coup (profil) à la pose de repos (vue à 45°) reste un changement d'angle, comme pour les
   autres animations ; l'arme au dos est à la même place des deux côtés.
+
+## 14. Deuxième retour de Raph sur les coups (6 décembre 2026, soir)
+- **Jab** (premier coup) : « pas d'animation, juste la lame qui avance et repart ». Le corps ne bouge plus d'un
+  pixel (pose, cape, pieds) ; seule la hampe sort (pointe à +65 px des pieds, comme avant), tient avec un petit
+  éclat, rentre, et la dernière image est le repos (`JAB_LAME` ; `JAB = "geste"` rend le jab du 3 décembre).
+  Réglages de jeu inchangés.
+- **Attaque plongeante** : elle ne se déclenche plus avec bas + estoc (commande `bas` retirée), mais avec un
+  **estoc classique pendant la redescente** d'un saut ou d'une chute (vitesse verticale vers le bas) ; en montée,
+  c'est toujours l'estoc en l'air. Un estoc en l'air enchaîné pendant la redescente part aussi en plongeante.
+  Plus de bond depuis le sol : un sursaut (70 px/s), puis le temps en l'air qui flotte (`anticipation_plonge` 0,24).
+- **L'aiguille ne traverse jamais le sol.** Deux garde-fous :
+  1. Physique (`sepale.gd`, `sol_sous`, copie web `solSous`) : pendant le piqué, on regarde un pas plus loin que
+     l'aiguille (31 px sous les pieds, `aiguille_plonge`, relevée sur la feuille). Dès que la POINTE touche, le corps
+     s'arrête pile (la pointe sur le sol), perché sur l'arme plantée 0,07 s (`plante_plonge`), puis se laisse tomber
+     sur ses pieds (à 460 px/s, environ 0,07 s) pendant que la hampe rentre.
+  2. Dessin (`animateur_heros._afficher`, copie web) : pendant tous les coups, rien ne se dessine sous le sol qui
+     est sous les pieds (2 px de marge pour la semelle).
+- **Impact travaillé** : traits de vitesse au-dessus de lui pendant le piqué (effet `vitesse`) ; au contact, éclat,
+  **onde de choc** au sol (effet `onde` : la moitié haute d'une ellipse aplatie, crème, qui s'élargit sur trois
+  images et passe en pointillé), éclats de sol projetés en cloche (effet `debris`), puis poussière quand ses pieds
+  touchent. Pendant la chute courte qui suit le contact, aucun effet au sol (ils flottaient). La zone de dégâts de
+  l'impact suit l'onde : 44 × 14 px, centrée sous la pointe. `recuperation_plonge` 0,52 s.
+- **Souffle après le balayage** : le balayage n'enchaîne plus sur un nouveau jab (`SUITE` sans « 3 »). Au sol, un
+  nouvel estoc n'est accepté qu'après `recuperation_3` + `attente_combo` (0,26 + 0,30 s depuis le début de la
+  récupération du balayage, environ 0,3 s de plus qu'avant) ; la riposte et les coups en l'air n'attendent pas.
+
+### Vérifié
+Planches 20/20, `cou_vide.py` (0 sur 501), `outils/journal.sh` (sans erreur), démonstration du Sépale (enchaînement,
+souffle, plongeante en redescente : perchée à 30,4 px pour une aiguille de 31, puis au sol), film Godot recadré
+sur l'impact, `outils/test_web.js` (le 4ᵉ appui juste après le balayage ne relance rien, le suivant si ; la
+plongeante en redescente ; aucune erreur ; 390 px).
+
+### Ce qui reste imparfait
+- Le temps de souffle (0,3 s) est un premier réglage : à juger en jouant (`attente_combo`).
+- Pendant les 0,07 s de chute après le contact, l'arme est déjà raccourcie et vue de biais : une seule image.
+- Une plongeante déclenchée tout près du sol (moins de 31 px) n'a pas le temps de piquer : il se pose perché aussi
+  bas que possible ; le dessin coupé au sol garantit seulement que rien ne passe dessous.

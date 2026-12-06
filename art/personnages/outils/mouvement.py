@@ -674,6 +674,50 @@ def _effet(t, fx, nx, ny, P=None):
                 a = math.radians(i)
                 px(c[0] + math.cos(a) * ray, c[1] + math.sin(a) * ray, "ivoire_fr", sous=True)
         return
+    if sorte == "onde":
+        # ("onde", rayon, épaisseur, pointillé) : l'onde de choc au sol, autour de la pointe plantée : la moitié haute
+        # d'une ellipse très aplatie (le sol la coupe), crème au bord, plus claire dedans ; en pointillé quand elle
+        # se dissipe
+        T, _ = pointe(P, nx, ny)
+        rx, ep, pt = fx[1], fx[2], (fx[3] if len(fx) > 3 else False)
+        ry = max(2.0, rx * 0.28)
+        sol = T[1]                                   # la pointe est sur le sol (posée ou plantée)
+        for k in range(ep):
+            a_, b_ = rx - k, ry - k * 0.5
+            if a_ <= 1:
+                break
+            n = int(a_ * 3)
+            for i in range(n + 1):
+                th = math.pi * i / n
+                if pt and (i // 2) % 2:
+                    continue
+                x, y = _r(T[0] + a_ * math.cos(th)), _r(sol - b_ * math.sin(th))
+                if 0 <= x < W and 0 <= y < H and t.c[y, x] is None:
+                    t.c[y, x] = "creme" if k == 0 else "reflet" if k == 1 else "ivoire_fr"
+        return
+    if sorte == "vitesse":
+        # ("vitesse", décalage) : traits de vitesse verticaux au-dessus de lui pendant le piqué (dans le vide)
+        dec = fx[1]
+        for dx, l, dy in ((-11, 9, 0), (-5, 6, 7), (7, 8, 3), (13, 5, 9), (2, 7, 12)):
+            y0 = ny - 34 - dy + dec * 3
+            for j in range(l):
+                x, y = _r(nx + dx), _r(y0 - j)
+                if 0 <= x < W and 0 <= y < H and t.c[y, x] is None:
+                    t.c[y, x] = "ivoire_fr" if j > l // 2 else "reflet"
+        return
+    if sorte == "debris":
+        # ("debris", étape) : quelques éclats de sol projetés de part et d'autre de la pointe, en cloche
+        T, _ = pointe(P, nx, ny)
+        et = fx[1]
+        sol = T[1] - 1
+        for cote, vx, vy, c in ((-1, 5, 7, "pierre_cl"), (1, 6, 6, "taupe"), (-1, 9, 4, "taupe"), (1, 10, 5, "pierre_cl"),
+                                (1, 3, 9, "gris_doux")):
+            tt = 0.6 + et * 0.7
+            x, y = _r(T[0] + cote * vx * tt * 1.4), _r(sol - vy * tt + 3.0 * tt * tt)
+            for xx, yy in ((x, y), (x + cote, y)) if et == 0 else ((x, y),):
+                if 0 <= xx < W and 0 <= yy < H and t.c[yy, xx] is None:
+                    t.c[yy, xx] = c
+        return
     if sorte == "poussiere":
         # ("poussiere", rayon, étape) : la poussière soulevée là où la pointe frappe le sol, deux petits nuages
         # qui s'écartent (étape 0 : l'impact, serrés et clairs ; 1 : plus loin, plus hauts, plus clairsemés)

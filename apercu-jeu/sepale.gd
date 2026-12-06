@@ -6,6 +6,7 @@ extends Node
 ## Les réglages sont dans reglages_sepale.tres.
 ##
 ## États : range · estoc (coups 1, 2, 3, air, riposte, plongeant, plonge ; phases anticipation, coup, récupération)
+## « plonge » : l'attaque plongeante, un estoc donné en redescente (saut ou chute).
 ##         ouverture · garde · impact · parfaite · fermeture          (au sol)
 ##         deploiement · planage · fermeture_vol · atterrissage       (en l'air)
 ## Une transition non prévue est refusée ; une commande refusée reste 150 ms en tampon.
@@ -17,7 +18,8 @@ signal effet(nom: String, ou: Vector2)   ## pour la salle : étincelle, éclats�
 const ANIM_ESTOC := {"1": "estoc_1", "2": "estoc_2", "3": "balayage", "air": "estoc_air", "riposte": "riposte",
 		"plongeant": "estoc_plongeant", "plonge": "plongee"}
 ## L'enchaînement au sol (6 décembre) : jab, fente éclair, balayage, et l'on repart du jab.
-const SUITE := {"1": "2", "2": "3", "3": "1", "riposte": "3"}
+## Après le balayage, pas d'enchaînement direct : il faut attendre un peu (attente_combo).
+const SUITE := {"1": "2", "2": "3", "riposte": "3"}
 const ANIM_ETAT := {"ouverture": "ouverture_parade", "garde": "garde", "impact": "impact_parade",
 		"parfaite": "parade_parfaite", "fermeture": "fermeture_parade", "deploiement": "deploiement",
 		"planage": "planage", "fermeture_vol": "fermeture_vol", "atterrissage": "atterrissage_plane"}
@@ -35,6 +37,8 @@ var phase := 0                  # 0 anticipation, 1 coup porté (zone active), 2
 var t_phase := 0.0
 var a_touche := false
 var tampon_estoc := 0.0
+var attente := 0.0              # > 0 : l'enchaînement vient de finir sur le balayage, pas de nouveau jab au sol
+var perche := 0.0               # plongeante : hauteur des pieds au-dessus du sol quand la pointe a touché
 # parade
 var t_appui := 9.0              # temps depuis l'appui de la touche (fenêtre de la parade parfaite)
 var riposte := 0.0              # > 0 : riposte prête
@@ -68,13 +72,15 @@ func avant_physique(delta: float) -> void:
 	else:
 		tampon_estoc = maxf(0.0, tampon_estoc - delta)
 	riposte = maxf(0.0, riposte - delta)
+	attente = maxf(0.0, attente - delta)
 	reouverture = maxf(0.0, reouverture - delta)
 	t += delta
 	match etat:
 		"range":
-			if tampon_estoc > 0.0 and Input.is_action_pressed("bas"):
-				_estoc("plonge")                # bas + estoc : l'attaque plongeante, au sol comme en l'air
-			elif tampon_estoc > 0.0:
+			if tampon_estoc > 0.0 and not sol and corps.velocity.y > 0.0:
+				_estoc("plonge")                # un estoc en redescente (saut ou chute) : l'attaque plongeante
+			elif tampon_estoc > 0.0 and not (sol and attente > 0.0 and riposte <= 0.0):
+				# (juste après le balayage, au sol, on souffle : pas de nouveau jab avant la fin de l'attente)
 				_estoc("riposte" if riposte > 0.0 and sol else ("1" if sol else "air"))
 			elif tient and sol:
 				_etat("ouverture")
@@ -179,8 +185,7 @@ func _estoc(c: String) -> void:
 	if c == "riposte":
 		riposte = 0.0
 	elif c == "plonge":
-		# l'impulsion : un petit bond depuis le sol, ou un sursaut en l'air (la chute s'arrête un instant)
-		corps.velocity.y = -R.bond_plonge if corps.is_on_floor() else minf(corps.velocity.y, -R.sursaut_plonge)
+		corps.velocity.y = -R.sursaut_plonge    # la chute s'arrête : un petit sursaut, puis tout flotte
 	son.emit("estoc")
 
 
@@ -204,20 +209,28 @@ func _avancer_estoc(delta: float, sol: bool) -> void:
 				corps.velocity.x = corps.sens * (absf(corps.velocity.x) + R.impulsion_plongeant)
 				corps.velocity.y = maxf(corps.velocity.y, R.chute_plongeant)
 	elif phase == 1 and coup == "plonge":
-		# le piqué dure jusqu'au sol (au plus 1,5 s) : la pointe frappe, l'impact ouvre la récupération
-		if sol or t_phase >= 1.5:
+		# le piqué dure jusqu'à ce que la POINTE touche le sol (au plus 1,5 s) : elle ne le traverse jamais. On
+		# regarde un pas plus loin que l'aiguille ; au contact, le corps s'arrête, perché sur l'arme plantée.
+		var d_sol := sol_sous(R.aiguille_plonge + maxf(corps.velocity.y, 0.0) * delta + 2.0)
+		if sol or d_sol <= R.aiguille_plonge + maxf(corps.velocity.y, 0.0) * delta or t_phase >= 1.5:
+			if not sol and d_sol > R.aiguille_plonge:
+				corps.position.y += d_sol - R.aiguille_plonge     # la pointe pile sur le sol
+			perche = 0.0 if sol else minf(d_sol, R.aiguille_plonge)
+			corps.velocity = Vector2.ZERO
 			phase = 2
 			t_phase = 0.0
 			son.emit("impact")
-			effet.emit("poussiere", corps.position + Vector2(corps.sens * 22.0, 0.0))
+			effet.emit("onde", corps.position + Vector2(0.0, perche))
 	elif phase == 1 and t_phase >= d[1]:
 		phase = 2
 		t_phase -= d[1]
 	elif phase == 2:
+		if coup == "3" and attente <= 0.0:
+			attente = R.recuperation_3 + R.attente_combo          # le souffle après le troisième coup
 		if tampon_estoc > 0.0 and coup in SUITE and sol:
 			_estoc(SUITE[coup])                                      # l'enchaînement continue
 		elif tampon_estoc > 0.0 and coup == "air" and not sol:
-			_estoc("air")
+			_estoc("plonge" if corps.velocity.y > 0.0 else "air")
 		elif t_phase >= d[2] or (corps.direction != 0.0 and t_phase > d[2] * 0.4):
 			_etat("range")                                           # la fin s'annule si l'on bouge
 
@@ -225,9 +238,9 @@ func _avancer_estoc(delta: float, sol: bool) -> void:
 ## La zone qui touche (dans le monde), vide hors du coup porté.
 func zone_active() -> Rect2:
 	if etat == "estoc" and coup == "plonge" and phase == 2 and t_phase < R.impact_plonge:
-		var xi := corps.position.x + corps.sens * 6.0
-		var xj := xi + corps.sens * 34.0
-		return Rect2(minf(xi, xj), corps.position.y - 14.0, 28.0, 14.0)
+		# l'impact : l'onde de choc au sol, de part et d'autre de la pointe plantée sous lui
+		var xc := corps.position.x + corps.sens * 6.0
+		return Rect2(xc - 22.0, corps.position.y + perche - 14.0, 44.0, 14.0)
 	if etat != "estoc" or phase != 1:
 		return Rect2()
 	var portee: float = durees(coup)[3]
@@ -241,7 +254,7 @@ func zone_active() -> Rect2:
 		"plonge":
 			# l'aiguille sous les pieds pendant le piqué ; à l'impact, autour de la pointe plantée devant lui
 			var xp := corps.position.x + corps.sens * 6.0
-			return Rect2(xp - 8.0, corps.position.y - 4.0, 16.0, portee)
+			return Rect2(xp - 8.0, corps.position.y - 4.0, 16.0, R.aiguille_plonge + 4.0)
 	var haut := 20.0 if coup != "plongeant" else 12.0      # 28 et 20 avant le corps tassé (l'aiguille descend de 8 px)
 	var x1 := x0 + corps.sens * portee
 	return Rect2(minf(x0, x1), corps.position.y - haut - 4.0, absf(x1 - x0), 8.0 if coup != "plongeant" else 14.0)
@@ -296,7 +309,7 @@ func recevoir(source_x: float) -> String:
 # --- Ce que le corps demande ----------------------------------------------------------------------------
 func plane() -> bool:
 	return etat == "planage" or (etat == "estoc" and coup == "plongeant" and phase == 0) or \
-			(etat == "estoc" and coup == "plonge" and phase < 2)
+			(etat == "estoc" and coup == "plonge")
 
 
 func saut_permis() -> bool:
@@ -313,6 +326,9 @@ func vertical_plane(vy: float, delta: float) -> float:
 	if etat == "estoc" and coup == "plonge":
 		if phase == 1:
 			return minf(vy + R.accel_plonge * delta, R.chute_plonge)    # le piqué accélère, droit vers le sol
+		if phase == 2:
+			# perché un instant sur l'arme plantée, puis il se laisse tomber sur ses pieds (la hampe rentre)
+			return 0.0 if t_phase < R.plante_plonge else R.chute_plonge
 		# en l'air, tout flotte : une gravité douce, et l'on s'arrête presque au sommet
 		return minf(vy + R.gravite_plonge * delta, 40.0)
 	if courant > 0.0:
@@ -349,7 +365,7 @@ func horizontal(cible: float, a: float, sol: bool) -> Vector2:
 			if coup == "plonge":
 				if phase == 0:
 					return Vector2(cible * 0.4, a)          # un peu de contrôle pendant le bond
-				if phase == 1 or t_phase < R.impact_plonge * 2.0:
+				if phase == 1 or t_phase < R.plante_plonge + 0.12:
 					return Vector2(0.0, 2000.0)              # le piqué tombe droit ; l'impact plante les pieds
 			if sol:
 				return Vector2(0.0, 400.0) if phase < 2 else Vector2(cible * 0.5, a)
@@ -381,6 +397,14 @@ func _ressorts(delta: float) -> void:
 
 
 ## Longue descente : sans commande depuis un moment, presque sans vitesse horizontale.
+## Distance des pieds au sol juste dessous (au plus « jusqu'à » ; au-delà : jusqu'à + 1).
+func sol_sous(jusqu_a: float) -> float:
+	var c := corps.move_and_collide(Vector2(0.0, jusqu_a), true, 0.08, true)
+	if c == null:
+		return jusqu_a + 1.0
+	return maxf(0.0, c.get_travel().y)
+
+
 func descente() -> bool:
 	return en_descente
 

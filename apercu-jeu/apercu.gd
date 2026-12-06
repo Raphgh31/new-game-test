@@ -123,7 +123,7 @@ func _process(_delta: float) -> void:
 		print("J %d %s %d %d %.2f %.2f %.1f %.1f %d %s %s" % [Engine.get_process_frames(), animateur.nom,
 				animateur.image, animateur.sens, heros.position.x, heros.position.y, heros.velocity.x,
 				heros.velocity.y, 1 if heros.is_on_floor() else 0, sepale.etat, dernier])
-	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · J estoc (bas + J : plongeante) · K tenir : parade / planage\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
+	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · J estoc (en redescente : plongeante) · K tenir : parade / planage\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
 		animateur.nom, animateur.image + 1, a["images"], "   RALENTI ×0,25" if lent else "",
 		roundi(heros.velocity.x), roundi(heros.velocity.y), sepale.etat, dernier,
 		"" if lanceur_actif else " (arrêté)"]
@@ -166,7 +166,7 @@ func _murs() -> void:
 
 func _touches() -> void:
 	var t := {
-		"gauche": [KEY_LEFT, KEY_Q, KEY_A], "droite": [KEY_RIGHT, KEY_D], "bas": [KEY_DOWN, KEY_S],
+		"gauche": [KEY_LEFT, KEY_Q, KEY_A], "droite": [KEY_RIGHT, KEY_D],
 		"courir": [KEY_SHIFT], "saut": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP],
 		"ralenti": [KEY_TAB], "quadrillage": [KEY_G], "retour": [KEY_R], "plein_ecran": [KEY_F11],
 		"estoc": [KEY_J, KEY_X], "sepale": [KEY_K, KEY_C], "promontoire": [KEY_H], "lanceur": [KEY_L],
@@ -181,7 +181,7 @@ func _touches() -> void:
 			var e := InputEventKey.new()
 			e.physical_keycode = k
 			InputMap.action_add_event(action, e)
-	var manette := {"saut": JOY_BUTTON_A, "gauche": JOY_BUTTON_DPAD_LEFT, "droite": JOY_BUTTON_DPAD_RIGHT, "bas": JOY_BUTTON_DPAD_DOWN,
+	var manette := {"saut": JOY_BUTTON_A, "gauche": JOY_BUTTON_DPAD_LEFT, "droite": JOY_BUTTON_DPAD_RIGHT,
 			"estoc": JOY_BUTTON_X, "sepale": JOY_BUTTON_B}
 	for action in manette:
 		var b := InputEventJoypadButton.new()
@@ -192,10 +192,6 @@ func _touches() -> void:
 		m.axis = JOY_AXIS_LEFT_X
 		m.axis_value = axe[0]
 		InputMap.action_add_event(axe[1], m)
-	var bas := InputEventJoypadMotion.new()
-	bas.axis = JOY_AXIS_LEFT_Y
-	bas.axis_value = 1.0
-	InputMap.action_add_event("bas", bas)
 	var g := InputEventJoypadMotion.new()
 	g.axis = JOY_AXIS_TRIGGER_RIGHT
 	g.axis_value = 1.0
@@ -409,7 +405,7 @@ func _dessiner_coups(c: CanvasItem) -> void:
 
 func _demo_sepale() -> void:
 	## Démonstration du Sépale (« -- --demo-sepale ») : les tests visuels demandés, dans l'ordre.
-	## 1 l'enchaînement en trois coups contre le mannequin, l'attaque plongeante au sol et en l'air ; 2 parade normale, puis parfaite et riposte ;
+	## 1 l'enchaînement en trois coups contre le mannequin, le souffle qui suit, l'attaque plongeante ; 2 parade normale, puis parfaite et riposte ;
 	## 3 depuis le promontoire : ouvrir en plein saut, planer, accélérer, freiner, longue descente sans
 	##   commande, changer de sens plusieurs fois, atterrir en planant ;
 	## 4 la colonne d'air ; fermer en l'air, chute, rouvrir ; 5 l'estoc plongeant depuis le planage.
@@ -421,20 +417,18 @@ func _demo_sepale() -> void:
 		_appui("estoc")
 		await w.call(0.2)
 	await w.call(0.8)
-	# 1 bis. l'attaque plongeante (bas + estoc) : depuis le sol, puis depuis un saut
-	Input.action_press("bas")
+	# 1 bis. juste après le balayage, un estoc ne part pas tout de suite (le souffle) ; puis un nouveau jab
 	_appui("estoc")
-	await w.call(0.15)
-	Input.action_release("bas")
-	await w.call(1.0)
+	await w.call(0.5)
+	_appui("estoc")
+	await w.call(0.6)
+	# 1 ter. l'attaque plongeante : un estoc en redescente d'un saut
 	Input.action_press("saut")
-	await w.call(0.2)
+	await w.call(0.25)
 	Input.action_release("saut")
-	Input.action_press("bas")
+	await w.call(0.3)
 	_appui("estoc")
-	await w.call(0.15)
-	Input.action_release("bas")
-	await w.call(1.0)
+	await w.call(1.2)
 	# 2. parade : on tient avant l'arrivée (normale), puis on appuie au dernier moment (parfaite) et riposte
 	heros.position = Vector2(700, SOL)
 	Input.action_press("sepale")
