@@ -35,7 +35,8 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
     await p.route('http://site.test/**', r => { const f = path.join(D, new URL(r.request().url()).pathname);
       fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ status: 200, contentType: types[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
     await p.goto('http://site.test/index.html'); await p.waitForTimeout(900);
-    await p.keyboard.press('Space'); await p.waitForTimeout(300);
+    // saut tenu (un appui instantané donne désormais le saut court, comme dans Godot)
+    await p.keyboard.down('Space'); await p.waitForTimeout(300); await p.keyboard.up('Space');
     const x0 = await p.evaluate(() => __jeu.corps.x);
     if (fleche) await p.keyboard.down(fleche);
     await p.keyboard.down('ArrowDown'); await p.keyboard.press('Space'); await p.waitForTimeout(60); await p.keyboard.up('ArrowDown');

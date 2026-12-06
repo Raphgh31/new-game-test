@@ -1,0 +1,228 @@
+extends SceneTree
+## Test de la locomotion (docs/locomotion.md) dans la vraie salle d'essai, sans écran :
+## godot --headless --path apercu-jeu --script ../outils/test_locomotion.gd
+## Chaque cas écrit OK ou ÉCHEC ; le code de sortie est le nombre d'échecs.
+
+var salle: Node
+var h: Heros
+var echecs := 0
+var evts := []
+
+
+func _init() -> void:
+	salle = load("res://apercu.tscn").instantiate()
+	root.add_child(salle)
+	_deroule.call_deferred()
+
+
+func _attendre(s: float) -> void:
+	for i in maxi(1, roundi(s * 60.0)):
+		await physics_frame
+
+
+func _verifier(quoi: String, ok: bool, detail := "") -> void:
+	print("%s  %-58s %s" % ["OK   " if ok else "ÉCHEC", quoi, detail])
+	if not ok:
+		echecs += 1
+
+
+func _lacher_tout() -> void:
+	for a in ["gauche", "droite", "bas", "saut", "courir", "ruee", "estoc", "sepale"]:
+		Input.action_release(a)
+
+
+func _placer(p: Vector2, v := Vector2.ZERO) -> void:
+	_lacher_tout()
+	await _attendre(0.05)
+	h.position = p
+	h.velocity = v
+	h.sens = 1
+	await _attendre(0.05)
+
+
+func _deroule() -> void:
+	await _attendre(0.3)
+	h = salle.heros
+	salle.lanceur_actif = false
+	h.evenement.connect(func(n: String, _o: Vector2, f: float) -> void: evts.append([n, f]))
+	var sol: float = salle.SOL
+
+	# 1. Coyote : il quitte le rebord de droite en marchant, saute 50 ms plus tard
+	await _placer(Vector2(900, 448))
+	Input.action_press("droite")
+	var t := 0.0
+	while h.is_on_floor() and t < 1.0:
+		await physics_frame
+		t += 1.0 / 60.0
+	await _attendre(0.05)
+	Input.action_press("saut")
+	await _attendre(0.05)
+	_verifier("coyote : saut 50 ms après le bord", h.velocity.y < -300.0, "vy %d" % h.velocity.y)
+	# … mais pas 250 ms après
+	await _placer(Vector2(900, 448))
+	Input.action_press("droite")
+	t = 0.0
+	while h.is_on_floor() and t < 1.0:
+		await physics_frame
+		t += 1.0 / 60.0
+	await _attendre(0.25)
+	Input.action_press("saut")
+	await _attendre(0.02)
+	_verifier("pas de saut 250 ms après le bord", h.velocity.y > 0.0, "vy %d" % h.velocity.y)
+
+	# 2. Tampon : saut demandé à 10 px du sol, tenu : il repart à l'atterrissage, saut entier
+	await _placer(Vector2(400, sol - 60), Vector2(0, 300))
+	while h.position.y < sol - 12.0:
+		await physics_frame
+	Input.action_press("saut")
+	var y_min := 999.0
+	for i in 70:
+		await physics_frame
+		y_min = minf(y_min, h.position.y)
+	_verifier("tampon : saut demandé avant le sol, parti à l'atterrissage", sol - y_min > 85.0, "%.1f px" % (sol - y_min))
+	# demandé et relâché avant le sol : saut court
+	await _placer(Vector2(400, sol - 60), Vector2(0, 300))
+	while h.position.y < sol - 12.0:
+		await physics_frame
+	Input.action_press("saut")
+	await _attendre(0.03)
+	Input.action_release("saut")
+	y_min = 999.0
+	for i in 70:
+		await physics_frame
+		y_min = minf(y_min, h.position.y)
+	_verifier("tampon, bouton déjà relâché : saut court", sol - y_min > 8.0 and sol - y_min < 40.0, "%.1f px" % (sol - y_min))
+
+	# 3. Saut entier et sommet : la hauteur ne change pas (93 px)
+	await _placer(Vector2(400, sol))
+	Input.action_press("saut")
+	y_min = 999.0
+	for i in 70:
+		await physics_frame
+		y_min = minf(y_min, h.position.y)
+	_verifier("saut entier : 93 px (suspension au sommet sans gain de hauteur)", absf(sol - y_min - 93.5) < 1.0, "%.1f px" % (sol - y_min))
+
+	# 4. Glissade murale contre le mur de droite, puis saut mural
+	await _placer(Vector2(940, 300), Vector2(0, 200))
+	Input.action_press("droite")
+	await _attendre(0.5)
+	_verifier("glissade murale (mur de droite)", h.etat == "mur" and absf(h.velocity.y - h.R.glisse_mur) < 2.0,
+			"état %s vy %d anim %s sens %d" % [h.etat, h.velocity.y, salle.animateur.nom, salle.animateur.sens])
+	_verifier("en glissade, il regarde à l'opposé du mur", salle.animateur.sens == -1)
+	Input.action_press("saut")
+	await _attendre(0.03)
+	_verifier("saut mural : part à l'opposé, vers le haut", h.velocity.x < -150.0 and h.velocity.y < -300.0,
+			"vx %d vy %d" % [h.velocity.x, h.velocity.y])
+	await _attendre(0.05)
+	_verifier("après le saut mural, il regarde où il part", salle.animateur.sens == -1, "sens %d" % salle.animateur.sens)
+	Input.action_release("saut")
+
+	# 5. Grimper le mur de gauche jusqu'au promontoire (sauts muraux répétés, commande vers le mur)
+	await _placer(Vector2(12, sol))
+	y_min = 999.0
+	Input.action_press("gauche")
+	for k in 12:
+		Input.action_press("saut")
+		await _attendre(0.30)
+		Input.action_release("saut")
+		await _attendre(0.08)
+		y_min = minf(y_min, h.position.y)
+	_verifier("un seul mur se grimpe en sauts muraux", sol - y_min > 200.0, "monté de %.0f px" % (sol - y_min))
+
+	# 6. Le flanc d'un rebord de 16 px n'est pas un mur
+	await _placer(Vector2(735, 430), Vector2(0, 100))
+	Input.action_press("droite")
+	var vu_mur := false
+	for i in 40:
+		await physics_frame
+		vu_mur = vu_mur or h.etat == "mur"
+	_verifier("pas de glissade contre le flanc d'un rebord de 16 px", not vu_mur)
+
+	# 7. Ruée au sol : vitesse, durée, distance ; puis recharge
+	await _placer(Vector2(300, sol))
+	await _attendre(0.6)
+	var x0 := h.position.x
+	Input.action_press("ruee")
+	await _attendre(0.04)
+	_verifier("ruée : départ immédiat à %d px/s" % h.R.vitesse_ruee, h.etat == "ruee" and absf(h.velocity.x - h.R.vitesse_ruee) < 1.0,
+			"état %s vx %d" % [h.etat, h.velocity.x])
+	Input.action_release("ruee")
+	await _attendre(0.25)
+	_verifier("ruée finie, distance lisible", h.etat == "sol" and h.position.x - x0 > 55.0 and h.position.x - x0 < 95.0,
+			"%.0f px" % (h.position.x - x0))
+	# une seule ruée en l'air
+	await _placer(Vector2(300, 250))
+	await _attendre(0.5)
+	h.position = Vector2(300, 250)
+	h.velocity = Vector2.ZERO
+	Input.action_press("ruee")
+	await _attendre(0.03)
+	Input.action_release("ruee")
+	var vy_ruee := h.velocity.y
+	await _attendre(0.5)
+	Input.action_press("ruee")
+	await _attendre(0.03)
+	_verifier("ruée en l'air : gravité coupée", vy_ruee == 0.0)
+	_verifier("une seule ruée en l'air (rendue au sol)", h.etat != "ruee", "état %s" % h.etat)
+	Input.action_release("ruee")
+
+	# 8. Ruée puis saut : l'élan se garde
+	await _placer(Vector2(200, sol))
+	await _attendre(0.6)
+	Input.action_press("droite")
+	Input.action_press("ruee")
+	await _attendre(0.08)
+	Input.action_press("saut")
+	await _attendre(0.2)
+	_verifier("saut pendant la ruée : l'élan se garde", h.velocity.x > Heros.COURSE, "vx %d" % h.velocity.x)
+
+	# 9. Chute rapide et réception lourde
+	evts.clear()
+	await _placer(Vector2(400, 100))
+	Input.action_press("bas")
+	var vmax := 0.0
+	while not h.is_on_floor():
+		await physics_frame
+		vmax = maxf(vmax, h.velocity.y)
+	_verifier("chute rapide : bas tenu, jusqu'à %d px/s" % h.R.chute_rapide, absf(vmax - h.R.chute_rapide) < 1.0, "%d" % vmax)
+	await _attendre(0.02)
+	var lourde := evts.any(func(e): return e[0] == "reception_lourde")
+	_verifier("réception lourde signalée (poussière, secousse)", lourde)
+	_verifier("réception lourde : l'animation de réception entière", salle.animateur.nom == "reception", salle.animateur.nom)
+
+	# 10. Correction de coin : la tête accroche de 2 px le coin du promontoire, il passe
+	await _placer(Vector2(121, 190), Vector2(0, -320))
+	await _attendre(0.25)
+	_verifier("correction de coin au plafond (2 px)", h.position.y < 150.0 and h.position.x >= 121.0,
+			"x %.0f y %.0f" % [h.position.x, h.position.y])
+	# … mais pas si le coin dépasse de 8 px
+	await _placer(Vector2(115, 190), Vector2(0, -320))
+	await _attendre(0.25)
+	_verifier("pas de correction au-delà de 4 px", h.position.y > 180.0, "x %.0f y %.0f" % [h.position.x, h.position.y])
+
+	# 11. La plongeante (bas + saut en l'air) prend le saut : pas de rebond à l'atterrissage
+	await _placer(Vector2(400, 300))
+	Input.action_press("bas")
+	Input.action_press("saut")
+	await _attendre(0.1)
+	_verifier("plongeante toujours là (bas + saut en l'air)", h.sepale.etat == "estoc" and h.sepale.coup == "plonge")
+	Input.action_release("saut")
+	Input.action_release("bas")
+	for i in 120:
+		await physics_frame
+		if h.is_on_floor():
+			break
+	await _attendre(0.3)
+	_verifier("pas de saut parasite après la plongeante", h.is_on_floor(), "vy %d" % h.velocity.y)
+
+	# 12. Le planage ne se change pas en glissade murale
+	await _placer(Vector2(930, 200))
+	Input.action_press("sepale")
+	await _attendre(0.4)
+	Input.action_press("droite")
+	await _attendre(0.4)
+	_verifier("le Sépale ouvert ne s'accroche pas au mur", h.etat != "mur", "état %s arme %s" % [h.etat, h.sepale.etat])
+
+	_lacher_tout()
+	print("%d échec(s)" % echecs)
+	quit(echecs)

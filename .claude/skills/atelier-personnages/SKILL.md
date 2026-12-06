@@ -39,7 +39,7 @@ Tout le dessin est **généré par Python** (`art/personnages/outils/`) ; l'aper
 | Jambes de la pose complète | `orientation.py` | `STYLES_JAMBES`, `STYLE_JAMBES` (repos en jeu : `repos_jeu`) |
 | Gabarit de mouvement | `mouvement.py` | `VUE_45`, `ANGLE_TETE`, `ANGLE_CORPS`, `MEDAILLON_X`, `JAMBE_LOIN_DX`, `LARG_JAMBE`, `BOUT_JAMBE`, `TUNIQUE_CUISSE` (col, hanches, cuisse et mollet : `corps.py`) |
 | Poses image par image | `anim_heros.py` | `REPOS`, `REGARD`, `MARCHE`, `COURSE` (`MARCHE_8`, `COURSE_8` : anciens cycles), saut, `ARRET`, `ARRET_MARCHE`… ; `PAS_MARCHE`, `PAS_COURSE`, `ATTENTE_REGARD`, `ENTRE_REGARDS` ; table `ANIMATIONS` |
-| Physique | `apercu-jeu/heros.gd` | `MARCHE`, `COURSE`, accélérations, saut, gravité |
+| Physique et locomotion | `apercu-jeu/heros.gd` (états sol · air · mur · ruee), `reglages_heros.tres` | `MARCHE`, `COURSE`, `VIF` (constantes) ; tout le reste dans le `.tres` (copie `RH` dans la page web) → `docs/locomotion.md` |
 | Choix des images | `apercu-jeu/animateur_heros.gd` | seuils, transitions (`_au_sol`, `_reposer`, `_en_l_air`) |
 | Taille du héros en jeu | `apercu-jeu/heros.gd` (collision), `sepale.gd` (`zone_active`), `apercu.gd` (repère, salle) | à reporter dans la page web si `corps.py` change la hauteur |
 | Page web | `apercu-jeu/web/index.html` | **copie** de la physique et de l'animateur : toute modification de `heros.gd` ou `animateur_heros.gd` s'y reporte |
@@ -59,6 +59,7 @@ Une pose qui porte `"vue"` (repos, regard) est dessinée par `orientation.dessin
 | `outils/journal.sh 1200` | démonstration Godot sans écran : erreurs, suite des états avec x |
 | `outils/film.sh 900` puis `python3 outils/images_cles.py /tmp/verif/film 96 229` (ou `--etats arret,regard`, ou `--mp4 60 400`) | vrai rendu du jeu : images clés centrées sur le héros, ou vidéo |
 | `godot --headless --path apercu-jeu --script ../outils/test_manette.gd` · `node outils/test_manette_web.js` | manette (DualSense) simulée, dans Godot et sur la page web |
+| `godot --headless --path apercu-jeu --script ../outils/test_locomotion.gd` · `node outils/test_locomotion_web.js` | locomotion (coyote, tampon, murs, ruée, chute rapide, coins), dans Godot et sur la page web |
 | `node outils/test_web.js` | page web : états, erreurs JS, regard, arrêts, largeur mobile 390 px (captures dans `/tmp/verif`) |
 
 Les sorties vont dans `/tmp/verif` : les montrer à Raph avec SendUserFile (images, MP4), jamais dans le dépôt.
