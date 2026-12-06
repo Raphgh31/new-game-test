@@ -545,3 +545,32 @@ course R2, zone morte, saut, estoc, garde, plongeante, bas à peine poussé sans
 - Les pieds glissent un peu en marche et en course (le prix de la cadence inchangée).
 - La démonstration automatique a été écrite pour l'ancien saut : ses minutages restent bons, mais certains sauts
   vont plus haut qu'avant.
+
+### Retour de Raph sur le site (7 décembre) : « le coup vers le sol ne marche plus »
+La commande ne partait que si bas était DÉJÀ tenu à l'instant exact de l'appui sur saut : bas poussé une fraction de
+seconde après (le geste naturel), un appui bref sur bas, ou bas + attaque ne donnaient rien. Elle est maintenant
+tolérante (`sepale.gd`, `plonge_demandee`, copie web) : en l'air, **bas + saut ou bas + estoc**, dans un ordre ou
+l'autre, à 0,15 s près (`tampon`) ; un estoc aérien qui vient de partir se change en plongeante si bas arrive
+pendant son anticipation. Sans bas, l'estoc en l'air reste l'estoc aérien ; bas tenu au sol puis saut donne un saut
+normal. Vérifié par `outils/test_plongeante_web.js` (neuf gestes au clavier), `outils/test_manette.gd` et
+`outils/test_manette_web.js` (croix puis bas, bas + carré, carré seul).
+
+### La plongeante en diagonale (7 décembre)
+Demande de Raph : jamais verticale, toujours en diagonale raide, « plus verticale que horizontale », du côté où il
+regarde ou de celui où penche le joystick.
+- **Dessin** (`anim_sepale._plongee(biais)`, `PLONGE_BIAIS = 25` ; `PLONGEE_VERTICALE` garde l'ancienne) :
+  l'aiguille à 25° de la verticale, vers l'avant, la main un peu plus en avant, le buste penché derrière l'aiguille ;
+  le pivot et le dernier armé suivent la même pente ; les traits de vitesse sont inclinés dans la pente (effet
+  `vitesse`, troisième valeur). Essais côte à côte : 18°, 25° (retenu), 32°.
+- **Jeu** (`sepale.gd`, copie web) : pendant le piqué, la vitesse horizontale suit la verticale dans la même pente
+  (`pente_plonge` 0,466 = tan 25°). Le côté est choisi au départ du piqué : celui où penche le joystick, même un
+  peu (au-delà de 0,15, `choix_cote_plonge`, sous la zone morte de la marche), ou la flèche tenue ; sinon devant
+  lui. L'image se tourne de ce côté. La pointe est 26 px sous les pieds et 32 px devant (`aiguille_plonge`,
+  `pointe_plonge_x`, relevés sur la feuille) : le contact se cherche sous la POINTE (`sol_pointe`, un rayon
+  vertical), la zone de dégâts suit l'aiguille en biais, l'onde de choc est centrée sur la pointe plantée.
+- Mesuré dans Godot : 49 px de descente pour 20 à 24 px d'avancée pendant le piqué ; perché à 26 px du sol.
+
+### Ce qui reste imparfait
+- Si la pointe arrive sur un rebord plus haut que le sol sous ses pieds (ou au bord d'un vide), il reste perché
+  sur la pointe : rien ne le fait glisser.
+- Pendant le piqué, l'aiguille peut entrer un peu dans un mur (le corps s'arrête au mur, l'aiguille dépasse).

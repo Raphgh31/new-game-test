@@ -30,6 +30,9 @@ jobs:
           path: _site
 
   publier:
+    # GitHub Pages ne publie que depuis main (règle de l'environnement github-pages) : sur la branche de travail,
+    # on construit seulement (vérification), sans publier
+    if: github.ref == 'refs/heads/main'
     needs: construire
     runs-on: ubuntu-latest
     environment:

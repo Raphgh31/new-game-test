@@ -37,7 +37,10 @@ var phase := 0                  # 0 anticipation, 1 coup porté (zone active), 2
 var t_phase := 0.0
 var a_touche := false
 var tampon_estoc := 0.0
+var tampon_bas := 0.0           # bas poussé il y a peu (un appui bref compte)
+var tampon_saut := 0.0          # un saut demandé EN L'AIR il y a peu (plongeante : bas + saut, dans un sens ou l'autre)
 var attente := 0.0              # > 0 : l'enchaînement vient de finir sur le balayage, pas de nouveau jab au sol
+var sens_plonge := 1           # plongeante : le côté du piqué en diagonale (choisi à son départ)
 var perche := 0.0               # plongeante : hauteur des pieds au-dessus du sol quand la pointe a touché
 # parade
 var t_appui := 9.0              # temps depuis l'appui de la touche (fenêtre de la parade parfaite)
@@ -71,6 +74,11 @@ func avant_physique(delta: float) -> void:
 		tampon_estoc = R.tampon
 	else:
 		tampon_estoc = maxf(0.0, tampon_estoc - delta)
+	tampon_bas = R.tampon if Input.is_action_just_pressed("bas") else maxf(0.0, tampon_bas - delta)
+	if Input.is_action_just_pressed("saut") and not sol:
+		tampon_saut = R.tampon
+	else:
+		tampon_saut = maxf(0.0, tampon_saut - delta)
 	riposte = maxf(0.0, riposte - delta)
 	attente = maxf(0.0, attente - delta)
 	reouverture = maxf(0.0, reouverture - delta)
@@ -157,8 +165,10 @@ func avant_physique(delta: float) -> void:
 
 
 ## L'attaque plongeante est demandée : en l'air, bas tenu (joystick ou flèche) et saut appuyé.
+## 7 décembre (retour de Raph : « ne marche plus ») : tolérante. Bas peut venir un peu avant ou un peu après le bouton
+## (tampon de 0,15 s), et bas + estoc marche aussi (comme bas + saut).
 func plonge_demandee(sol: bool) -> bool:
-	return not sol and Input.is_action_pressed("bas") and Input.is_action_just_pressed("saut")
+	return not sol and (Input.is_action_pressed("bas") or tampon_bas > 0.0) and (tampon_saut > 0.0 or tampon_estoc > 0.0)
 
 
 ## Vibration de la manette (toutes celles branchées) : faible et fort de 0 à 1, durée en secondes.
@@ -210,14 +220,20 @@ func _estoc(c: String) -> void:
 	t_phase = 0.0
 	a_touche = false
 	tampon_estoc = 0.0
+	tampon_saut = 0.0
+	tampon_bas = 0.0
 	if c == "riposte":
 		riposte = 0.0
 	elif c == "plonge":
+		sens_plonge = corps.sens
 		corps.velocity.y = -R.sursaut_plonge    # la chute s'arrête : un petit sursaut, puis tout flotte
 	son.emit("estoc")
 
 
 func _avancer_estoc(delta: float, sol: bool) -> void:
+	if coup == "air" and phase == 0 and not sol and (Input.is_action_pressed("bas") or tampon_bas > 0.0):
+		_estoc("plonge")                # l'estoc aérien vient de partir et bas arrive juste après : la plongeante
+		return
 	t_phase += delta
 	var d := durees(coup)
 	if phase == 0 and t_phase >= d[0]:
@@ -229,8 +245,11 @@ func _avancer_estoc(delta: float, sol: bool) -> void:
 			"3":
 				corps.velocity.x = corps.sens * R.pas_3              # le balayage avance d'un demi-pas
 			"plonge":
-				corps.velocity.x = 0.0
+				# le piqué en diagonale raide : du côté où penche le joystick (même un peu), sinon devant lui
+				var c := Input.get_action_raw_strength("droite") - Input.get_action_raw_strength("gauche")
+				sens_plonge = int(signf(c)) if absf(c) > R.choix_cote_plonge else corps.sens
 				corps.velocity.y = R.depart_plonge                   # le piqué part vite et accélère encore
+				corps.velocity.x = sens_plonge * R.depart_plonge * R.pente_plonge
 			"riposte":
 				corps.velocity.x = corps.sens * 60.0
 			"plongeant":
@@ -239,7 +258,7 @@ func _avancer_estoc(delta: float, sol: bool) -> void:
 	elif phase == 1 and coup == "plonge":
 		# le piqué dure jusqu'à ce que la POINTE touche le sol (au plus 1,5 s) : elle ne le traverse jamais. On
 		# regarde un pas plus loin que l'aiguille ; au contact, le corps s'arrête, perché sur l'arme plantée.
-		var d_sol := sol_sous(R.aiguille_plonge + maxf(corps.velocity.y, 0.0) * delta + 2.0)
+		var d_sol := sol_pointe(R.aiguille_plonge + maxf(corps.velocity.y, 0.0) * delta + 2.0)
 		if sol or d_sol <= R.aiguille_plonge + maxf(corps.velocity.y, 0.0) * delta or t_phase >= 1.5:
 			if not sol and d_sol > R.aiguille_plonge:
 				corps.position.y += d_sol - R.aiguille_plonge     # la pointe pile sur le sol
@@ -248,7 +267,7 @@ func _avancer_estoc(delta: float, sol: bool) -> void:
 			phase = 2
 			t_phase = 0.0
 			son.emit("impact")
-			effet.emit("onde", corps.position + Vector2(0.0, perche))
+			effet.emit("onde", corps.position + Vector2(sens_plonge * R.pointe_plonge_x, perche))
 			vibrer(0.6, 0.9, 0.18)
 	elif phase == 1 and t_phase >= d[1]:
 		phase = 2
@@ -274,7 +293,7 @@ func _avancer_estoc(delta: float, sol: bool) -> void:
 func zone_active() -> Rect2:
 	if etat == "estoc" and coup == "plonge" and phase == 2 and t_phase < R.impact_plonge:
 		# l'impact : l'onde de choc au sol, de part et d'autre de la pointe plantée sous lui
-		var xc := corps.position.x + corps.sens * 6.0
+		var xc := corps.position.x + sens_plonge * R.pointe_plonge_x
 		return Rect2(xc - 22.0, corps.position.y + perche - 14.0, 44.0, 14.0)
 	if etat != "estoc" or phase != 1:
 		return Rect2()
@@ -288,8 +307,10 @@ func zone_active() -> Rect2:
 			return Rect2(minf(x0, xb), corps.position.y - 34.0, absf(xb - x0), 28.0)
 		"plonge":
 			# l'aiguille sous les pieds pendant le piqué ; à l'impact, autour de la pointe plantée devant lui
-			var xp := corps.position.x + corps.sens * 6.0
-			return Rect2(xp - 8.0, corps.position.y - 4.0, 16.0, R.aiguille_plonge + 4.0)
+			# l'aiguille en diagonale, des pieds à la pointe (devant lui)
+			var xa := corps.position.x + sens_plonge * 2.0
+			var xb := corps.position.x + sens_plonge * (R.pointe_plonge_x + 4.0)
+			return Rect2(minf(xa, xb), corps.position.y - 4.0, absf(xb - xa), R.aiguille_plonge + 4.0)
 	var haut := 20.0 if coup != "plongeant" else 12.0      # 28 et 20 avant le corps tassé (l'aiguille descend de 8 px)
 	var x1 := x0 + corps.sens * portee
 	# 10 px de haut : le jab engagé descend la pointe de 3 px (corps plié)
@@ -403,7 +424,9 @@ func horizontal(cible: float, a: float, sol: bool) -> Vector2:
 			if coup == "plonge":
 				if phase == 0:
 					return Vector2(cible * 0.4, a)          # un peu de contrôle pendant le bond
-				if phase == 1 or t_phase < R.plante_plonge + 0.12:
+				if phase == 1:
+					return Vector2(sens_plonge * maxf(corps.velocity.y, 0.0) * R.pente_plonge, 100000.0)   # dans la pente
+				if t_phase < R.plante_plonge + 0.12:
 					return Vector2(0.0, 2000.0)              # le piqué tombe droit ; l'impact plante les pieds
 			if sol:
 				return Vector2(0.0, 400.0) if phase < 2 else Vector2(cible * 0.5, a)
@@ -441,6 +464,18 @@ func sol_sous(jusqu_a: float) -> float:
 	if c == null:
 		return jusqu_a + 1.0
 	return maxf(0.0, c.get_travel().y)
+
+
+## Plongeante : distance des pieds au sol sous la POINTE (devant lui, le piqué est en diagonale), au plus
+## « jusqu'à » ; au-delà : jusqu'à + 1. Un rayon vertical sous la pointe, le corps exclu.
+func sol_pointe(jusqu_a: float) -> float:
+	var x := corps.position.x + sens_plonge * R.pointe_plonge_x
+	var q := PhysicsRayQueryParameters2D.create(Vector2(x, corps.position.y - 2.0), Vector2(x, corps.position.y + jusqu_a))
+	q.exclude = [corps.get_rid()]
+	var r := corps.get_world_2d().direct_space_state.intersect_ray(q)
+	if r.is_empty():
+		return jusqu_a + 1.0
+	return maxf(0.0, r.position.y - corps.position.y)
 
 
 func descente() -> bool:

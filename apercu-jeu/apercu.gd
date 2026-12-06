@@ -123,7 +123,7 @@ func _process(_delta: float) -> void:
 		print("J %d %s %d %d %.2f %.2f %.1f %.1f %d %s %s" % [Engine.get_process_frames(), animateur.nom,
 				animateur.image, animateur.sens, heros.position.x, heros.position.y, heros.velocity.x,
 				heros.velocity.y, 1 if heros.is_on_floor() else 0, sepale.etat, dernier])
-	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · J estoc · en l'air ↓ + Espace : plongeante · K tenir : parade / planage\nmanette : croix sauter · carré estoc · rond tenir le Sépale · joystick gauche · R2 courir · en l'air bas + croix · Options retour\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
+	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · J estoc · en l'air ↓ + Espace ou J : plongeante · K tenir : parade / planage\nmanette : croix sauter · carré estoc · rond tenir le Sépale · joystick gauche · R2 courir · en l'air bas + croix ou carré · Options retour\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
 		animateur.nom, animateur.image + 1, a["images"], "   RALENTI ×0,25" if lent else "",
 		roundi(heros.velocity.x), roundi(heros.velocity.y), sepale.etat, dernier,
 		"" if lanceur_actif else " (arrêté)"]
