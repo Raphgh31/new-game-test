@@ -12,16 +12,24 @@ signal a_saute
 signal a_atterri(vitesse_chute: float)
 
 ## Plus rapide (3 décembre, retour suivant : « la marche surtout est trop lente », sans aller aussi vite que
-## le Knight de Hollow Knight, environ 5 à 6 hauteurs de personnage par seconde) :
-const MARCHE := 125.0       # 99 avant (×1,26) : 2 hauteurs/s ; une image tous les 10,5 px, 11,9 images/s
-const COURSE := 215.0       # 180 avant (×1,19) : 3,4 hauteurs/s ; une image tous les 15 px, 14,3 images/s
-const ACCEL := 1050.0       # vitesse de marche toujours atteinte en 0,12 s
-const FREIN := 1250.0
-const DEMI_TOUR := 2400.0
-const ACCEL_AIR := 900.0
-const IMPULSION := -385.0
-const GRAVITE_MONTEE := 1000.0   # 74 px de haut, en 0,39 s
-const GRAVITE_DESCENTE := 820.0  # on redescend plus lentement qu'on ne monte (0,42 s)
+## le Knight de Hollow Knight, environ 5 à 6 hauteurs de personnage par seconde).
+## 7 décembre (Raph : « accélère un peu tous les mouvements », sans toucher aux animations ni à leur cadence) :
+## vitesses et accélérations ×1,15 ; les animations gardent leur cadence (images/s) : voir RYTHME_DESSIN.
+const VIF := 1.15
+const MARCHE := 125.0 * VIF    # 144 px/s (125 jusqu'au 6 décembre)
+const COURSE := 215.0 * VIF    # 247 px/s (215)
+## Vitesses pour lesquelles marche et course ont été dessinées (une image tous les 10,5 et 15 px) : l'animateur
+## étire ces pas d'autant, pour que la cadence des images ne change pas (les pieds glissent un peu plus).
+const RYTHME_DESSIN := VIF
+const ACCEL := 1050.0 * VIF     # vitesse de marche toujours atteinte en 0,12 s
+const FREIN := 1250.0 * VIF
+const DEMI_TOUR := 2400.0 * VIF
+const ACCEL_AIR := 900.0 * VIF
+## Saut plus haut (7 décembre) : 90 px au lieu de 74 (1,6 fois sa taille), montée en 0,42 s ; la descente un peu
+## plus douce (780 au lieu de 820) : la chute dure 0,48 s au lieu de 0,42.
+const IMPULSION := -424.0
+const GRAVITE_MONTEE := 1000.0
+const GRAVITE_DESCENTE := 780.0
 const CHUTE_MAX := 520.0         # vitesse de chute plafonnée : on garde la main dans les longues chutes
 ## Relâcher le saut pendant la montée le coupe (saut à hauteur variable).
 const COUPE_SAUT := 0.45
@@ -48,7 +56,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	direction = Input.get_axis("gauche", "droite")
+	# tout ou rien : le joystick (au-delà de sa zone morte) donne la même vitesse que les touches
+	direction = signf(Input.get_axis("gauche", "droite"))
 	court = Input.is_action_pressed("courir")
 	if sepale != null:
 		sepale.avant_physique(delta)

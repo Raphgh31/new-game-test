@@ -7,8 +7,8 @@ extends Resource
 @export_group("Planage")
 @export var gravite_planage := 260.0        ## px/s² sous le Sépale ouvert, en descente
 @export var chute_max_planage := 62.0       ## vitesse de chute plafonnée (px/s)
-@export var vitesse_planage := 150.0        ## vitesse horizontale visée (plus que la marche, moins que la course)
-@export var accel_planage := 480.0
+@export var vitesse_planage := 172.0        ## vitesse horizontale visée (plus que la marche, moins que la course)
+@export var accel_planage := 552.0      ## 7 décembre : ×1,15 comme la marche (150 et 480 avant)
 @export var frein_planage := 300.0          ## sans commande
 @export var frein_elan := 120.0             ## au-delà de vitesse_planage (élan de course gardé)
 @export var prise_d_air := -40.0            ## vitesse verticale donnée à la prise d'air (une fois par saut)
@@ -32,7 +32,7 @@ extends Resource
 @export var blocage_impact := 0.20
 @export var duree_parfaite := 0.24
 @export var temps_fermeture := 0.11
-@export var vitesse_garde := 45.0
+@export var vitesse_garde := 52.0
 @export var riposte_prete := 0.5            ## après une parade parfaite, la riposte reste prête (s)
 @export var rebond_parfaite_air := -160.0   ## parade parfaite en l'air : petit rebond vers le haut
 

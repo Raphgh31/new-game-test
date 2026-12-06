@@ -13,6 +13,8 @@ retour du soir (§ 14) : jab réduit à la lame seule, plongeante = estoc en red
 jamais le sol, onde de choc à l'impact, temps de souffle après le balayage ; puis (§ 15) jab au corps engagé et
 sans effet lumineux, enchaînement de garde en garde (nouvel état `rangement`), estoc aérien plié. À lui faire juger
 en jouant (`attente_combo`, `temps_rangement`, impact de la plongeante, arc du balayage).
+**7 décembre** : déplacements ×1,15 (animations et cadence inchangées), saut de 93 px, jeu à la manette (DualSense),
+plongeante = bas + saut en l'air → `docs/sepale-mecanique.md` § 16. À confirmer avec une vraie manette.
 À faire ensuite, dans l'ordre que Raph choisira :
 1. Recueillir son avis sur la capuche en mouvement (pointe : amplitude et retard, `capuche.POINTES` ; yeux ; cou).
 2. Écrire à la main les états de la pointe pour les animations du Sépale (aujourd'hui une règle automatique,

@@ -58,6 +58,7 @@ Une pose qui porte `"vue"` (repos, regard) est dessinée par `orientation.dessin
 | `python3 outils/animer.py -a "avant=MARCHE_8@6.5" -a "après=marche" -o /tmp/verif/marche.mp4` | animation à la vitesse du jeu sur un sol qui défile (glissades visibles), GIF ou MP4 |
 | `outils/journal.sh 1200` | démonstration Godot sans écran : erreurs, suite des états avec x |
 | `outils/film.sh 900` puis `python3 outils/images_cles.py /tmp/verif/film 96 229` (ou `--etats arret,regard`, ou `--mp4 60 400`) | vrai rendu du jeu : images clés centrées sur le héros, ou vidéo |
+| `godot --headless --path apercu-jeu --script ../outils/test_manette.gd` · `node outils/test_manette_web.js` | manette (DualSense) simulée, dans Godot et sur la page web |
 | `node outils/test_web.js` | page web : états, erreurs JS, regard, arrêts, largeur mobile 390 px (captures dans `/tmp/verif`) |
 
 Les sorties vont dans `/tmp/verif` : les montrer à Raph avec SendUserFile (images, MP4), jamais dans le dépôt.

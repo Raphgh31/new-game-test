@@ -123,7 +123,7 @@ func _process(_delta: float) -> void:
 		print("J %d %s %d %d %.2f %.2f %.1f %.1f %d %s %s" % [Engine.get_process_frames(), animateur.nom,
 				animateur.image, animateur.sens, heros.position.x, heros.position.y, heros.velocity.x,
 				heros.velocity.y, 1 if heros.is_on_floor() else 0, sepale.etat, dernier])
-	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · J estoc (en redescente : plongeante) · K tenir : parade / planage\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
+	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · J estoc · en l'air ↓ + Espace : plongeante · K tenir : parade / planage\nmanette : croix sauter · carré estoc · rond tenir le Sépale · joystick gauche · R2 courir · en l'air bas + croix · Options retour\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
 		animateur.nom, animateur.image + 1, a["images"], "   RALENTI ×0,25" if lent else "",
 		roundi(heros.velocity.x), roundi(heros.velocity.y), sepale.etat, dernier,
 		"" if lanceur_actif else " (arrêté)"]
@@ -166,7 +166,7 @@ func _murs() -> void:
 
 func _touches() -> void:
 	var t := {
-		"gauche": [KEY_LEFT, KEY_Q, KEY_A], "droite": [KEY_RIGHT, KEY_D],
+		"gauche": [KEY_LEFT, KEY_Q, KEY_A], "droite": [KEY_RIGHT, KEY_D], "bas": [KEY_DOWN, KEY_S],
 		"courir": [KEY_SHIFT], "saut": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP],
 		"ralenti": [KEY_TAB], "quadrillage": [KEY_G], "retour": [KEY_R], "plein_ecran": [KEY_F11],
 		"estoc": [KEY_J, KEY_X], "sepale": [KEY_K, KEY_C], "promontoire": [KEY_H], "lanceur": [KEY_L],
@@ -181,25 +181,40 @@ func _touches() -> void:
 			var e := InputEventKey.new()
 			e.physical_keycode = k
 			InputMap.action_add_event(action, e)
-	var manette := {"saut": JOY_BUTTON_A, "gauche": JOY_BUTTON_DPAD_LEFT, "droite": JOY_BUTTON_DPAD_RIGHT,
-			"estoc": JOY_BUTTON_X, "sepale": JOY_BUTTON_B}
+	# Manette (7 décembre ; DualSense de PS5 ou toute manette reconnue par Godot : les boutons sont nommés par
+	# leur place, A en bas, B à droite, X à gauche, Y en haut). Croix sauter, carré estoc, rond (ou L2) tenir le
+	# Sépale (parade au sol, planage en l'air), joystick gauche ou croix directionnelle se déplacer, R2 ou R1
+	# courir ; en l'air, bas + croix : attaque plongeante. Options : retour au départ ; Créer : ralenti.
+	var manette := {"saut": [JOY_BUTTON_A], "estoc": [JOY_BUTTON_X], "sepale": [JOY_BUTTON_B],
+			"gauche": [JOY_BUTTON_DPAD_LEFT], "droite": [JOY_BUTTON_DPAD_RIGHT], "bas": [JOY_BUTTON_DPAD_DOWN],
+			"courir": [JOY_BUTTON_RIGHT_SHOULDER], "retour": [JOY_BUTTON_START], "ralenti": [JOY_BUTTON_BACK]}
 	for action in manette:
-		var b := InputEventJoypadButton.new()
-		b.button_index = manette[action]
-		InputMap.action_add_event(action, b)
-	for axe in [[-1.0, "gauche"], [1.0, "droite"]]:
+		for bouton in manette[action]:
+			var b := InputEventJoypadButton.new()
+			b.button_index = bouton
+			InputMap.action_add_event(action, b)
+	for axe in [[JOY_AXIS_LEFT_X, -1.0, "gauche"], [JOY_AXIS_LEFT_X, 1.0, "droite"], [JOY_AXIS_LEFT_Y, 1.0, "bas"],
+			[JOY_AXIS_TRIGGER_RIGHT, 1.0, "courir"], [JOY_AXIS_TRIGGER_LEFT, 1.0, "sepale"]]:
 		var m := InputEventJoypadMotion.new()
-		m.axis = JOY_AXIS_LEFT_X
-		m.axis_value = axe[0]
-		InputMap.action_add_event(axe[1], m)
-	var g := InputEventJoypadMotion.new()
-	g.axis = JOY_AXIS_TRIGGER_RIGHT
-	g.axis_value = 1.0
-	InputMap.action_add_event("courir", g)
-	var lt := InputEventJoypadMotion.new()
-	lt.axis = JOY_AXIS_TRIGGER_LEFT
-	lt.axis_value = 1.0
-	InputMap.action_add_event("sepale", lt)
+		m.axis = axe[0]
+		m.axis_value = axe[1]
+		InputMap.action_add_event(axe[2], m)
+	# zones mortes : le joystick doit être franchement poussé (pas de marche « fantôme » ni de plongeante en
+	# poussant en biais) ; les gâchettes au tiers de leur course
+	InputMap.action_set_deadzone("gauche", 0.3)
+	InputMap.action_set_deadzone("droite", 0.3)
+	InputMap.action_set_deadzone("bas", 0.55)
+	InputMap.action_set_deadzone("courir", 0.3)
+	InputMap.action_set_deadzone("sepale", 0.3)
+	# la barre lumineuse de la DualSense, couleur de la cape (si la manette en a une)
+	for j in Input.get_connected_joypads():
+		_manette_branchee(j, true)
+	Input.joy_connection_changed.connect(_manette_branchee)
+
+
+func _manette_branchee(j: int, branchee: bool) -> void:
+	if branchee and Input.has_joy_light(j):
+		Input.set_joy_light(j, Color8(150, 110, 70))
 
 
 func _demo() -> void:
@@ -422,12 +437,21 @@ func _demo_sepale() -> void:
 	await w.call(0.5)
 	_appui("estoc")
 	await w.call(0.6)
-	# 1 ter. l'attaque plongeante : un estoc en redescente d'un saut
+	# 1 ter. l'estoc aérien (en montée), puis l'attaque plongeante : en l'air, bas + saut (7 décembre)
+	Input.action_press("saut")
+	await w.call(0.1)
+	_appui("estoc")
+	await w.call(0.15)
+	Input.action_release("saut")
+	await w.call(1.0)
 	Input.action_press("saut")
 	await w.call(0.25)
 	Input.action_release("saut")
-	await w.call(0.3)
-	_appui("estoc")
+	await w.call(0.2)
+	Input.action_press("bas")
+	_appui("saut")
+	await w.call(0.1)
+	Input.action_release("bas")
 	await w.call(1.2)
 	# 2. parade : on tient avant l'arrivée (normale), puis on appuie au dernier moment (parfaite) et riposte
 	heros.position = Vector2(700, SOL)

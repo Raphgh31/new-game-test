@@ -21,7 +21,7 @@ const FEUILLE := "res://personnage/heros_deplacements.png"
 const DESCRIPTION := "res://personnage/heros_deplacements.json"
 const FEUILLE_ARME := "res://personnage/heros_sepale.png"
 const DESCRIPTION_ARME := "res://personnage/heros_sepale.json"
-const SEUIL_COURSE := 160.0    # au-delà de la marche (125 px/s) : on court
+const SEUIL_COURSE := 160.0 * Heros.VIF    # au-delà de la marche (144 px/s) : on court
 const SEUIL_DEMI_TOUR := 100.0  # en dessous, on se retourne sans freiner
 const SEUIL_SOMMET := 100.0    # |vitesse verticale| sous laquelle on est « au sommet »
 const SEUIL_CHUTE := 380.0     # vitesse de chute au-delà de laquelle on tombe pour de bon
@@ -307,7 +307,7 @@ func _arme(n: String, delta: float, dir: float) -> void:
 	if p.x < 0.0 or nom == "deploiement" or nom.begins_with("plane_") or nom == "demi_tour_vol":
 		var vite := 1.0
 		if nom.begins_with("plane_"):
-			vite = 1.0 + 0.35 * absf(corps.velocity.x) / 150.0     # on bat plus vite quand on va vite
+			vite = 1.0 + 0.35 * absf(corps.velocity.x) / (150.0 * Heros.VIF)     # plus vite quand on va vite (cadence inchangée)
 		_avancer_temps(delta * vite, a)
 	else:
 		image = _image_de(a, int(p.x), p.y)
@@ -379,9 +379,11 @@ func _draw() -> void:
 func _avancer(delta: float, v: float) -> void:
 	var a: Dictionary = anims[nom]
 	if a["px"] > 0.0:
+		# le pas dessiné, étiré à la vitesse du jeu : la cadence des images reste celle du dessin
+		var px: float = a["px"] * Heros.RYTHME_DESSIN
 		distance += v * delta
-		while distance >= a["px"]:
-			distance -= a["px"]
+		while distance >= px:
+			distance -= px
 			image = (image + 1) % a["images"]
 		return
 	_avancer_temps(delta, a)

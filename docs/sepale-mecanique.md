@@ -44,8 +44,9 @@ décalage qu'on demande. Les rigidités sont hiérarchisées :
 ## 2. Commandes
 | Action | Clavier | Manette |
 |---|---|---|
-| Estoc | `J` ou `X` | X (Ouest) |
-| Ouvrir le Sépale (tenir) | `K` ou `C` | B (Est) ou gâchette gauche |
+| Estoc | `J` ou `X` | carré (X, Ouest) |
+| Ouvrir le Sépale (tenir) | `K` ou `C` | rond (B, Est) ou L2 |
+| Attaque plongeante (en l'air) | `↓` ou `S` + `Espace` | bas + croix (7 décembre, § 16) |
 
 Les commandes existantes ne changent pas : flèches, `Maj` pour courir, `Espace` pour sauter.
 **Une seule touche ouvre le Sépale.** Au sol, on pare ; en l'air, on plane. C'est le même geste dans deux
@@ -504,3 +505,43 @@ rangement → repos, sans image de repos entre les coups), film Godot, `outils/t
   retirer pour le jab si Raph la compte parmi les effets lumineux.
 - L'image de passage du balayage ne dure que 50 ms ; en jeu elle est étirée avec l'anticipation (0,15 s).
 - Le rangement part toujours de la même garde : après le balayage, la cape retombe encore pendant qu'il range.
+
+## 16. Plus vif, plus haut, et la manette (7 décembre 2026)
+Demande de Raph : accélérer un peu tous les déplacements **sans changer les animations ni leur cadence**, sauter un
+peu plus haut (chute plus longue), jouer à la manette (DualSense de PS5 par exemple).
+- **Déplacements ×1,15** (`Heros.VIF`) : marche 144 px/s (125), course 247 (215), accélérations, freins, demi-tour
+  et contrôle en l'air d'autant ; planage 172 px/s (150), son accélération 552 (480) ; marche en garde 52 (45). Les
+  coups (pas de la fente, du balayage) ne changent pas : ils vont avec leurs images.
+- **Cadence inchangée** : marche et course avancent d'une image tous les N pixels ; l'animateur étire ce pas
+  d'autant (`Heros.RYTHME_DESSIN`), donc la même cadence en images par seconde (mesuré dans le journal : environ
+  13 et 14 images/s avant comme après). La rançon : les pieds glissent un peu (le corps avance de 12 px par image
+  de marche, le pas en dessine 10,5). Le battement du planage garde aussi sa cadence. Seuil de course de
+  l'animateur ×1,15 (184 px/s).
+- **Saut** : 93 px mesurés au lieu de 74 (1,7 fois sa taille), `IMPULSION` −424 ; descente un peu plus douce
+  (gravité 780 au lieu de 820) : 0,92 s en l'air au lieu de 0,8.
+- **Manette** (`apercu.gd`, `_touches` ; boutons nommés par leur place dans Godot : A en bas, B à droite, X à
+  gauche) : croix sauter · carré estoc · rond ou L2 (tenir) le Sépale · joystick gauche ou croix directionnelle se
+  déplacer · R2 ou R1 courir · Options retour au départ · Créer ralenti. Zones mortes : 0,3 pour gauche / droite,
+  0,55 pour bas (une diagonale franche passe, un joystick à peine poussé non). Le joystick est tout ou rien (même
+  vitesse que les touches). La barre lumineuse prend la couleur de la cape ; la manette vibre quand un coup touche
+  (plus fort pour les coups forts), à l'impact de la plongeante et quand une parade encaisse.
+- **Attaque plongeante : nouvelle commande.** En l'air, **bas + saut** (joystick vers le bas puis croix ; au
+  clavier ↓ ou S + Espace), en montée comme en descente, depuis un saut, une chute, un estoc aérien ou le planage.
+  Un estoc en redescente redevient un simple estoc aérien (§ 14 remplacé).
+- **Copie web** à l'identique, manette comprise (API Gamepad du navigateur, disposition standard, vibration si le
+  navigateur la permet), bouton ↓ sur l'écran tactile.
+
+### Vérifié
+`outils/journal.sh`, démonstration du Sépale (estoc aérien, puis plongeante par bas + saut), Godot sans erreur ni
+plantage à la fermeture, `outils/test_manette.gd` (vrais événements de manette injectés dans Godot : marche,
+course R2, zone morte, saut, estoc, garde, plongeante, bas à peine poussé sans plongeante),
+`outils/test_manette_web.js` (la même chose sur la page web avec une fausse manette), `outils/test_web.js`
+(clavier, 390 px), film Godot.
+
+### Ce qui reste imparfait
+- Pas essayé avec une vraie DualSense ici (pas de manette dans le cloud) : boutons, vibration et barre lumineuse
+  sont à confirmer sur le PC de Raph. Sur Windows, une DualSense branchée en USB ou Bluetooth est reconnue par
+  Godot sans Steam ; si Steam Input est actif, il peut la présenter comme une manette Xbox (mêmes places).
+- Les pieds glissent un peu en marche et en course (le prix de la cadence inchangée).
+- La démonstration automatique a été écrite pour l'ancien saut : ses minutages restent bons, mais certains sauts
+  vont plus haut qu'avant.

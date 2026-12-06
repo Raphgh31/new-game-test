@@ -79,10 +79,13 @@ async function ouvrir(b, opts) {
   log.push('estoc aérien: ' + await etat());
   await p.screenshot({ path: SORTIE + 'web_estoc_air.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
   await p.keyboard.up('Space');
-  // l'attaque plongeante : un estoc en redescente d'un saut
+  await p.waitForTimeout(250); await p.keyboard.press('KeyJ'); await p.waitForTimeout(60);
+  log.push('estoc en redescente (aérien, plus de plongeante): ' + await etat());
+  // l'attaque plongeante : en l'air, bas + saut (7 décembre)
   await p.waitForTimeout(800);
   await p.keyboard.down('Space'); await p.waitForTimeout(230); await p.keyboard.up('Space'); await p.waitForTimeout(80); log.push('redescente: ' + await etat());
-  await p.keyboard.press('KeyJ'); await p.waitForTimeout(150); log.push('plongeante (en l\'air): ' + await etat());
+  await p.keyboard.down('ArrowDown'); await p.keyboard.press('Space'); await p.keyboard.up('ArrowDown');   // en l'air : bas + saut
+  await p.waitForTimeout(150); log.push('plongeante (en l\'air): ' + await etat());
   await p.waitForTimeout(250); log.push('plongeante (piqué / impact): ' + await etat());
   await p.screenshot({ path: SORTIE + 'web_plongee.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
   await p.waitForTimeout(800); log.push('après la plongeante: ' + await etat());

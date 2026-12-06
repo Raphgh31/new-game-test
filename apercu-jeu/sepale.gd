@@ -6,7 +6,7 @@ extends Node
 ## Les réglages sont dans reglages_sepale.tres.
 ##
 ## États : range · rangement (après un coup au sol, l'arme rangée ; on peut encore enchaîner) · estoc (coups 1, 2, 3, air, riposte, plongeant, plonge ; phases anticipation, coup, récupération)
-## « plonge » : l'attaque plongeante, un estoc donné en redescente (saut ou chute).
+## « plonge » : l'attaque plongeante ; en l'air, bas + saut (7 décembre ; avant : un estoc en redescente).
 ##         ouverture · garde · impact · parfaite · fermeture          (au sol)
 ##         deploiement · planage · fermeture_vol · atterrissage       (en l'air)
 ## Une transition non prévue est refusée ; une commande refusée reste 150 ms en tampon.
@@ -77,8 +77,8 @@ func avant_physique(delta: float) -> void:
 	t += delta
 	match etat:
 		"range":
-			if tampon_estoc > 0.0 and not sol and corps.velocity.y > 0.0:
-				_estoc("plonge")                # un estoc en redescente (saut ou chute) : l'attaque plongeante
+			if plonge_demandee(sol):
+				_estoc("plonge")                # en l'air, bas + saut : l'attaque plongeante
 			elif tampon_estoc > 0.0 and not (sol and attente > 0.0 and riposte <= 0.0):
 				# (juste après le balayage, au sol, on souffle : pas de nouveau jab avant la fin de l'attente)
 				_estoc("riposte" if riposte > 0.0 and sol else ("1" if sol else "air"))
@@ -139,17 +139,32 @@ func avant_physique(delta: float) -> void:
 		"planage":
 			if sol:
 				_etat("atterrissage")
+			elif plonge_demandee(sol):
+				_estoc("plonge")                # il referme le Sépale et pique
 			elif tampon_estoc > 0.0:
 				_estoc("plongeant")
 			elif not tient:
 				_fermer_en_vol()
 		"fermeture_vol":
-			if sol or t >= R.delai_fermeture:
+			if plonge_demandee(sol):
+				_estoc("plonge")
+			elif sol or t >= R.delai_fermeture:
 				_etat("range")
 		"atterrissage":
 			if t >= DUREE_ATTERRISSAGE or (t > 0.12 and corps.direction != 0.0):
 				_etat("range")
 	_ressorts(delta)
+
+
+## L'attaque plongeante est demandée : en l'air, bas tenu (joystick ou flèche) et saut appuyé.
+func plonge_demandee(sol: bool) -> bool:
+	return not sol and Input.is_action_pressed("bas") and Input.is_action_just_pressed("saut")
+
+
+## Vibration de la manette (toutes celles branchées) : faible et fort de 0 à 1, durée en secondes.
+func vibrer(faible: float, fort_: float, duree: float) -> void:
+	for j in Input.get_connected_joypads():
+		Input.start_joy_vibration(j, faible, fort_, duree)
 
 
 func _etat(e: String, depart := 0) -> void:
@@ -234,6 +249,7 @@ func _avancer_estoc(delta: float, sol: bool) -> void:
 			t_phase = 0.0
 			son.emit("impact")
 			effet.emit("onde", corps.position + Vector2(0.0, perche))
+			vibrer(0.6, 0.9, 0.18)
 	elif phase == 1 and t_phase >= d[1]:
 		phase = 2
 		t_phase -= d[1]
@@ -242,8 +258,10 @@ func _avancer_estoc(delta: float, sol: bool) -> void:
 			attente = R.recuperation_3 + R.attente_combo          # le souffle après le troisième coup
 		if tampon_estoc > 0.0 and coup in SUITE and sol:
 			_estoc(SUITE[coup])                                      # l'enchaînement continue
+		elif coup == "air" and plonge_demandee(sol):
+			_estoc("plonge")
 		elif tampon_estoc > 0.0 and coup == "air" and not sol:
-			_estoc("plonge" if corps.velocity.y > 0.0 else "air")
+			_estoc("air")
 		elif corps.direction != 0.0 and t_phase > d[2] * 0.4:
 			_etat("range")                                           # la fin s'annule si l'on bouge
 		elif t_phase >= d[2]:
@@ -290,6 +308,7 @@ func touche(lourd: bool) -> void:
 	a_touche = true
 	arret_sur_image.emit(R.arret_sur_image_fort if fort() else R.arret_sur_image)
 	son.emit("touche")
+	vibrer(0.5, 0.5 if fort() else 0.0, 0.12 if fort() else 0.06)
 	if lourd and corps.is_on_floor():
 		corps.velocity.x = -corps.sens * 30.0
 
@@ -311,6 +330,7 @@ func recevoir(source_x: float) -> String:
 				son.emit("verrou")
 				return "parfaite"
 			_etat("impact")
+			vibrer(0.3, 0.6, 0.1)
 			corps.velocity.x = -corps.sens * R.recul_parade
 			arret_sur_image.emit(R.arret_sur_image)
 			son.emit("impact")

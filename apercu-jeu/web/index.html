@@ -52,7 +52,7 @@ ul.etats li{margin:3px 0}
   <div class="ecran" id="cadre"><canvas id="jeu" width="960" height="540" tabindex="0" aria-label="Écran de jeu"></canvas></div>
   <div class="etat"><span>Animation : <b id="nom">chargement…</b></span><span>Image <b id="img">–</b></span><span>Vitesse <b id="vit">–</b></span><span><b id="zoom">salle entière</b></span><span id="lent"></span><span id="echelle"></span></div>
   <div class="tactile" id="tactile">
-    <div><button data-t="gauche" aria-label="Gauche">←</button><button data-t="droite" aria-label="Droite">→</button><button data-t="courir" aria-pressed="false">Courir</button></div>
+    <div><button data-t="gauche" aria-label="Gauche">←</button><button data-t="droite" aria-label="Droite">→</button><button data-t="bas" aria-label="Bas">↓</button><button data-t="courir" aria-pressed="false">Courir</button></div>
     <div><button data-t="saut">Saut</button><button data-t="estoc">Estoc</button><button data-t="sepale">Sépale</button></div>
     <div><button data-t="promontoire">Promontoire</button><button data-t="ralenti" aria-pressed="false">Ralenti</button><button data-t="zoom">Zoom</button></div>
   </div>
@@ -64,7 +64,8 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>Maj</kbd> (tenir)</td><td>Courir ; lâcher en pleine course : arrêt, la cape continue</td></tr>
         <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court</td></tr>
         <tr><td><kbd>J</kbd> ou <kbd>X</kbd></td><td>Estoc ; appuyer de nouveau pendant le coup enchaîne le suivant : jab, fente éclair, balayage ; après le balayage, un court temps avant de recommencer</td></tr>
-        <tr><td><kbd>J</kbd> en redescente</td><td>Attaque plongeante : un estoc pendant la redescente d'un saut ou d'une chute ; l'arme pointée vers le bas, le piqué, l'impact au sol</td></tr>
+        <tr><td>En l'air : <kbd>↓</kbd> (ou <kbd>S</kbd>) + <kbd>Espace</kbd></td><td>Attaque plongeante : l'arme pointée vers le bas, le piqué, l'impact au sol (aussi en planant)</td></tr>
+        <tr><td>Manette (DualSense…)</td><td>Croix sauter · carré estoc · rond ou L2 (tenir) le Sépale · joystick gauche ou croix directionnelle se déplacer · R2 ou R1 courir · en l'air, bas + croix : plongeante · Options retour · Créer ralenti. La manette vibre quand un coup touche.</td></tr>
         <tr><td><kbd>K</kbd> ou <kbd>C</kbd> (tenir)</td><td>Ouvrir le Sépale. Au sol, on pare : la parade est parfaite si l'on appuie au dernier moment, et l'estoc suivant est une riposte. En l'air, on plane : ouvert en pleine chute, il prend l'air. La direction incline le Sépale, puis le vol suit.</td></tr>
         <tr><td><kbd>H</kbd> · <kbd>L</kbd></td><td>Monter sur le promontoire · arrêter ou relancer le lance-graines</td></tr>
         <tr><td><kbd>V</kbd></td><td>Montrer la zone de dégâts des coups</td></tr>
@@ -73,7 +74,7 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
         <tr><td><kbd>1</kbd> à <kbd>0</kbd></td><td>Jouer une animation telle quelle</td></tr>
       </table>
-      <p class="note">À essayer : planer depuis le promontoire jusqu'à la colonne d'air ; parer une graine au dernier moment puis riposter ; un estoc plongeant depuis le planage ; les trois coups enchaînés sur le mannequin (puis un temps de souffle) ; un estoc en redescente d'un saut.</p>
+      <p class="note">À essayer : planer depuis le promontoire jusqu'à la colonne d'air ; parer une graine au dernier moment puis riposter ; un estoc plongeant depuis le planage ; les trois coups enchaînés sur le mannequin (puis un temps de souffle) ; en l'air, bas + saut pour la plongeante.</p>
     </section>
     <section>
       <h2>Regarder une animation</h2>
@@ -90,12 +91,12 @@ const REBORDS = [{x: 64, y: 448, w: 96, h: 16}, {x: 176, y: 400, w: 80, h: 16}, 
 const PROMONTOIRE = {x: 16, y: 128, w: 96, h: 16}, COLONNE = {x: 576, y: 176, w: 56, h: 320};
 const MANNEQUIN = {x: 456, y: SOL}, LANCEUR = {x: 944, y: SOL - 26}, CADENCE_GRAINES = 2.4, VITESSE_GRAINE = 110;
 // Sépale : copie de reglages_sepale.tres (la modifier aussi)
-const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 150, accel_planage: 480, frein_planage: 300,
+const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 172, accel_planage: 552, frein_planage: 300,
   frein_elan: 120, prise_d_air: -40, temps_deploiement: 0.21, frein_ouverture: 1600, delai_fermeture: 0.18,
   delai_reouverture: 0.25, raideur_inclinaison: 60, amorti_inclinaison: 11, raideur_sepale: 28, amorti_sepale: 7,
   courant_montee: 820, courant_vitesse_max: 150, attente_descente: 1.0,
   temps_ouverture: 0.10, protege_des: 0.05, fenetre_parfaite: 0.13, recul_parade: 110, blocage_impact: 0.20,
-  duree_parfaite: 0.24, temps_fermeture: 0.11, vitesse_garde: 45, riposte_prete: 0.5, rebond_parfaite_air: -160,
+  duree_parfaite: 0.24, temps_fermeture: 0.11, vitesse_garde: 52, riposte_prete: 0.5, rebond_parfaite_air: -160,
   anticipation_1: 0.07, coup_1: 0.06, recuperation_1: 0.18, portee_1: 64, anticipation_air: 0.10, coup_air: 0.06, recuperation_air: 0.20, portee_air: 64,
   anticipation_2: 0.13, coup_2: 0.10,
   recuperation_2: 0.24, portee_2: 86, fente_2: 110, anticipation_3: 0.15, coup_3: 0.12, recuperation_3: 0.26,
@@ -107,11 +108,13 @@ const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 150, ac
   arret_sur_image: 0.055, arret_sur_image_fort: 0.085, secousse: 1, secousse_fort: 3,
   arret_parfaite: 0.09, tampon: 0.15};
 // physique : même réglage que heros.gd (3 décembre : plus vif, saut plus haut et plus aérien)
-const MARCHE = 125, COURSE = 215, ACCEL = 1050, FREIN = 1250, DEMI_TOUR = 2400, ACCEL_AIR = 900;
-const IMPULSION = -385, GRAVITE_MONTEE = 1000, GRAVITE_DESCENTE = 820, CHUTE_MAX = 520;
+// 7 décembre : tous les déplacements ×1,15 (VIF) ; les animations gardent leur cadence (pas dessinés étirés d'autant)
+const VIF = 1.15, RYTHME_DESSIN = VIF;
+const MARCHE = 125 * VIF, COURSE = 215 * VIF, ACCEL = 1050 * VIF, FREIN = 1250 * VIF, DEMI_TOUR = 2400 * VIF, ACCEL_AIR = 900 * VIF;
+const IMPULSION = -424, GRAVITE_MONTEE = 1000, GRAVITE_DESCENTE = 780, CHUTE_MAX = 520;   // saut de 90 px (74 avant)
 const COUPE_SAUT = 0.45, LARG = 18, HAUT = 37;   // 45 avant le corps tassé (6 décembre)
 // animateur : mêmes seuils que animateur_heros.gd
-const SEUIL_DEMI_TOUR = 100, SEUIL_COURSE = 160, SEUIL_SOMMET = 100, SEUIL_CHUTE = 380, SEUIL_IMPACT = 300, SEUIL_ELAN = 40;
+const SEUIL_DEMI_TOUR = 100, SEUIL_COURSE = 160 * VIF, SEUIL_SOMMET = 100, SEUIL_CHUTE = 380, SEUIL_IMPACT = 300, SEUIL_ELAN = 40;
 const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
 const VITRINE = [["repos","Repos"],["marche","Marche"],["course","Course"],["regard","Regard"],["montee","Montée"],
   ["sommet","Sommet"],["descente","Descente"],["chute","Chute"],["reception","Réception"],["arret","Arrêt"]];
@@ -134,14 +137,14 @@ const obs = new ResizeObserver(ajuster); obs.observe(cadre); addEventListener("r
 
 // ---- entrées
 const tenu = new Set(), appuye = new Set(), lache = new Set();
-const CARTE = {ArrowLeft:"gauche", KeyA:"gauche", KeyQ:"gauche", ArrowRight:"droite", KeyD:"droite",
+const CARTE = {ArrowLeft:"gauche", KeyA:"gauche", KeyQ:"gauche", ArrowRight:"droite", KeyD:"droite", ArrowDown:"bas", KeyS:"bas",
   ShiftLeft:"courir", ShiftRight:"courir", Space:"saut", KeyZ:"saut", KeyW:"saut", ArrowUp:"saut",
   Tab:"ralenti", KeyG:"grille", KeyR:"retour", KeyF:"zoom", KeyJ:"estoc", KeyX:"estoc", KeyK:"sepale", KeyC:"sepale",
   KeyH:"promontoire", KeyL:"lanceur", KeyV:"zones"};
 function action(e) {
   if (CARTE[e.code]) return CARTE[e.code];
   return {q:"gauche", a:"gauche", d:"droite", z:"saut", w:"saut", g:"grille", r:"retour", f:"zoom", j:"estoc", x:"estoc",
-    k:"sepale", c:"sepale", h:"promontoire", l:"lanceur", v:"zones"}[(e.key || "").toLowerCase()];
+    k:"sepale", c:"sepale", h:"promontoire", l:"lanceur", v:"zones", s:"bas"}[(e.key || "").toLowerCase()];
 }
 const presser = a => { if (!tenu.has(a)) appuye.add(a); tenu.add(a); };
 const relacher = a => { if (tenu.has(a)) lache.add(a); tenu.delete(a); };
@@ -163,6 +166,29 @@ for (const b of document.querySelectorAll("#tactile button")) {
   if (!bascule) for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => relacher(a));
 }
 
+// ---- la manette (7 décembre ; disposition standard du navigateur, DualSense comprise) : croix sauter, carré
+// estoc, rond ou L2 tenir le Sépale, joystick gauche ou croix directionnelle, R2 ou R1 courir ; en l'air,
+// bas + croix : plongeante ; Options : retour ; Créer : ralenti
+const surManette = new Set();
+function manette() {
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  const voulu = new Set();
+  for (const g of pads) {
+    const b = i => g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.3), x = g.axes[0] || 0, y = g.axes[1] || 0;
+    if (b(0)) voulu.add("saut"); if (b(2)) voulu.add("estoc"); if (b(1) || b(6)) voulu.add("sepale");
+    if (b(5) || b(7)) voulu.add("courir"); if (b(9)) voulu.add("retour"); if (b(8)) voulu.add("ralenti");
+    if (b(14) || x < -0.3) voulu.add("gauche"); if (b(15) || x > 0.3) voulu.add("droite"); if (b(13) || y > 0.55) voulu.add("bas");
+  }
+  for (const a of voulu) if (!surManette.has(a)) { surManette.add(a); presser(a); }
+  for (const a of [...surManette]) if (!voulu.has(a)) { surManette.delete(a); relacher(a); }
+}
+function vibrer(faible, fort, duree) {
+  for (const g of navigator.getGamepads ? navigator.getGamepads() : []) {
+    if (g && g.vibrationActuator && g.vibrationActuator.playEffect)
+      g.vibrationActuator.playEffect("dual-rumble", {duration: duree * 1000, weakMagnitude: faible, strongMagnitude: fort}).catch(() => {});
+  }
+}
+
 // ---- le corps : physique seule
 const corps = {x: DEPART.x, y: DEPART.y, vx: 0, vy: 0, sol: true, dir: 0, enAir: 0};
 
@@ -179,6 +205,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
   riposte: 0, attente: 0, perche: 0, priseFaite: false, reouverture: 0, incl: 0, vIncl: 0, inclS: 0, vInclS: 0, sansCommande: 0, courant: 0,
   enDescente: false, dernier: "",
   vers(e, d = 0) { this.etat = e; this.t = 0; this.depart = d; },
+  plongeDemandee(sol) { return !sol && tenu.has("bas") && appuye.has("saut"); },   // en l'air, bas + saut
   son(n) { this.dernier = n; },
   figer(d) { arret = Math.max(arret, d * 1000); },
   avant(dt) {
@@ -189,7 +216,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     this.t += dt;
     switch (this.etat) {
       case "range":
-        if (this.tampon > 0 && !sol && corps.vy > 0) this.estoc("plonge");   // estoc en redescente : la plongeante
+        if (this.plongeDemandee(sol)) this.estoc("plonge");   // en l'air, bas + saut : la plongeante
         else if (this.tampon > 0 && !(sol && this.attente > 0 && this.riposte <= 0)) this.estoc(this.riposte > 0 && sol ? "riposte" : (sol ? "1" : "air"));
         else if (tient && sol) { this.vers("ouverture"); this.son("fermoir"); }
         else if (tient && !sol && this.reouverture <= 0) { this.vers("deploiement"); this.son("fermoir"); }
@@ -221,9 +248,10 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
         }
         break;
       case "planage":
-        if (sol) this.vers("atterrissage"); else if (this.tampon > 0) this.estoc("plongeant"); else if (!tient) this.fermerVol();
+        if (sol) this.vers("atterrissage"); else if (this.plongeDemandee(sol)) this.estoc("plonge");
+        else if (this.tampon > 0) this.estoc("plongeant"); else if (!tient) this.fermerVol();
         break;
-      case "fermeture_vol": if (sol || this.t >= R.delai_fermeture) this.vers("range"); break;
+      case "fermeture_vol": if (this.plongeDemandee(sol)) this.estoc("plonge"); else if (sol || this.t >= R.delai_fermeture) this.vers("range"); break;
       case "atterrissage": if (this.t >= DUREE_ATTERRISSAGE || (this.t > 0.12 && corps.dir)) this.vers("range"); break;
     }
     this.ressorts(dt);
@@ -261,13 +289,14 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
       if (sol || dSol <= pas || this.tPhase >= 1.5) {
         if (!sol && dSol > R.aiguille_plonge) corps.y += dSol - R.aiguille_plonge;
         this.perche = sol ? 0 : Math.min(dSol, R.aiguille_plonge);
-        corps.vx = 0; corps.vy = 0; this.phase = 2; this.tPhase = 0; this.son("impact");
+        corps.vx = 0; corps.vy = 0; this.phase = 2; this.tPhase = 0; this.son("impact"); vibrer(0.6, 0.9, 0.18);
       }
     } else if (this.phase === 1 && this.tPhase >= d[1]) { this.phase = 2; this.tPhase -= d[1]; }
     else if (this.phase === 2) {
       if (this.coup === "3" && this.attente <= 0) this.attente = R.recuperation_3 + R.attente_combo;   // le souffle
       if (this.tampon > 0 && SUITE[this.coup] && sol) this.estoc(SUITE[this.coup]);
-      else if (this.tampon > 0 && this.coup === "air" && !sol) this.estoc(corps.vy > 0 ? "plonge" : "air");
+      else if (this.coup === "air" && this.plongeDemandee(sol)) this.estoc("plonge");
+      else if (this.tampon > 0 && this.coup === "air" && !sol) this.estoc("air");
       else if (corps.dir && this.tPhase > d[2] * 0.4) this.vers("range");   // la fin s'annule si l'on bouge
       // les coups au sol finissent en garde, puis il range l'arme : jamais de retour au repos entre deux coups
       else if (this.tPhase >= d[2]) this.vers(sol && ["1", "2", "3", "riposte"].includes(this.coup) ? "rangement" : "range");
@@ -293,6 +322,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
   touche(lourd) {
     if (this.aTouche) return;
     this.aTouche = true; this.figer(this.fort() ? R.arret_sur_image_fort : R.arret_sur_image); this.son("touche");
+    vibrer(0.5, this.fort() ? 0.5 : 0, this.fort() ? 0.12 : 0.06);
     if (lourd && corps.sol) corps.vx = -anim.sens * 30;
   },
   recevoir(sx) {
@@ -303,7 +333,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
         this.vers("parfaite"); this.riposte = R.riposte_prete; corps.vx = -anim.sens * 20;
         this.figer(R.arret_parfaite); this.son("verrou"); return "parfaite";
       }
-      this.vers("impact"); corps.vx = -anim.sens * R.recul_parade; this.figer(R.arret_sur_image); this.son("impact");
+      this.vers("impact"); vibrer(0.3, 0.6, 0.1); corps.vx = -anim.sens * R.recul_parade; this.figer(R.arret_sur_image); this.son("impact");
       return "paree";
     }
     if ((this.etat === "deploiement" || this.etat === "planage") && parfaite) {
@@ -496,8 +526,9 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
   avancer(dt, v) {
     const a = A[this.nom];
     if (a.px_par_image > 0) {
+      const px = a.px_par_image * RYTHME_DESSIN;   // le pas dessiné étiré à la vitesse du jeu : même cadence
       this.distance += v * dt;
-      while (this.distance >= a.px_par_image) { this.distance -= a.px_par_image; this.image = (this.image + 1) % a.images; }
+      while (this.distance >= px) { this.distance -= px; this.image = (this.image + 1) % a.images; }
     } else this.avancerTemps(dt, a, false);
   },
   // l'arme : ses animations prennent la main (copie de animateur_heros.gd)
@@ -512,7 +543,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     }
     const a = A[this.nom], p = sep.progression();
     if (p[0] < 0 || this.nom === "deploiement" || this.nom.startsWith("plane_") || this.nom === "demi_tour_vol")
-      this.avancerTemps(dt * (this.nom.startsWith("plane_") ? 1 + 0.35 * Math.abs(corps.vx) / 150 : 1), a, false);
+      this.avancerTemps(dt * (this.nom.startsWith("plane_") ? 1 + 0.35 * Math.abs(corps.vx) / (150 * VIF) : 1), a, false);
     else {
       this.image = imageDe(a, p[0], p[1]);
       // le coup a touché : l'arrêt sur image tient l'extension et son éclat, pas l'image de traînée
@@ -711,6 +742,7 @@ function boucle(t) {
   // arrêt sur image : le monde presque figé un instant (en temps réel)
   const ecoule = reel * (lent ? 0.25 : 1) * (arret > 0 ? 0.02 : 1); arret = Math.max(0, arret - reel); derniere = t; reste += ecoule;
   eclairMannequin = Math.max(0, eclairMannequin - reel * (lent ? 0.25 : 1) / 1000);   // l'éclair compte en temps réel
+  manette();
   if (appuye.has("zones")) montrerZones = !montrerZones;
   if (appuye.has("ralenti")) lent = !lent;
   if (appuye.has("grille")) grille = !grille;

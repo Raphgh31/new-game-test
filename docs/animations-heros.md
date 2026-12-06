@@ -217,3 +217,8 @@ lu par `mouvement.py`, `orientation.py` et `anim_sepale.py` ; détail dans `docs
 ## Carrure (6 décembre, nuit)
 Même carrure au repos et en mouvement : épaules de la cape rentrées de 2 px en mouvement (`mouvement.EPAULE_RENTRE`), élargies au repos (`orientation.EPAULES_CAPUCHE`, `EVASE_CAPUCHE`, `BAS_CAPUCHE`). Détail et mesures : `docs/reprise-personnages.md`.
 Fins d'animation identiques au repos (plis, médaillon, cape décalée d'un pixel) : `docs/reprise-personnages.md`.
+
+## Plus vif et plus haut (7 décembre 2026)
+Déplacements ×1,15 (marche 144 px/s, course 247), saut de 93 px (74 avant), chute plus douce (gravité 780) ;
+animations et cadence inchangées (le pas dessiné est étiré à la vitesse du jeu, les pieds glissent un peu) →
+`docs/sepale-mecanique.md` § 16.
