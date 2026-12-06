@@ -23,3 +23,9 @@ quand un coup touche. Test sans manette : `godot --headless --path apercu-jeu --
 `web/index.html` reprend l'aperçu dans le navigateur (mêmes images, durées, physique et commandes),
 publié en artefact privé « Aperçu du Vagabond ». Pour le republier, envoyer `web/index.html`,
 `personnage/heros_deplacements.png` et `.json`, `personnage/heros_sepale.png` et `.json` côte à côte.
+
+## Site provisoire « The Sun Shadow »
+L'écran de jeu seul (sans les panneaux de l'aperçu), plein écran, agrandi en nombre entier : `python3 outils/site.py`
+le construit dans `_site/` à partir de `web/index.html` ; le workflow `.github/workflows/site.yml` le publie sur
+GitHub Pages à chaque poussée qui touche `apercu-jeu/` (source de Pages : « GitHub Actions »). Adresse :
+https://raphgh31.github.io/new-game-test/ . Manette (DualSense) reconnue après un premier appui sur un bouton.

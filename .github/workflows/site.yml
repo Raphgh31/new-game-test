@@ -1,0 +1,40 @@
+# Site provisoire « The Sun Shadow » : l'écran de jeu seul (outils/site.py, tiré de apercu-jeu/web), sur GitHub Pages.
+# Dans Settings → Pages, la source doit être « GitHub Actions ».
+name: Site provisoire
+
+on:
+  push:
+    branches: [main, site-web/practical-fermat-5ypav9]
+    paths: ["apercu-jeu/**", "outils/site.py", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'écran de jeu
+        run: python3 outils/site.py _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
