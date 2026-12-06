@@ -471,3 +471,36 @@ plongeante en redescente ; aucune erreur ; 390 px).
 - Pendant les 0,07 s de chute après le contact, l'arme est déjà raccourcie et vue de biais : une seule image.
 - Une plongeante déclenchée tout près du sol (moins de 31 px) n'a pas le temps de piquer : il se pose perché aussi
   bas que possible ; le dessin coupé au sol garantit seulement que rien ne passe dessous.
+
+## 15. Troisième retour de Raph : corps engagé et enchaînement fluide (6 décembre 2026, nuit)
+Demande : « il reste debout, l'estoc est une sorte de bâton dépliable » (jab et estoc aérien) ; « entre chaque coup,
+il ne faut pas que le personnage retourne à sa position de repos » ; puis, en cours de travail : sur le premier coup,
+toujours **aucun effet lumineux** ; le corps plus engagé lui convient.
+- **Jab engagé** (`JAB = "engage"`, `_jab_engage(1.4)` ; `"modere"` : amplitude 1,0 ; `"lame"` : la lame seule du
+  § 14 ; `"geste"` : le jab du 3 décembre). Il charge le poids en arrière en se tassant, puis se plie en avant
+  (buste penché de 7, bassin plus bas de 4) pendant que la lame sort ; la cape suit en retard ; il se relève à
+  moitié et finit **en garde**. Ni traînée, ni éclat, ni lueur. La lame sort moins (allonge 4 au lieu de 16) : le
+  corps fait le reste ; pointe à +70 px des pieds, 3 px plus bas (`portee_1` 64, zone haute de 10 px au lieu de 8).
+- **Enchaînement de garde en garde** : jab, fente éclair et balayage finissent l'arme en main, en garde ; plus
+  d'image de rangement ni de repos dans les coups. Le balayage commence par une image de passage (l'arme repart par
+  le haut, derrière l'épaule ; `ACTIF` (3, 4), `TENUE` 5). Si l'on n'enchaîne pas, un nouvel état **`rangement`**
+  (`sepale.gd` et copie web) joue l'animation `rangement` (la main remonte, l'arme glisse dans le dos, la pose de
+  repos ; `temps_rangement` 0,18 s). Il reste interruptible : un estoc y continue l'enchaînement (ou repart du jab
+  après le souffle), la touche du Sépale ouvre la garde, bouger ou sauter le coupe. La fente d'avant, rangement
+  compris, reste dans `FENTE_ECLAIR_RANGEE`.
+- **Estoc aérien plié** (`AIR = "plie"`, `ESTOC_AIR_PLIE`, 7 images ; `"avant"` : celui d'avant). Il se ramasse en
+  boule (genoux remontés, buste en arrière, l'arme tirée contre lui, deux images), puis se déplie d'un coup : le
+  buste se couche derrière l'aiguille (penché de 8), les jambes partent en arrière comme un ressort ; il tient, puis
+  se regroupe en retombant. Réglages propres (`anticipation_air` 0,10, `coup_air` 0,06, `recuperation_air` 0,20,
+  `portee_air` 64) pour que le ramassé se voie ; `ACTIF` (2, 2), `TENUE` 3.
+
+### Vérifié
+Planches 20/20, `cou_vide.py` (0 sur 504), `outils/journal.sh`, démonstration du Sépale (jab → fente → balayage →
+rangement → repos, sans image de repos entre les coups), film Godot, `outils/test_web.js` (relevé image par image :
+« repos > estoc 1 > estoc 2 > balayage > rangement » ; estoc aérien ; aucune erreur ; 390 px).
+
+### Ce qui reste imparfait
+- Quand le jab touche une cible, l'étincelle de la salle (l'effet de touche, pas l'animation) apparaît encore : à
+  retirer pour le jab si Raph la compte parmi les effets lumineux.
+- L'image de passage du balayage ne dure que 50 ms ; en jeu elle est étirée avec l'anticipation (0,15 s).
+- Le rangement part toujours de la même garde : après le balayage, la cape retombe encore pendant qu'il range.

@@ -10,8 +10,9 @@ La bible graphique complète est dans `docs/personnages.md` ; l'univers dans `do
 **Dernier ajout (6 décembre, nuit)** : arme fermée en fuseau lisse, rangée plus près du dos ; trois coups d'après sa
 planche (fente éclair, balayage en troisième coup, attaque plongeante) → `docs/sepale-mecanique.md` § 13, puis son
 retour du soir (§ 14) : jab réduit à la lame seule, plongeante = estoc en redescente, aiguille qui ne traverse
-jamais le sol, onde de choc à l'impact, temps de souffle après le balayage. À lui faire juger en jouant
-(`attente_combo`, impact de la plongeante, arc du balayage).
+jamais le sol, onde de choc à l'impact, temps de souffle après le balayage ; puis (§ 15) jab au corps engagé et
+sans effet lumineux, enchaînement de garde en garde (nouvel état `rangement`), estoc aérien plié. À lui faire juger
+en jouant (`attente_combo`, `temps_rangement`, impact de la plongeante, arc du balayage).
 À faire ensuite, dans l'ordre que Raph choisira :
 1. Recueillir son avis sur la capuche en mouvement (pointe : amplitude et retard, `capuche.POINTES` ; yeux ; cou).
 2. Écrire à la main les états de la pointe pour les animations du Sépale (aujourd'hui une règle automatique,

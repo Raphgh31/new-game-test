@@ -473,7 +473,10 @@ FENTE_ECLAIR = [
     (_estoc((15, 5), 91, 8, 5, [(-14, 0), (15, 0)], bob=3, x=3, ouv=0.08, cape=dict(leve=40, devant=8, avant=(1, -1)),
             effets=[("sillage", 20, 9)]), 70),
     (_estoc((9, 6), 88, -2, 1, [(-8, 0), (9, 0)], bob=1, x=2, ouv=0.03, cape=dict(leve=14, devant=1, avant=(0, 0))), 70),
-    # il glisse l'arme dans son dos, par-dessus l'épaule
+    # en garde (6 décembre, nuit) : l'arme reste en main pour enchaîner ; le rangement est l'animation « rangement »
+    (_estoc((8, 6), 90, -8, 1, [(-6, 0), (6, 0)], bob=1, x=1, cape=dict(leve=8, devant=1, avant=(0, 0))), 70),
+]
+FENTE_ECLAIR_RANGEE = FENTE_ECLAIR[:-1] + [
     (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
             sepale=dict(_au_dos({}, -4), angle=-35)), 70),
     _rangee(90),
@@ -496,10 +499,39 @@ JAB_LAME = [
     (_jab(-12), 60),
     _rangee(80),
 ]
-JAB = "lame"
+# Jab engagé (6 décembre, nuit : « qu'il se baisse un peu, se plie un peu, plus investi ») : la lame reste le
+# geste principal (elle sort de la hampe), mais tout le corps l'accompagne : il charge le poids sur la jambe
+# arrière en se tassant, puis se plie en avant et descend pendant que la lame part ; la cape suit en retard. La fin
+# reste EN GARDE, l'arme en main, pour enchaîner (le rangement est une animation à part, « rangement »).
+# Aucun effet lumineux sur ce coup (demande de Raph) : ni traînée, ni éclat, ni lueur. Pointe à +70 px des pieds.
+def _jab_engage(k):
+    """k : amplitude du corps (1 : modéré, 1,4 : engagé)."""
+    def c(v):
+        return int(round(v * k))
+    return [
+        # il charge : le poids en arrière, il se tasse, la lame rentrée contre lui
+        (_estoc((3, 7), 92, -10, -c(2), [(-7, 0), (5, 0)], bob=c(2), cou_dy=1,
+                cape=dict(leve=6, devant=-5, avant=(2, -1), ourlet=(1, 0))), 70),
+        # départ : il se plie en avant et descend, le pied avant glisse ; la cape n'a pas suivi
+        (_estoc((14 + c(1), 5), 90, 1, c(5), [(-9, 0), (8, 0)], bob=c(3), x=1,
+                cape=dict(leve=14, devant=2, avant=(2, -1))), 25),
+        # tenue : plié, la lame au bout ; la cape arrive
+        (_estoc((15 + c(1), 5), 90, 4, c(6), [(-9, 0), (8, 0)], bob=c(3), x=1,
+                cape=dict(leve=30, devant=7, long=1, onde=1, avant=(1, -1))), 50),
+        # la lame rentre, il se relève à moitié, la cape dépasse
+        (_estoc((12, 5), 91, -4, c(4), [(-8, 0), (7, 0)], bob=c(2), x=1,
+                cape=dict(leve=28, devant=8, onde=-1, avant=(1, -1))), 50),
+        # en garde : un peu fléchi, l'arme pointée devant
+        (_estoc((9, 6), 90, -6, c(2), [(-7, 0), (6, 0)], bob=1, cape=dict(leve=14, devant=3, avant=(1, 0))), 60),
+        (_estoc((8, 6), 90, -8, 1, [(-6, 0), (6, 0)], bob=1, cape=dict(leve=8, devant=1, avant=(0, 0))), 70),
+    ]
+
+
+JAB_MODERE = _jab_engage(1.0)
+JAB_ENGAGE = _jab_engage(1.4)
+JAB = "engage"          # "lame" : la lame seule (6 décembre au soir) ; "modere" : corps moins engagé
 ESTOC_1_GESTE = ESTOC_1
-if JAB == "lame":
-    ESTOC_1 = JAB_LAME
+ESTOC_1 = {"lame": JAB_LAME, "modere": JAB_MODERE, "engage": JAB_ENGAGE, "geste": ESTOC_1}[JAB]
 
 # « eclair » : la fente de la planche (6 décembre) ; « avant » : celle du 3 décembre
 FENTE = "eclair"
@@ -521,6 +553,11 @@ def _balai(main, theta, penche, pieds, bob=2, allonge=14, cape=None, effets=None
 
 import mouvement as mv_
 BALAYAGE = [
+    # passage (6 décembre, nuit) : il vient de la garde (jab, fente ou riposte), l'arme pointée devant ; il la
+    # relève en la ramenant vers l'arrière pendant que les épaules tournent déjà (essais : _balai à 280°, l'arme
+    # vue par la pointe, illisible ; droite devant le visage, qu'elle cache)
+    (_estoc((0, 3), -55, -6, -1, [(-7, 0), (6, 0)], bob=2, cape=dict(leve=10, devant=-2, avant=(1, -1)),
+            sepale=dict(ouverture=0, angle=-55, allonge=-6, plan="fond")), 50),
     # préparation : l'arme ramenée sur le côté, derrière, le poids en arrière, les épaules tournées
     (_balai((-7, 3), 200, -3, [(-9, 0), (6, 0)], bob=2, allonge=4, cape=dict(leve=6, devant=-6, avant=(2, -1), ourlet=(1, 0))), 70),
     (_balai((-9, 2), 212, -4, [(-10, 0), (6, 0)], bob=3, allonge=6, cou_dy=1, cape=dict(leve=4, devant=-9, avant=(3, -1), ourlet=(2, 0)),
@@ -538,9 +575,19 @@ BALAYAGE = [
             effets=[("arc", 60, -35, 4)]), 45),
     # fin équilibrée, puis l'arme rangée
     (_balai((11, 3), -70, 3, [(-10, 0), (11, 0)], bob=2, x=2, cape=dict(leve=34, devant=7, avant=(1, -1))), 70),
-    (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=6, devant=-2, ourlet=(1, 0)),
-            sepale=dict(_au_dos({}, -4), angle=-35)), 70),
-    _rangee(90),
+    # en garde, la cape retombe encore (le rangement est l'animation « rangement »)
+    (_estoc((8, 6), 90, -8, 1, [(-6, 0), (6, 0)], bob=1, x=1, cape=dict(leve=16, devant=3, avant=(1, 0))), 80),
+]
+
+# --- Rangement (6 décembre, nuit) : après un coup au sol, s'il n'enchaîne pas, il range l'arme depuis la garde.
+# Animation à part, pour que l'enchaînement passe de garde en garde sans jamais revenir au repos.
+RANGEMENT = [
+    # la main remonte, l'aiguille se relève
+    (_estoc((5, 3), 30, -10, 0, [(-6, 0), (6, 0)], bob=1, x=1, cape=dict(leve=6, devant=0, avant=(0, 0))), 50),
+    # il glisse l'arme dans son dos, par-dessus l'épaule
+    (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
+            sepale=dict(_au_dos({}, -4), angle=-35)), 60),
+    _rangee(80),
 ]
 
 # --- Attaque plongeante (6 décembre, ligne 6 de la planche) : bas + estoc, au sol comme en l'air ---------------
@@ -597,9 +644,32 @@ PLONGEE = [
     _rangee(90),
 ]
 
-# En l'air : le même geste, jambes repliées ; la récupération est plus courte (on retombe).
+# En l'air (6 décembre, nuit : « plus penché, plus plié, mieux décomposé ») : il se ramasse en boule (genoux
+# remontés, l'arme tirée contre lui, le buste en arrière), puis se déplie d'un coup : le buste se couche derrière
+# l'aiguille, les jambes partent en arrière comme un ressort ; il tient, puis se regroupe en retombant.
+# ESTOC_AIR_AVANT : celui d'avant (5 images, le corps presque droit).
 _air = [(-4, -3), (5, -4)]
-ESTOC_AIR = [
+_AIR_BOULE = [(-6, -7), (2, -9)]
+_AIR_DEPLIE = [(-11, -2), (0, -4)]
+ESTOC_AIR_PLIE = [
+    # il se ramasse : genoux remontés, le buste recule, l'arme tirée contre lui
+    (_estoc((-5, 6), 98, -9, -3, [(-5, -6), (3, -8)], bob=-2, cou_dy=1,
+            cape=dict(leve=36, devant=-5, avant=(2, -1), ourlet=(1, 0))), 50),
+    (_estoc((-7, 7), 100, -10, -4, _AIR_BOULE, bob=-3, cou_dy=1,
+            cape=dict(leve=40, devant=-7, avant=(3, -1), ourlet=(2, 0)), effets=[("lueur", 1)]), 60),
+    # il se déplie : le buste se jette en avant, les jambes partent en arrière ; la cape n'a pas suivi
+    (_estoc((17, 5), 92, 3, 7, [(-9, -3), (2, -5)], bob=-1, cape=dict(leve=30, devant=0, long=1, avant=(2, -1)),
+            effets=[("traine", 30, 3.0)]), 25),
+    # couché derrière l'aiguille : l'éclat ; la cape s'ouvre
+    (_estoc((18, 5), 91, 4, 8, _AIR_DEPLIE, bob=-1, cape=dict(leve=52, devant=9, long=1, onde=1, gonfle=1, avant=(1, -1)),
+            effets=[("eclat", 4)]), 45),
+    (_estoc((17, 5), 91, 3, 8, _AIR_DEPLIE, bob=-1, cape=dict(leve=58, devant=11, long=1, onde=-1, avant=(1, -1)),
+            effets=[("sillage", 16, 7)]), 45),
+    # il se regroupe : la hampe rentre, les jambes reviennent sous lui
+    (_estoc((12, 6), 93, -2, 4, [(-7, -4), (3, -6)], bob=0, ouv=0.06, cape=dict(leve=44, devant=7, avant=(1, -1))), 60),
+    (_estoc((7, 6), 70, -7, 1, _air, bob=0, cape=dict(leve=38, devant=4, avant=(1, -1))), 60),
+]
+ESTOC_AIR_AVANT = [
     (_estoc((-1, 5), 94, -6, -1, _air, bob=0, cape=dict(leve=30, devant=0, avant=(2, -1)), effets=[("lueur", 1)]), 60),
     (_estoc((15, 4), 91, 4, 4, [(-7, -4), (4, -6)], bob=-1, cape=dict(leve=50, devant=9, long=1, onde=1, avant=(1, -1)),
             effets=[("traine", 30, 3.0)]), 25),
@@ -609,6 +679,8 @@ ESTOC_AIR = [
             effets=[("sillage", 16, 7)]), 60),
     (_estoc((7, 6), 50, -6, 1, _air, bob=0, cape=dict(leve=40, devant=5, avant=(1, -1))), 60),
 ]
+AIR = "plie"            # "avant" : l'estoc aérien d'avant le 6 décembre au soir
+ESTOC_AIR = ESTOC_AIR_PLIE if AIR == "plie" else ESTOC_AIR_AVANT
 # Riposte (après une parade parfaite) : sans anticipation, l'arme part de la garde, plus loin.
 RIPOSTE = [
     (_estoc((10, 4), 86, -2, 2, [(-7, 0), (6, 0)], bob=2, ouv=0.3, cape=dict(leve=12, devant=2, avant=(1, 0))), 30),
@@ -652,8 +724,8 @@ ESTOC_2_AVANT = [
 # Repères pour le jeu : image (0-indexée) où la zone active commence et sa durée en images
 # Image tenue pendant l'arrêt sur image quand le coup touche (l'extension avec son éclat, jamais la traînée) ;
 # sans repère : l'image qui suit la première du coup
-TENUE = {"balayage": 4, "plongee": 4}
-ACTIF = {"estoc_1": (1, 2), "estoc_2": (2, 3), "balayage": (2, 4), "plongee": (3, 2), "estoc_air": (1, 2), "riposte": (1, 3), "estoc_plongeant": (2, 2)}
+TENUE = {"balayage": 5, "plongee": 4, "estoc_air": 3}
+ACTIF = {"estoc_1": (1, 2), "estoc_2": (2, 3), "balayage": (3, 4), "plongee": (3, 2), "estoc_air": (2, 2), "riposte": (1, 3), "estoc_plongeant": (2, 2)}
 
 ANIMATIONS = {
     "deploiement": dict(images=DEPLOIEMENT, boucle=False),
@@ -669,6 +741,7 @@ ANIMATIONS = {
     "estoc_2": dict(images=ESTOC_2, boucle=False),
     "balayage": dict(images=BALAYAGE, boucle=False),
     "plongee": dict(images=PLONGEE, boucle=False),
+    "rangement": dict(images=RANGEMENT, boucle=False),
     "estoc_air": dict(images=ESTOC_AIR, boucle=False),
     "riposte": dict(images=RIPOSTE, boucle=False),
     "estoc_plongeant": dict(images=ESTOC_PLONGEANT, boucle=False),

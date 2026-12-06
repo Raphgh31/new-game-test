@@ -96,9 +96,10 @@ const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 150, ac
   courant_montee: 820, courant_vitesse_max: 150, attente_descente: 1.0,
   temps_ouverture: 0.10, protege_des: 0.05, fenetre_parfaite: 0.13, recul_parade: 110, blocage_impact: 0.20,
   duree_parfaite: 0.24, temps_fermeture: 0.11, vitesse_garde: 45, riposte_prete: 0.5, rebond_parfaite_air: -160,
-  anticipation_1: 0.07, coup_1: 0.06, recuperation_1: 0.18, portee_1: 60, anticipation_2: 0.13, coup_2: 0.10,
+  anticipation_1: 0.07, coup_1: 0.06, recuperation_1: 0.18, portee_1: 64, anticipation_air: 0.10, coup_air: 0.06, recuperation_air: 0.20, portee_air: 64,
+  anticipation_2: 0.13, coup_2: 0.10,
   recuperation_2: 0.24, portee_2: 86, fente_2: 110, anticipation_3: 0.15, coup_3: 0.12, recuperation_3: 0.26,
-  portee_3: 74, pas_3: 70, attente_combo: 0.30, anticipation_plonge: 0.24, coup_plonge: 0.08, recuperation_plonge: 0.52,
+  portee_3: 74, pas_3: 70, attente_combo: 0.30, temps_rangement: 0.18, anticipation_plonge: 0.24, coup_plonge: 0.08, recuperation_plonge: 0.52,
   portee_plonge: 31, aiguille_plonge: 31, sursaut_plonge: 70, gravite_plonge: 520, depart_plonge: 200, accel_plonge: 2600,
   chute_plonge: 460, plante_plonge: 0.07, impact_plonge: 0.06, anticipation_riposte: 0.03, coup_riposte: 0.10,
   recuperation_riposte: 0.24, portee_riposte: 86, anticipation_plongeant: 0.08, coup_plongeant: 0.13,
@@ -171,7 +172,7 @@ const ANIM_ESTOC = {"1": "estoc_1", "2": "estoc_2", "3": "balayage", air: "estoc
 const SUITE = {"1": "2", "2": "3", riposte: "3"};   // jab, fente éclair, balayage ; ensuite il faut attendre un peu
 const ANIM_ETAT = {ouverture: "ouverture_parade", garde: "garde", impact: "impact_parade", parfaite: "parade_parfaite",
   fermeture: "fermeture_parade", deploiement: "deploiement", planage: "planage", fermeture_vol: "fermeture_vol",
-  atterrissage: "atterrissage_plane"};
+  atterrissage: "atterrissage_plane", rangement: "rangement"};
 const DUREE_ATTERRISSAGE = 0.30;
 let arret = 0;   // arrêt sur image restant (ms, temps réel)
 const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTouche: false, tampon: 0, tAppui: 9,
@@ -194,6 +195,12 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
         else if (tient && !sol && this.reouverture <= 0) { this.vers("deploiement"); this.son("fermoir"); }
         break;
       case "estoc": this.avancerEstoc(dt, sol); break;
+      case "rangement":   // le coup fini, il range l'arme ; l'enchaînement reste possible (depuis la garde)
+        if (this.tampon > 0 && SUITE[this.coup]) this.estoc(SUITE[this.coup]);
+        else if (this.tampon > 0 && this.attente <= 0) this.estoc("1");
+        else if (tient) { this.vers("ouverture"); this.son("fermoir"); }
+        else if (!sol || corps.dir || this.t >= R.temps_rangement) this.vers("range");
+        break;
       case "ouverture":
         if (!sol) this.depuisGarde(); else if (this.t >= R.temps_ouverture) { this.vers("garde"); this.son("verrou"); }
         break;
@@ -226,6 +233,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
   durees(c) {
     if (c === "2") return [R.anticipation_2, R.coup_2, R.recuperation_2, R.portee_2];
     if (c === "3") return [R.anticipation_3, R.coup_3, R.recuperation_3, R.portee_3];
+    if (c === "air") return [R.anticipation_air, R.coup_air, R.recuperation_air, R.portee_air];
     if (c === "plonge") return [R.anticipation_plonge, R.coup_plonge, R.recuperation_plonge, R.portee_plonge];
     if (c === "riposte") return [R.anticipation_riposte, R.coup_riposte, R.recuperation_riposte, R.portee_riposte];
     if (c === "plongeant") return [R.anticipation_plongeant, R.coup_plongeant, R.recuperation_plongeant, R.portee_plongeant];
@@ -260,7 +268,9 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
       if (this.coup === "3" && this.attente <= 0) this.attente = R.recuperation_3 + R.attente_combo;   // le souffle
       if (this.tampon > 0 && SUITE[this.coup] && sol) this.estoc(SUITE[this.coup]);
       else if (this.tampon > 0 && this.coup === "air" && !sol) this.estoc(corps.vy > 0 ? "plonge" : "air");
-      else if (this.tPhase >= d[2] || (corps.dir && this.tPhase > d[2] * 0.4)) this.vers("range");
+      else if (corps.dir && this.tPhase > d[2] * 0.4) this.vers("range");   // la fin s'annule si l'on bouge
+      // les coups au sol finissent en garde, puis il range l'arme : jamais de retour au repos entre deux coups
+      else if (this.tPhase >= d[2]) this.vers(sol && ["1", "2", "3", "riposte"].includes(this.coup) ? "rangement" : "range");
     }
   },
   zone() {
@@ -277,7 +287,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     }
     if (this.coup === "plonge") return {x: corps.x + s * 6 - 8, y: corps.y - 4, w: 16, h: R.aiguille_plonge + 4};
     const x0 = corps.x + anim.sens * 6, x1 = x0 + anim.sens * portee;
-    return {x: Math.min(x0, x1), y: corps.y - (p ? 12 : 20) - 4, w: Math.abs(x1 - x0), h: p ? 14 : 8};
+    return {x: Math.min(x0, x1), y: corps.y - (p ? 12 : 20) - 4, w: Math.abs(x1 - x0), h: p ? 14 : 10};
   },
   fort() { return ["2", "3", "riposte", "plongeant", "plonge"].includes(this.coup); },   // les coups forts
   touche(lourd) {
@@ -305,8 +315,8 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     return this.etat === "planage" || (this.etat === "estoc" && this.coup === "plongeant" && this.phase === 0) ||
       (this.etat === "estoc" && this.coup === "plonge");
   },
-  sautPermis() { return ["range", "fermeture", "atterrissage", "ouverture", "garde"].includes(this.etat) || (this.etat === "estoc" && this.phase === 2); },
-  aSaute() { if (["estoc", "fermeture", "atterrissage"].includes(this.etat)) this.vers("range"); },
+  sautPermis() { return ["range", "rangement", "fermeture", "atterrissage", "ouverture", "garde"].includes(this.etat) || (this.etat === "estoc" && this.phase === 2); },
+  aSaute() { if (["estoc", "rangement", "fermeture", "atterrissage"].includes(this.etat)) this.vers("range"); },
   verticalPlane(vy, dt) {
     if (this.etat === "estoc" && this.coup === "plonge") {   // le piqué accélère ; avant, en l'air, tout flotte
       if (this.phase === 1) return Math.min(vy + R.accel_plonge * dt, R.chute_plonge);
@@ -367,6 +377,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
       case "fermeture": return f(this.t, R.temps_fermeture);
       case "fermeture_vol": return f(this.t, R.delai_fermeture);
       case "atterrissage": return f(this.t, DUREE_ATTERRISSAGE);
+      case "rangement": return f(this.t, R.temps_rangement);
     }
     return [-1, 0];
   }

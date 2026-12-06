@@ -5,7 +5,7 @@ extends Node
 ## ce qui change dans sa physique : planage, garde, fente. Elle ne dessine rien : l'animateur la regarde.
 ## Les réglages sont dans reglages_sepale.tres.
 ##
-## États : range · estoc (coups 1, 2, 3, air, riposte, plongeant, plonge ; phases anticipation, coup, récupération)
+## États : range · rangement (après un coup au sol, l'arme rangée ; on peut encore enchaîner) · estoc (coups 1, 2, 3, air, riposte, plongeant, plonge ; phases anticipation, coup, récupération)
 ## « plonge » : l'attaque plongeante, un estoc donné en redescente (saut ou chute).
 ##         ouverture · garde · impact · parfaite · fermeture          (au sol)
 ##         deploiement · planage · fermeture_vol · atterrissage       (en l'air)
@@ -22,7 +22,7 @@ const ANIM_ESTOC := {"1": "estoc_1", "2": "estoc_2", "3": "balayage", "air": "es
 const SUITE := {"1": "2", "2": "3", "riposte": "3"}
 const ANIM_ETAT := {"ouverture": "ouverture_parade", "garde": "garde", "impact": "impact_parade",
 		"parfaite": "parade_parfaite", "fermeture": "fermeture_parade", "deploiement": "deploiement",
-		"planage": "planage", "fermeture_vol": "fermeture_vol", "atterrissage": "atterrissage_plane"}
+		"planage": "planage", "fermeture_vol": "fermeture_vol", "atterrissage": "atterrissage_plane", "rangement": "rangement"}
 const DUREE_ATTERRISSAGE := 0.30
 
 var R: ReglagesSepale
@@ -90,6 +90,17 @@ func avant_physique(delta: float) -> void:
 				son.emit("fermoir")
 		"estoc":
 			_avancer_estoc(delta, sol)
+		"rangement":
+			# le coup est fini, il range l'arme ; l'enchaînement reste possible (il repart de la garde)
+			if tampon_estoc > 0.0 and coup in SUITE:
+				_estoc(SUITE[coup])
+			elif tampon_estoc > 0.0 and attente <= 0.0:
+				_estoc("1")
+			elif tient:
+				_etat("ouverture")
+				son.emit("fermoir")
+			elif not sol or corps.direction != 0.0 or t >= R.temps_rangement:
+				_etat("range")
 		"ouverture":
 			if not sol:
 				_deployer_depuis_garde()
@@ -168,6 +179,8 @@ func durees(c: String) -> Array:
 			return [R.anticipation_riposte, R.coup_riposte, R.recuperation_riposte, R.portee_riposte]
 		"3":
 			return [R.anticipation_3, R.coup_3, R.recuperation_3, R.portee_3]
+		"air":
+			return [R.anticipation_air, R.coup_air, R.recuperation_air, R.portee_air]
 		"plonge":
 			return [R.anticipation_plonge, R.coup_plonge, R.recuperation_plonge, R.portee_plonge]
 		"plongeant":
@@ -231,8 +244,12 @@ func _avancer_estoc(delta: float, sol: bool) -> void:
 			_estoc(SUITE[coup])                                      # l'enchaînement continue
 		elif tampon_estoc > 0.0 and coup == "air" and not sol:
 			_estoc("plonge" if corps.velocity.y > 0.0 else "air")
-		elif t_phase >= d[2] or (corps.direction != 0.0 and t_phase > d[2] * 0.4):
+		elif corps.direction != 0.0 and t_phase > d[2] * 0.4:
 			_etat("range")                                           # la fin s'annule si l'on bouge
+		elif t_phase >= d[2]:
+			# les coups au sol finissent en garde : il range ensuite l'arme (animation « rangement »), sauf
+			# s'il enchaîne ; jamais de retour au repos entre deux coups
+			_etat("rangement" if sol and coup in ["1", "2", "3", "riposte"] else "range")
 
 
 ## La zone qui touche (dans le monde), vide hors du coup porté.
@@ -257,7 +274,8 @@ func zone_active() -> Rect2:
 			return Rect2(xp - 8.0, corps.position.y - 4.0, 16.0, R.aiguille_plonge + 4.0)
 	var haut := 20.0 if coup != "plongeant" else 12.0      # 28 et 20 avant le corps tassé (l'aiguille descend de 8 px)
 	var x1 := x0 + corps.sens * portee
-	return Rect2(minf(x0, x1), corps.position.y - haut - 4.0, absf(x1 - x0), 8.0 if coup != "plongeant" else 14.0)
+	# 10 px de haut : le jab engagé descend la pointe de 3 px (corps plié)
+	return Rect2(minf(x0, x1), corps.position.y - haut - 4.0, absf(x1 - x0), 10.0 if coup != "plongeant" else 14.0)
 
 
 ## Le coup en cours est-il un coup fort (fente, riposte, plongeant) ? Plus d'arrêt sur image, plus de secousse.
@@ -313,11 +331,11 @@ func plane() -> bool:
 
 
 func saut_permis() -> bool:
-	return etat in ["range", "fermeture", "atterrissage", "ouverture", "garde"] or (etat == "estoc" and phase == 2)
+	return etat in ["range", "rangement", "fermeture", "atterrissage", "ouverture", "garde"] or (etat == "estoc" and phase == 2)
 
 
 func a_saute() -> void:
-	if etat in ["estoc", "fermeture", "atterrissage"]:
+	if etat in ["estoc", "rangement", "fermeture", "atterrissage"]:
 		_etat("range")
 
 
@@ -433,4 +451,6 @@ func progression() -> Vector2:
 			return Vector2(0, clampf(t / R.delai_fermeture, 0.0, 0.999))
 		"atterrissage":
 			return Vector2(0, clampf(t / DUREE_ATTERRISSAGE, 0.0, 0.999))
+		"rangement":
+			return Vector2(0, clampf(t / R.temps_rangement, 0.0, 0.999))
 	return Vector2(-1, 0)

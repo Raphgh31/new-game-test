@@ -40,7 +40,11 @@ extends Resource
 @export var anticipation_1 := 0.07
 @export var coup_1 := 0.06
 @export var recuperation_1 := 0.18
-@export var portee_1 := 60.0              ## de l'avant du corps (+6 px) à la pointe : +66 px (jab, le plus court)
+@export var portee_1 := 64.0              ## de l'avant du corps (+6 px) à la pointe : +70 px (jab engagé, le plus court)
+@export var anticipation_air := 0.10       ## estoc aérien : il se ramasse en boule (deux images), puis se déplie
+@export var coup_air := 0.06
+@export var recuperation_air := 0.20
+@export var portee_air := 64.0
 @export var anticipation_2 := 0.13          ## la fente s'annonce : deux images (il se ramasse, l'aiguille brille)
 @export var coup_2 := 0.10
 @export var recuperation_2 := 0.24
@@ -52,6 +56,7 @@ extends Resource
 @export var portee_3 := 74.0              ## de 14 px derrière lui à 74 px devant, de la tête aux genoux
 @export var pas_3 := 70.0                  ## le demi-pas du balayage (px/s)
 @export var attente_combo := 0.30           ## après le balayage (fin de sa récupération), le souffle avant un nouveau jab
+@export var temps_rangement := 0.18         ## un coup au sol fini sans enchaîner : il range l'arme (interruptible)
 @export var anticipation_plonge := 0.24     ## attaque plongeante (estoc en redescente) : en l'air, ça flotte
 @export var coup_plonge := 0.08             ## durée des images du piqué ; le piqué lui-même dure jusqu'au contact
 @export var recuperation_plonge := 0.52     ## perché sur l'arme, la chute sur les pieds, l'amorti, l'arme rangée

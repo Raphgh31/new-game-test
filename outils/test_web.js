@@ -63,10 +63,22 @@ async function ouvrir(b, opts) {
   await p.keyboard.up('KeyK'); await p.waitForTimeout(300); log.push('rangé: ' + await etat());
   // l'enchaînement en trois coups (jab, fente éclair, balayage), puis le souffle : un 4e appui juste après ne relance rien
   await p.waitForTimeout(400);
+  // (6 décembre, nuit) on relève l'animation à chaque image : jamais de repos entre deux coups, puis le rangement
+  await p.evaluate(() => { window.__suite = []; const f = () => { window.__suite.push(document.getElementById('nom').textContent.split(' · ')[0]); window.__raf = requestAnimationFrame(f); }; f(); });
   for (const n of ['1', '2', '3']) { await p.keyboard.press('KeyJ'); await p.waitForTimeout(n === '3' ? 230 : 200); log.push('coup ' + n + ': ' + await etat()); }
   await p.screenshot({ path: SORTIE + 'web_balayage.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
-  await p.waitForTimeout(420); await p.keyboard.press('KeyJ'); await p.waitForTimeout(60); log.push('4e appui (souffle, pas de jab): ' + await etat());
+  await p.waitForTimeout(420);
+  const suite = await p.evaluate(() => { cancelAnimationFrame(window.__raf); return window.__suite.filter((x, i, a) => x !== a[i - 1]); });
+  log.push('suite des animations: ' + suite.join(' > '));
+  const i3 = suite.indexOf('balayage');
+  log.push('repos entre deux coups: ' + (i3 > 0 && suite.slice(suite.indexOf('estoc 1'), i3).includes('repos') ? 'OUI (raté)' : 'non')); await p.keyboard.press('KeyJ'); await p.waitForTimeout(60); log.push('4e appui (souffle, pas de jab): ' + await etat());
   await p.waitForTimeout(700); await p.keyboard.press('KeyJ'); await p.waitForTimeout(60); log.push('après le souffle (jab): ' + await etat());
+  // l'estoc aérien : un estoc pendant la montée du saut (il se ramasse, puis se déplie)
+  await p.waitForTimeout(800);
+  await p.keyboard.down('Space'); await p.waitForTimeout(60); await p.keyboard.press('KeyJ'); await p.waitForTimeout(110);
+  log.push('estoc aérien: ' + await etat());
+  await p.screenshot({ path: SORTIE + 'web_estoc_air.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
+  await p.keyboard.up('Space');
   // l'attaque plongeante : un estoc en redescente d'un saut
   await p.waitForTimeout(800);
   await p.keyboard.down('Space'); await p.waitForTimeout(230); await p.keyboard.up('Space'); await p.waitForTimeout(80); log.push('redescente: ' + await etat());
