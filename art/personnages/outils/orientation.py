@@ -652,7 +652,7 @@ def marque(t, expr, hx, hy):
 
 # --- Corps ----------------------------------------------------------------------------
 def manteau(t, S, V):
-    cx = S["cx"]
+    cx = S["cx"] + S.get("dx_manteau", 0)
     y0, y1 = S["epaules"]
     wh, wb = S["larg_epaules"] / 2, S["larg_bas"] / 2
     kz = S.get("profondeur", 0.85)
@@ -693,8 +693,11 @@ def manteau(t, S, V):
     t.tissu(m, r, part_ombre=0.36)
     o, _, _ = r, None, None
     ombre = RAMPES[r][0]
+    # plis imposés (le héros sous la capuche : les mêmes qu'en mouvement), depuis (cx, y0)
+    for (ax_, ay_), (bx_, by_) in S.get("plis", []):
+        t.c[t.trait([(round(cx + ax_), round(y0 + ay_)), (round(cx + bx_), round(y0 + by_))]) & m] = ombre
     # plis, visibles seulement sur la face qui nous regarde
-    for th in (-1.0, 1.0, 2.3, -2.3):
+    for th in (() if S.get("plis") else (-1.0, 1.0, 2.3, -2.3)):
         a_ = pt(th, y0 + 5)
         b_ = pt(th, y1 - 2)
         if min(a_[2], b_[2]) > 0.5:
@@ -719,8 +722,9 @@ def manteau(t, S, V):
             t.c[t.trait([(round(bord[0][0]) + 1, round(bord[0][1])), (round(bord[1][0]) + 1, round(bord[1][1]))]) & m
                 & ~od] = ombre
         if S.get("medaillon") and V.z(0, 1) > 0.25:
-            x, _, _ = pt(0, y0 + 6)
-            hr.medaillon(t, round(x) - 1, y0 + 6)
+            mdx, mdy = S.get("medaillon_pos", (0, 6))
+            x, _, _ = pt(0, y0 + mdy)
+            hr.medaillon(t, round(x) - 1 + mdx, y0 + mdy)
     return m
 
 
@@ -1051,6 +1055,15 @@ HEROS = dict(titre="Le héros", forme="heros", cx=CX, hy=hr.HY, rx=hr.RX, ry=hr.
 EPAULES_CAPUCHE = 14
 EVASE_CAPUCHE = 0.7
 BAS_CAPUCHE = 29      # largeur du bas de la cape (avant le facteur corps.KX) : le buste du repos rejoint celui du mouvement
+# Plis de la cape au repos (retour de Raph, 6 décembre au soir : un seul trait au repos, deux en mouvement, le
+# changement « fait mal aux yeux ») : None = l'ancien pli du milieu, calculé ; sinon des traits ((x, y), (x, y)) depuis le
+# centre et le haut de la cape (les deux plis des animations : [((-6, 3), (-11, 19)), ((1, 5), (-4, 19))]).
+PLIS_CAPUCHE = [((-6, 3), (-11, 19)), ((1, 5), (-4, 19))]   # retenu (variante A)
+# Le médaillon au repos : (décalage x, hauteur sous le haut de la cape). (0, 6) jusqu'au 6 décembre au soir :
+# 2 px plus bas et 1 px plus en avant qu'en mouvement.
+MEDAILLON_CAPUCHE = (1, 4)
+# La cape du repos décalée de tant de pixels (−1 : vers l'arrière, comme celle de la fin des animations).
+DX_CAPUCHE = -1
 OUVERTURE_CAPUCHE = 5   # l'ouverture en V commence sous le haut du médaillon (à 4, la tunique pointait au-dessus)
 
 
@@ -1062,7 +1075,8 @@ def heros_tasse(S):
         # sous la capuche, les épaules de la cape se resserrent (12 px au lieu de 17) : un cou fin, la cape
         # s'évase ensuite, comme sur la référence et comme dans les animations (retour de Raph, 6 décembre) ;
         # le haut de la cape descend d'un pixel : deux rangées de col visibles, comme dans les animations
-        S = dict(S, larg_epaules=EPAULES_CAPUCHE, evase=EVASE_CAPUCHE, larg_bas=BAS_CAPUCHE, ouverture=OUVERTURE_CAPUCHE)
+        S = dict(S, larg_epaules=EPAULES_CAPUCHE, evase=EVASE_CAPUCHE, larg_bas=BAS_CAPUCHE, ouverture=OUVERTURE_CAPUCHE,
+                 medaillon_pos=MEDAILLON_CAPUCHE, dx_manteau=DX_CAPUCHE, **({"plis": PLIS_CAPUCHE} if PLIS_CAPUCHE else {}))
         c_cape = c + 1
     else:
         c_cape = c

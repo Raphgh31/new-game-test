@@ -11,9 +11,11 @@ import mouvement as mv         # noqa: E402
 import orientation as ori      # noqa: E402
 import corps as co             # noqa: E402
 import tete_fendue as tf       # noqa: E402
+import capuche as cp           # noqa: E402
 
 MODULES = {"ah": ah, "anim_heros": ah, "mv": mv, "mouvement": mv, "ori": ori, "orientation": ori,
-           "co": co, "corps": co, "tf": tf, "tete_fendue": tf}
+           "co": co, "corps": co, "tf": tf, "tete_fendue": tf,
+           "cp": cp, "capuche": cp}
 
 
 def pose(spec):

@@ -212,3 +212,23 @@ entre-deux appliqué à toutes les animations, « beau, pertinent, pas trop lour
   12 / 0,85 / 27 / 4 dans `orientation.py`.
 - Reste imparfait : le bas de la cape de l'arrêt reste plus ample que celui du repos (c'est le tissu qui retombe,
   pas les épaules) ; en garde du Sépale, la manche sort de la cape un pixel plus tôt à l'avant.
+  Raph : le bas de la cape « n'est pas trop visible en jeu », on le laisse.
+
+## Fait le 6 décembre 2026 (nuit, suite) : fins d'animation = repos, capuche moins large
+Retours de Raph : « il faut que chaque fin d'animation soit quasiment identique à la position de repos ».
+- **Plis** : deux traits sombres sur la cape en mouvement, un seul au milieu au repos ; au passage au repos, « ces 2
+  traits disparaissent pour en faire apparaître un […] ça fait un peu mal aux yeux ». Variantes : A, les deux plis
+  des animations aussi au repos ; B, un seul pli partout (`mouvement.PLIS = "un"`). **Retenu : A**
+  (`orientation.PLIS_CAPUCHE`, traits imposés depuis le haut de la cape) : les animations validées ne changent pas
+  et la cape garde du mouvement.
+- **Médaillon** : au repos, 2 px plus bas qu'en mouvement ; remonté (`MEDAILLON_CAPUCHE = (1, 4)`, (0, 6) avant).
+- **Cape du repos décalée d'un pixel vers l'arrière** (`DX_CAPUCHE = −1`), comme celle de la fin des animations.
+  Haut du corps (au-dessus de l'ourlet) : 95 pixels différents entre la fin de l'arrêt et le repos au lieu de 128
+  (150 → 92 pour la réception). Restent : les jambes du repos (3 px, décision validée), l'ourlet un pixel plus bas et
+  le haut de l'épaule d'un pixel plus large au repos.
+- **Capuche moins large** (« légèrement trop large par rapport à sa hauteur […] un peu aplatie ») : derrière le
+  crâne, à hauteur des yeux et devant les yeux. `capuche.RETRAITS` (pixels retirés par rangée, derrière / devant,
+  bords gardés, yeux et bas inchangés), `capuche.LARGEUR` : large (avant), léger (1 px), **moyen (retenu, 2 px de
+  chaque côté au plus large : 25 px au lieu de 29)**, fort (3 px : les yeux touchent presque le bord de
+  l'ouverture). La grille d'origine reste écrite à la main (`GRILLE_45_LARGE`) ; 90° et dos suivent.
+- Vérifié : 20 couleurs sur 20, `cou_vide.py` 0 / 478, journal Godot, démo du Sépale, `test_web.js`, film.

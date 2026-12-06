@@ -216,3 +216,4 @@ lu par `mouvement.py`, `orientation.py` et `anim_sepale.py` ; détail dans `docs
 
 ## Carrure (6 décembre, nuit)
 Même carrure au repos et en mouvement : épaules de la cape rentrées de 2 px en mouvement (`mouvement.EPAULE_RENTRE`), élargies au repos (`orientation.EPAULES_CAPUCHE`, `EVASE_CAPUCHE`, `BAS_CAPUCHE`). Détail et mesures : `docs/reprise-personnages.md`.
+Fins d'animation identiques au repos (plis, médaillon, cape décalée d'un pixel) : `docs/reprise-personnages.md`.

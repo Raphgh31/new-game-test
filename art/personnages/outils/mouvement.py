@@ -239,6 +239,12 @@ EPAULE_RENTRE = (2.0, 2.0)
 EPAULE_FONDU = 18.0
 
 
+# Les plis de la cape en mouvement : "deux" (jusqu'au 6 décembre) ou "un", au milieu, comme au repos. Avec deux
+# plis en mouvement et un seul au repos, le passage au repos faisait « disparaître deux traits pour en faire
+# apparaître un » (retour de Raph). Voir aussi orientation.PLIS_CAPUCHE (l'autre façon de les accorder).
+PLIS = "deux"
+
+
 def _rentre(p, cote):
     """Rapproche du cou un point du patron de la cape (cote 0 : dos, 1 : devant), d'autant plus qu'il est haut."""
     d = EPAULE_RENTRE[cote] * max(0.0, 1 - (p[1] - 1) / EPAULE_FONDU)
@@ -298,7 +304,11 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
         ourl.append((q[0] + dx * u + hx * (creux + b), q[1] + dy * u + hy * (creux + b)))
     contour = [pf] + av + ourl[::-1] + [q] + dos[::-1][1:] + [pa]
     # deux plis qui descendent du col vers l'ourlet
-    plis = [[(-6 * kx, 4 * ky), ourl[1]], [(1 * kx, 6 * ky), ourl[3]]]
+    if PLIS == "un":
+        # un seul pli, au milieu du pan, comme au repos (retour de Raph, 6 décembre au soir)
+        plis = [[(-4 * kx, 7 * ky), ourl[2]]]
+    else:
+        plis = [[(-6 * kx, 4 * ky), ourl[1]], [(1 * kx, 6 * ky), ourl[3]]]
     revers = None
     if leve > 22:
         # la cape se soulève : on voit l'envers, sombre, le long de l'ourlet

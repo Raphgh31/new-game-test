@@ -20,7 +20,7 @@ de retard, d'un pixel à la fois, et revient au repos. Les yeux ne bougent qu'av
 # repose sur les épaules, comme sur la référence (le héros garde ses 55 px).
 # Axe (retour de Raph, 6 décembre) : comme sur la référence, les yeux sont au-dessus du fermoir et la capuche
 # déborde surtout vers l'arrière ; posée à hx − 13, elle était décalée de 5 px vers l'avant.
-GRILLE_45 = [
+GRILLE_45_LARGE = [
     ".......LLLLT....................",   # 0  le dessus de la pointe, dans la lumière
     ".....TLLLLLLLTTT................",   # 1
     "......FBCCTTTCCCCC..............",   # 2  le dessous de la pointe, dans l'ombre
@@ -48,6 +48,46 @@ GRILLE_45 = [
     "......FFFFFFFNNNNNNNNNNNNNKF....",   # 24
     "........FFFFFFNNNNNNNNNNNF......",   # 25 le bas, posé sur le col
 ]
+# --- Largeur (retour de Raph, 6 décembre au soir) -------------------------------------------------------------
+# « Légèrement trop large par rapport à sa hauteur […] un peu aplatie » : on retire quelques pixels là où elle est
+# la plus large, derrière le crâne (à gauche) et devant les yeux (à droite, dans l'ouverture), rangée par rangée :
+# {rangée: (pixels retirés derrière, pixels retirés devant)}. Le bord de chaque côté est gardé tel quel (on retire
+# l'intérieur), les yeux et le bas (posé sur le col) ne bougent pas.
+RETRAITS = {
+    "large": {},
+    "leger": {**{r: (1, 0) for r in range(12, 15)}, **{r: (1, 1) for r in range(15, 23)}},
+    "moyen": {10: (1, 0), 11: (1, 0), 12: (1, 0), 13: (1, 0), 14: (1, 0), 15: (2, 1), 16: (1, 1), 17: (2, 2),
+              18: (1, 2), 19: (2, 2), 20: (2, 2), 21: (2, 2), 22: (2, 2), 23: (1, 1)},
+    "fort": {10: (1, 0), 11: (1, 0), 12: (2, 0), 13: (1, 0), 14: (2, 1), 15: (2, 2), 16: (2, 2), 17: (3, 3),
+             18: (2, 3), 19: (3, 3), 20: (3, 3), 21: (3, 2), 22: (3, 3), 23: (2, 2)},
+}
+LARGEUR = "moyen"
+
+
+def affiner(rangees, retraits=None):
+    """La grille, moins les pixels de RETRAITS : derrière, juste après le bord gauche ; devant, juste avant le
+    bord droit de l'ouverture (ses deux pixels de contour gardés) ou, sans ouverture, avant les deux derniers
+    pixels. La partie du milieu (les yeux) reste à sa place."""
+    retraits = RETRAITS[LARGEUR] if retraits is None else retraits
+    out = []
+    for k, l in enumerate(rangees):
+        g, d = retraits.get(k, (0, 0))
+        if g:
+            # derrière : dans la masse, juste après la bande d'ombre du bord (elle garde son épaisseur)
+            i = next(i for i, c in enumerate(l) if c != ".")
+            while l[i + 1] == "F":
+                i += 1
+            l = "." * g + l[:i + 1] + l[i + 1 + g:]
+        if d:
+            n = len(l)
+            j = l.rfind("N") + 1 if "N" in l else max(i for i, c in enumerate(l) if c != ".") - 1
+            l = l[:j - d] + l[j:] + "." * d
+            assert len(l) == n
+        out.append(l)
+    return out
+
+
+GRILLE_45 = affiner(GRILLE_45_LARGE)
 LEGENDE = {"L": "beige", "T": "taupe", "C": "brun_cl", "B": "brun", "F": "brun_f", "K": "contour", "N": "noir",
            "E": "creme", "I": "ivoire_ch"}
 DX, DY = -18, -15
@@ -107,7 +147,7 @@ def _glisser(ligne, s, garder_avant):
 
 def grille(arriere=0, haut=0, base=None):
     """La capuche, pointe dans l'état demandé. Rend (rangées, décalage vertical de l'origine)."""
-    g = list(base or GRILLE_45)
+    g = list(base or affiner(GRILLE_45_LARGE))
     for k, s in enumerate(ARRIERE[max(-1, min(3, arriere))]):
         g[k] = _glisser(g[k], s, garder_avant=k >= 2)
     dy = 0
@@ -211,10 +251,10 @@ def grille_angle(a):
     de l'ouverture quand il se tourne vers nous (25° : 2 px, 35° : 1 px). 90° : de profil ; au-delà, de dos."""
     if a <= 60:
         d = int((a - 45) / 10)
-        return GRILLE_45, tuple((x + d, y) for x, y in YEUX_45)
+        return affiner(GRILLE_45_LARGE), tuple((x + d, y) for x, y in YEUX_45)
     if a <= 110:
-        return GRILLE_45[:11] + BAS_90, ((26, 20),)
-    return GRILLE_45[:11] + BAS_DOS, ()
+        return affiner(GRILLE_45_LARGE[:11] + BAS_90), ((26 - RETRAITS[LARGEUR].get(20, (0, 0))[1], 20),)
+    return affiner(GRILLE_45_LARGE[:11] + BAS_DOS), ()
 
 
 # --- La pointe, image par image ------------------------------------------------------------------------------
