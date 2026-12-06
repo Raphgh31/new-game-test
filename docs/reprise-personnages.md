@@ -172,7 +172,8 @@ huit capuches (`art/personnages/reference/planche-concepts-capuches.webp`).
   tête et le corps ; puis des pixels qui dépassaient de chaque côté du col et la capuche qui « pendait » derrière
   dans la course) : `orientation.col_fin`, une bande droite de 12 px (rien ne dépasse à gauche ni à droite) qui
   remonte sous la capuche et descend jusqu'au haut de la cape (jamais de vide dans l'axe du cou, `outils/cou_vide.py`
-  sur les 478 images) ; **le cou ne montre jamais plus de 2 rangées** (`COU_MAX`) : quand la tête se soulève et que
+  sur les 478 images), aux quatre coins arrondis (`COINS_COL`) ; **le cou montre 2 rangées au plus**, au repos aussi (le
+  haut de la cape y descend d'un pixel) (`COU_MAX`) : quand la tête se soulève et que
   la cape est basse (marche), la capuche descend d'autant (« longueur » du col = largeur du cou, sa « largeur » =
   longueur du cou, vocabulaire de Raph) ; le bas de la capuche se resserre (le menton rentre, deux dernières
   rangées) ; sous la capuche, les épaules de la cape des poses de face passent de 17 à 12 px (`heros_tasse`) et la

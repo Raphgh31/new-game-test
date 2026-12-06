@@ -739,6 +739,17 @@ def capuche_rabattue(t, S, V):
 COU_MAX = 2      # rangées de col visibles entre la capuche et la cape, au plus (retour de Raph : cou trop long)
 
 
+def _coins_bas(yb, y1, x0):
+    return [(y1, x0), (y1, x0 + 11)]
+
+
+def _coins_tous(yb, y1, x0):
+    return [(y1, x0), (y1, x0 + 11), (yb + 1, x0), (yb + 1, x0 + 11)]
+
+
+COINS_COL = _coins_tous      # retenu : les quatre coins de la partie visible (les deux du bas : _coins_bas)
+
+
 def haut_cape(t, cx, y0):
     """Premier pixel du corps sous y0 dans l'axe du cou (avant de poser le col et la tête)."""
     occ = t.occ
@@ -758,10 +769,13 @@ def col_fin(t, S, V):
     cx = S["cx"]
     yb = S.get("bas_capuche", S["epaules"][0] - 2)
     y1 = max(yb + 2, haut_cape(t, cx, yb + 1))
-    # une bande droite : rien ne dépasse à gauche ni à droite (retour de Raph)
+    # une bande de 12 px (rien ne dépasse à gauche ni à droite), aux bords arrondis (retour de Raph : « trop carré,
+    # trop bâton ») : on retire les coins de sa partie visible
     x0 = round(cx) - 5
     m = t.vide()
     m[yb - 4:y1 + 1, x0:x0 + 12] = True
+    for y, x in COINS_COL(yb, y1, x0):
+        m[y, x] = False
     t.assombrir_sous(m, dy=1)
     t.ombrer(m, S.get("col", S["manteau"]), lumiere=LUMIERE, haut=0.7, bas=-0.1)
     return m
@@ -1035,9 +1049,13 @@ def heros_tasse(S):
     c = co.col(SOL)
     if capuche_portee(S):
         # sous la capuche, les épaules de la cape se resserrent (12 px au lieu de 17) : un cou fin, la cape
-        # s'évase ensuite, comme sur la référence et comme dans les animations (retour de Raph, 6 décembre)
+        # s'évase ensuite, comme sur la référence et comme dans les animations (retour de Raph, 6 décembre) ;
+        # le haut de la cape descend d'un pixel : deux rangées de col visibles, comme dans les animations
         S = dict(S, larg_epaules=12)
-    return dict(S, hy=c - 12, epaules=(c - S.get("souffle", 0), c + co.vetement()),
+        c_cape = c + 1
+    else:
+        c_cape = c
+    return dict(S, hy=c - 12, epaules=(c_cape - S.get("souffle", 0), c + co.vetement()),
                 bas_vetement=c + co.r(26 * co.KY), larg_bas=27 * co.KX)
 
 
