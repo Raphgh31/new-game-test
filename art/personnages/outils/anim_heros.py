@@ -24,7 +24,7 @@ def _vue(d, **k):
     return (dict(vue=k), d)
 
 
-_INSPIRE = dict(epaules=(59, 84), dy_tete=-1)
+_INSPIRE = dict(souffle=1, dy_tete=-1)     # le buste se soulève d'un pixel (epaules=(59, 84) avant le tassement)
 REPOS = [_vue(560), _vue(420, **_INSPIRE), _vue(560, **_INSPIRE), _vue(420)]
 
 # --- Regard (au bout de quelques secondes de repos) -----------------------------------------------------
@@ -33,7 +33,7 @@ REPOS = [_vue(560), _vue(420, **_INSPIRE), _vue(560, **_INSPIRE), _vue(420)]
 # se fait par pas d'un pixel en 150 à 180 ms ; les regards durent de 0,9 à 1,8 s. Toute commande l'interrompt.
 REGARD = [
     _vue(170, dy_tete=-1, y_yeux=-2),                                          # la tête se lève
-    _vue(1300, expr="emerveille", dy_tete=-2, y_yeux=-3, epaules=(59, 84)),   # le ciel
+    _vue(1300, expr="emerveille", dy_tete=-2, y_yeux=-3, souffle=1),          # le ciel
     _vue(500, expr="emerveille", dy_tete=-2, y_yeux=-3),
     _vue(180, dy_tete=-1, y_yeux=-1),                                          # redescend
     _vue(160),
@@ -310,6 +310,12 @@ ANIMATIONS = {
 
 
 # --- Export : une feuille (une rangée par animation) et sa description --------------------------------
+def px_par_image(a):
+    """Pas du jeu d'une animation au pas : il suit la foulée (corps.KF), sinon les pieds glisseraient."""
+    import corps as co
+    return round(a.get("px_par_image", 0) * co.KF, 3)
+
+
 def _retard_dos(a, i):
     """Décalage vertical de l'arme portée : la hauteur du col à l'image d'avant moins l'actuelle (±1 px)."""
     import anim_sepale as asp
@@ -344,7 +350,7 @@ def exporter(dossier, nom="heros_deplacements"):
             feuille.paste(t.image(), (i * mv.W, ligne * mv.H))
         doc["animations"].append({"nom": an, "ligne": ligne, "images": len(a["images"]), "boucle": a["boucle"],
                                   "durees_ms": [d or 70 for _, d in a["images"]],
-                                  "px_par_image": a.get("px_par_image", 0)})
+                                  "px_par_image": px_par_image(a)})
     doc["attente_regard"], doc["entre_regards"] = ATTENTE_REGARD, ENTRE_REGARDS
     os.makedirs(dossier, exist_ok=True)
     feuille.save(os.path.join(dossier, nom + ".png"))

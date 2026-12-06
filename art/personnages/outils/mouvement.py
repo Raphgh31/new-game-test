@@ -18,13 +18,13 @@ import numpy as np
 from moteur import Toile, RAMPES
 import heros as hr
 import orientation as ori
+import corps as co
 
 W = H = 96
 SOL = 93
 CX = 48
-COU = (48, 60)          # centre du col, debout
-HANCHE_Y = 77           # hanches, debout (sous la cape)
-CUISSE, MOLLET = 8.0, 8.5
+# Le col (48, 60) et les hanches (y = 77), debout, avant le tassement du 4 décembre : ils se calculent
+# désormais depuis le sol avec les facteurs de corps.py (co.col(SOL), co.hanche(SOL)), cuisse et mollet aussi.
 ANGLE_TETE = 45         # en mouvement, la tête reste tournée vers nous (yeux lisibles), comme sur la référence ;
                         # 50° jusqu'au 3 décembre, puis un peu plus de face à la demande de Raph
 # Le corps à 45°, comme le repos (3 décembre, demande de Raph : « passe toutes les animations à 45° »).
@@ -57,7 +57,7 @@ class cellule:
     est décalé de (dx, dy). Les pieds passent en (CX + dx, SOL + dy). S'utilise avec « with »."""
 
     def __init__(self, w, h, dx, dy):
-        self.v = dict(W=w, H=h, CX=48 + dx, SOL=93 + dy, COU=(48 + dx, 60 + dy), HANCHE_Y=77 + dy)
+        self.v = dict(W=w, H=h, CX=48 + dx, SOL=93 + dy)      # col et hanches suivent le sol (corps.py)
 
     def __enter__(self):
         g = globals()
@@ -87,13 +87,13 @@ RAMPES["avant_bras_loin"] = ("brun_cl", "taupe", "ivoire_ch_o")
 def bras(t, epaule, main, sens=1, loin=False, cache=None, couvre=None, poing=True):
     """Bras articulé de l'épaule à la main (coude placé seul, du côté « sens »). cache : part du haut du bras
     sous la cape (les pixels de « couvre » y sont rendus). Rend (masque, coude, main)."""
-    co = genou(epaule, main, BRAS[0], BRAS[1], sens=sens)
+    cd = genou(epaule, main, BRAS[0], BRAS[1], sens=sens)
     avant = t.c.copy()
-    m1 = membre(t, [epaule, co], [LARG_BRAS[0]], "manche_loin" if loin and TEINTE_LOIN else "manche", bout=LARG_BRAS[0])
-    m2 = membre(t, [co, main], [LARG_BRAS[1]], "avant_bras_loin" if loin and TEINTE_LOIN else "avant_bras", bout=2)
+    m1 = membre(t, [epaule, cd], [LARG_BRAS[0]], "manche_loin" if loin and TEINTE_LOIN else "manche", bout=LARG_BRAS[0])
+    m2 = membre(t, [cd, main], [LARG_BRAS[1]], "avant_bras_loin" if loin and TEINTE_LOIN else "avant_bras", bout=2)
     m = m1 | m2
     if cache and couvre is not None:
-        (ax, ay), (bx, by) = epaule, co
+        (ax, ay), (bx, by) = epaule, cd
         lon = max(1e-6, (bx - ax) ** 2 + (by - ay) ** 2)
         yy, xx = np.mgrid[0:H, 0:W]
         u = ((xx + 0.5 - ax) * (bx - ax) + (yy + 0.5 - ay) * (by - ay)) / lon
@@ -102,7 +102,7 @@ def bras(t, epaule, main, sens=1, loin=False, cache=None, couvre=None, poing=Tru
         m &= ~rend
     if poing:
         m |= main_bandee(t, main, loin)
-    return m, co, main
+    return m, cd, main
 
 
 def main_bandee(t, main, loin=False):
@@ -132,8 +132,10 @@ LARG_JAMBE = (5, 4)
 BOUT_JAMBE = 2
 
 
-def genou(h, p, l1=CUISSE, l2=MOLLET, sens=1):
-    """Position du genou (sens = +1 : le genou pointe vers l'avant)."""
+def genou(h, p, l1=None, l2=None, sens=1):
+    """Position du genou (sens = +1 : le genou pointe vers l'avant). Cuisse et mollet : corps.py × KL."""
+    l1 = co.CUISSE * co.KL if l1 is None else l1
+    l2 = co.MOLLET * co.KL if l2 is None else l2
     dx, dy = p[0] - h[0], p[1] - h[1]
     d = math.hypot(dx, dy)
     if d >= l1 + l2 - 0.01:
@@ -240,9 +242,12 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
     long   : allonge (+) ou raccourcit (−) la cape, en pixels (étirement, écrasement).
     Retourne (contour, plis, revers ou None, pan lointain ou None).
     """
-    pa, pf = (-8, 1), (7, 1)
-    L = 24 + long
-    dos = [(-10, 5), (-13, 14 + long // 2), (-15, 25 + long)]
+    # le patron est celui d'avant le tassement : on le tasse (corps.KY) et on l'élargit (corps.KX) avant de le
+    # faire pivoter ; long (étirement, écrasement) reste en pixels
+    ky, kx = co.KY, co.KX
+    pa, pf = (-8 * kx, 1), (7 * kx, 1)
+    L = 24 * ky + long
+    dos = [(-10 * kx, 5 * ky), (-13 * kx, 14 * ky + long // 2), (-15 * kx, 25 * ky + long)]
     dos = [_tourne(p, pa, leve) for p in dos]
     # creux ou bosse du bord arrière, perpendiculaire à sa direction
     (ax, ay), (bx, by) = pa, dos[-1]
@@ -252,16 +257,17 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
     dos[-1] = (dos[-1][0] + ourlet[0], dos[-1][1] + ourlet[1])
     if VUE_45:
         # le pan proche s'ouvre en V sous le médaillon ; le pan lointain borde l'avant
-        av = [(8, 7), (3, 9), (0, 25 + long)]
+        av = [(8 * kx, 7 * ky), (3 * kx, 9 * ky), (0, 25 * ky + long)]
         # le bord intérieur reste contre la tunique ; le bord extérieur et l'ourlet suivent l'élan du pan
         # (avant) : quand la cape file vers l'avant, on voit l'intérieur du pan lointain, sans trou
-        dedans = [_tourne(p, pf, devant) for p in [(8, 7), (7.5, 8), (8, 25 + long)]]
-        dehors = [_tourne(p, pf, devant) for p in [(2, 25 + long), (9.4, 25 + long), (9.4, 8)]]
+        dedans = [_tourne(p, pf, devant) for p in [(8 * kx, 7 * ky), (7.5 * kx, 8 * ky), (8 * kx, 25 * ky + long)]]
+        dehors = [_tourne(p, pf, devant) for p in [(2 * kx, 25 * ky + long), (9.4 * kx, 25 * ky + long),
+                                                   (9.4 * kx, 8 * ky)]]
         ax = max(0, avant[0])
-        dehors = [(x + ax * (y - 1) / (24 + long), y + avant[1] * (y - 1) / (24 + long)) for x, y in dehors]
+        dehors = [(x + ax * (y - 1) / L, y + avant[1] * (y - 1) / L) for x, y in dehors]
         loin = dedans + dehors
     else:
-        av = [(8, 12), (8, 25 + long)]
+        av = [(8 * kx, 12 * ky), (8 * kx, 25 * ky + long)]
         loin = None
     av = [_tourne(p, pf, devant) for p in av]
     av[-1] = (av[-1][0] + avant[0], av[-1][1] + avant[1])
@@ -276,7 +282,7 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
         ourl.append((q[0] + dx * u + hx * (creux + b), q[1] + dy * u + hy * (creux + b)))
     contour = [pf] + av + ourl[::-1] + [q] + dos[::-1][1:] + [pa]
     # deux plis qui descendent du col vers l'ourlet
-    plis = [[(-6, 4), ourl[1]], [(1, 6), ourl[3]]]
+    plis = [[(-6 * kx, 4 * ky), ourl[1]], [(1 * kx, 6 * ky), ourl[3]]]
     revers = None
     if leve > 22:
         # la cape se soulève : on voit l'envers, sombre, le long de l'ourlet
@@ -300,10 +306,16 @@ def dessiner(P):
         v.setdefault("style_jambes", "repos_jeu")
         return ori.dessiner(dict(ori.HEROS, **v), a, expr, a_tete=a_tete)
     t = Toile(W, H)
+    if P.get("arme_au_sol") and P.get("bras"):
+        # la main armée garde sa hauteur au-dessus du sol quand le corps est tassé (parade : la corolle ne passe
+        # pas sous le sol) ; ailleurs, les mains suivent le col
+        mx, my = P["bras"]["main"]
+        P = dict(P, bras=dict(P["bras"], main=(mx, my - (co.col(SOL) - (SOL - co.HANCHE - co.BUSTE)))))
     x0, bob = P.get("x", 0), P.get("bob", 0)
-    hx, hy = CX + x0, HANCHE_Y + bob + P.get("hanche_dy", 0)
-    nx = COU[0] + x0 + P.get("penche", 0)
-    ny = COU[1] + bob + P.get("cou_dy", 0)
+    hx, hy = CX + x0, co.hanche(SOL) + bob + P.get("hanche_dy", 0)
+    nx = CX + x0 + P.get("penche", 0)
+    ny = co.col(SOL) + bob + P.get("cou_dy", 0)
+    kl = co.KL
 
     # jambes : la lointaine d'abord, un ton plus sombre. Genou levé (saut) : la jambe proche passe
     # devant la cape, qu'elle soulève, et se dessine après elle.
@@ -313,13 +325,18 @@ def dessiner(P):
         fx, fy = P["pieds"][k]
         lat = JAMBE_LOIN_DX if k == 0 else 0
         dxh += lat
-        pied = (CX + x0 + fx + lat, SOL + fy)
+        # le pied se lève moins haut avec des jambes plus courtes ; il ne recule ni n'avance (pas de glissade)
+        pied = (CX + x0 + co.r(fx * co.KF) + lat, SOL + fy * kl)
         hanche = (hx + dxh, hy)
         g = P.get("genoux", [None, None])[k]
         if g is None:
             g = genou(hanche, pied, sens=P.get("sens_genou", [1, 1])[k])
         else:
-            g = (CX + x0 + g[0] + lat, SOL + g[1])
+            # genou imposé (écrit pour les jambes d'avant le tassement) : même direction depuis la hanche,
+            # cuisse raccourcie
+            h0 = (hanche[0], hy - (co.hanche(SOL) - (SOL - co.HANCHE)))
+            g0 = (CX + x0 + g[0] + lat, SOL + g[1])
+            g = (hanche[0] + (g0[0] - h0[0]) * kl, hanche[1] + (g0[1] - h0[1]) * kl)
         jambe.pts = (hanche, g)
         return membre(t, [hanche, g, (pied[0], pied[1] + 0.5)], list(P.get("larg_jambe", LARG_JAMBE)), rampe,
                       bout=BOUT_JAMBE)
@@ -340,11 +357,13 @@ def dessiner(P):
     inc = P.get("incline", 0)
 
     def rel(pts):
-        return [(nx + a - inc * b / 24, ny + b) for a, b in pts]
+        # points déjà tassés (corps.KY) : le bas du vêtement (VETEMENT·KY) reste au-dessus des hanches
+        return [(nx + a - inc * b / (co.VETEMENT * co.KY), ny + b) for a, b in pts]
 
     # tunique claire sous la cape, visible à l'avant et sous l'ourlet
     # le buste, en tunique claire : on le voit à l'avant, sous l'ourlet, et dès que la cape se soulève
     tun = P.get("tunique", [(-3, 3), (5, 3), (8, 9), (9, 23), (6, 25), (1, 24), (-4, 23), (-5, 10)])
+    tun = [(a * co.KX, b * co.KY) for a, b in tun]
     mt = t.poly(rel(tun))
     t.tissu(mt, "tunique", part_ombre=0.35, lisiere=False)
     # la cape
@@ -413,11 +432,12 @@ def dessiner(P):
             sep &= ~(mt & ~np.isin(t.c.astype(object), ["brun", "brun_f", "brun_cl"]))
         t.c[sep] = "contour"
     # le col roulé et le médaillon (pièces de la pose de profil)
-    S = dict(ori.HEROS, cx=nx, epaules=(ny, ny + 24))
+    S = dict(ori.HEROS, cx=nx, epaules=(ny, ny + co.vetement()))
     ori.col(t, S, ori.Vue(ANGLE_CORPS))
     if P.get("medaillon", True):
         mx, my = P.get("medaillon_pos", (MEDAILLON_X, 6))
-        hr.medaillon(t, _r(nx + mx - inc * my / 24), ny + my)
+        my = co.r(my * co.KY)
+        hr.medaillon(t, _r(nx + mx - inc * my / (co.VETEMENT * co.KY)), ny + my)
     # le bras armé (lointain) et le Sépale : derrière la tête, sauf quand l'arme est tenue devant (parade)
     if S_ and S_.get("plan", "milieu") == "milieu":
         _sepale(t, P, nx, ny)
@@ -449,8 +469,10 @@ def _main(B, nx, ny):
 
 def _bras(t, B, nx, ny, proche, couvre=None):
     if B.get("seul_poing"):
-        # le bras reste sous la cape : on ne voit que la main bandée qui en retient le bord
-        return main_bandee(t, _main(B, nx, ny), False)
+        # le bras reste sous la cape : on ne voit que la main bandée qui en retient le bord (sur le buste
+        # tassé, plus haut d'autant)
+        mx, my = B["main"]
+        return main_bandee(t, (nx + mx, ny + (co.r(my * co.KY) if my > 0 else my)), False)
     ep = EPAULE_PROCHE if proche else EPAULE_LOIN
     ep = B.get("epaule", ep)
     return bras(t, (nx + ep[0], ny + ep[1]), _main(B, nx, ny), sens=B.get("coude", 1), loin=not proche,

@@ -20,6 +20,7 @@ Cellules de 208 × 128, pieds en (88, 117) : l'arme ouverte dépasse au-dessus d
 import math
 
 import anim_heros as ah
+import corps as co
 import sepale as _sp
 
 CELLULE = (208, 128, 40, 24)          # largeur, hauteur, décalage du gabarit 96 × 96 (pieds en 88, 117)
@@ -37,9 +38,8 @@ ARME_PORTEE = True
 def col_de(pose):
     """Centre du col d'une pose (dans le gabarit 96 × 96), et l'inclinaison du buste."""
     if "vue" in pose:
-        ep = pose["vue"].get("epaules")
-        return 48, 60 - (1 if ep else 0), 0
-    return (48 + pose.get("x", 0) + pose.get("penche", 0), 60 + pose.get("bob", 0) + pose.get("cou_dy", 0),
+        return 48, co.col(93) - pose["vue"].get("souffle", 0), 0
+    return (48 + pose.get("x", 0) + pose.get("penche", 0), co.col(93) + pose.get("bob", 0) + pose.get("cou_dy", 0),
             pose.get("incline", 0))
 
 
@@ -47,7 +47,8 @@ def porte_dos(pose, retard=0):
     """L'état du Sépale rangé dans le dos, pour une pose de déplacement."""
     nx, ny, inc = col_de(pose)
     a, b = DOS["prise"]
-    return dict(prise=(nx - 48 + a - inc * b / 24, ny - 60 + b + retard), angle=DOS["angle"] + inc * 2.4,
+    # la sangle est sur le dos : elle descend avec le buste tassé (corps.KY)
+    return dict(prise=(nx - 48 + a - inc * b / 24, ny - co.col(93) + b * co.KY + retard), angle=DOS["angle"] + inc * 2.4,
                 allonge=DOS["allonge"], ouverture=0, dessous=0)
 
 
@@ -499,6 +500,10 @@ ANIMATIONS = {
     "estoc_plongeant": dict(images=ESTOC_PLONGEANT, boucle=False),
 }
 # longue descente : on lâche la direction et on se laisse porter ; boucle plus lente
+# Parade : la corolle ouverte devant lui descend presque au sol. Avec le corps tassé (corps.py), le col descend et
+# elle passait sous le sol : la main armée garde sa hauteur au-dessus du sol (le bras se lève d'autant).
+for _n in ("ouverture_parade", "garde", "impact_parade", "parade_parfaite", "fermeture_parade"):
+    ANIMATIONS[_n]["images"] = [(dict(_p, arme_au_sol=True), _d) for _p, _d in ANIMATIONS[_n]["images"]]
 ANIMATIONS["plane_descente"] = dict(images=[(plane(0, 0, p, descente=1.0), 150) for p in range(PHASES_PLANE)],
                                     boucle=True)
 for _b, _c in table_planage():
@@ -523,7 +528,7 @@ def dessiner_porte(pose, retard=0):
     d = Toile(mv.W, mv.H)
     e = porte_dos(pose, retard)
     prise = e.pop("prise")
-    sp.dessiner(d, (48 + prise[0], 60 + prise[1]), sp.etat(**e))
+    sp.dessiner(d, (48 + prise[0], co.col(93) + prise[1]), sp.etat(**e))
     d.contour()
     vide = t.c == None  # noqa: E711
     t.c[vide] = d.c[vide]

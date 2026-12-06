@@ -19,6 +19,7 @@ from moteur import Toile, RAMPES, ASSOMBRIR
 import heros as hr
 import yeux as yx
 import tete_fendue as tf
+import corps as co
 
 W = H = 96
 SOL = 93
@@ -447,7 +448,11 @@ def crane_fendu(t, S, V, hx, hy, st):
         if fen[y, x]:
             # dans la fente : la paroi éclairée reste dorée, l'autre s'enfonce dans l'ombre ; brun au fond
             prof_fente = (y + 0.5 - hy) - P["fond"]
-            c = "brun_cl" if prof_fente > -1.5 else ("ivoire_ch_o" if v > 0.2 else "or")
+            if P.get("paroi") == "peau":
+                # sans la tige : la paroi prend les tons de la peau, le fond reste une ombre de peau
+                c = o if prof_fente > -1.5 or v <= 0.2 else b
+            else:
+                c = "brun_cl" if prof_fente > -1.5 else ("ivoire_ch_o" if v > 0.2 else "or")
         t.c[y, x] = c
     if not P.get("pousse", True):
         return m                     # variante sans plante (tige et feuilles), demandée par Raph le 4 décembre
@@ -924,6 +929,8 @@ def dessiner(S, a, expr=None, a_tete=None):
     Vc = Vue(ANGLE_CORPS) if a == ANGLE_FACE else Vue(a)
     Vj = Vue(ANGLE_JAMBES) if a == ANGLE_FACE else Vue(a)
     S = dict(S)
+    if S["forme"] == "heros":
+        S = heros_tasse(S)
     if expr:
         S["expr"] = expr
     t = Toile(W, H)
@@ -953,6 +960,16 @@ HEROS = dict(titre="Le héros", forme="heros", cx=CX, hy=hr.HY, rx=hr.RX, ry=hr.
              y_yeux=-1, epaules=(60, 84), larg_epaules=17, larg_bas=27, pointe=2, profondeur=0.75, traine=4,
              manteau="cape_heros", col="col", dessous="tunique", jambes="jambe", medaillon=True,
              ecart_jambes=3.5, bas_vetement=86)
+
+
+
+def heros_tasse(S):
+    """Le corps du héros selon le tassement (corps.py) : col, tête, ourlet, bas du vêtement, largeur.
+    « souffle » : le buste se soulève d'autant de pixels (respiration du repos)."""
+    c = co.col(SOL)
+    return dict(S, hy=c - 12, epaules=(c - S.get("souffle", 0), c + co.vetement()),
+                bas_vetement=c + co.r(26 * co.KY), larg_bas=27 * co.KX)
+
 
 PEUPLE = {
     "enfant_pousses": dict(titre="Enfant", sous_titre="tête ronde à pousses", forme="pousses", cx=CX, hy=60,

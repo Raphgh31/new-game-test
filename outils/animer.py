@@ -30,13 +30,13 @@ _h = open(os.path.join(c.RACINE, "apercu-jeu", "heros.gd"), encoding="utf-8").re
 VITESSES = {k.lower(): float(re.search(rf"const {k} := ([0-9.]+)", _h).group(1)) for k in ("MARCHE", "COURSE")}
 rangees = []
 for spec in a.anim:
-    etiquette, _, reste = spec.rpartition("=") if "=" in spec.split("|")[0] else ("", "", spec)
-    reste, _, reglages = reste.partition("|")
+    tete_, _, reglages = spec.partition("|")         # les réglages (après « | ») contiennent aussi des « = »
+    etiquette, _, reste = tete_.partition("=") if "=" in tete_ else ("", "", tete_)
     nom, _, px = reste.partition("@")
     anciens = c.appliquer(reglages)
     if nom in c.ah.ANIMATIONS:
         A = c.ah.ANIMATIONS[nom]
-        poses, px = A["images"], float(px or A.get("px_par_image", 0) or 0)
+        poses, px = A["images"], float(px or c.ah.px_par_image(A) or 0)
     else:
         poses, px = getattr(c.ah, nom), float(px or 0)
     images = [c.mv.dessiner(q).image() for q, _ in poses]

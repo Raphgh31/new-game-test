@@ -29,7 +29,8 @@ import numpy as np
 #   fond_sombre : on ne voit pas le fond à travers la fente (comme le concept : intérieur brun) ;
 #   beta : orientation de la fente à 0° (degrés) ; suivi : part du regard que suit la fente (0 = rigide) ;
 #   feuilles : (direction u, y, w ; longueur ; largeur) ; tige : hauteur de la tige au-dessus du fond ;
-#   pousse : False = pas de plante (ni tige ni feuilles), le crâne seul.
+#   pousse : False = pas de plante (ni tige ni feuilles), le crâne seul ;
+#   paroi : "peau" = la paroi de la fente dans les tons de la peau (sans tige), sinon dorée avec un fond brun.
 BASE = dict(rx=11.0, rz=10.5, ry_haut=11.0, ry_bas=11.0, etroit=0.0, carre_haut=2.3, carre_bas=2.15,
             pic_u=5.0, pic_y=-7.5, pic_r=5.0, pic_h=6.2, pic_w=5.5, pointe=0.45, pic_inc=-10,
             galbe=1.0, raccord=2.5, fente_min=0.45, profil_h=1.0, profil_pointe=0.25, profil_inc=-4, fond_sombre=False,
@@ -50,8 +51,16 @@ VARIANTES = {
     # la valeur réelle était pic_h 7,0) : pics plus proches (pic_u 3,8) et plus fins (pic_r 3,6), crâne moins haut,
     # raccord doux (3,5). Sans plante, pour régler le problème de hauteur. À METTRE PAR DÉFAUT (VARIANTE = "h1")
     # en même temps que le corps compacté : voir docs/reprise-personnages.md, « Prochaine tâche ».
+    # Sans la tige, la paroi dorée de la fente descendait en traînée sur le front (« fissure ») : elle prend les
+    # tons de la peau (paroi="peau"), un pli d'ombre ; même profondeur, même silhouette. Essais : fond −6 (la
+    # traînée reste à 90°), −7 (propre, mais fente moins profonde et cornes moins séparées), −8. "h1_or" : la paroi
+    # d'origine.
     "h1": dict(tige=15.0, ry_haut=10.0, pic_u=3.8, pic_y=-8.0, pic_r=3.6, pic_h=7.0, pointe=0.65, pic_inc=-6,
-               raccord=3.5, ouvre=0.16, fente_min=0.3, pousse=False),
+               raccord=3.5, ouvre=0.16, fente_min=0.3, pousse=False, paroi="peau"),
+    "h1_or": dict(tige=15.0, ry_haut=10.0, pic_u=3.8, pic_y=-8.0, pic_r=3.6, pic_h=7.0, pointe=0.65, pic_inc=-6,
+                  raccord=3.5, ouvre=0.16, fente_min=0.3, pousse=False),
+    "h1_f7": dict(tige=15.0, ry_haut=10.0, pic_u=3.8, pic_y=-8.0, pic_r=3.6, pic_h=7.0, pointe=0.65, pic_inc=-6,
+                  raccord=3.5, ouvre=0.16, fente_min=0.3, pousse=False, fond=-7.0),
     "h1_pousse": dict(tige=15.0, ry_haut=10.0, pic_u=3.8, pic_y=-8.0, pic_r=3.6, pic_h=7.0, pointe=0.65,
                       pic_inc=-6, raccord=3.5, ouvre=0.16, fente_min=0.3),        # la même avec la plante
     "A1": dict(),                                                      # 1er retour : pics arrondis, fente étroite
@@ -67,7 +76,7 @@ VARIANTES = {
                   profil_h=1.6, profil_pointe=0.35, profil_inc=6,
                   feuilles=[((-1.0, -0.62, 0.2), 9.5, 4.4, 0.25), ((1.0, -0.36, -0.15), 7.5, 3.6, -0.2)]),
 }
-VARIANTE = "A"
+VARIANTE = "h1"
 
 
 def params(nom=None):

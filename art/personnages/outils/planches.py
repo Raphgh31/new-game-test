@@ -738,7 +738,7 @@ def planche_jambes_cuisse():
         x = 470
         for n in noms:
             t = ori.personnage(n, jambes="mollet" if st == "vrai" else st)
-            S = ori.HEROS if n == "heros" else ori.PEUPLE[n]
+            S = ori.heros_tasse(ori.HEROS) if n == "heros" else ori.PEUPLE[n]
             if st == "vrai":
                 bas = S.get("bas_vetement", S["epaules"][1] + 2)
                 im2 = vrai_demi_pixel(t, range(bas, bas + 3), couleurs)
