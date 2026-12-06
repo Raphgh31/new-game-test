@@ -143,3 +143,26 @@ et de sa tunique […] car là il est un peu trop grand et fin, ce qui le rend u
    animations » de la référence.
 3. Le peuple : passer les huit individus types sur le même niveau de finition que le héros (tête, peau, jambes).
 4. Animations restantes du héros : atterrissage dur, glissade contre un mur, dégâts, mort, interaction.
+
+## Fait le 6 décembre 2026 (soir) : la capuche portée remplace la tête
+Demande de Raph : remplacer toute la tête par une capuche, en reprenant le concept le plus à gauche de sa planche de
+huit capuches (`art/personnages/reference/planche-concepts-capuches.webp`).
+- **Dessin** (`outils/capuche.py`) : la capuche à 45° est une grille écrite à la main, calquée pixel par pixel sur le
+  concept ramené à la grille du jeu (≈ 1 px du jeu pour 4 px de l'image). Palette du héros seulement : brun clair et
+  brun dehors, brun foncé pour les ombres et le dessous de la pointe, beige et taupe pour le dessus de la pointe et le
+  bord de l'ouverture, noir dans l'ouverture, yeux crème de 2 × 3 px. La pointe est un peu moins longue que sur le concept.
+- **Axe** (retour de Raph) : posée d'abord trop en avant (« comme coupée et décalée »), elle est reculée de 5 px : les
+  yeux sont au-dessus du fermoir, comme sur la référence, et la capuche déborde vers l'arrière. Abaissée de 2 px, elle
+  repose sur les épaules ; le héros garde ses 55 px.
+- **Plus de col roulé** (retour de Raph : le « gros rondin » épaississait le cou) : avec la capuche portée, la capuche
+  descend droit dans la cape. Le reste du corps (cape, jambes, bras, Sépale, médaillon) ne change pas.
+- **La pointe vit** : états entiers (arrière −1 à 3 px, soulevée ou abaissée d'un pixel), choisis image par image dans
+  `capuche.POINTES` (repos, regard, marche, course, saut, chute, réception, arrêts, demi-tour, planage) ; les autres
+  animations du Sépale suivent une règle automatique (retard d'une image sur le buste). Jamais plus d'un pixel d'une
+  image à l'autre en hauteur ; les boucles se referment.
+- **Regard et expressions** : la capuche ne bouge que d'un pixel ; les yeux glissent dans l'ouverture (ciel, sol,
+  vers nous) et changent de forme (fermés : un trait ; émerveillés : une rangée de plus). Ils ne mordent jamais sur le bord.
+- **Autres angles** (planches seulement) : 18° et 25 à 35° gardent la grille de 45° (yeux recentrés) ; 90° a une
+  fente et un œil ; de dos, plus d'ouverture. À redessiner si l'on s'en sert en jeu (le dos garde la pointe à gauche).
+- Retour en arrière : `STYLE_TETE = "fendue"` (`orientation.py`) rend la tête fendue et le col roulé.
+- Originaux d'avant la capuche : commit 2da7e3b.

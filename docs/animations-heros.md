@@ -4,6 +4,7 @@ Repos, regard, marche, course, saut, chute, réception et leurs transitions. Pla
 (`art/personnages/planches/planche-I-animations-heros.png`), aperçu jouable dans `apercu-jeu/`.
 
 ## Principe
+- **La capuche (6 décembre)** : à la place de la tête, `capuche.dessiner` ; la pointe change d'état image par image (`capuche.POINTES`, clé « capuche » des poses), avec un temps de retard sur le corps.
 - **Fidélité à la planche A** : la tête, les pétales, les yeux et les rousseurs viennent du gabarit
   (`orientation.tete`) et ne sont jamais redessinés ni déformés, seulement placés. Col roulé et médaillon
   de la pose de profil ; cape brune ; tunique claire ; jambes de 5 px à la cuisse, puis 4 px, bout à 2 px (4 et 3 px jusqu'au 3 décembre).

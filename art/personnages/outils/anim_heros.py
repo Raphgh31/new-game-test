@@ -307,6 +307,9 @@ ANIMATIONS = {
     "arret_marche": dict(images=ARRET_MARCHE, boucle=False),
     "demi_tour": dict(images=DEMI_TOUR, boucle=False),
 }
+# la pointe de la capuche, image par image (capuche.POINTES)
+import capuche as _cp
+_cp.poser(ANIMATIONS)
 
 
 # --- Export : une feuille (une rangée par animation) et sa description --------------------------------

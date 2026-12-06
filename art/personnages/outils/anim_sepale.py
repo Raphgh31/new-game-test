@@ -509,6 +509,9 @@ ANIMATIONS["plane_descente"] = dict(images=[(plane(0, 0, p, descente=1.0), 150) 
 for _b, _c in table_planage():
     ANIMATIONS[f"plane_{_b:+d}_{_c:+d}"] = dict(images=[(plane(_b, _c, p), 130) for p in range(PHASES_PLANE)],
                                                boucle=True)
+# la pointe de la capuche, image par image (capuche.POINTES, sinon d'après le mouvement du corps)
+import capuche as _cp
+_cp.poser(ANIMATIONS)
 
 
 def dessiner(pose):

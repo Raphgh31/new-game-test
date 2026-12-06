@@ -19,6 +19,7 @@ from moteur import Toile, RAMPES, ASSOMBRIR
 import heros as hr
 import yeux as yx
 import tete_fendue as tf
+import capuche as cp
 import corps as co
 
 W = H = 96
@@ -164,14 +165,16 @@ STYLES_TETE = {
     "6e": dict(peau="reflet_b", petales="doux", fondu=5, plein=2, taches=10, recouvre=1),
     # 4 décembre : la tête fendue par une pousse (4e concept de la planche de design ; tete_fendue.py)
     "fendue": dict(fendue=True, peau="reflet_b", taches=0),
+    # 6 décembre : la capuche portée remplace toute la tête (capuche.py ; concept de gauche de la planche)
+    "capuche": dict(capuche=True),
 }
-STYLE_TETE = "fendue"      # 4 décembre : tête fendue par une pousse (avant : "6c", tête-bulbe à pétales)
+STYLE_TETE = "capuche"     # 6 décembre (avant : "fendue", tête fendue par une pousse ; avant encore "6c", pétales)
 
 
 def style_tete(nom=None):
     s = STYLES_TETE[nom or STYLE_TETE]
     return dict(dict(peau="lisse", petales="A", fondu=0, recouvre=0, taches=0, veines=False, lisere=False,
-                     fendue=False), **s)
+                     fendue=False, capuche=False), **s)
 
 
 def _bruit(x, y, graine=0):
@@ -513,9 +516,28 @@ def crane_fendu(t, S, V, hx, hy, st):
     return m
 
 
+def capuche_portee(S):
+    return S["forme"] == "heros" and style_tete(S.get("style_tete"))["capuche"]
+
+
+def tete_capuche(t, S, V, hx, hy):
+    """La capuche (capuche.py) à la place de la tête. Les réglages de la tête deviennent ceux des yeux : la
+    capuche ne monte ou ne descend que d'un pixel (dy_tete), sans quitter le col ; le regard (y_yeux, dx_tete,
+    angle de la tête) déplace les yeux dans l'ouverture."""
+    dyt, dxt = S.get("dy_tete", 0), S.get("dx_tete", 0)
+    dy = max(-1, min(1, dyt)) - dyt
+    a = math.degrees(V.a)
+    g, yeux = cp.grille_angle(a)
+    arriere, haut = S.get("capuche", (0, 0))
+    return cp.dessiner(t, hx - dxt, hy, arriere, haut, S.get("expr", "neutre"),
+                       dx_yeux=dxt, dy_yeux=S.get("y_yeux", -1) + 1, dy=dy, base=g, yeux=yeux)
+
+
 def tete(t, S, V, hx, hy):
     heros = S["forme"] == "heros"
     st = style_tete(S.get("style_tete")) if heros else None
+    if heros and st["capuche"]:
+        return tete_capuche(t, S, V, hx, hy)
     if heros and st["fendue"]:
         m = crane_fendu(t, S, V, hx, hy, st)
     else:
@@ -938,14 +960,21 @@ def dessiner(S, a, expr=None, a_tete=None):
         baton(t, S, Vc, devant=False)
     jambes(t, S, Vj)
     manteau(t, S, Vc)
-    col(t, S, Vc)
-    if S["forme"] == "heros":
+    porte = capuche_portee(S)
+    if not porte:
+        # le col roulé ; avec la capuche portée, il n'y en a plus : la capuche descend droit dans la cape, comme sur
+        # la référence (retour de Raph, 6 décembre : le « gros rondin » épaississait le cou)
+        col(t, S, Vc)
+    if S["forme"] == "heros" and not porte:
         capuche_rabattue(t, S, Vc)
     zc = S.get("voute", 0)
     hx = S["cx"] + S.get("dx_tete", 0) + (V if a_tete is None else Vc).x(0, zc + S.get("avance_tete", 0))
     hy = S["hy"] + S.get("dy_tete", 0)
-    t.remplir(t.trait([(round(hx - 1), S["epaules"][0] - 2), (round(hx + 1), S["epaules"][0] - 2)]),
-              "brun_f" if S["forme"] == "heros" else "anthracite")
+    if porte:
+        hx += 1          # même repère que la tête des animations (mouvement.py : col + 1)
+    else:
+        t.remplir(t.trait([(round(hx - 1), S["epaules"][0] - 2), (round(hx + 1), S["epaules"][0] - 2)]),
+                  "brun_f" if S["forme"] == "heros" else "anthracite")
     tete(t, S, V, hx, hy)
     if S["forme"] == "heros" and S.get("marque") and S.get("variante_yeux", yx.VARIANTE_HEROS):
         marque(t, S.get("expr", "neutre"), hx, hy)   # planches seulement : en jeu, le « ! » est un effet à part

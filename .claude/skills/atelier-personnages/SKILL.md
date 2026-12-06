@@ -34,6 +34,7 @@ Tout le dessin est **généré par Python** (`art/personnages/outils/`) ; l'aper
 |---|---|---|
 | Proportions du corps (tassement) | `corps.py` | `KL` jambes, `KY` buste, `KX` largeur, `KF` / `KF_COURSE` foulées (et pas du jeu). Tout à 1 = le héros d'avant le 6 décembre |
 | Tête, pétales, peau | `orientation.py` | `STYLE_TETE` (et `STYLES_TETE`, `PEAUX`, `TACHES`), `ANGLE_FACE`, `LUMIERE` |
+| Capuche (grille, pointe, yeux, états par animation) | `capuche.py` | `GRILLE_45`, `DX, DY`, `YEUX`, `ARRIERE`, `POINTES` |
 | Tête fendue (cornes, fente, pousse) | `tete_fendue.py` | `VARIANTE`, `VARIANTES`, `BASE` (dessin : `crane_fendu` dans `orientation.py`) |
 | Jambes de la pose complète | `orientation.py` | `STYLES_JAMBES`, `STYLE_JAMBES` (repos en jeu : `repos_jeu`) |
 | Gabarit de mouvement | `mouvement.py` | `VUE_45`, `ANGLE_TETE`, `ANGLE_CORPS`, `MEDAILLON_X`, `JAMBE_LOIN_DX`, `LARG_JAMBE`, `BOUT_JAMBE`, `TUNIQUE_CUISSE` (col, hanches, cuisse et mollet : `corps.py`) |

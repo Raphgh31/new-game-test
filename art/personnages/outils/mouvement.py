@@ -434,7 +434,8 @@ def dessiner(P):
         t.c[sep] = "contour"
     # le col roulé et le médaillon (pièces de la pose de profil)
     S = dict(ori.HEROS, cx=nx, epaules=(ny, ny + co.vetement()))
-    ori.col(t, S, ori.Vue(ANGLE_CORPS))
+    if not ori.capuche_portee(S):          # avec la capuche portée, plus de col roulé (orientation.dessiner)
+        ori.col(t, S, ori.Vue(ANGLE_CORPS))
     if P.get("medaillon", True):
         mx, my = P.get("medaillon_pos", (MEDAILLON_X, 6))
         my = co.r(my * co.KY)
@@ -449,8 +450,9 @@ def dessiner(P):
     # la tête, telle quelle, posée sur le col
     tdx, tdy = P.get("tete", (0, 0))
     thx, thy = nx + 1 + tdx, ny - 12 + tdy
-    t.remplir(t.trait([(nx - 1, ny - 2), (nx + 1, ny - 2)]), "brun_f")
-    S = dict(ori.HEROS, expr=P.get("expr", "neutre"), vent_petales=P.get("vent", (0, 0)))
+    S = dict(ori.HEROS, expr=P.get("expr", "neutre"), vent_petales=P.get("vent", (0, 0)), capuche=P.get("capuche", (0, 0)))
+    if not ori.capuche_portee(S):
+        t.remplir(t.trait([(nx - 1, ny - 2), (nx + 1, ny - 2)]), "brun_f")     # le cou (sans la capuche)
     ori.tete(t, S, ori.Vue(P.get("angle_tete", ANGLE_TETE)), thx, thy)
     if S_ and S_.get("plan") == "devant":
         _sepale(t, P, nx, ny)

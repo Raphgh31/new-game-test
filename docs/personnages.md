@@ -14,6 +14,7 @@
 - **Deux yeux noirs** ovales, sans pupille, **posés bas** sur le crâne. Ni bouche, ni nez, ni sourcil.
 - Corps compact sans cou visible (un pixel d'ombre), membres fins de 2 px.
 - Peau mate : ivoire chaud pour le héros (soleil), ivoire froid pour le peuple.
+- **Depuis le 6 décembre, le héros porte sa capuche** : elle remplace toute la tête (calque du concept de gauche de la planche des capuches ; pointe qui repart en arrière, ouverture sombre, deux petits yeux blanc cassé de 2 × 3 px, ni nez ni bouche ; plus de col roulé). Détail : `outils/capuche.py` et `docs/reprise-personnages.md`. Ce qui suit sur la tête-bulbe, les pétales et la tête fendue reste valable pour ces styles, gardés à une ligne.
 - Pas de museau, d'oreilles, d'antennes, de cornes, de fourrure. (Exception à l'essai : les petites cornes de la tête fendue du héros, voir plus bas.)
 
 ## Le héros
@@ -24,7 +25,7 @@ Proportions relevées sur l'image de référence (vue de face mesurée à 169 px
 | Pétales au-dessus du crâne | 6 px | ils rayonnent aussi de 6 à 8 px sur les côtés |
 | Tête | 22 × 22 px | ≈ 34 % de la hauteur ; avec les pétales ≈ 40 px de large |
 | Yeux | 6 × 8 px | écart de 5 px, dans le bas du crâne (remontés d'un cran à la demande de Raph) |
-| Col + cape | ≈ 26 px | col épais = la capuche rabattue, jamais portée |
+| Col + cape | ≈ 26 px | col épais = la capuche rabattue (sans objet depuis la capuche portée du 6 décembre : plus de col) |
 | Jambes visibles | ≈ 8 px | cuisse et genou 4 px, 3 px dessous, bout resserré à 2 px (petit pied) |
 
 - **Pétales décolorés par le soleil** : 8 en éventail, partant de derrière le crâne. **Ils font partie du crâne** (option 6 retenue le 3 décembre, planche C4), comme sur la référence :

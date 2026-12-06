@@ -6,15 +6,15 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 - **Moteur : Godot 4** (version 4.7.2 essayée le 30 novembre 2026). GDScript ; scènes et ressources en texte (`.tscn`, `.tres`). Consulter la documentation de Godot 4 à jour (Context7) : ne pas confondre avec Godot 3.
 - **Style : pixel art**, définitif.
 - **Image de jeu : 960×540** (décidé le 2 décembre 2026, remplace 640×360), agrandie en nombre entier (×2 en 1080p, ×4 en 4K), filtre « au plus proche », jamais de flou. 720p, 1440p et Steam Deck (1280×800) ne tombent pas juste : solution (bandes ou zoom de caméra) à essayer dans Godot.
-- **Héros : 55 px de haut**, cornes comprises (environ 10 % de la hauteur de l'image ; 64 px jusqu'au 6 décembre 2026, corps tassé à la demande de Raph, réglage `art/personnages/outils/corps.py`). Le peuple : de 51 à 73 px selon l'âge.
+- **Héros : 55 px de haut**, capuche comprise (cornes comprises avant la capuche du 6 décembre) (environ 10 % de la hauteur de l'image ; 64 px jusqu'au 6 décembre 2026, corps tassé à la demande de Raph, réglage `art/personnages/outils/corps.py`). Le peuple : de 51 à 73 px selon l'âge.
 - **Tuiles de 16 px** (le héros fait environ 3,5 tuiles de haut).
 - Sortie visée : Steam d'abord, téléphones ensuite.
 
 ## Univers et personnages (détail dans `docs/`)
 - Univers : surface végétale et presque déserte ; sous terre, un peuple non humain réfugié depuis trois siècles à cause d'un virus mortel sensible à la lumière → `docs/univers.md`.
-- Le héros : enfant de ce peuple, abandonné à la surface par son père médecin, résistant au virus. Tête-bulbe, deux yeux noirs, ni bouche ni nez, rousseurs discrètes, pétales décolorés par le soleil ; cape courte brune, pas de capuche portée ; l'ombrelle du père (doublure réfléchissante) → `docs/personnages.md`.
+- Le héros : enfant de ce peuple, abandonné à la surface par son père médecin, résistant au virus. Tête-bulbe, deux yeux noirs, ni bouche ni nez, rousseurs discrètes, pétales décolorés par le soleil ; cape courte brune ; l'ombrelle du père (doublure réfléchissante) → `docs/personnages.md`.
 - Ce design remplace celui du « petit humain mendiant à cornes » (abandonné le 2 décembre 2026).
-- **En jeu depuis le 6 décembre** : tête fendue h1 (deux petites cornes, **sans plante**) à la place des pétales, et corps tassé (jambes ×0,75, buste ×0,78) ; la tête fendue reste à l'essai comme design définitif → `docs/reprise-personnages.md`.
+- **En jeu depuis le 6 décembre** : corps tassé (jambes ×0,75, buste ×0,78) et **capuche portée** à la place de toute la tête (calquée sur le concept de gauche de la planche des capuches : pointe qui repart en arrière, ouverture sombre, deux petits yeux blanc cassé ; plus de col roulé ; `outils/capuche.py`). Tête fendue et pétales restent à une ligne (`STYLE_TETE`) → `docs/reprise-personnages.md`.
 - Bible graphique (proportions, palette de 20 couleurs, règles) : `docs/personnages.md` ; sprites et générateur : `art/personnages/`.
 - Animations de déplacement du héros et aperçu jouable (`apercu-jeu/`, Godot et web) → `docs/animations-heros.md`.
 - L'arme, le **Sépale mécanique** (estoc, parade, planage ; dessin, machine d'états, réglages) → `docs/sepale-mecanique.md`.
