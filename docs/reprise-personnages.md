@@ -154,8 +154,10 @@ huit capuches (`art/personnages/reference/planche-concepts-capuches.webp`).
 - **Axe** (retour de Raph) : posée d'abord trop en avant (« comme coupée et décalée »), elle est reculée de 5 px : les
   yeux sont au-dessus du fermoir, comme sur la référence, et la capuche déborde vers l'arrière. Abaissée de 2 px, elle
   repose sur les épaules ; le héros garde ses 55 px.
-- **Plus de col roulé** (retour de Raph : le « gros rondin » épaississait le cou) : avec la capuche portée, la capuche
-  descend droit dans la cape. Le reste du corps (cape, jambes, bras, Sépale, médaillon) ne change pas.
+- **Col fin** (retours de Raph : le « gros rondin » épaississait le cou ; sans col du tout, il y avait par moments du
+  vide entre la tête et le corps) : `orientation.col_fin`, un rouleau étroit (14 px) qui remonte sous la capuche.
+  Sous chaque colonne de la capuche, un écart de 4 px au plus avec le corps se remplit de son ombre (brun foncé) :
+  plus jamais de vide, vérifié sur toutes les images de toutes les animations. Le reste du corps ne change pas.
 - **La pointe vit** : états entiers (arrière −1 à 3 px, soulevée ou abaissée d'un pixel), choisis image par image dans
   `capuche.POINTES` (repos, regard, marche, course, saut, chute, réception, arrêts, demi-tour, planage) ; les autres
   animations du Sépale suivent une règle automatique (retard d'une image sur le buste). Jamais plus d'un pixel d'une

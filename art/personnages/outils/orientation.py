@@ -736,6 +736,17 @@ def capuche_rabattue(t, S, V):
     t.c[t.trait([(round(x - 4), y0 + 5), (round(x), y0 + 8), (round(x + 4), y0 + 5)]) & m] = "brun"
 
 
+def col_fin(t, S, V):
+    """Le col sous la capuche portée (retour de Raph, 6 décembre : le col roulé épaississait le cou) : un rouleau
+    étroit, de la largeur du bas de la capuche, 2 px visibles sous elle. Il remonte sous la capuche : quand la tête
+    se soulève d'un pixel, il n'y a jamais de vide entre elle et le corps."""
+    cx, (y0, _) = S["cx"], S["epaules"]
+    m = t.ellipse(cx + 1, y0 + 1, 7, 2.3) | t.poly([(cx - 5, y0 - 4), (cx + 7, y0 - 4), (cx + 7, y0), (cx - 5, y0)])
+    t.assombrir_sous(m, dy=1)
+    t.ombrer(m, S.get("col", S["manteau"]), lumiere=LUMIERE, haut=0.7, bas=-0.1)
+    return m
+
+
 def col(t, S, V):
     cx, (y0, _) = S["cx"], S["epaules"]
     wh = S["larg_epaules"] / 2 + 1.5
@@ -961,10 +972,9 @@ def dessiner(S, a, expr=None, a_tete=None):
     jambes(t, S, Vj)
     manteau(t, S, Vc)
     porte = capuche_portee(S)
-    if not porte:
-        # le col roulé ; avec la capuche portée, il n'y en a plus : la capuche descend droit dans la cape, comme sur
-        # la référence (retour de Raph, 6 décembre : le « gros rondin » épaississait le cou)
-        col(t, S, Vc)
+    # le col roulé ; avec la capuche portée, un col fin (retour de Raph, 6 décembre : le « gros rondin »
+    # épaississait le cou ; sans col du tout, la capuche se détachait du corps)
+    (col_fin if porte else col)(t, S, Vc)
     if S["forme"] == "heros" and not porte:
         capuche_rabattue(t, S, Vc)
     zc = S.get("voute", 0)

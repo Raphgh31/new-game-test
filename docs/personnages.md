@@ -14,7 +14,7 @@
 - **Deux yeux noirs** ovales, sans pupille, **posés bas** sur le crâne. Ni bouche, ni nez, ni sourcil.
 - Corps compact sans cou visible (un pixel d'ombre), membres fins de 2 px.
 - Peau mate : ivoire chaud pour le héros (soleil), ivoire froid pour le peuple.
-- **Depuis le 6 décembre, le héros porte sa capuche** : elle remplace toute la tête (calque du concept de gauche de la planche des capuches ; pointe qui repart en arrière, ouverture sombre, deux petits yeux blanc cassé de 2 × 3 px, ni nez ni bouche ; plus de col roulé). Détail : `outils/capuche.py` et `docs/reprise-personnages.md`. Ce qui suit sur la tête-bulbe, les pétales et la tête fendue reste valable pour ces styles, gardés à une ligne.
+- **Depuis le 6 décembre, le héros porte sa capuche** : elle remplace toute la tête (calque du concept de gauche de la planche des capuches ; pointe qui repart en arrière, ouverture sombre, deux petits yeux blanc cassé de 2 × 3 px, ni nez ni bouche ; col fin à la place du col roulé). Détail : `outils/capuche.py` et `docs/reprise-personnages.md`. Ce qui suit sur la tête-bulbe, les pétales et la tête fendue reste valable pour ces styles, gardés à une ligne.
 - Pas de museau, d'oreilles, d'antennes, de cornes, de fourrure. (Exception à l'essai : les petites cornes de la tête fendue du héros, voir plus bas.)
 
 ## Le héros

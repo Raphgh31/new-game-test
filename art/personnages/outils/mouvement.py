@@ -434,8 +434,8 @@ def dessiner(P):
         t.c[sep] = "contour"
     # le col roulé et le médaillon (pièces de la pose de profil)
     S = dict(ori.HEROS, cx=nx, epaules=(ny, ny + co.vetement()))
-    if not ori.capuche_portee(S):          # avec la capuche portée, plus de col roulé (orientation.dessiner)
-        ori.col(t, S, ori.Vue(ANGLE_CORPS))
+    # avec la capuche portée, le col fin (orientation.col_fin)
+    (ori.col_fin if ori.capuche_portee(S) else ori.col)(t, S, ori.Vue(ANGLE_CORPS))
     if P.get("medaillon", True):
         mx, my = P.get("medaillon_pos", (MEDAILLON_X, 6))
         my = co.r(my * co.KY)
