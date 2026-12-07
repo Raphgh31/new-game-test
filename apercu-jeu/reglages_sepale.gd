@@ -40,7 +40,7 @@ extends Resource
 @export var anticipation_1 := 0.07
 @export var coup_1 := 0.06
 @export var recuperation_1 := 0.18
-@export var portee_1 := 64.0              ## de l'avant du corps (+6 px) à la pointe : +70 px (jab engagé, le plus court)
+@export var portee_1 := 76.0              ## de l'avant du corps (+6 px) à la pointe : +82 px (64 et +70 avant le retour de Raph du 7 décembre)
 @export var anticipation_air := 0.10       ## estoc aérien : il se ramasse en boule (deux images), puis se déplie
 @export var coup_air := 0.06
 @export var recuperation_air := 0.20
@@ -53,7 +53,7 @@ extends Resource
 @export var anticipation_3 := 0.15          ## le balayage : il ramène l'arme sur le côté, derrière (deux images)
 @export var coup_3 := 0.12                  ## l'arc, qui accélère (quatre images)
 @export var recuperation_3 := 0.26
-@export var portee_3 := 74.0              ## de 14 px derrière lui à 74 px devant, de la tête aux genoux
+@export var portee_3 := 84.0              ## de 14 px derrière lui à 84 px devant (74 avant le retour de Raph du 7 décembre), de la tête aux genoux
 @export var pas_3 := 70.0                  ## le demi-pas du balayage (px/s)
 @export var attente_combo := 0.30           ## après le balayage (fin de sa récupération), le souffle avant un nouveau jab
 @export var temps_rangement := 0.18         ## un coup au sol fini sans enchaîner : il range l'arme (interruptible)

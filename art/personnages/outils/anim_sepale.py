@@ -504,8 +504,15 @@ JAB_LAME = [
 # arrière en se tassant, puis se plie en avant et descend pendant que la lame part ; la cape suit en retard. La fin
 # reste EN GARDE, l'arme en main, pour enchaîner (le rangement est une animation à part, « rangement »).
 # Aucun effet lumineux sur ce coup (demande de Raph) : ni traînée, ni éclat, ni lueur. Pointe à +70 px des pieds.
-def _jab_engage(k):
-    """k : amplitude du corps (1 : modéré, 1,4 : engagé)."""
+# 7 décembre, retour de Raph (le jab « un peu plus long, portée + ») : la lame sort de 12 px de plus au coup porté
+# (pointe à +82 px des pieds au lieu de +70 ; portee_1 76 au lieu de 64). 0 rend le jab du 6 décembre.
+JAB_PLUS = 12
+
+
+def _jab_engage(k, plus=None):
+    """k : amplitude du corps (1 : modéré, 1,4 : engagé) ; plus : px de lame en plus au coup porté."""
+    plus = JAB_PLUS if plus is None else plus
+
     def c(v):
         return int(round(v * k))
     return [
@@ -513,13 +520,13 @@ def _jab_engage(k):
         (_estoc((3, 7), 92, -10, -c(2), [(-7, 0), (5, 0)], bob=c(2), cou_dy=1,
                 cape=dict(leve=6, devant=-5, avant=(2, -1), ourlet=(1, 0))), 70),
         # départ : il se plie en avant et descend, le pied avant glisse ; la cape n'a pas suivi
-        (_estoc((14 + c(1), 5), 90, 1, c(5), [(-9, 0), (8, 0)], bob=c(3), x=1,
+        (_estoc((14 + c(1), 5), 90, 1 + plus, c(5), [(-9, 0), (8, 0)], bob=c(3), x=1,
                 cape=dict(leve=14, devant=2, avant=(2, -1))), 25),
         # tenue : plié, la lame au bout ; la cape arrive
-        (_estoc((15 + c(1), 5), 90, 4, c(6), [(-9, 0), (8, 0)], bob=c(3), x=1,
+        (_estoc((15 + c(1), 5), 90, 4 + plus, c(6), [(-9, 0), (8, 0)], bob=c(3), x=1,
                 cape=dict(leve=30, devant=7, long=1, onde=1, avant=(1, -1))), 50),
         # la lame rentre, il se relève à moitié, la cape dépasse
-        (_estoc((12, 5), 91, -4, c(4), [(-8, 0), (7, 0)], bob=c(2), x=1,
+        (_estoc((12, 5), 91, -4 + plus // 2, c(4), [(-8, 0), (7, 0)], bob=c(2), x=1,
                 cape=dict(leve=28, devant=8, onde=-1, avant=(1, -1))), 50),
         # en garde : un peu fléchi, l'arme pointée devant
         (_estoc((9, 6), 90, -6, c(2), [(-7, 0), (6, 0)], bob=1, cape=dict(leve=14, devant=3, avant=(1, 0))), 60),
@@ -545,7 +552,14 @@ if FENTE == "eclair":
 # relevée. L'arc s'accélère (peu d'écart entre les deux premières images de préparation, beaucoup ensuite).
 # Chaque partie a son retard : les épaules partent d'abord, le buste suit, les jambes pivotent (le pied avant
 # se soulève un instant), la cape s'ouvre en dernier, gonfle, et retombe pendant que lui est déjà en garde.
+# 7 décembre, retour de Raph (la portée du balayage « augmente aussi un peu ») : la hampe sort de 10 px de plus pendant l'arc
+# (portee_3 84 au lieu de 74). 0 rend le balayage du 6 décembre.
+BALAI_PLUS = 10
+
+
 def _balai(main, theta, penche, pieds, bob=2, allonge=14, cape=None, effets=None, **k):
+    if allonge >= 12:
+        allonge += BALAI_PLUS          # l'arc et la fin ; la préparation (arme courte, derrière lui) ne change pas
     sp_ = dict(mv_.balai(theta, allonge), ouverture=0,
                plan="devant" if 0 <= theta % 360 <= 180 else "fond")
     return _estoc(main, 0, 0, penche, pieds, bob, cape, effets=effets, sepale=sp_, **k)

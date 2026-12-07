@@ -17,9 +17,10 @@ signal effet(nom: String, ou: Vector2)   ## pour la salle : étincelle, éclats�
 
 const ANIM_ESTOC := {"1": "estoc_1", "2": "estoc_2", "3": "balayage", "air": "estoc_air", "riposte": "riposte",
 		"plongeant": "estoc_plongeant", "plonge": "plongee"}
-## L'enchaînement au sol (6 décembre) : jab, fente éclair, balayage, et l'on repart du jab.
+## L'enchaînement au sol : jab, balayage, et l'on repart du jab (7 décembre, retour de Raph : la fente éclair du milieu
+## est retirée ; elle reste dessinée et réglée, « "1": "2", "2": "3" » la remet).
 ## Après le balayage, pas d'enchaînement direct : il faut attendre un peu (attente_combo).
-const SUITE := {"1": "2", "2": "3", "riposte": "3"}
+const SUITE := {"1": "3", "riposte": "3"}
 const ANIM_ETAT := {"ouverture": "ouverture_parade", "garde": "garde", "impact": "impact_parade",
 		"parfaite": "parade_parfaite", "fermeture": "fermeture_parade", "deploiement": "deploiement",
 		"planage": "planage", "fermeture_vol": "fermeture_vol", "atterrissage": "atterrissage_plane", "rangement": "rangement"}

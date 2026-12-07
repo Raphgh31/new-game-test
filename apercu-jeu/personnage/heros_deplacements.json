@@ -252,6 +252,42 @@
     80
    ],
    "px_par_image": 0
+  },
+  {
+   "nom": "ruee",
+   "ligne": 20,
+   "images": 4,
+   "boucle": false,
+   "durees_ms": [
+    30,
+    60,
+    60,
+    60
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "glissade_mur",
+   "ligne": 21,
+   "images": 3,
+   "boucle": true,
+   "durees_ms": [
+    110,
+    110,
+    110
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "glissade_cede",
+   "ligne": 22,
+   "images": 2,
+   "boucle": true,
+   "durees_ms": [
+    60,
+    60
+   ],
+   "px_par_image": 0
   }
  ],
  "attente_regard": 2.5,

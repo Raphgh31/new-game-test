@@ -100,20 +100,16 @@ les traits de la chute rapide et la traînée de la ruée (trois silhouettes uni
 0,14 s). Tous sont réglés pour ne jamais cacher les pieds ni la silhouette.
 
 ## 4. Ce qui est PROVISOIRE (à dire à Raph, à remplacer)
-- **Glissade murale et ruée n'ont pas de poses dessinées.** Chacune tient une image existante
-  (`PROVISOIRE` dans `animateur_heros.gd` et la page web). Il ne s'agit pas d'animations : ce sont des images
-  témoins, le temps de régler les sensations dans la salle grise (méthode du projet : sensations d'abord, dessin
-  ensuite).
+- ~~Glissade murale et ruée sans poses dessinées~~ : dessinées le 7 décembre (§ 10). `PROVISOIRE` ne sert plus que
+  de secours si la feuille n'a pas leurs rangées.
 - Le saut mural joue l'élan et la montée du saut normal.
 
 ## 5. Assets à dessiner (générateur Python, planche de variantes d'abord)
 Par ordre de priorité. Chaque animation passe par la méthode habituelle : variantes côte à côte, choix de Raph,
 puis intégration.
-1. **Glissade murale** (2 à 3 images en boucle) : dos au mur, une main et un pied qui frottent, cape plaquée qui
-   remonte, tête tournée vers le vide. Plus l'**entrée** (1 image de contact qui écrase).
+1. ~~**Glissade murale**~~ (fait le 7 décembre, § 10). Reste l'**entrée** (1 image de contact qui écrase).
 2. **Saut mural** (3 à 4 images) : compression contre la paroi, poussée des jambes, rotation du buste, extension.
-3. **Ruée** (4 à 5 images) : anticipation d'une image (le corps se ramasse), extension couchée vers l'avant, cape
-   tirée à l'horizontale, une image étirée (*smear*) au départ seulement, récupération qui se redresse.
+3. ~~**Ruée**~~ (fait le 7 décembre, § 10, sans *smear*).
 4. **Réception lourde** (3 à 4 images) : genoux très pliés, buste qui plonge, bras et Sépale qui rebondissent
    (aujourd'hui : la réception normale entière, plus de poussière).
 5. **Chute rapide** (2 images) : corps groupé, pointe vers le bas (aujourd'hui : la chute normale, plus deux traits).
@@ -165,6 +161,58 @@ puis intégration.
 - Version d'avant : commit da6fcf2.
 
 ## 9. À juger en jouant (Raph)
+Retours du 7 décembre : voir § 10. Reste à juger :
 Vitesse et durée de la ruée (78 px, est-ce assez ?) ; vitesse de glissade (95 px/s) ; force et blocage du saut
 mural ; chute rapide (700 px/s) ; coyote et tampon (perceptibles seulement quand ils manquent) ; élan gardé en
 l'air (sauts en course plus longs si l'on lâche la direction) ; quantité de poussière ; L1 pour la ruée.
+
+## 10. Retour de Raph (7 décembre)
+Raph a joué sur le site. Ses mots, puis ce qui a été fait.
+- **Ruée et saut mural : capacités de départ** (pas à débloquer). **L1 pour la ruée** lui va pour l'instant.
+- « Le dash un tout petit peu plus rapide » : `vitesse_ruee` 470 px/s (430) ; durée inchangée, 84 px parcourus au
+  sol au lieu de 78.
+- « Le personnage un peu plus bas ; les animations du dash sont bien mais trop légères » : **poses de ruée
+  dessinées** (`anim_heros.RUEE`, rangée `ruee`). Le corps descend de 7 px, le buste se couche (penché de 10), la
+  jambe lointaine file tendue derrière, le genou proche remonte devant, la cape à l'horizontale. Départ (30 ms, il
+  se tasse), deux images de tenue (60 ms chacune, la cape ondule), sortie (60 ms, la dernière tenue jusqu'à la fin
+  de la ruée). Variantes comparées : « fente » (fente basse, moins basse), « ramasse » (jambes repliées, illisible
+  en petit), « plonge » **retenue** (la plus basse et la plus tendue) ; `RUEE_STYLE` pour changer.
+- Glissade : « elle ressemble trop au personnage debout ; plus travaillée et plus cohérente » : **poses dessinées**
+  (`GLISSADE_MUR`, 3 images en boucle de 110 ms). Il tourne le dos au mur, le pied lointain plaqué contre la paroi,
+  genou plié, l'autre jambe pendante, le corps tassé de 4 px ; **le frottement tire la cape vers le haut**, à plat
+  contre la paroi (`leve` 120). Essais écartés : la cape couchée en arrière (elle entrait dans le mur), relevée à
+  145° et plus (elle disparaît derrière la capuche), une main au mur (le bras se lit comme un bâton), accroupi
+  genou devant (le corps devient un paquet).
+- « Il faut une fin : au bout de 2-3 secondes, il lâche et tombe » : **endurance** de 2,5 s de glissade
+  (`endurance_mur`, cumulée jusqu'au retour au sol : lâcher et se raccrocher ne la remet pas à zéro). Pendant les
+  0,6 dernières secondes (`fin_glissade`), les mains cèdent : la glissade accélère jusqu'à 210 px/s (`glisse_fin`)
+  et l'animation passe à `glissade_cede` (2 images serrées de 60 ms : le pied glisse plus bas, il se tasse, la cape
+  tremble). Puis il lâche (événement `lache` : un peu de poussière contre la paroi, une petite vibration), sans saut
+  mural possible ni nouvelle glissade avant le sol.
+- « Un saut mural au plus, qu'on ne puisse pas les enchaîner » : `sauts_muraux` 1, rendu au sol. Après le saut
+  mural, il ne s'accroche plus à aucun mur avant de retoucher le sol (on ne grimpe plus un mur, et pas de
+  rebond entre deux murs). Choix fait plutôt que « il glisse mais ne peut pas sauter », qui donnerait une
+  commande sans effet.
+- Réception lourde : « augmente un peu les effets (onde, poussière) » : 16 à 22 grains plus rapides (au lieu de 8 à
+  12) et une seconde bouffée basse, une **onde au sol** (la moitié haute d'une ellipse aplatie, crème, qui
+  s'élargit en 0,3 s jusqu'à 30 à 44 px de rayon, s'efface et passe en pointillé ; `ondes` dans `apercu.gd` et la
+  page web), secousse de 2,5 px (1,5).
+- « Le saut normal est presque le même qu'en réception lourde : remets la réception d'avant » : la réception
+  normale ne soulève plus de poussière (c'était le seul ajout du 7 décembre au soir ; l'animation n'avait pas
+  changé). Seule la réception lourde (chute de plus de 500 px/s, en pratique une chute rapide ou une longue chute)
+  a ses effets.
+- L'enchaînement au sol (jab, balayage, et la longueur des coups) : `docs/sepale-mecanique.md` § 17.
+
+### Vérifié
+`outils/test_locomotion.gd` 31 cas (dont : un seul saut mural entre deux passages au sol, lâcher au bout de 2,52 s,
+glissade accélérée à 206 px/s avant, pas de nouvelle glissade avant le sol, les poses dessinées jouées) ;
+`outils/test_locomotion_web.js` 14 cas ; `test_web.js`, `test_plongeante_web.js`, `test_manette.gd`,
+`test_manette_web.js` sans erreur ; film Godot regardé (ruée, glissade jusqu'au lâcher, réception lourde et son
+onde) ; planches 20/20.
+
+### Ce qui reste imparfait
+- Dans la salle d'essai, les grands murs sont les bords de l'écran : la glissade y est à moitié hors champ. Une
+  vraie paroi dans la salle aiderait à juger la pose (à décider).
+- En glissade, le Sépale porté au dos dépasse en diagonale vers le mur (il entre de quelques pixels dans la
+  paroi) : il garde sa place sanglée ; à revoir avec le Sépale porté sur les nouvelles poses (§ 5, point 7).
+- Le saut mural joue toujours l'élan et la montée du saut normal.

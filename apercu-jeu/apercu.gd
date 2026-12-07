@@ -68,6 +68,7 @@ var demo_sepale := "--demo-sepale" in OS.get_cmdline_user_args()
 ## glissade, au départ d'une ruée. Discrets : ils ne doivent jamais cacher les pieds.
 var poussiere := []            # [position, vitesse, âge, vie, taille]
 var t_glisse := 0.0
+var ondes := []                # réception lourde : [centre, âge, vie, rayon]
 
 
 func _ready() -> void:
@@ -327,10 +328,13 @@ func _evenement(nom: String, ou: Vector2, force: float) -> void:
 		"saut":
 			_soulever(ou, 2 + roundi(2.0 * force), 60.0, 0.0, 0.0)
 		"reception":
-			if force > 0.35:
-				_soulever(ou, 2 + roundi(4.0 * force), 70.0 + 60.0 * force, 0.0, 0.0)
+			pass                                       # réception normale : sans effet, comme avant le 7 décembre
 		"reception_lourde":
-			_soulever(ou, 8 + roundi(4.0 * force), 170.0, 0.0, 0.0)
+			# 7 décembre, retour de Raph (« augmente un peu les effets d'atterrissage ») : plus de poussière, plus haute,
+			# et une onde au sol qui s'élargit
+			_soulever(ou, 16 + roundi(6.0 * force), 210.0 + 50.0 * force, 0.0, 0.0)
+			_soulever(ou, 6, 90.0, 0.0, 0.0)
+			ondes.append([ou, 0.0, 0.3, 30.0 + 14.0 * force])
 			secousse = 0.12
 			secousse_amp = heros.R.secousse_lourde * (0.6 + 0.4 * force)
 			sepale.vibrer(0.4, 0.3 + 0.4 * force, 0.12)
@@ -345,6 +349,9 @@ func _evenement(nom: String, ou: Vector2, force: float) -> void:
 		"mur":
 			if force > 0.4:
 				_soulever(ou, 3, 40.0, -float(heros.mur), 1.0)
+		"lache":
+			_soulever(ou, 4, 40.0, -float(heros.sens), 1.0)
+			sepale.vibrer(0.15, 0.0, 0.05)
 		"ruee":
 			_soulever(ou + Vector2(-heros.sens_ruee * 6.0, -2.0), 4, 60.0, -float(heros.sens_ruee), 0.0)
 			sepale.vibrer(0.25, 0.0, 0.06)
@@ -370,6 +377,9 @@ func _poussiere(delta: float) -> void:
 		g[1].y += 140.0 * delta
 		g[2] += delta
 	poussiere = poussiere.filter(func(g): return g[2] < g[3])
+	for o in ondes:
+		o[1] += delta
+	ondes = ondes.filter(func(o): return o[1] < o[2])
 	# en glissade murale, un grain de temps en temps contre la paroi
 	t_glisse -= delta
 	if heros.etat == "mur" and heros.velocity.y > 30.0 and t_glisse <= 0.0:
@@ -439,6 +449,18 @@ func _dessiner_salle() -> void:
 	for g in poussiere:
 		var al := int(170 * (1.0 - g[2] / g[3]))
 		draw_rect(Rect2(roundf(g[0].x), roundf(g[0].y), g[4], 1), Color8(150, 146, 140, al))
+	# l'onde de la réception lourde : la moitié haute d'une ellipse aplatie, crème, qui s'élargit vite, s'efface,
+	# et passe en pointillé
+	for o in ondes:
+		var k: float = o[1] / o[2]
+		var rx: float = o[3] * (1.0 - pow(1.0 - k, 3.0))
+		var ry := rx * 0.2
+		var al := int(200 * (1.0 - k))
+		for x in range(-int(rx), int(rx) + 1):
+			if k > 0.5 and x % 2 != 0:
+				continue
+			var y := -ry * sqrt(maxf(0.0, 1.0 - pow(x / maxf(rx, 1.0), 2.0)))
+			draw_rect(Rect2(roundf(o[0].x) + x, roundf(o[0].y + y) - 1, 1, 1), Color8(242, 230, 204, al))
 	# chute rapide : deux traits de vitesse très discrets au-dessus de lui
 	if heros.velocity.y > heros.R.chute_max + 20.0 and heros.etat == "air":
 		var k := clampf((heros.velocity.y - heros.R.chute_max) / (heros.R.chute_rapide - heros.R.chute_max), 0.0, 1.0)
@@ -495,15 +517,15 @@ func _dessiner_coups(c: CanvasItem) -> void:
 
 func _demo_sepale() -> void:
 	## Démonstration du Sépale (« -- --demo-sepale ») : les tests visuels demandés, dans l'ordre.
-	## 1 l'enchaînement en trois coups contre le mannequin, le souffle qui suit, l'attaque plongeante ; 2 parade normale, puis parfaite et riposte ;
+	## 1 l'enchaînement (jab, balayage) contre le mannequin, le souffle qui suit, l'attaque plongeante ; 2 parade normale, puis parfaite et riposte ;
 	## 3 depuis le promontoire : ouvrir en plein saut, planer, accélérer, freiner, longue descente sans
 	##   commande, changer de sens plusieurs fois, atterrir en planant ;
 	## 4 la colonne d'air ; fermer en l'air, chute, rouvrir ; 5 l'estoc plongeant depuis le planage.
 	var w := func(s: float) -> void: await get_tree().create_timer(s).timeout
 	heros.position = Vector2(412, SOL)
 	await w.call(0.6)
-	# 1. l'enchaînement : jab, fente éclair, balayage
-	for i in 3:
+	# 1. l'enchaînement : jab, balayage (la fente du milieu retirée le 7 décembre)
+	for i in 2:
 		_appui("estoc")
 		await w.call(0.2)
 	await w.call(0.8)

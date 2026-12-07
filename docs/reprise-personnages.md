@@ -26,9 +26,15 @@ l'air, correction des coins, glissade et saut muraux, ruée (E, L1), poussière 
 parade et planage inchangés (démo comparée image par image). **La glissade et la ruée tiennent une image
 provisoire** : leurs poses sont à dessiner (liste et ordre : `docs/locomotion.md` § 5). Tests :
 `outils/test_locomotion.gd`, `outils/test_locomotion_web.js`.
+**7 décembre (retour de Raph sur le site)** → `docs/locomotion.md` § 10 et `docs/sepale-mecanique.md` § 17 :
+ruée et saut mural sont des capacités de départ, L1 convient ; ruée à 470 px/s, **poses de la ruée** (plus basse)
+et **de la glissade murale** (cape tirée vers le haut contre la paroi) dessinées ; glissade limitée à 2,5 s (les
+mains cèdent, il lâche) ; **un seul saut mural** avant de retoucher le sol ; réception lourde plus marquée (onde au
+sol, poussière) et réception normale sans effet, comme avant ; **enchaînement jab → balayage** (fente du milieu
+retirée), jab et balayage plus longs.
 À faire ensuite, dans l'ordre que Raph choisira :
-0. Faire juger la locomotion en jouant (§ 9 de `docs/locomotion.md`), puis les planches de variantes de la
-   glissade murale, du saut mural et de la ruée.
+0. Faire juger ce lot en jouant ; ensuite le saut mural dessiné (§ 5 de `docs/locomotion.md`), le Sépale porté sur
+   les nouvelles poses, peut-être une vraie paroi dans la salle d'essai.
 1. Recueillir son avis en jouant : `attente_combo`, `temps_rangement`, pente de la plongeante (`PLONGE_BIAIS`,
    `pente_plonge`), hauteur et durée du saut, capuche en mouvement (pointe : `capuche.POINTES` ; yeux ; cou).
 2. Défauts connus : l'étincelle de touche de la salle apparaît encore sur le jab ; pieds qui glissent un peu

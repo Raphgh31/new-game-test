@@ -108,6 +108,7 @@ func _deroule() -> void:
 	await _attendre(0.5)
 	_verifier("glissade murale (mur de droite)", h.etat == "mur" and absf(h.velocity.y - h.R.glisse_mur) < 2.0,
 			"état %s vy %d anim %s sens %d" % [h.etat, h.velocity.y, salle.animateur.nom, salle.animateur.sens])
+	_verifier("glissade : la pose dessinée", salle.animateur.nom == "glissade_mur", salle.animateur.nom)
 	_verifier("en glissade, il regarde à l'opposé du mur", salle.animateur.sens == -1)
 	Input.action_press("saut")
 	await _attendre(0.03)
@@ -117,17 +118,71 @@ func _deroule() -> void:
 	_verifier("après le saut mural, il regarde où il part", salle.animateur.sens == -1, "sens %d" % salle.animateur.sens)
 	Input.action_release("saut")
 
-	# 5. Grimper le mur de gauche jusqu'au promontoire (sauts muraux répétés, commande vers le mur)
+	# 5. Un seul saut mural avant de retoucher le sol (7 décembre, retour de Raph) : on ne grimpe plus un mur en les enchaînant
+	evts.clear()
 	await _placer(Vector2(12, sol))
 	y_min = 999.0
 	Input.action_press("gauche")
-	for k in 12:
+	for k in 8:
 		Input.action_press("saut")
 		await _attendre(0.30)
 		Input.action_release("saut")
 		await _attendre(0.08)
 		y_min = minf(y_min, h.position.y)
-	_verifier("un seul mur se grimpe en sauts muraux", sol - y_min > 200.0, "monté de %.0f px" % (sol - y_min))
+	# deux sauts muraux jamais à la suite : il faut retoucher le sol (réception) entre les deux
+	var suite := 0
+	var pire := 0
+	var n_muraux := 0
+	for e in evts:
+		if e[0] == "saut_mural":
+			suite += 1
+			n_muraux += 1
+			pire = maxi(pire, suite)
+		elif e[0] in ["reception", "reception_lourde"]:
+			suite = 0
+	_verifier("un seul saut mural entre deux passages au sol", n_muraux >= 1 and pire == 1,
+			"%d saut(s) mural(aux), au plus %d à la suite, monté de %.0f px" % [n_muraux, pire, sol - y_min])
+	_verifier("on ne grimpe plus un mur", sol - y_min < 200.0, "monté de %.0f px" % (sol - y_min))
+	_lacher_tout()
+	await _attendre(1.0)
+
+	# 5 bis. Endurance : au bout de 2,5 s de glissade, il lâche et tombe ; plus de glissade avant le sol
+	evts.clear()
+	await _placer(Vector2(940, 60), Vector2(0, 100))
+	Input.action_press("droite")
+	var t_mur := 0.0
+	var vu_cede := false
+	var vy_cede := 0.0
+	for i in 400:
+		await physics_frame
+		if h.etat == "mur":
+			t_mur += 1.0 / 60.0
+			if salle.animateur.nom == "glissade_cede":
+				vu_cede = true
+				vy_cede = maxf(vy_cede, h.velocity.y)
+		elif t_mur > 0.0:
+			break
+	_verifier("il lâche le mur au bout de %.1f s" % h.R.endurance_mur, absf(t_mur - h.R.endurance_mur) < 0.1, "%.2f s au mur" % t_mur)
+	_verifier("les mains cèdent avant (image, glissade plus rapide)", vu_cede and vy_cede > h.R.glisse_mur + 60.0,
+			"vy %d" % vy_cede)
+	var reprend := false
+	while not h.is_on_floor():
+		await physics_frame
+		reprend = reprend or h.etat == "mur"
+	_verifier("après avoir lâché, pas de nouvelle glissade avant le sol", not reprend)
+	Input.action_press("saut")
+	await _attendre(0.05)
+	Input.action_release("saut")
+	await _attendre(0.2)
+	_lacher_tout()
+	await _attendre(0.6)
+	Input.action_press("droite")
+	var regrip := false
+	for i in 60:
+		await physics_frame
+		regrip = regrip or h.etat == "mur"
+	_verifier("au sol, l'endurance revient (glissade possible)", regrip or h.is_on_floor(), "état %s" % h.etat)
+	_lacher_tout()
 
 	# 6. Le flanc d'un rebord de 16 px n'est pas un mur
 	await _placer(Vector2(735, 430), Vector2(0, 100))
@@ -146,9 +201,10 @@ func _deroule() -> void:
 	await _attendre(0.04)
 	_verifier("ruée : départ immédiat à %d px/s" % h.R.vitesse_ruee, h.etat == "ruee" and absf(h.velocity.x - h.R.vitesse_ruee) < 1.0,
 			"état %s vx %d" % [h.etat, h.velocity.x])
+	_verifier("ruée : la pose dessinée", salle.animateur.nom == "ruee", salle.animateur.nom)
 	Input.action_release("ruee")
 	await _attendre(0.25)
-	_verifier("ruée finie, distance lisible", h.etat == "sol" and h.position.x - x0 > 55.0 and h.position.x - x0 < 95.0,
+	_verifier("ruée finie, distance lisible", h.etat == "sol" and h.position.x - x0 > 65.0 and h.position.x - x0 < 105.0,
 			"%.0f px" % (h.position.x - x0))
 	# une seule ruée en l'air
 	await _placer(Vector2(300, 250))

@@ -33,20 +33,35 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
   await placer(940, 300, 0, 200);
   await p.keyboard.down('ArrowRight'); await w(500);
   let k = await c();
-  verifier('glissade murale', k.etat === 'mur' && Math.abs(k.vy - 95) < 3, `état ${k.etat} vy ${Math.round(k.vy)} anim ${k.nom} sens ${k.sens}`);
+  verifier('glissade murale (pose dessinée)', k.etat === 'mur' && Math.abs(k.vy - 95) < 3 && k.nom === 'glissade_mur', `état ${k.etat} vy ${Math.round(k.vy)} anim ${k.nom} sens ${k.sens}`);
   verifier('en glissade, il regarde à l\'opposé du mur', k.sens === -1);
   await p.keyboard.down('Space'); await w(60);
   k = await c();
   verifier('saut mural : à l\'opposé, vers le haut', k.vx < -150 && k.vy < -250, `vx ${Math.round(k.vx)} vy ${Math.round(k.vy)} sens ${k.sens}`);
   await p.keyboard.up('Space'); await p.keyboard.up('ArrowRight'); await w(900);
 
-  // grimper le mur de gauche
+  // un seul saut mural avant de retoucher le sol (7 décembre, retour de Raph) : jamais deux à la suite
   await placer(12, 496); await w(300);
+  await p.evaluate(() => { window.__evts = []; const e = window.__jeu.evt, pousser = e.push.bind(e); e.push = (...x) => { window.__evts.push(...x.map(v => v[0])); return pousser(...x); }; });
   ymin = 999;
   await p.keyboard.down('ArrowLeft');
-  for (let i = 0; i < 12; i++) { await p.keyboard.down('Space'); await w(300); await p.keyboard.up('Space'); await w(80); ymin = Math.min(ymin, (await c()).y); }
+  for (let i = 0; i < 8; i++) { await p.keyboard.down('Space'); await w(300); await p.keyboard.up('Space'); await w(80); ymin = Math.min(ymin, (await c()).y); }
   await p.keyboard.up('ArrowLeft'); await w(1500);
-  verifier('un seul mur se grimpe en sauts muraux', 496 - ymin > 200, 'monté de ' + Math.round(496 - ymin) + ' px');
+  const ev = await p.evaluate(() => window.__evts);
+  let suite = 0, pire = 0, n = 0;
+  for (const e of ev) { if (e === 'saut_mural') { suite++; n++; pire = Math.max(pire, suite); } else if (e.startsWith('reception')) suite = 0; }
+  verifier('un seul saut mural entre deux passages au sol', n >= 1 && pire === 1, `${n} saut(s), au plus ${pire} à la suite, monté de ${Math.round(496 - ymin)} px`);
+
+  // endurance : au bout de 2,5 s de glissade, il lâche (les mains cèdent avant)
+  await placer(940, 60, 0, 100);
+  await p.keyboard.down('ArrowRight');
+  let tMur = 0, cede = false;
+  for (let i = 0; i < 160; i++) { await w(25); const k2 = await c(); if (k2.etat === 'mur') { tMur = i; if (k2.nom === 'glissade_cede') cede = true; } else if (tMur) break; }
+  k = await c();
+  verifier('il lâche le mur vers 2,5 s, les mains cèdent avant', tMur * 0.025 > 2.2 && tMur * 0.025 < 2.8 && cede && k.etat === 'air', `${(tMur * 0.025).toFixed(2)} s, cède ${cede}, état ${k.etat}`);
+  await w(300); k = await c();
+  verifier('après avoir lâché, pas de nouvelle glissade', k.etat !== 'mur', 'état ' + k.etat);
+  await p.keyboard.up('ArrowRight'); await w(1500);
 
   // ruée au sol puis en l'air
   await p.evaluate(() => { const k = window.__jeu.corps; Object.assign(k, { x: 300, y: 496, vx: 0, vy: 0 }); window.__jeu.anim.sens = 1; });
@@ -54,10 +69,10 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
   const x0 = (await c()).x;
   await p.keyboard.down('KeyE'); await w(50);
   k = await c();
-  verifier('ruée : départ immédiat', k.etat === 'ruee' && Math.abs(k.vx - 430) < 1, `état ${k.etat} vx ${Math.round(k.vx)}`);
+  verifier('ruée : départ immédiat (pose dessinée)', k.etat === 'ruee' && Math.abs(k.vx - 470) < 1 && k.nom === 'ruee', `état ${k.etat} vx ${Math.round(k.vx)} anim ${k.nom}`);
   await p.keyboard.up('KeyE'); await w(300);
   k = await c();
-  verifier('ruée : distance lisible', k.etat === 'sol' && k.x - x0 > 55 && k.x - x0 < 100, Math.round(k.x - x0) + ' px');
+  verifier('ruée : distance lisible', k.etat === 'sol' && k.x - x0 > 65 && k.x - x0 < 110, Math.round(k.x - x0) + ' px');
 
   // chute rapide
   await w(400);

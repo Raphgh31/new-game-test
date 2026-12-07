@@ -62,10 +62,10 @@ ul.etats li{margin:3px 0}
       <table>
         <tr><td><kbd>←</kbd> <kbd>→</kbd> ou <kbd>Q</kbd> <kbd>D</kbd></td><td>Marcher ; changer de sens en marchant ou en courant fait un demi-tour</td></tr>
         <tr><td><kbd>Maj</kbd> (tenir)</td><td>Courir ; lâcher en pleine course : arrêt, la cape continue</td></tr>
-        <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court ; tenir au sommet le fait durer. Le saut part encore juste après avoir quitté un rebord, ou s'il est demandé juste avant de toucher le sol. Contre un grand mur, en poussant vers lui : glissade, puis saut mural</td></tr>
-        <tr><td><kbd>E</kbd></td><td>Ruée (dash) : une propulsion courte et droite ; une seule en l'air, rendue au sol ou au mur ; sauter pendant la ruée garde l'élan (images provisoires)</td></tr>
+        <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court ; tenir au sommet le fait durer. Le saut part encore juste après avoir quitté un rebord, ou s'il est demandé juste avant de toucher le sol. Contre un grand mur, en poussant vers lui : glissade (2,5 s, puis il lâche), et un seul saut mural avant de retoucher le sol</td></tr>
+        <tr><td><kbd>E</kbd></td><td>Ruée (dash) : une propulsion courte et droite ; une seule en l'air, rendue au sol ou au mur ; sauter pendant la ruée garde l'élan</td></tr>
         <tr><td>En l'air : <kbd>↓</kbd> (tenir)</td><td>Chute rapide ; une chute rapide finit en réception lourde (poussière, secousse)</td></tr>
-        <tr><td><kbd>J</kbd> ou <kbd>X</kbd></td><td>Estoc ; appuyer de nouveau pendant le coup enchaîne le suivant : jab, fente éclair, balayage ; après le balayage, un court temps avant de recommencer</td></tr>
+        <tr><td><kbd>J</kbd> ou <kbd>X</kbd></td><td>Estoc ; appuyer de nouveau pendant le coup enchaîne le suivant : jab, puis balayage ; après le balayage, un court temps avant de recommencer</td></tr>
         <tr><td>En l'air : <kbd>↓</kbd> (ou <kbd>S</kbd>) + <kbd>Espace</kbd> ou <kbd>J</kbd></td><td>Attaque plongeante : un piqué en diagonale raide, devant lui ou du côté de la flèche (ou du joystick, même un peu penché) ; l'impact au sol (aussi en planant)</td></tr>
         <tr><td>Manette (DualSense…)</td><td>Croix sauter · L1 ruée · carré estoc · rond ou L2 (tenir) le Sépale · joystick gauche ou croix directionnelle se déplacer · R2 ou R1 courir · en l'air, bas + croix ou carré : plongeante · Options retour · Créer ralenti. La manette vibre quand un coup touche.</td></tr>
         <tr><td><kbd>K</kbd> ou <kbd>C</kbd> (tenir)</td><td>Ouvrir le Sépale. Au sol, on pare : la parade est parfaite si l'on appuie au dernier moment, et l'estoc suivant est une riposte. En l'air, on plane : ouvert en pleine chute, il prend l'air. La direction incline le Sépale, puis le vol suit.</td></tr>
@@ -76,7 +76,7 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
         <tr><td><kbd>1</kbd> à <kbd>0</kbd></td><td>Jouer une animation telle quelle</td></tr>
       </table>
-      <p class="note">À essayer : planer depuis le promontoire jusqu'à la colonne d'air ; parer une graine au dernier moment puis riposter ; un estoc plongeant depuis le planage ; les trois coups enchaînés sur le mannequin (puis un temps de souffle) ; en l'air, bas + saut pour la plongeante ; grimper le mur de gauche en sauts muraux, jusque sous le promontoire.</p>
+      <p class="note">À essayer : planer depuis le promontoire jusqu'à la colonne d'air ; parer une graine au dernier moment puis riposter ; un estoc plongeant depuis le planage ; les deux coups enchaînés sur le mannequin (puis un temps de souffle) ; en l'air, bas + saut pour la plongeante ; glisser contre un mur jusqu'à ce qu'il lâche ; une chute rapide (bas tenu) depuis haut, pour la réception lourde.</p>
     </section>
     <section>
       <h2>Regarder une animation</h2>
@@ -99,10 +99,10 @@ const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 172, ac
   courant_montee: 820, courant_vitesse_max: 150, attente_descente: 1.0,
   temps_ouverture: 0.10, protege_des: 0.05, fenetre_parfaite: 0.13, recul_parade: 110, blocage_impact: 0.20,
   duree_parfaite: 0.24, temps_fermeture: 0.11, vitesse_garde: 52, riposte_prete: 0.5, rebond_parfaite_air: -160,
-  anticipation_1: 0.07, coup_1: 0.06, recuperation_1: 0.18, portee_1: 64, anticipation_air: 0.10, coup_air: 0.06, recuperation_air: 0.20, portee_air: 64,
+  anticipation_1: 0.07, coup_1: 0.06, recuperation_1: 0.18, portee_1: 76, anticipation_air: 0.10, coup_air: 0.06, recuperation_air: 0.20, portee_air: 64,
   anticipation_2: 0.13, coup_2: 0.10,
   recuperation_2: 0.24, portee_2: 86, fente_2: 110, anticipation_3: 0.15, coup_3: 0.12, recuperation_3: 0.26,
-  portee_3: 74, pas_3: 70, attente_combo: 0.30, temps_rangement: 0.18, anticipation_plonge: 0.24, coup_plonge: 0.08, recuperation_plonge: 0.52,
+  portee_3: 84, pas_3: 70, attente_combo: 0.30, temps_rangement: 0.18, anticipation_plonge: 0.24, coup_plonge: 0.08, recuperation_plonge: 0.52,
   portee_plonge: 26, aiguille_plonge: 26, pointe_plonge_x: 32, pente_plonge: 0.466, choix_cote_plonge: 0.15, sursaut_plonge: 70, gravite_plonge: 520, depart_plonge: 200, accel_plonge: 2600,
   chute_plonge: 460, plante_plonge: 0.07, impact_plonge: 0.06, anticipation_riposte: 0.03, coup_riposte: 0.10,
   recuperation_riposte: 0.24, portee_riposte: 86, anticipation_plongeant: 0.08, coup_plongeant: 0.13,
@@ -121,8 +121,9 @@ const RH = {accel: 1207.5, frein: 1437.5, demi_tour: 2760, impulsion: -424, grav
   correction_rebord: 3, seuil_lourde: 500, recuperation_lourde: 0.16, vitesse_recuperation: 0.45,
   glissade_murale: true, glisse_mur: 95, frein_mur: 1400, hauteur_mur: 26, decroche_mur: 0.10, grace_mur: 0.08,
   saut_mural_x: 180, saut_mural_y: -380, blocage_mural: 0.10, accel_blocage: 260,
-  ruee: true, vitesse_ruee: 430, duree_ruee: 0.17, fin_ruee: 0.05, sortie_ruee: 1.0, recharge_ruee: 0.38, tampon_ruee: 0.10,
-  ruees_en_l_air: 1, secousse_lourde: 1.5, arret_sur_image_lourde: 0};
+  sauts_muraux: 1, endurance_mur: 2.5, fin_glissade: 0.6, glisse_fin: 210,
+  ruee: true, vitesse_ruee: 470, duree_ruee: 0.17, fin_ruee: 0.05, sortie_ruee: 1.0, recharge_ruee: 0.38, tampon_ruee: 0.10,
+  ruees_en_l_air: 1, secousse_lourde: 2.5, arret_sur_image_lourde: 0};
 // animateur : mêmes seuils que animateur_heros.gd
 const SEUIL_DEMI_TOUR = 100, SEUIL_COURSE = 160 * VIF, SEUIL_SOMMET = 100, SEUIL_CHUTE = 380, SEUIL_IMPACT = 300, SEUIL_ELAN = 40;
 const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
@@ -204,12 +205,13 @@ function vibrer(faible, fort, duree) {
 // ---- le corps : physique seule
 const corps = {x: DEPART.x, y: DEPART.y, vx: 0, vy: 0, sol: true, dir: 0, enAir: 0, bas: false,
   etat: "sol", tEtat: 0, mur: 0, sautMural: false, blocage: 0, recuperation: 0, sensRuee: 1, tamponSaut: 0, coyote: 0,
-  saute: false, coupe: false, dernierMur: 0, graceMur: 0, decroche: 0, tamponRuee: 0, recharge: 0, ruees: 1, contreMur: false};
+  saute: false, coupe: false, dernierMur: 0, graceMur: 0, decroche: 0, tamponRuee: 0, recharge: 0, ruees: 1, contreMur: false,
+  fatigue: 0, sautsMuraux: 1, endurance: 0, epuise: false};
 
 // ---- le Sépale : copie de sepale.gd (machine d'états de l'arme ; elle ne dessine rien)
 const ANIM_ESTOC = {"1": "estoc_1", "2": "estoc_2", "3": "balayage", air: "estoc_air", riposte: "riposte", plongeant: "estoc_plongeant",
   plonge: "plongee"};
-const SUITE = {"1": "2", "2": "3", riposte: "3"};   // jab, fente éclair, balayage ; ensuite il faut attendre un peu
+const SUITE = {"1": "3", riposte: "3"};   // jab, balayage (la fente du milieu retirée le 7 décembre) ; ensuite il faut attendre un peu
 const ANIM_ETAT = {ouverture: "ouverture_parade", garde: "garde", impact: "impact_parade", parfaite: "parade_parfaite",
   fermeture: "fermeture_parade", deploiement: "deploiement", planage: "planage", fermeture_vol: "fermeture_vol",
   atterrissage: "atterrissage_plane", rangement: "rangement"};
@@ -482,7 +484,7 @@ function physique(dt) {
   corps.tEtat += dt;
   corps.recharge = Math.max(0, corps.recharge - dt); corps.blocage = Math.max(0, corps.blocage - dt);
   corps.recuperation = Math.max(0, corps.recuperation - dt); corps.graceMur = Math.max(0, corps.graceMur - dt);
-  if (sol) { corps.coyote = RH.coyote; corps.ruees = RH.ruees_en_l_air; } else corps.coyote = Math.max(0, corps.coyote - dt);
+  if (sol) { corps.coyote = RH.coyote; corps.ruees = RH.ruees_en_l_air; corps.sautsMuraux = RH.sauts_muraux; corps.endurance = 0; corps.epuise = false; } else corps.coyote = Math.max(0, corps.coyote - dt);
   if (corps.etat === "ruee") pasRuee(sol);
   else if (corps.tamponRuee > 0 && RH.ruee && corps.recharge <= 0 && (sol || corps.ruees > 0) && libreArme()) lancerRuee(sol);
   else pasNormal(dt, sol, court);
@@ -492,7 +494,8 @@ function pasNormal(dt, sol, court) {
   if (!sol) {
     if (sep.plane()) corps.vy = sep.verticalPlane(corps.vy, dt);
     else if (corps.etat === "mur" && corps.vy > 0) {
-      corps.vy = corps.vy > RH.glisse_mur ? vers(corps.vy, RH.glisse_mur, RH.frein_mur * dt) : Math.min(corps.vy + RH.gravite_descente * dt, RH.glisse_mur);
+      const g = RH.glisse_mur + (RH.glisse_fin - RH.glisse_mur) * cede();   // les mains cèdent : elle accélère
+      corps.vy = corps.vy > g ? vers(corps.vy, g, RH.frein_mur * dt) : Math.min(corps.vy + RH.gravite_descente * dt, g);
     } else {
       let g = corps.vy < 0 ? RH.gravite_montee : RH.gravite_descente, plafond = RH.chute_max;
       if (corps.saute && corps.vy >= 0 && corps.vy < RH.seuil_suspension && tenu.has("saut")) g *= RH.gravite_suspension;
@@ -515,7 +518,7 @@ function pasNormal(dt, sol, court) {
   if (corps.etat === "mur") corps.vx = corps.mur * 30;   // plaqué au mur
   if (corps.tamponSaut > 0 && sep.sautPermis()) {
     if (sol || corps.coyote > 0) sauter();
-    else if (RH.glissade_murale && (corps.etat === "mur" || corps.graceMur > 0) && libreArme()) sauterDuMur();
+    else if (RH.glissade_murale && (corps.etat === "mur" || corps.graceMur > 0) && corps.sautsMuraux > 0 && libreArme()) sauterDuMur();
   }
 }
 function sauter() {
@@ -529,7 +532,7 @@ function sauter() {
 function sauterDuMur() {
   const c = corps.etat === "mur" ? corps.mur : corps.dernierMur;
   corps.vx = -c * RH.saut_mural_x; corps.vy = RH.saut_mural_y; corps.coupe = false;
-  corps.tamponSaut = 0; corps.coyote = 0; corps.graceMur = 0; corps.saute = true; corps.sautMural = true;
+  corps.tamponSaut = 0; corps.coyote = 0; corps.graceMur = 0; corps.saute = true; corps.sautMural = true; corps.sautsMuraux--;
   corps.blocage = RH.blocage_mural; corps.ruees = RH.ruees_en_l_air; anim.sens = -c; corps.etat = "air"; corps.mur = 0;
   sep.aSaute(); anim.saute();
   evenement("saut_mural", corps.x + c * 9, corps.y - 12, 1);
@@ -594,17 +597,23 @@ function atterrir(vy) {
 function majMur(dt) {
   if (corps.etat === "mur") {
     if (corps.sol || !libreArme() || !murA(corps.mur)) { quitterMur(); return; }
+    corps.endurance += dt; corps.fatigue = cede();
+    if (corps.endurance >= RH.endurance_mur) {   // à bout : il lâche et tombe, sans saut mural ni nouvelle glissade avant le sol
+      const m = corps.mur; quitterMur(); corps.graceMur = 0; corps.epuise = true; corps.vx = -m * 40;
+      evenement("lache", corps.x + m * 9, corps.y - 20, 1); return;
+    }
     corps.decroche = corps.dir === -corps.mur ? corps.decroche + dt : 0;
     if (corps.decroche >= RH.decroche_mur) { const m = corps.mur; quitterMur(); corps.vx = -m * 40; }
     return;
   }
-  if (corps.sol || !RH.glissade_murale || !libreArme() || !corps.dir || corps.vy < -40) return;
+  if (corps.sol || !RH.glissade_murale || !libreArme() || !corps.dir || corps.vy < -40 || corps.epuise || corps.sautsMuraux <= 0) return;
   if (murA(corps.dir)) {
     corps.etat = "mur"; corps.mur = corps.dir; corps.tEtat = 0; corps.decroche = 0; corps.ruees = RH.ruees_en_l_air; anim.sens = -corps.dir;
     evenement("mur", corps.x + corps.dir * 9, corps.y - 20, Math.min(1, Math.max(0, corps.vy / RH.chute_max)));
   }
 }
-function quitterMur() { corps.dernierMur = corps.mur; corps.graceMur = RH.grace_mur; corps.etat = "air"; corps.mur = 0; }
+function cede() { return RH.fin_glissade > 0 ? Math.max(0, Math.min(1, (corps.endurance - (RH.endurance_mur - RH.fin_glissade)) / RH.fin_glissade)) : 0; }
+function quitterMur() { corps.fatigue = 0; corps.dernierMur = corps.mur; corps.graceMur = RH.grace_mur; corps.etat = "air"; corps.mur = 0; }
 
 // ---- l'animateur : regarde le corps, choisit l'image, ne touche jamais aux commandes
 let meta, A = {};
@@ -655,12 +664,15 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
   },
   // le pied avant se plante : un peu de poussière devant lui
   derapage(v) { evenement("derapage", corps.x + this.sens * 8, corps.y, Math.min(1, v / COURSE)); },
-  // glissade murale ou ruée : l'image provisoire, tenue (en attendant les poses dessinées, docs/locomotion.md)
-  tenir(e) {
-    const [n, i] = PROVISOIRE[e];
+  // glissade murale ou ruée (poses dessinées le 7 décembre) : la ruée une fois, la glissade en boucle, qui tremble
+  // quand les mains cèdent ; sans ces rangées dans la feuille, l'image provisoire, tenue (copie de animateur_heros.gd)
+  tenir(e, dt) {
     this.special = e; this.vitrine = "";
     this.sens = e === "ruee" ? corps.sensRuee : -corps.mur;
-    if (this.nom !== n || this.image !== i) { this.nom = n; this.image = i; this.chrono = 0; }
+    const n = e === "mur" ? (corps.fatigue > 0 ? "glissade_cede" : "glissade_mur") : e;
+    if (A[n]) { this.jouer(n); this.avancerTemps(dt, A[n]); return; }
+    const [p, i] = PROVISOIRE[e];
+    if (this.nom !== p || this.image !== i) { this.nom = p; this.image = i; this.chrono = 0; }
     this.fini = true;
   },
   // immobile : la pose à 45° qui respire, puis de temps en temps le regard
@@ -740,7 +752,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
       else { const a = A[this.nom]; a.px_par_image > 0 ? this.avancer(dt, this.nom === "marche" ? MARCHE : COURSE) : this.avancerTemps(dt, a, true); return; }
     }
     fantomes(dt);
-    if (PROVISOIRE[corps.etat]) { this.tenir(corps.etat); return; }
+    if (PROVISOIRE[corps.etat]) { this.tenir(corps.etat, dt); return; }
     if (this.special) { this.special = ""; this.nom = ""; if (!corps.sol) this.enSaut = corps.vy < 0; }
     if (corps.sautMural && corps.blocage > 0 && corps.vx) this.sens = Math.sign(corps.vx);   // il regarde où il part
     else this.orienter(corps.dir, corps.vx);
@@ -782,6 +794,7 @@ const gerbe = [], impacts = [];
 let eclairMannequin = 0, secousse = 0, secousseAmp = 0, montrerZones = false;
 // poussière de la locomotion (copie de apercu.gd, _evenement) : grains de 1 à 2 px, discrets
 const poussiere = [];
+const ondes = [];        // réception lourde (copie de apercu.gd)
 let tGlisse = 0;
 function soulever(x, y, n, v, cote, vertical) {
   for (let k = 0; k < n; k++) {
@@ -793,14 +806,16 @@ function soulever(x, y, n, v, cote, vertical) {
 }
 function evenementSalle([n, x, y, f]) {
   if (n === "saut") soulever(x, y, 2 + Math.round(2 * f), 60, 0, false);
-  else if (n === "reception") { if (f > 0.35) soulever(x, y, 2 + Math.round(4 * f), 70 + 60 * f, 0, false); }
-  else if (n === "reception_lourde") {
-    soulever(x, y, 8 + Math.round(4 * f), 170, 0, false); secousse = 0.12; secousseAmp = RH.secousse_lourde * (0.6 + 0.4 * f);
+  else if (n === "reception") { }   // réception normale : sans effet, comme avant le 7 décembre
+  else if (n === "reception_lourde") {   // plus de poussière, et une onde au sol (7 décembre, retour de Raph)
+    soulever(x, y, 16 + Math.round(6 * f), 210 + 50 * f, 0, false); soulever(x, y, 6, 90, 0, false);
+    ondes.push({x, y, age: 0, vie: 0.3, r: 30 + 14 * f}); secousse = 0.12; secousseAmp = RH.secousse_lourde * (0.6 + 0.4 * f);
     vibrer(0.4, 0.3 + 0.4 * f, 0.12); if (RH.arret_sur_image_lourde > 0) sep.figer(RH.arret_sur_image_lourde);
   }
   else if (n === "derapage") { if (f > 0.5) soulever(x, y, 3 + Math.round(2 * f), 60, anim.sens, false); }
   else if (n === "saut_mural") { soulever(x, y, 5, 70, anim.sens, true); vibrer(0.2, 0, 0.05); }
   else if (n === "mur") { if (f > 0.4) soulever(x, y, 3, 40, -corps.mur, true); }
+  else if (n === "lache") { soulever(x, y, 4, 40, -anim.sens, true); vibrer(0.15, 0, 0.05); }
   else if (n === "ruee") { soulever(x - corps.sensRuee * 6, y - 2, 4, 60, -corps.sensRuee, false); vibrer(0.25, 0, 0.06); }
 }
 function coupPorte(x, y, fort) {
@@ -846,6 +861,8 @@ function salle(dt) {
   while (evt.length) evenementSalle(evt.shift());
   for (const g of poussiere) { g.x += g.vx * dt; g.y += g.vy * dt; const fr = Math.max(0, 1 - 5 * dt); g.vx *= fr; g.vy *= fr; g.vy += 140 * dt; g.age += dt; }
   for (let i = poussiere.length - 1; i >= 0; i--) if (poussiere[i].age >= poussiere[i].vie) poussiere.splice(i, 1);
+  for (const o of ondes) o.age += dt;
+  for (let i = ondes.length - 1; i >= 0; i--) if (ondes[i].age >= ondes[i].vie) ondes.splice(i, 1);
   tGlisse -= dt;
   if (corps.etat === "mur" && corps.vy > 30 && tGlisse <= 0) { tGlisse = 0.09; soulever(corps.x + corps.mur * 9, corps.y - 4 - Math.random() * 26, 1, 20, -corps.mur, true); }
   secousse = Math.max(0, secousse - dt);
@@ -865,6 +882,15 @@ function dessinerSalle(t) {
   for (const g of graines) { ctx.fillStyle = g.renvoyee ? "#f2e6cc" : "#c4a860"; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 2, 4, 4); }
   for (const e of eclats) { ctx.fillStyle = `rgba(242,230,204,${1 - e.age / 0.35})`; ctx.fillRect(Math.round(e.x), Math.round(e.y), 1, 1); }
   for (const g of poussiere) { ctx.fillStyle = `rgba(150,146,140,${0.67 * (1 - g.age / g.vie)})`; ctx.fillRect(Math.round(g.x), Math.round(g.y), g.w, 1); }
+  for (const o of ondes) {   // l'onde : moitié haute d'une ellipse aplatie, qui s'élargit, s'efface, en pointillé
+    const k = o.age / o.vie, rx = o.r * (1 - Math.pow(1 - k, 3)), ry = rx * 0.2;
+    ctx.fillStyle = `rgba(242,230,204,${(200 * (1 - k)) / 255})`;
+    for (let x = -Math.floor(rx); x <= Math.floor(rx); x++) {
+      if (k > 0.5 && x % 2 !== 0) continue;
+      const y = -ry * Math.sqrt(Math.max(0, 1 - (x / Math.max(rx, 1)) ** 2));
+      ctx.fillRect(Math.round(o.x) + x, Math.round(o.y + y) - 1, 1, 1);
+    }
+  }
   // chute rapide : deux traits de vitesse très discrets au-dessus de lui
   if (corps.vy > RH.chute_max + 20 && corps.etat === "air") {
     const k = Math.min(1, (corps.vy - RH.chute_max) / (RH.chute_rapide - RH.chute_max));
@@ -1011,7 +1037,7 @@ charger("").catch(() => charger("../personnage/")).then(async ({m, base}) => {
   anim.jouer("repos");
 }).catch(() => { elNom.textContent = "images introuvables"; });
 ajuster();
-window.__jeu = {corps, sep, anim, poussiere, evt};   // pour les tests (outils/test_plongeante_web.js, test_locomotion_web.js)
+window.__jeu = {corps, sep, anim, poussiere, ondes, evt};   // pour les tests (outils/test_plongeante_web.js, test_locomotion_web.js)
 cv.addEventListener("pointerdown", () => cv.focus());
 requestAnimationFrame(boucle);
 }

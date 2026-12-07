@@ -574,3 +574,27 @@ regarde ou de celui où penche le joystick.
 - Si la pointe arrive sur un rebord plus haut que le sol sous ses pieds (ou au bord d'un vide), il reste perché
   sur la pointe : rien ne le fait glisser.
 - Pendant le piqué, l'aiguille peut entrer un peu dans un mur (le corps s'arrête au mur, l'aiguille dépasse).
+
+## 17. L'enchaînement en deux coups, jab et balayage plus longs (7 décembre, retour de Raph sur le site)
+Demande : « supprime l'attaque du milieu (après le jab et avant le balayage), le premier coup (jab) un peu plus
+long (portée +), et le dernier (balayage) que sa portée augmente aussi un peu ».
+- **Enchaînement au sol : jab → balayage** (`SUITE` dans `sepale.gd` et la page web : `{"1": "3", "riposte": "3"}`).
+  La fente éclair n'est plus jouée, mais reste dessinée et réglée (`"1": "2", "2": "3"` la remet). Le souffle
+  après le balayage ne change pas (`attente_combo`) ; la riposte enchaîne toujours sur le balayage.
+- **Jab** : la lame sort de 12 px de plus au coup porté (`anim_sepale.JAB_PLUS`, 0 rend celui d'avant) : pointe à
+  +82 px des pieds au lieu de +70 ; la hampe sombre apparaît entre la poignée et la lame. `portee_1` 76 (64). Le
+  corps, la cadence et les fenêtres (`anticipation_1`, `coup_1`, `recuperation_1`) ne changent pas.
+- **Balayage** : la hampe sort de 10 px de plus pendant l'arc et la fin (`BALAI_PLUS`, 0 rend celui d'avant ; la
+  préparation, arme courte derrière lui, ne change pas) : pointe à +98 px au lieu de +88, l'arc d'effet la suit.
+  `portee_3` 84 (74), zone toujours de 14 px derrière lui, de la tête aux genoux. Fenêtres inchangées.
+
+### Vérifié
+Planches 20/20 ; feuille mesurée (bout du jab 70 → 82 px, du balayage 88 → 98 px) ; `outils/test_web.js`
+(« repos > estoc 1 > balayage > rangement », le 3ᵉ appui pendant le souffle ne relance rien, puis un nouveau jab) ;
+démonstration Godot (enchaînement en deux coups) ; manette et plongeante inchangées.
+
+### Ce qui reste imparfait
+- Le mannequin de la salle est placé pour l'ancienne portée : le jab plus long le touche de plus loin, sans autre
+  effet.
+- La fente éclair, dessinée et réglée, n'est plus utilisée ; à garder pour une capacité ou une attaque chargée
+  plus tard (à décider).

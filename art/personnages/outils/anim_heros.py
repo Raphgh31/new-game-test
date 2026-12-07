@@ -285,6 +285,61 @@ DEMI_TOUR = [
           cape=dict(leve=34, devant=6, long=0, onde=1, avant=(1, -1))), 80),
 ]
 
+# --- Ruée (7 décembre, retour de Raph) -----------------------------------------------------------------------------------
+# Retour de Raph : « les animations du dash sont bien mais trop légères », le personnage doit être plus bas.
+# Plus basse que la course : le corps descend de 7 px, le buste se couche (penché de 10), la jambe lointaine file
+# tendue derrière, le genou proche remonte devant ; la cape se couche à l'horizontale et claque. Une image de
+# départ (il se tasse), deux de tenue (la cape ondule), une de sortie (il se relève vers la course).
+# Variantes gardées (RUEE_STYLE) : « fente » (fente basse, plus haute), « ramasse » (jambes repliées sous lui).
+_T_RUEE = [(-3, 3), (5, 3), (8, 9), (8, 19), (5, 21), (1, 21), (-4, 20), (-5, 10)]
+_CAPE_RUEE = dict(leve=86, devant=14, long=1, onde=-1, gonfle=1, avant=(2, -1), pointes=(2, 1))
+
+
+def _ruee(pieds, bob, penche, genoux=None, cape=_CAPE_RUEE, cou=1, **k):
+    p = dict(pieds=pieds, bob=bob, penche=penche, incline=penche, cou_dy=cou, tete=(2, 1), cape=cape,
+             tunique=_T_RUEE, vent=(20, 180), foulee="course", **k)
+    if genoux:
+        p["genoux"] = genoux
+    return p
+
+
+_DEPART_RUEE = _ruee([(-6, 0), (6, 0)], 5, 4, cou=2, cape=dict(_CAPE_RUEE, leve=60))
+_SORTIE_RUEE = _ruee([(-10, -3), (6, -1)], 4, 6, cape=dict(_CAPE_RUEE, leve=70))
+RUEES = {
+    "plonge": [_ruee([(-17, -5), (5, -3)], 7, 10, genoux=[None, (11, -9)], cou=2),
+               _ruee([(-17, -6), (5, -3)], 7, 10, genoux=[None, (11, -9)], cou=2, cape=dict(_CAPE_RUEE, leve=80, onde=1))],
+    "fente": [_ruee([(-15, -3), (8, -2)], 5, 7),
+              _ruee([(-14, -4), (8, -3)], 4, 7, cape=dict(_CAPE_RUEE, leve=80, onde=1))],
+    "ramasse": [_ruee([(-8, -7), (7, -6)], 7, 8, genoux=[(0, -12), (13, -12)], jambe_devant=True),
+                _ruee([(-8, -6), (7, -6)], 7, 8, genoux=[(0, -12), (13, -12)], jambe_devant=True,
+                      cape=dict(_CAPE_RUEE, leve=80, onde=1))],
+}
+RUEE_STYLE = "plonge"
+RUEE = [(_DEPART_RUEE, 30), (RUEES[RUEE_STYLE][0], 60), (RUEES[RUEE_STYLE][1], 60), (_SORTIE_RUEE, 60)]
+
+# --- Glissade murale (7 décembre, retour de Raph) -------------------------------------------------------------------------
+# Retour de Raph : elle « ressemble trop au personnage debout » ; plus travaillée, plus cohérente, et une fin.
+# Il tourne le dos au mur (le jeu le regarde à l'opposé) : le pied lointain plaqué contre la paroi, genou plié,
+# la jambe proche pendante, le corps tassé de 4 px et un peu renversé vers le mur. Le frottement tire la cape vers
+# le HAUT, à plat contre la paroi (leve 120 ; au-delà de 140 elle disparaît derrière la capuche, en deçà elle
+# entre dans le mur) ; les pétales se couchent vers le haut. Trois images qui ondulent, en boucle.
+# Quand les mains cèdent (fin de l'endurance, heros.gd) : le pied glisse plus bas, il se tasse, la cape monte
+# encore et tremble ; deux images serrées, en boucle, jusqu'à ce qu'il lâche.
+_J_MUR = dict(pieds=[(-9, -12), (5, -3)], genoux=[(1, -16), (9, -9)])
+
+
+def _mur(leve, onde, bob=4, penche=-1, x=0, **k):
+    p = dict(_J_MUR, x=x, bob=bob, penche=penche, incline=penche, cou_dy=1, tete=(0, 1), vent=(14, -90),
+             cape=dict(leve=leve, devant=-4, long=1, onde=onde, avant=(0, -1), ourlet=(1, -1), gonfle=1))
+    p.update(k)
+    return p
+
+
+GLISSADE_MUR = [(_mur(120, 1), 110), (_mur(126, -1), 110), (_mur(123, 0), 110)]
+_J_CEDE = dict(pieds=[(-9, -6), (5, -1)], genoux=[(0, -12), (9, -7)])
+GLISSADE_CEDE = [(_mur(128, -1, bob=6, penche=0, tete=(0, 2), **_J_CEDE), 60),
+                 (_mur(132, 1, bob=6, penche=0, x=1, tete=(0, 2), **_J_CEDE), 60)]
+
 ANIMATIONS = {
     "repos": dict(images=REPOS, boucle=True),
     "regard": dict(images=REGARD, boucle=False),
@@ -306,6 +361,9 @@ ANIMATIONS = {
     "arret": dict(images=ARRET, boucle=False),
     "arret_marche": dict(images=ARRET_MARCHE, boucle=False),
     "demi_tour": dict(images=DEMI_TOUR, boucle=False),
+    "ruee": dict(images=RUEE, boucle=False),
+    "glissade_mur": dict(images=GLISSADE_MUR, boucle=True),
+    "glissade_cede": dict(images=GLISSADE_CEDE, boucle=True),
 }
 # la pointe de la capuche, image par image (capuche.POINTES)
 import capuche as _cp

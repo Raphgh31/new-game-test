@@ -51,6 +51,7 @@ var vent := []                 # pixels de vent le long de la corolle (planage) 
 var hasard := RandomNumberGenerator.new()
 ## Locomotion (7 décembre, docs/locomotion.md) : glissade murale et ruée n'ont pas encore leurs poses dessinées.
 ## En attendant, chacune tient UNE image existante (provisoire, à remplacer par les planches à venir) :
+## images de secours si la feuille n'a pas les rangées « ruee », « glissade_mur », « glissade_cede »
 const PROVISOIRE := {"mur": ["descente", 1], "ruee": ["course", 2]}
 var special := ""               # « mur » ou « ruee » : l'image provisoire est tenue
 var trainee: Node2D             # la traînée de la ruée (silhouettes qui s'effacent), dessinée dans le monde
@@ -164,7 +165,7 @@ func _process(delta: float) -> void:
 			return
 	_fantomes(delta)
 	if corps.etat in PROVISOIRE:
-		_tenir(corps.etat)
+		_tenir(corps.etat, delta)
 		_afficher()
 		return
 	if special != "":
@@ -250,12 +251,21 @@ func _derapage(v: float) -> void:
 	corps.evenement.emit("derapage", corps.position + Vector2(sens * 8.0, 0.0), clampf(v / Heros.COURSE, 0.0, 1.0))
 
 
-func _tenir(e: String) -> void:
-	## Glissade murale ou ruée : l'image provisoire, tenue. Il regarde à l'opposé du mur, ou dans le sens de la ruée.
-	var p: Array = PROVISOIRE[e]
+func _tenir(e: String, delta: float) -> void:
+	## Glissade murale ou ruée (7 décembre, retour de Raph : leurs poses dessinées, anim_heros.py) : la ruée se joue une fois (la
+	## dernière image tenue), la glissade boucle, puis tremble quand les mains cèdent (corps.fatigue). Il regarde à
+	## l'opposé du mur, ou dans le sens de la ruée. Sans ces rangées dans la feuille : l'image provisoire, tenue.
 	special = e
 	vitrine = ""
 	sens = corps.sens_ruee if e == "ruee" else corps.sens
+	var n := e
+	if e == "mur":
+		n = "glissade_cede" if corps.fatigue > 0.0 else "glissade_mur"
+	if anims.has(n):
+		jouer(n)
+		_avancer_temps(delta, anims[n])
+		return
+	var p: Array = PROVISOIRE[e]
 	if nom != p[0] or image != p[1]:
 		nom = p[0]
 		image = p[1]
