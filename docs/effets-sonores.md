@@ -1,6 +1,6 @@
 # Effets sonores (sélection Splice)
 
-Sélection faite le 7 décembre 2026 dans la bibliothèque Splice, puis complétée le même jour par une deuxième passe (foules et bafouillage du peuple, portes petites et grandes, grilles, nouvelles matières de sol, nage, acide, lave, chaînes, vapeur, cristaux, coffres, araignées, boss…), à partir du jeu tel qu'il est sur `main` (locomotion, Sépale mécanique, univers) et de ce qu'il aura sans doute plus tard (créatures, eau, boss, décors). **691 sons**, choisis sur leur description seulement : ils n'ont pas encore été écoutés.
+Sélection faite le 7 décembre 2026 dans la bibliothèque Splice, puis complétée le même jour par une deuxième passe (foules et bafouillage du peuple, portes petites et grandes, grilles, nouvelles matières de sol, nage, acide, lave, chaînes, vapeur, cristaux, coffres, araignées, boss…), à partir du jeu tel qu'il est sur `main` (locomotion, Sépale mécanique, univers) et de ce qu'il aura sans doute plus tard (créatures, eau, boss, décors). **703 sons**, choisis sur leur description seulement : ils n'ont pas encore été écoutés.
 
 ## Sélection resserrée : les 200 premiers (★)
 L'abonnement Splice à 4 € le premier mois ne permet que **200 téléchargements par mois**. Les sons marqués **★** forment ce premier lot : de quoi couvrir tous les signaux déjà présents dans le code (héros, Sépale) et donner au moins un son à chaque famille utile tôt (interface, objets, lumière, créatures, ambiances, eau, peuple, portes, boss).
@@ -9,6 +9,7 @@ Règles du tri :
 - **Enregistrements longs « à découper » favorisés** : un crédit pour plusieurs sons (pas, foules, forêts, grottes).
 - **Sons répétés souvent** (pas, estoc, touches) : 3 à 5 variantes ; **sons rares** (mort, coffre, capacité) : 1 ou 2.
 - **Laissés au deuxième lot** : les matières de sol secondaires (sable), les décors encore lointains (chaînes, cristaux, wagonnets, lave, spores, rebonds, cloches, cailloux), les doublons de variantes.
+- **Première écoute de Raph (7 décembre)** : 10 sons retirés du lot (n° 40, 46, 59, 60, 80, 244, 245, 252, 411, 567), remplacés quand la fonction restait à couvrir ; 8 variantes en surnombre libérées (n° 7, 15, 23, 33, 54, 156, 180, 205) ; 12 nouveaux sons cherchés pour des besoins qui manquaient (clics de menu en bois, ouverture de carte, pointes, plateforme qui s'effondre, bouton à presser, clochette d'échoppe, point de repos, amélioration du Sépale) et 3 sons déjà listés promus (cristal, chaînes, champignon rebondissant).
 - Les sons non marqués restent dans la liste : deuxième mois Splice, ou remplacement par des sons gratuits (paquets Sonniss) si on y a accès.
 
 ## Avant de télécharger
@@ -34,19 +35,19 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 
 | Famille | Priorité | Sons | ★ |
 |---|---|---|---|
-| Héros (locomotion, vie) | 1 | 107 | 45 |
-| Sépale mécanique (arme, ombrelle) | 1 | 65 | 32 |
-| Créatures et animaux | 2 | 122 | 28 |
+| Héros (locomotion, vie) | 1 | 107 | 38 |
+| Sépale mécanique (arme, ombrelle) | 1 | 65 | 30 |
+| Créatures et animaux | 2 | 122 | 27 |
 | Boss | 3 | 22 | 6 |
-| Ambiances (boucles) | 2 | 52 | 16 |
+| Ambiances (boucles) | 2 | 52 | 14 |
 | Eau | 2 | 30 | 12 |
-| Décor et mécanismes | 2 | 179 | 22 |
-| Interface | 1 | 24 | 12 |
-| Objets | 1 | 16 | 7 |
+| Décor et mécanismes | 2 | 183 | 29 |
+| Interface | 1 | 29 | 14 |
+| Objets | 1 | 18 | 9 |
 | Lumière et virus | 1 | 18 | 10 |
 | Capacités futures | 3 | 6 | 1 |
 | Transitions de zone | 3 | 4 | 1 |
-| Peuple (foules, bafouillage, métiers) | 2 | 46 | 8 |
+| Peuple (foules, bafouillage, métiers) | 2 | 47 | 9 |
 
 ## Héros (locomotion, vie) — priorité 1
 
@@ -60,7 +61,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |  | `ESM_Fantasy_Game_Footstep_Stone_Light_D` | `19c025d6-c5f6-44f2-aa25-6a88dd116527` |
 | ★ | `ESM_Fantasy_Game_Footstep_Stone_Light_E` | `e7d019fc-c00a-47ba-aae8-42ed2f07e2c5` |
 |  | `ESM_Fantasy_Game_Footstep_Stone_Light_F` | `4a6d3fb2-0229-498e-a8a2-89fcbcde354c` |
-| ★ | `ESM_Fantasy_Game_Footstep_Stone_Light_G` | `47a8c18b-82fd-497c-92dc-d3df52db7b59` |
+|  | `ESM_Fantasy_Game_Footstep_Stone_Light_G` | `47a8c18b-82fd-497c-92dc-d3df52db7b59` |
 |  | `ESM_Fantasy_Game_Footstep_Stone_Light_H` | `c747d9ad-3e5b-4a06-a0aa-406c34ee4e1f` |
 |  | `ESM_Fantasy_Game_Footstep_Stone_Light_I` | `7d6aeda1-70c8-44c5-a87a-d4dd914f54fd` |
 |  | `ESM_Fantasy_Game_Footstep_Stone_Light_J` | `02bbefb8-b812-4ecd-84dd-d9d4ee3ea535` |
@@ -78,7 +79,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |---|---|---|
 | ★ | `ESM_SG_fx_footsteps_dirt_boot_gravel_01` | `eddd289f-ebc2-45b2-929d-b1f04bd552c3` |
 |  | `ESM_SG_fx_footsteps_dirt_boot_gravel_02` | `b000f20e-1a23-4ee6-854f-afd198affb58` |
-| ★ | `ESM_SG_fx_footsteps_dirt_boot_gravel_03` | `adeec7d9-778f-425b-887c-42b5f8715358` |
+|  | `ESM_SG_fx_footsteps_dirt_boot_gravel_03` | `adeec7d9-778f-425b-887c-42b5f8715358` |
 |  | `ESM_SG_fx_footsteps_dirt_boot_gravel_04` | `06c781b8-782a-4b5d-bcc3-775c5a04a221` |
 |  | `ESM_SG_fx_footsteps_dirt_boot_gravel_05` | `b2606c95-08c9-417a-bd02-31922fcdb2f2` |
 | ★ | `ESM_SG_fx_footsteps_dirt_run_boot_gravel_01` | `a0f003df-f893-4cc5-a5fa-ae78406f4609` |
@@ -91,7 +92,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 | ★ | `ESM_DGF_..._puddle_walk_light_impact_splash_small_07` | `6b66591d-be11-4a66-9021-163080cb75a9` |
 |  | `ESM_DGF_..._puddle_walk_light_impact_splash_small_08` | `ea8a514f-7c00-4f0c-aeb6-a0ca6fe67112` |
 |  | `ESM_DGF_..._puddle_walk_light_impact_splash_small_09` | `e6856fb2-c346-4fa5-948b-abff6b8e1cfd` |
-| ★ | `ESM_DGF_..._puddle_run_light_impact_splash_small_08` | `2944e291-2b04-4efb-84dc-55c49dee61d0` |
+|  | `ESM_DGF_..._puddle_run_light_impact_splash_small_08` | `2944e291-2b04-4efb-84dc-55c49dee61d0` |
 |  | `ESM_DGF_..._puddle_run_light_impact_splash_small_13` | `c78b2504-eb4b-4f2d-948a-4e4668de6451` |
 | ★ | `ESM_DGF_..._shallow_walk_puddle_splash_surface_wet_01` | `a3ee8a8b-9780-4501-8685-9a2ac68118f8` |
 |  | `ESM_DGF_..._shallow_walk_puddle_splash_surface_wet_09` | `dae1957b-74cb-4505-b5d9-30fe290600a2` |
@@ -111,7 +112,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |---|---|---|
 | ★ | `ESM_MU_FX_foley_cloth_whoosh_organic_basic_small_quick_swoosh_13` | `8f888f87-188c-4069-9306-4838850aecb4` |
 |  | `ESM_SG_fx_foley_cloth_flap_thump_slide_swing_air_fast_02` | `27d5ddf6-b12d-4dd0-8b9b-7216562de6a9` |
-| ★ | `ESM_MU_FX_foley_cloth_whoosh_dash_medium_movement_rustling_jump_01` | `31b86748-f1a8-49e3-981d-913ac91c888f` |
+|  | `ESM_MU_FX_foley_cloth_whoosh_dash_medium_movement_rustling_jump_01` | `31b86748-f1a8-49e3-981d-913ac91c888f` |
 |  | `ESM_MU_FX_foley_cloth_whoosh_dash_medium_movement_rustling_jump_07` | `67b43f69-54bf-47fd-8edf-2082b7a5b59c` |
 |  | `ESM_CH_fx_hit_cloth_leather_canvas_tail_rustle_02` | `5cdcd636-8030-441b-bb43-5bdf8a295c61` |
 | ★ | `ESM_EM2_FX_whoosh_airy_martial_art_cloth_flap_neutral_05` — cape qui claque | `c73d2012-ff46-41a0-b61f-7e01d8bce40f` |
@@ -126,7 +127,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |  | `ESM_MU_FX_foley_cloth_whoosh_dash_long_movement_rustling_flapping_05` | `8f00c17d-2aa4-4c28-a916-e2b7c7e24751` |
 | ★ | `ESM_MVG_fx_movement_one_shot_medium_dash_cloak_armed_whoosh_hard` | `de672191-dd8f-4f8a-99e5-fa6f47ff5b07` |
 |  | `WhipMovementFast_BWFX.4758` | `b5c86a91-6ebd-48c1-9f10-4e8624ee4d72` |
-| ★ | `ESM_Fast_Airy_Whoosh` | `838c31cc-1c7a-4f6d-88ed-8206d82e592e` |
+|  | `ESM_Fast_Airy_Whoosh` | `838c31cc-1c7a-4f6d-88ed-8206d82e592e` |
 |  | `ESM_AG_Cinematic_FX_movement_one_shot_fast_dash_leaves_shuffling_07` | `378fe827-1de0-48a0-8a57-d2eed46245f7` |
 
 ### saut — `evenement("saut")`
@@ -135,7 +136,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |---|---|---|
 | ★ | `ESM_Subtle_Jump_Airy_Whoosh_Pass_By` | `e2addfe3-831c-4d0b-b99f-25598e08a8af` |
 | ★ | `ESM_Light_Airy_Whoosh_1` | `e4309395-64f8-4dff-a876-1d046eb6aa64` |
-| ★ | `ESM_FG2_FX_footsteps_one_shot_jump_designed_character_playful_04` | `36d205ac-0a19-436a-b997-d4b7034b7f3d` |
+|  | `ESM_FG2_FX_footsteps_one_shot_jump_designed_character_playful_04` | `36d205ac-0a19-436a-b997-d4b7034b7f3d` |
 |  | `ESM_Jump_and_Land_2` | `3cf00c19-dc38-4329-868d-9c08fea3256e` |
 
 ### reception — `evenement("reception")`
@@ -151,7 +152,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 | | Son | Identifiant Splice |
 |---|---|---|
 | ★ | `DirtHitHeavy_SFXB.2316` | `867ce228-53ec-45be-b326-9bbbb99f408a` |
-| ★ | `BodyFallDirt_BW.11725` | `40e21c38-d60e-4633-b6bf-f263784b1f68` |
+|  | `BodyFallDirt_BW.11725` | `40e21c38-d60e-4633-b6bf-f263784b1f68` |
 |  | `ESM_PG_cinematic_fx_weapons_warefare_bodyfall_crunch_hit_drop_07` | `4b66441a-bf79-4425-a228-a259753f7166` |
 |  | `ESM_Fighting_Game_..._Body_Fall_Land_Knockdown_Impact_Downed_Drop_Quick_01` | `ce55cc6a-320a-4a22-a46d-6e31c4238640` |
 
@@ -169,8 +170,8 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |---|---|---|
 |  | `FF_EFX_foley_running_track_skid` | `b2ca65bc-7a52-433d-8db6-5e1ea409fdcd` |
 |  | `FF_EFX_foley_running_track_slide` | `1f3b8150-2be7-46b6-8671-2e963cb6e8b5` |
-|  | `BRS_Feet_Runners_Concrete_Slide_Fast` | `7f9f95b4-a752-4891-abc8-a989bc60702a` |
-| ★ | `FF_HN_foley_footsteps_skid_concrete` | `a54d72ae-2c16-4f6e-85be-e47391a4f340` |
+| ★ | `BRS_Feet_Runners_Concrete_Slide_Fast` | `7f9f95b4-a752-4891-abc8-a989bc60702a` |
+|  | `FF_HN_foley_footsteps_skid_concrete` | `a54d72ae-2c16-4f6e-85be-e47391a4f340` |
 
 ### mort
 
@@ -203,9 +204,9 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 
 | | Son | Identifiant Splice |
 |---|---|---|
-|  | `MNT_HBT_Heartbeat_Slow_Down_Event` | `28a998e4-656c-4fb3-ac24-4295d9db5365` |
+| ★ | `MNT_HBT_Heartbeat_Slow_Down_Event` | `28a998e4-656c-4fb3-ac24-4295d9db5365` |
 |  | `FNF_ISD_fx_bathroom_door_heartbeat` | `3e241892-c79b-49dc-9817-4942d01c749d` |
-| ★ | `HeartbeatSlowLow_SFXB.1383` — battement grave, boucle à découper | `2eba7b56-2ead-4ed5-9a7f-db2a30980860` |
+|  | `HeartbeatSlowLow_SFXB.1383` — battement grave, boucle à découper | `2eba7b56-2ead-4ed5-9a7f-db2a30980860` |
 
 ### pas metal
 
@@ -250,11 +251,11 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 
 | | Son | Identifiant Splice |
 |---|---|---|
-|  | `ESM_PG_fx_footstep_rope_rustle_wood_tension_ladder_climb_01` — échelle de corde | `fe792b10-50f1-4cd4-82d4-7336192bbdcf` |
+| ★ | `ESM_PG_fx_footstep_rope_rustle_wood_tension_ladder_climb_01` — échelle de corde | `fe792b10-50f1-4cd4-82d4-7336192bbdcf` |
 |  | `ESM_PG_fx_footstep_rope_rustle_wood_tension_ladder_climb_03` | `ea6ad12d-f37c-402c-97c5-8d0b2d943255` |
 |  | `ESM_PG_fx_footstep_rope_rustle_wood_tension_ladder_climb_05` | `10f3daad-1d12-41d6-8e69-1fd08c7561c9` |
 |  | `ESM_PG_fx_footstep_rope_friction_scrape_tension_slide_climb_05` — glisser le long d'une corde | `bfaa19a9-460e-4c11-9ed5-780412753ed3` |
-| ★ | `FootstepsLadder_BW.7872` — échelle, à découper | `c46a51d1-9547-4b21-9449-ca27bcee42fb` |
+|  | `FootstepsLadder_BW.7872` — échelle, à découper | `c46a51d1-9547-4b21-9449-ca27bcee42fb` |
 
 ### chute au sol
 
@@ -278,7 +279,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 
 | | Son | Identifiant Splice |
 |---|---|---|
-| ★ | `BRS_Umbrella_Sml_Open_1` | `f11d7fad-de56-4be4-8db5-733e0f2c2ca9` |
+|  | `BRS_Umbrella_Sml_Open_1` | `f11d7fad-de56-4be4-8db5-733e0f2c2ca9` |
 |  | `BRS_Umbrella_Sml_Open_2` | `d0b24b97-7ad1-4fd6-802e-f912245b0627` |
 |  | `BRS_Umbrella_Sml_Open_3` | `5c5397a0-96d9-4d76-b899-6e2e8c90e3b6` |
 |  | `BRS_Umbrella_Sml_Open_4` | `24edc678-fddb-41dd-8e95-f401b401d249` |
@@ -320,7 +321,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |  | `ESM_PG_cinematic_fx_weapons_warefare_melee_sword_cloth_combat_whoosh_01` | `35314ab6-5d32-4d99-b2b5-c7461b59a15d` |
 | ★ | `ESM_Dry_Sword_Swing` | `1d4caee9-70ce-4f01-8d1d-cbca4023c146` |
 |  | `ESM_MVG_fx_weapon_one_shot_bat_quick_swing_1_basic_short_light_swing` | `7abd4baa-2329-418d-bca4-b0d729fc35bd` |
-| ★ | `SwordFightRapier_BW.59149` — rapière, 2,8 s, à découper | `b422e92d-78b1-4aa1-8369-b444416d5e5a` |
+|  | `SwordFightRapier_BW.59149` — rapière, 2,8 s, à découper | `b422e92d-78b1-4aa1-8369-b444416d5e5a` |
 | ★ | `SwordWhipFencing_BW.59418` — fouet d'escrime, estoc vif | `6400eb3b-aca3-41ac-b6d2-2efefbd8a19a` |
 |  | `SwordWhipFencing_BW.59419` | `3999cebe-95c1-46e4-bff6-2dc2154c6a04` |
 |  | `SwordWhipFencing_BW.59422` | `60601163-6573-4b3e-9957-4d342194baee` |
@@ -514,7 +515,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |---|---|---|
 | ★ | `ESM_One_Shot_Vocal_Spider_Queen_Monster_Death_3_Insect_Bug_Screech` | `a0d91d19-665b-407c-afae-558628850e29` |
 |  | `ESM_SFSG_cinematic_fx_science_fiction_creature_monster_death` | `5f381fb6-659d-42d9-a935-d1bc088c7428` |
-| ★ | `ESM_HC3_cinematic_fx_voice_mutant_growth_death_throaty_and_squishy` | `0d37344f-0a70-4962-a528-ad778ebfe8f3` |
+|  | `ESM_HC3_cinematic_fx_voice_mutant_growth_death_throaty_and_squishy` | `0d37344f-0a70-4962-a528-ad778ebfe8f3` |
 |  | `ESM_Oneshot_Alien_Game_Vocal_Alien_Insectoid_Death_3` | `ef2a19d6-95cb-4aa2-a81a-03a77879af30` |
 |  | `ESM_HC4_Cinematic_FX_insectoid_creature_death_struggled_drop_02_2` | `745f6844-6b29-4df7-9138-72d699f25fd6` |
 |  | `ESM_One_Shot_Vocal_Basilisk_Monster_Death_2_Lizard_Reptile` | `c55bc754-d5b5-44f2-ae5e-ce41bded3665` |
@@ -719,7 +720,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 | ★ | `ESM_PG_cinematic_fx_ambience_loop_cave_water_drips_waves_wind_reverb_01` — boucle | `8c4052a9-8dca-4b06-a77e-2297938a1d17` |
 |  | `ESM_FW_fx_underground_loop_decrepit_cave_tunnel_damp_1` | `cb3221ba-2a19-4631-adae-2eeb129dd1fc` |
 |  | `ESM_FX_ambience_loop_magical_cave_natural_forest_water_drips_01` — grotte végétale | `2ec5617a-921b-430e-be06-33bf0391fa44` |
-| ★ | `CaveAmbienceDrips_HV.138` — 2 min | `1d1d79b8-c825-4ecf-beb6-c983eef9a7a3` |
+|  | `CaveAmbienceDrips_HV.138` — 2 min | `1d1d79b8-c825-4ecf-beb6-c983eef9a7a3` |
 | ★ | `Cave_BW.71` — 2,5 min | `614ec4bc-0e23-4d00-ab8e-a26d8ddd88da` |
 
 ### orage
@@ -736,7 +737,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |  | `FF_SFXT_foley_swirling_wind_mountain` | `bd75dd04-9cf8-4d36-babf-ab418e8c6922` |
 |  | `ESM_ICAL_Cinematic_FX_ambience_loop_wind_smooth_calm_noise_noise_01` — calme | `3bb8286c-5fdc-4818-9241-8527bab5c3c5` |
 |  | `ESM_ICAL_Cinematic_FX_ambience_loop_wind_wispy_whistle_howl_01` — sifflant | `5a427cf5-2705-438b-abbb-a2045afe24e9` |
-| ★ | `ESM_ICAL_Cinematic_FX_ambience_loop_wind_noise_gusty_01` — rafales | `d6dfa4bc-3140-47cc-9ab3-5e44fdbfcb1e` |
+|  | `ESM_ICAL_Cinematic_FX_ambience_loop_wind_noise_gusty_01` — rafales | `d6dfa4bc-3140-47cc-9ab3-5e44fdbfcb1e` |
 | ★ | `WindGhostlyGusts_S011SSFX.3` — ruines, rafales fantomatiques, à découper | `f9af073d-093f-4ca9-83f7-33a94eba5966` |
 |  | `BRS_Wind_Attic_Space_Gusts_Med_1` — vent dans une salle fermée | `51c8867b-f4a4-4db4-842a-f3bbe7337fea` |
 | ★ | `Soundiron_Sick3_WindyInteriors_SewerHowl_02` — vent dans les galeries | `539f8833-192c-46ee-b588-55cf44411ff0` |
@@ -937,6 +938,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |  | `ESM_PG_fx_foley_ship_captain_wood_wheel_turn_creak_ratchet_02` | `1b73658a-d6ff-48f7-a580-40c2fa86f3ef` |
 |  | `ESM_PG_fx_foley_ship_wood_wheel_turn_move_slide_creak_01` | `9e6e99d2-9c8d-4421-879f-56714f20ebb8` |
 |  | `ESM_Empire_Game_Settlement_UI_Wood_Pulley_Rope_Creak_Squeak_Wheel` — poulie | `cec6f4ed-da7b-443d-9a8c-b6008006cd8a` |
+| ★ | `ESM_HDLM_fx_foley_click_button_mechanism_latch_push_press_double_07` — bouton, dalle de pression | `3d5011a5-42cf-4553-9433-2b78a4ac4975` |
 
 ### ascenseurs
 
@@ -985,6 +987,8 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |---|---|---|
 |  | `ESM_EMWI_FX_impact_acid_poison_burn_splash_fizzle_sizzle_06` — bassin acide | `c5050de2-936c-420d-9302-c4bfdbb4e393` |
 |  | `ESM_EMWI_FX_impact_acid_immediate_bubble_splash_hiss_liquid_sizzle_06` | `aa95ce90-5dc8-424e-b677-915d94ea3e0c` |
+| ★ | `ESM_MVG_fx_object_one_shot_interactive_spike_trap_metal_trap_sharp_mechanical` — pointes qui sortent | `41ef4b1b-dcf1-4967-9672-48f779357322` |
+| ★ | `ESM_MVG_fx_object_one_shot_interactive_spike_trap_2_metal_trap_sharp_mechanical` | `07c4ef6a-cffe-4c7a-8137-ec3873983074` |
 
 ### eboulement
 
@@ -997,6 +1001,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |  | `SCP_CV_perc_sandstone_glitch_rock_distant_crash` — chute lointaine | `9bb782d2-a8fb-435e-ac83-54769dff048e` |
 | ★ | `ESM_AMT_fx_stone_drop_hit_designed_sky_is_falling_rocks_slam_pebbles_rubble_collapse` — effondrement | `0f8be7ea-c402-4d6f-81cd-8845d19fc1d2` |
 |  | `ESM_AMT_fx_stone_drop_hit_designed_throwing_stones_quick_rock` | `226b2cac-acfc-4657-9133-cec4e504a516` |
+| ★ | `ESM_EMWI_FX_impact_stone_immediate_slate_crash_crumble_tumble_boom_14` — plateforme qui s'effondre | `74022a3f-7e1e-400c-9635-3cfe23d548dc` |
 
 ### carillons
 
@@ -1040,7 +1045,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |---|---|---|
 |  | `EX_CP_perc_chain_rattle` | `c6a7fccd-2487-463f-b50b-bc5aeecca2c4` |
 |  | `EX_CP_perc_chain_rattle_longer` | `7b70915f-4e8e-4d7f-acf1-f64590163c24` |
-|  | `shs_eerie_fx_metal_rattle_Chains_chime` — chaînes qui tintent, inquiétant | `8b441853-f8bc-462e-90dc-20b5ee985ecb` |
+| ★ | `shs_eerie_fx_metal_rattle_Chains_chime` — chaînes qui tintent, inquiétant | `8b441853-f8bc-462e-90dc-20b5ee985ecb` |
 |  | `SPLC-3432_FX_Oneshot_Small_Metal_Chain_Rattle` | `2ccc6692-9d73-4771-b345-783e0206d1c0` |
 |  | `perc_metal_chain_wet` — chaîne mouillée | `41df2382-8f9e-430e-916b-9b002a983bcc` |
 
@@ -1059,7 +1064,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 
 | | Son | Identifiant Splice |
 |---|---|---|
-|  | `Soundiron_Crystal_Glass_48` — cristal touché | `028919e7-ad6d-4fe8-9d2b-493e8d3c17dc` |
+| ★ | `Soundiron_Crystal_Glass_48` — cristal touché | `028919e7-ad6d-4fe8-9d2b-493e8d3c17dc` |
 |  | `Soundiron_Crystal_Glass_50` | `a8e9fded-b710-41d1-b671-ddeed3fd4887` |
 |  | `FX_unglasses_G3_01_01_01` — verre résonant | `9f932252-a8a8-45d1-bf49-bb8b928dd282` |
 |  | `FX_unglasses_G1_01_04_06` | `156056ea-6008-4f3b-a50e-1f4ab0b85bc9` |
@@ -1165,7 +1170,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 
 | | Son | Identifiant Splice |
 |---|---|---|
-|  | `SpringBoing_S011TX.514` — champignon rebondissant, ressort réaliste | `b2069c09-b214-426f-a0ee-7456e28f3727` |
+| ★ | `SpringBoing_S011TX.514` — champignon rebondissant, ressort réaliste | `b2069c09-b214-426f-a0ee-7456e28f3727` |
 |  | `FF_CRT_sfx_boing_one_low` — rebond grave | `480282b8-b903-4482-8451-93ccc179c68d` |
 |  | `ESM_Mobile_Game_One_Shot_Action_Pogo_Jump_2` — rebond sur un ennemi | `20708268-c833-4800-aabe-7bdf531b4e80` |
 |  | `ESM_Springs_3_Mobile_App_Game_FX_Magic_Touch_Movement_Whoosh` | `2d339fac-5292-46a0-96da-b56200c9df2a` |
@@ -1185,13 +1190,16 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 
 | | Son | Identifiant Splice |
 |---|---|---|
-| ★ | `ESM_Ancient_Game_Menu_UI_Click_Accent_Press_Fantasy` | `d2fe8346-cc2f-4c64-9bc4-bc447f3f396f` |
-| ★ | `ESM_Ancient_Game_Menu_UI_Click_2_Metal_Accent_Press_Fantasy` | `d9e95968-10ce-4753-8e8a-2621c7777ece` |
+|  | `ESM_Ancient_Game_Menu_UI_Click_Accent_Press_Fantasy` | `d2fe8346-cc2f-4c64-9bc4-bc447f3f396f` |
+|  | `ESM_Ancient_Game_Menu_UI_Click_2_Metal_Accent_Press_Fantasy` | `d9e95968-10ce-4753-8e8a-2621c7777ece` |
 |  | `ESM_Ancient_Game_Menu_UI_Click_3_Metal_Accent_Press_Fantasy` | `4de1a1cc-e640-447c-a1ae-37cb7c2e6fa1` |
 |  | `ESM_Kids_Game_Menu_UI_Disappear_02_Selection_Button_Click_Tap` — retour | `351480ff-8ede-4617-a20b-6830ab961698` |
 | ★ | `ESM_HCGUI_fx_negative_bass_whoosh` — retour, fermer un menu | `cb123ce4-bed3-4ef7-b785-9eff67d2364c` |
 |  | `ESM_HCGUI_fx_negative_back_bass_sweep_quick_whoosh` | `d0015849-8d21-4694-bfb0-815559889d77` |
 | ★ | `ESM_Fantasy_Game_Crafting_UI_Tab_Button_4_Click_Switch_Lever_Latch` — changer d'onglet | `433e96a2-5d57-426c-b978-fa1d7af4e8f3` |
+| ★ | `ESM_Empire_Game_Menu_User_Interface_UI_Tab_Click_Switch_Wooden_1` — clic bois, remplace 244 | `98f8c28e-9dd4-4b10-81bc-c807b726c1cd` |
+| ★ | `ESM_Empire_Game_Menu_User_Interface_UI_Tab_Click_Switch_Wooden_2` — remplace 245 | `174f0333-903d-4c6a-9ffa-e9f809d814a0` |
+| ★ | `ESM_Empire_Game_Menu_User_Interface_UI_Select_1_Stone_Rock_Hit_Click` — choix confirmé, pierre | `572df561-8e15-41ff-a73b-3b4fb000f7bb` |
 
 ### validation
 
@@ -1206,10 +1214,12 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 
 | | Son | Identifiant Splice |
 |---|---|---|
-| ★ | `ESM_Christmas_Present_Open_7_Crumple_Paper` — carte, à adoucir | `ba6d919f-879b-4ac1-84e7-a13d322d3272` |
+|  | `ESM_Christmas_Present_Open_7_Crumple_Paper` — carte, à adoucir | `ba6d919f-879b-4ac1-84e7-a13d322d3272` |
 |  | `ESM_Christmas_Present_Open_2_Crumple_Paper` | `a78d4c50-9917-428f-81c4-8e9f7fe40c49` |
 | ★ | `ESM_PG_fx_ui_button_paper_tap_swipe_marker_pen_scratch_01` — marqueur posé sur la carte | `0a16bd4a-4c4e-4d64-a105-09a6aa13fcb6` |
 |  | `ESM_PG_fx_ui_button_paper_tap_swipe_marker_pen_scratch_02` | `e1860e26-a63d-452c-a77e-6dfafacb4cfd` |
+| ★ | `ESM_MVG_fx_item_one_shot_map_paper_book_scroll_open` — ouvrir la carte, remplace 252 | `94e5fc99-f574-4c87-98e9-4b9370e0a3a1` |
+| ★ | `ESM_Empire_Game_Settlement_UI_Open_Paper_Quest_Log_1_UI_Crinkle_Map_Menu` | `08d384a5-32c3-4f7c-a196-3ed1f03c7d06` |
 
 ### journal
 
@@ -1267,6 +1277,13 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |  | `SPLC-0906_FX_Oneshot_Glass_Bottle_Clink` | `1b385ca5-622e-402a-94d7-bd0601d9a274` |
 | ★ | `ESM_PG_fx_glass_clink_bottle_knock_clang_ring_cheers_05` — fioles qui s'entrechoquent, cabinet médical | `5f7e2834-fc62-41a9-b518-e036866ac7de` |
 |  | `ESM_SPG_fx_ui_notification_store_potion_purchase_cork_glass_bottle_04` — achat chez un marchand | `b7e83cea-98c0-4099-8843-29a02564b9f2` |
+
+### repos
+
+| | Son | Identifiant Splice |
+|---|---|---|
+| ★ | `ESM_FG2_FX_magic_one_shot_shimmer_legendary_item_found_swell_01` — point de repos, objet rare trouvé | `0f8c524b-7fff-4c89-bbc8-cfa65e418c84` |
+| ★ | `ESM_FG2_FX_magic_one_shot_shimmer_weapon_unlock_swell_03` — amélioration du Sépale | `19325e38-a6a2-4699-8c4e-b1faacf5ecbf` |
 
 ## Lumière et virus — priorité 1
 
@@ -1412,6 +1429,7 @@ Légende : *à découper* = enregistrement long dont on tirera plusieurs sons ; 
 |  | `ESM_QG_FX_game_actions_anvil_hammer_forge_hit_03` | `abc4eeae-f218-47ce-a8fe-7353c712835b` |
 |  | `ESM_QG_FX_game_actions_anvil_hammer_forge_hit_05` | `2e709c3e-eac8-4d2f-b6ad-3004f65012ac` |
 |  | `ESM_Ancient_Game_Blacksmith_Forge_Hammer_Fantasy` — amélioration de l'arme | `c3e47a60-41a2-452d-90af-77271def4dce` |
+| ★ | `FF_CA_foley_shop_bell_short_lower` — clochette d'échoppe, marchand | `3e259313-5d74-4e60-b916-3d391fbb736c` |
 
 ### masques
 

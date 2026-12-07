@@ -4,7 +4,7 @@ heros/pas_pierre	ESM_Fantasy_Game_Footstep_Stone_Light_C	87733346-d5ae-41a8-bbb4
 heros/pas_pierre	ESM_Fantasy_Game_Footstep_Stone_Light_D	19c025d6-c5f6-44f2-aa25-6a88dd116527	2
 heros/pas_pierre	ESM_Fantasy_Game_Footstep_Stone_Light_E	e7d019fc-c00a-47ba-aae8-42ed2f07e2c5	1
 heros/pas_pierre	ESM_Fantasy_Game_Footstep_Stone_Light_F	4a6d3fb2-0229-498e-a8a2-89fcbcde354c	2
-heros/pas_pierre	ESM_Fantasy_Game_Footstep_Stone_Light_G	47a8c18b-82fd-497c-92dc-d3df52db7b59	1
+heros/pas_pierre	ESM_Fantasy_Game_Footstep_Stone_Light_G	47a8c18b-82fd-497c-92dc-d3df52db7b59	2
 heros/pas_pierre	ESM_Fantasy_Game_Footstep_Stone_Light_H	c747d9ad-3e5b-4a06-a0aa-406c34ee4e1f	2
 heros/pas_pierre	ESM_Fantasy_Game_Footstep_Stone_Light_I	7d6aeda1-70c8-44c5-a87a-d4dd914f54fd	2
 heros/pas_pierre	ESM_Fantasy_Game_Footstep_Stone_Light_J	02bbefb8-b812-4ecd-84dd-d9d4ee3ea535	2
@@ -12,7 +12,7 @@ heros/pas_herbe	FF_SFXT_foley_footsteps_grass_leaves (18 s, à découper)	05d9ed
 heros/pas_herbe	BRS_Footsteps_Walk_Grass_Leaves_Wet (36 s, à découper)	d157f38c-103a-4eb3-af46-a3f52e9a8cce	1
 heros/pas_terre	ESM_SG_fx_footsteps_dirt_boot_gravel_01	eddd289f-ebc2-45b2-929d-b1f04bd552c3	1
 heros/pas_terre	ESM_SG_fx_footsteps_dirt_boot_gravel_02	b000f20e-1a23-4ee6-854f-afd198affb58	2
-heros/pas_terre	ESM_SG_fx_footsteps_dirt_boot_gravel_03	adeec7d9-778f-425b-887c-42b5f8715358	1
+heros/pas_terre	ESM_SG_fx_footsteps_dirt_boot_gravel_03	adeec7d9-778f-425b-887c-42b5f8715358	2
 heros/pas_terre	ESM_SG_fx_footsteps_dirt_boot_gravel_04	06c781b8-782a-4b5d-bcc3-775c5a04a221	2
 heros/pas_terre	ESM_SG_fx_footsteps_dirt_boot_gravel_05	b2606c95-08c9-417a-bd02-31922fcdb2f2	2
 heros/pas_terre	ESM_SG_fx_footsteps_dirt_run_boot_gravel_01	a0f003df-f893-4cc5-a5fa-ae78406f4609	1
@@ -20,7 +20,7 @@ heros/pas_terre	ESM_SG_fx_footsteps_dirt_run_boot_gravel_04	5bf0db32-b5d2-4d2e-b
 heros/pas_eau	ESM_DGF_..._puddle_walk_light_impact_splash_small_07	6b66591d-be11-4a66-9021-163080cb75a9	1
 heros/pas_eau	ESM_DGF_..._puddle_walk_light_impact_splash_small_08	ea8a514f-7c00-4f0c-aeb6-a0ca6fe67112	2
 heros/pas_eau	ESM_DGF_..._puddle_walk_light_impact_splash_small_09	e6856fb2-c346-4fa5-948b-abff6b8e1cfd	2
-heros/pas_eau	ESM_DGF_..._puddle_run_light_impact_splash_small_08	2944e291-2b04-4efb-84dc-55c49dee61d0	1
+heros/pas_eau	ESM_DGF_..._puddle_run_light_impact_splash_small_08	2944e291-2b04-4efb-84dc-55c49dee61d0	2
 heros/pas_eau	ESM_DGF_..._puddle_run_light_impact_splash_small_13	c78b2504-eb4b-4f2d-948a-4e4668de6451	2
 heros/pas_eau	ESM_DGF_..._shallow_walk_puddle_splash_surface_wet_01	a3ee8a8b-9780-4501-8685-9a2ac68118f8	1
 heros/pas_eau	ESM_DGF_..._shallow_walk_puddle_splash_surface_wet_09	dae1957b-74cb-4505-b5d9-30fe290600a2	2
@@ -30,20 +30,20 @@ heros/pas_bois	FootstepsBridge_BW.8284 (pont, 5,6 s)	ad94a282-efae-408a-92f3-b50
 heros/pas_bois	FootstepsWood_BW.8374 (4,7 s, à découper)	edccac51-073e-4472-85d1-d9adb2666992	1
 heros/cape	ESM_MU_FX_foley_cloth_whoosh_organic_basic_small_quick_swoosh_13	8f888f87-188c-4069-9306-4838850aecb4	1
 heros/cape	ESM_SG_fx_foley_cloth_flap_thump_slide_swing_air_fast_02	27d5ddf6-b12d-4dd0-8b9b-7216562de6a9	2
-heros/cape	ESM_MU_FX_foley_cloth_whoosh_dash_medium_movement_rustling_jump_01	31b86748-f1a8-49e3-981d-913ac91c888f	1
+heros/cape	ESM_MU_FX_foley_cloth_whoosh_dash_medium_movement_rustling_jump_01	31b86748-f1a8-49e3-981d-913ac91c888f	2
 heros/cape	ESM_MU_FX_foley_cloth_whoosh_dash_medium_movement_rustling_jump_07	67b43f69-54bf-47fd-8edf-2082b7a5b59c	2
 heros/cape	ESM_CH_fx_hit_cloth_leather_canvas_tail_rustle_02	5cdcd636-8030-441b-bb43-5bdf8a295c61	2
 heros/ruee	ESM_MVG_fx_movement_one_shot_quick_dash_cloak_armed_whoosh_hard_quick	01307091-c57e-4158-bbd0-7725ee8067cf	1
 heros/ruee	ESM_MU_FX_foley_cloth_whoosh_dash_long_movement_rustling_flapping_05	8f00c17d-2aa4-4c28-a916-e2b7c7e24751	2
 heros/saut	ESM_Subtle_Jump_Airy_Whoosh_Pass_By	e2addfe3-831c-4d0b-b99f-25598e08a8af	1
 heros/saut	ESM_Light_Airy_Whoosh_1	e4309395-64f8-4dff-a876-1d046eb6aa64	1
-heros/saut	ESM_FG2_FX_footsteps_one_shot_jump_designed_character_playful_04	36d205ac-0a19-436a-b997-d4b7034b7f3d	1
+heros/saut	ESM_FG2_FX_footsteps_one_shot_jump_designed_character_playful_04	36d205ac-0a19-436a-b997-d4b7034b7f3d	2
 heros/saut	ESM_Jump_and_Land_2	3cf00c19-dc38-4329-868d-9c08fea3256e	2
 heros/reception	ESM_ICAL_FX_movement_footstep_ice_jump_impact_land_debris_01 (glace/éboulis)	1dd8e5b5-3d0b-46a3-892b-84d6bcdbda70	1
 heros/reception	ESM_ICAL_FX_movement_footstep_ice_jump_impact_land_debris_03	cfc8018b-6fa8-47f9-9a74-54f1249cda5e	2
 heros/reception	ESM_ICAL_FX_movement_footstep_ice_jump_impact_land_crunch_02	daed3e2a-fe5d-49ce-8893-817d16cba534	1
 heros/reception_lourde	DirtHitHeavy_SFXB.2316	867ce228-53ec-45be-b326-9bbbb99f408a	1
-heros/reception_lourde	BodyFallDirt_BW.11725	40e21c38-d60e-4633-b6bf-f263784b1f68	1
+heros/reception_lourde	BodyFallDirt_BW.11725	40e21c38-d60e-4633-b6bf-f263784b1f68	2
 heros/reception_lourde	ESM_PG_cinematic_fx_weapons_warefare_bodyfall_crunch_hit_drop_07	4b66441a-bf79-4425-a228-a259753f7166	2
 heros/reception_lourde	ESM_Fighting_Game_..._Body_Fall_Land_Knockdown_Impact_Downed_Drop_Quick_01	ce55cc6a-320a-4a22-a46d-6e31c4238640	2
 heros/glissade_murale	RockSlateMovement_S08FO.2_3	8d208e79-b8a3-44c4-9d2c-f6e273cd135b	1
@@ -51,13 +51,13 @@ heros/glissade_murale	RockSlateMovement_S08FO.2_4	49900413-f96b-4c18-954c-6d8ea8
 heros/glissade_murale	ESM_TDG_FX_tower_one_shot_deploy_friction_slide_shale_clatter_drag_impact_02	b15cb947-7996-4e80-93cf-eff944306113	1
 heros/ruee	ESM_MVG_fx_movement_one_shot_medium_dash_cloak_armed_whoosh_hard	de672191-dd8f-4f8a-99e5-fa6f47ff5b07	1
 heros/ruee	WhipMovementFast_BWFX.4758	b5c86a91-6ebd-48c1-9f10-4e8624ee4d72	2
-heros/ruee	ESM_Fast_Airy_Whoosh	838c31cc-1c7a-4f6d-88ed-8206d82e592e	1
+heros/ruee	ESM_Fast_Airy_Whoosh	838c31cc-1c7a-4f6d-88ed-8206d82e592e	2
 heros/ruee	ESM_AG_Cinematic_FX_movement_one_shot_fast_dash_leaves_shuffling_07	378fe827-1de0-48a0-8a57-d2eed46245f7	2
 heros/derapage	FF_EFX_foley_running_track_skid	b2ca65bc-7a52-433d-8db6-5e1ea409fdcd	2
 heros/derapage	FF_EFX_foley_running_track_slide	1f3b8150-2be7-46b6-8671-2e963cb6e8b5	2
-heros/derapage	BRS_Feet_Runners_Concrete_Slide_Fast	7f9f95b4-a752-4891-abc8-a989bc60702a	2
-heros/derapage	FF_HN_foley_footsteps_skid_concrete	a54d72ae-2c16-4f6e-85be-e47391a4f340	1
-sepale/ouverture	BRS_Umbrella_Sml_Open_1	f11d7fad-de56-4be4-8db5-733e0f2c2ca9	1
+heros/derapage	BRS_Feet_Runners_Concrete_Slide_Fast	7f9f95b4-a752-4891-abc8-a989bc60702a	1
+heros/derapage	FF_HN_foley_footsteps_skid_concrete	a54d72ae-2c16-4f6e-85be-e47391a4f340	2
+sepale/ouverture	BRS_Umbrella_Sml_Open_1	f11d7fad-de56-4be4-8db5-733e0f2c2ca9	2
 sepale/ouverture	BRS_Umbrella_Sml_Open_2	d0b24b97-7ad1-4fd6-802e-f912245b0627	2
 sepale/ouverture	BRS_Umbrella_Sml_Open_3	5c5397a0-96d9-4d76-b899-6e2e8c90e3b6	2
 sepale/ouverture	BRS_Umbrella_Sml_Open_4	24edc678-fddb-41dd-8e95-f401b401d249	2
@@ -77,7 +77,7 @@ sepale/estoc	ESM_FG2_FX_combat_one_shot_sword_whoosh_metal_swing_5	99f2fa6c-d22f
 sepale/estoc	ESM_PG_cinematic_fx_weapons_warefare_melee_sword_cloth_combat_whoosh_01	35314ab6-5d32-4d99-b2b5-c7461b59a15d	2
 sepale/estoc	ESM_Dry_Sword_Swing	1d4caee9-70ce-4f01-8d1d-cbca4023c146	1
 sepale/estoc	ESM_MVG_fx_weapon_one_shot_bat_quick_swing_1_basic_short_light_swing	7abd4baa-2329-418d-bca4-b0d729fc35bd	2
-sepale/estoc	SwordFightRapier_BW.59149 (rapière, 2,8 s, à découper)	b422e92d-78b1-4aa1-8369-b444416d5e5a	1
+sepale/estoc	SwordFightRapier_BW.59149 (rapière, 2,8 s, à découper)	b422e92d-78b1-4aa1-8369-b444416d5e5a	2
 sepale/touche_chair	ESM_AG_Cinematic_FX_combat_one_shot_impact_sword_hit_clatter_weapon_stab_01	460f2827-b70a-47d5-b43a-40505e62d23b	1
 sepale/touche_chair	ESM_AG_Cinematic_FX_combat_one_shot_impact_sword_hit_clatter_weapon_stab_02	fa44e397-115f-47c3-838a-c95f050f8dcf	2
 sepale/touche_chair	ESM_AG_Cinematic_FX_combat_one_shot_impact_sword_hit_clatter_weapon_stab_03	0acf1fd7-3332-4ca5-a263-ee0900ac1092	2
@@ -153,7 +153,7 @@ creatures/volants	SPLC-3930_FX_Oneshot_Birds_Hawk_Wings_Flap_Flutter	167ffa09-b2
 creatures/volants	ESM_One_Shot_Vocal_Roc_Monster_Wing_Flap_and_Shuffle (grandes ailes)	ccd7271d-4a82-4e24-a9cb-67d8d1dcd5bb	2
 creatures/morts	ESM_One_Shot_Vocal_Spider_Queen_Monster_Death_3_Insect_Bug_Screech	a0d91d19-665b-407c-afae-558628850e29	1
 creatures/morts	ESM_SFSG_cinematic_fx_science_fiction_creature_monster_death	5f381fb6-659d-42d9-a935-d1bc088c7428	2
-creatures/morts	ESM_HC3_cinematic_fx_voice_mutant_growth_death_throaty_and_squishy	0d37344f-0a70-4962-a528-ad778ebfe8f3	1
+creatures/morts	ESM_HC3_cinematic_fx_voice_mutant_growth_death_throaty_and_squishy	0d37344f-0a70-4962-a528-ad778ebfe8f3	2
 creatures/morts	ESM_Oneshot_Alien_Game_Vocal_Alien_Insectoid_Death_3	ef2a19d6-95cb-4aa2-a81a-03a77879af30	2
 creatures/morts	ESM_HC4_Cinematic_FX_insectoid_creature_death_struggled_drop_02_2	745f6844-6b29-4df7-9138-72d699f25fd6	2
 creatures/morts	ESM_One_Shot_Vocal_Basilisk_Monster_Death_2_Lizard_Reptile	c55bc754-d5b5-44f2-ae5e-ce41bded3665	2
@@ -177,7 +177,7 @@ ambiances/grottes	ESM_EMDP1_cinematic_fx_ambience_loop_bat_cave_water_drip_hollo
 ambiances/grottes	ESM_PG_cinematic_fx_ambience_loop_cave_water_drips_waves_wind_reverb_01 (boucle)	8c4052a9-8dca-4b06-a77e-2297938a1d17	1
 ambiances/grottes	ESM_FW_fx_underground_loop_decrepit_cave_tunnel_damp_1	cb3221ba-2a19-4631-adae-2eeb129dd1fc	2
 ambiances/grottes	ESM_FX_ambience_loop_magical_cave_natural_forest_water_drips_01 (grotte végétale)	2ec5617a-921b-430e-be06-33bf0391fa44	2
-ambiances/grottes	CaveAmbienceDrips_HV.138 (2 min)	1d1d79b8-c825-4ecf-beb6-c983eef9a7a3	1
+ambiances/grottes	CaveAmbienceDrips_HV.138 (2 min)	1d1d79b8-c825-4ecf-beb6-c983eef9a7a3	2
 ambiances/grottes	Cave_BW.71 (2,5 min)	614ec4bc-0e23-4d00-ab8e-a26d8ddd88da	1
 eau/gouttes	ESM_MVG_fx_water_one_shot_drop2_element_quick_short_reverb	6bbd2966-5701-44d4-aa97-9606e9a1fd4f	2
 eau/gouttes	KSHMR_Water_Drop_03_-__B_	34bf4a97-b487-4824-9100-05b1ded3107e	2
@@ -202,7 +202,7 @@ ambiances/orage	ESM_Horror_Game_Foley_Nature_Thunder_Deep_Rumble_1_Approaching_D
 ambiances/vent	FF_SFXT_foley_swirling_wind_mountain	bd75dd04-9cf8-4d36-babf-ab418e8c6922	2
 ambiances/vent	ESM_ICAL_Cinematic_FX_ambience_loop_wind_smooth_calm_noise_noise_01 (calme)	3bb8286c-5fdc-4818-9241-8527bab5c3c5	2
 ambiances/vent	ESM_ICAL_Cinematic_FX_ambience_loop_wind_wispy_whistle_howl_01 (sifflant)	5a427cf5-2705-438b-abbb-a2045afe24e9	2
-ambiances/vent	ESM_ICAL_Cinematic_FX_ambience_loop_wind_noise_gusty_01 (rafales)	d6dfa4bc-3140-47cc-9ab3-5e44fdbfcb1e	1
+ambiances/vent	ESM_ICAL_Cinematic_FX_ambience_loop_wind_noise_gusty_01 (rafales)	d6dfa4bc-3140-47cc-9ab3-5e44fdbfcb1e	2
 decor/vegetation	FoliageMovement_S08FO.1028	59fce5bb-61bb-4472-8eb6-91f3e52294c3	2
 decor/vegetation	FoliageMovement_S011TX.352	734207c5-e0fd-41fd-99cf-4083bb79d985	2
 decor/vegetation	FoliageHitBush_SFXB.2331 (buisson frappé)	867b6dbb-194e-425e-87b4-114872cbb7c6	1
@@ -241,15 +241,15 @@ decor/destructible	SPLC-1419_FX_Oneshot_Impact_Dirt_Crumble	2aba2576-0a97-46d1-9
 decor/destructible	ESM_SPG_fx_breakable_wood_break_metal_drop_smash_01 (caisse)	20853ef6-50d1-4b7a-90ba-c5bfd7672bcb	2
 decor/destructible	ESM_SPG_fx_breakable_wood_break_metal_drop_smash_02	ea43ee0b-8dca-49c9-9a58-dbac0aba5d8a	2
 decor/destructible	ESM_SPG_fx_breakable_wood_break_metal_drop_smash_04	a909da65-8dea-4ebf-a510-a9e44a3c17cb	2
-interface/navigation	ESM_Ancient_Game_Menu_UI_Click_Accent_Press_Fantasy	d2fe8346-cc2f-4c64-9bc4-bc447f3f396f	1
-interface/navigation	ESM_Ancient_Game_Menu_UI_Click_2_Metal_Accent_Press_Fantasy	d9e95968-10ce-4753-8e8a-2621c7777ece	1
+interface/navigation	ESM_Ancient_Game_Menu_UI_Click_Accent_Press_Fantasy	d2fe8346-cc2f-4c64-9bc4-bc447f3f396f	2
+interface/navigation	ESM_Ancient_Game_Menu_UI_Click_2_Metal_Accent_Press_Fantasy	d9e95968-10ce-4753-8e8a-2621c7777ece	2
 interface/navigation	ESM_Ancient_Game_Menu_UI_Click_3_Metal_Accent_Press_Fantasy	4de1a1cc-e640-447c-a1ae-37cb7c2e6fa1	2
 interface/navigation	ESM_Kids_Game_Menu_UI_Disappear_02_Selection_Button_Click_Tap (retour)	351480ff-8ede-4617-a20b-6830ab961698	2
 interface/validation	ESM_Ambient_Game_Menu_Soft_Wood_Confirm_1	664fe932-f212-4a12-9443-6328edc755d2	1
 interface/validation	ESM_Ambient_Game_Menu_Soft_Wood_Confirm_2	32c16cde-9493-4b84-939f-12489aeb197e	2
 interface/validation	ESM_Ambient_Game_Menu_Percussive_Confirm_1_Wood	5176f330-18bc-4927-90fd-08f3c2ab28bb	1
 interface/validation	ESM_Ambient_Game_Menu_Percussive_Confirm_2_Wood_Pause	5eadab65-f43d-4d07-86f8-b967264edc81	2
-interface/carte	ESM_Christmas_Present_Open_7_Crumple_Paper (carte, à adoucir)	ba6d919f-879b-4ac1-84e7-a13d322d3272	1
+interface/carte	ESM_Christmas_Present_Open_7_Crumple_Paper (carte, à adoucir)	ba6d919f-879b-4ac1-84e7-a13d322d3272	2
 interface/carte	ESM_Christmas_Present_Open_2_Crumple_Paper	a78d4c50-9917-428f-81c4-8e9f7fe40c49	2
 objets/ramassage	ESM_Magic_Game_Phantom_Wisp_Item_Hit_Fantasy_Pickup	58441dd4-2af7-480c-8d62-a26cf8dc49fd	1
 objets/ramassage	ESM_Fantasy_Game_Item_Pickup_Sword_Spell_Cast_Instant_Hit_Wizard	787831aa-6b2a-4083-97d7-ef8a71add1bf	2
@@ -268,7 +268,7 @@ heros/degats	ESM_Fighting_Game_..._Combat_Hits_Punch_Bone_Break_Impact_01	ffa125
 heros/degats	ESM_Fighting_Game_..._Combat_Hits_Punch_Bone_Break_Impact_03	91771711-933d-4cc0-b602-2905f3088b13	2
 heros/degats	ESM_Fighting_Game_..._Attack_Punch_Impact_Wood_Body_Death_Body_Hit_Die	4f36047c-38be-414c-b5b6-793b51a13537	2
 heros/degats	FNF_MTT_fx_hit_hard_quick_hybrid_future (coup grave, à couper court)	f2ca6174-5bff-4674-8f4c-73cf0c211238	1
-heros/vie_basse	MNT_HBT_Heartbeat_Slow_Down_Event	28a998e4-656c-4fb3-ac24-4295d9db5365	2
+heros/vie_basse	MNT_HBT_Heartbeat_Slow_Down_Event	28a998e4-656c-4fb3-ac24-4295d9db5365	1
 heros/vie_basse	FNF_ISD_fx_bathroom_door_heartbeat	3e241892-c79b-49dc-9817-4942d01c749d	2
 creatures/attaques	FNF_NE_foley_whoosh_swipe_fast_monster_hiss	773edf05-72e3-4a60-86fa-28928debe0fe	2
 creatures/attaques	BRS_Flesh_Splat_Juicy_Squish_2 (éclatement)	7ec293e0-b281-4cd4-8a63-4b0479c55e9d	1
@@ -404,11 +404,11 @@ heros/pas_boue	FootstepsMud_BW.8040	c60215b4-cbce-49f8-909f-814bc8e28027	2
 heros/pas_boue	ESM_FG2_FX_footsteps_one_shot_mud_liquid_squelch_splat_06	4fdfcd82-6bc7-497b-af7b-cd57d87a8c30	1
 heros/pas_boue	ESM_FG2_FX_footsteps_one_shot_mud_squelch_suction_08	3692c71d-3d6d-413a-9bb3-033a813a1fa1	2
 heros/pas_boue	ESM_FG2_FX_footsteps_one_shot_mud_muffled_splat_07	4b98684c-3c18-4f68-bd79-0cb509b00eb3	2
-heros/escalade	ESM_PG_fx_footstep_rope_rustle_wood_tension_ladder_climb_01 (échelle de corde)	fe792b10-50f1-4cd4-82d4-7336192bbdcf	2
+heros/escalade	ESM_PG_fx_footstep_rope_rustle_wood_tension_ladder_climb_01 (échelle de corde)	fe792b10-50f1-4cd4-82d4-7336192bbdcf	1
 heros/escalade	ESM_PG_fx_footstep_rope_rustle_wood_tension_ladder_climb_03	ea6ad12d-f37c-402c-97c5-8d0b2d943255	2
 heros/escalade	ESM_PG_fx_footstep_rope_rustle_wood_tension_ladder_climb_05	10f3daad-1d12-41d6-8e69-1fd08c7561c9	2
 heros/escalade	ESM_PG_fx_footstep_rope_friction_scrape_tension_slide_climb_05 (glisser le long d'une corde)	bfaa19a9-460e-4c11-9ed5-780412753ed3	2
-heros/escalade	FootstepsLadder_BW.7872 (échelle, à découper)	c46a51d1-9547-4b21-9449-ca27bcee42fb	1
+heros/escalade	FootstepsLadder_BW.7872 (échelle, à découper)	c46a51d1-9547-4b21-9449-ca27bcee42fb	2
 eau/nage	ESM_PG_fx_water_swimming_ripple_stroke_04	bfc27aac-bb0a-4598-8702-86d3cb43a5e1	1
 eau/nage	ESM_PG_fx_water_swimming_ripple_stroke_08	c4aa4340-4030-479a-9732-d68933d2561e	2
 eau/nage	ESM_PG_fx_water_swimming_ripple_stroke_15	b4530391-ee33-4771-ad2e-2e0307f6b94b	1
@@ -427,7 +427,7 @@ creatures/visqueuses	ESM_MU_FX_liquid_whoosh_slime_movement_cast_poision_08	dd14
 creatures/petites	ESM_Oneshot_Alien_Game_Footstep_Small_Alien_6 (petite patte)	4d99e428-afd6-4f01-8eda-3267db57bd6f	2
 decor/chaines	EX_CP_perc_chain_rattle	c6a7fccd-2487-463f-b50b-bc5aeecca2c4	2
 decor/chaines	EX_CP_perc_chain_rattle_longer	7b70915f-4e8e-4d7f-acf1-f64590163c24	2
-decor/chaines	shs_eerie_fx_metal_rattle_Chains_chime (chaînes qui tintent, inquiétant)	8b441853-f8bc-462e-90dc-20b5ee985ecb	2
+decor/chaines	shs_eerie_fx_metal_rattle_Chains_chime (chaînes qui tintent, inquiétant)	8b441853-f8bc-462e-90dc-20b5ee985ecb	1
 decor/chaines	SPLC-3432_FX_Oneshot_Small_Metal_Chain_Rattle	2ccc6692-9d73-4771-b345-783e0206d1c0	2
 decor/chaines	perc_metal_chain_wet (chaîne mouillée)	41df2382-8f9e-430e-916b-9b002a983bcc	2
 decor/vapeur	BRS_Steam_Release_Iron_Chuff_Hiss_1	c1f2ca7e-daf0-4de1-8300-49d5ad45acae	1
@@ -441,7 +441,7 @@ decor/feu	KSHMR_sok5_fx_fire_match_strike (allumer une lanterne)	64bf0110-3606-4
 decor/feu	KSHMR_sok5_fx_fire_snuff (éteindre)	17408e70-b90e-4d1b-8a07-f413f8cbc955	2
 decor/feu	KSHMR_sok5_fx_fire_campfire (feu de camp, repos)	5265eb11-6884-43f5-90e8-9734758944d4	2
 decor/feu	MNT_WC_FX_Willow_Creek_One_Ambience_Fire_Crackle (boucle)	a4b17285-1ab5-4c34-9832-6f06df9ad986	2
-decor/cristaux	Soundiron_Crystal_Glass_48 (cristal touché)	028919e7-ad6d-4fe8-9d2b-493e8d3c17dc	2
+decor/cristaux	Soundiron_Crystal_Glass_48 (cristal touché)	028919e7-ad6d-4fe8-9d2b-493e8d3c17dc	1
 decor/cristaux	Soundiron_Crystal_Glass_50	a8e9fded-b710-41d1-b671-ddeed3fd4887	2
 decor/cristaux	FX_unglasses_G3_01_01_01 (verre résonant)	9f932252-a8a8-45d1-bf49-bb8b928dd282	2
 decor/cristaux	FX_unglasses_G1_01_04_06	156056ea-6008-4f3b-a50e-1f4ab0b85bc9	2
@@ -564,7 +564,7 @@ sepale/touche_carapace	ESM_FG2_FX_combat_one_shot_blade_metal_strike_armor_defle
 boss/pas	ESM_DGF_fx_foley_footstep_stone_undead_knight_slow_walk_clunky_metalic_heavy_19 (gardien en armure)	3d8e8db4-1dc2-4497-9ba4-bb9bc37e7fb0	2
 boss/pas	ESM_DGF_fx_foley_footstep_stone_undead_knight_walk_clunky_metalic_heavy_07	1c5374a6-e1bb-4ced-9656-089f20f80b6c	2
 boss/impacts	FNF_MTT_fx_hit_braam_wash_massive_ringing (révélation)	5df58fcc-66c2-4af3-a68d-c6067f523b0f	2
-heros/vie_basse	HeartbeatSlowLow_SFXB.1383 (battement grave, boucle à découper)	2eba7b56-2ead-4ed5-9a7f-db2a30980860	1
+heros/vie_basse	HeartbeatSlowLow_SFXB.1383 (battement grave, boucle à découper)	2eba7b56-2ead-4ed5-9a7f-db2a30980860	2
 interface/journal	ESM_Fantasy_Game_Book_Page_Turn_1_Paper_Library_Ancient (journal, bestiaire)	21dde5cc-2bab-46df-a9ca-8847902ed6e9	1
 interface/journal	ESM_Fantasy_Game_Book_Page_Turn_2_Paper_Library_Ancient	4124c4ef-992f-4bff-88d0-7bd1283b704d	2
 interface/journal	ESM_MVG_fx_item_one_shot_turning_page_paper_book_scroll_open	d5590806-d53b-408c-b9a2-1e4e8fc6a90b	2
@@ -625,7 +625,7 @@ heros/cape	ESM_EMDP1_fx_foley_loop_rustle_whoosh_flying_01 (chute longue, boucle
 sepale/planage_boucle	ESM_EMDP1_fx_foley_loop_parachute_flag_flap_rustle_01 (ombrelle qui flotte, boucle)	2af93e3b-0372-492b-a1ea-0b4a6cbcade9	1
 sepale/planage_boucle	ESM_EMDP1_fx_foley_loop_fabric_sail_billowing_wind (étoffe gonflée par le vent)	ab6c6e8a-5d22-45cb-9bdc-5176580ecf6e	2
 decor/vent	ESM_PG_cinematic_fx_ship_loop_cloth_flag_shake_flap (bannières, tentures, boucle)	cd5ebb09-f1b1-4c5b-b79c-76b262ac13b5	2
-decor/rebonds	SpringBoing_S011TX.514 (champignon rebondissant, ressort réaliste)	b2069c09-b214-426f-a0ee-7456e28f3727	2
+decor/rebonds	SpringBoing_S011TX.514 (champignon rebondissant, ressort réaliste)	b2069c09-b214-426f-a0ee-7456e28f3727	1
 decor/rebonds	FF_CRT_sfx_boing_one_low (rebond grave)	480282b8-b903-4482-8451-93ccc179c68d	2
 decor/rebonds	ESM_Mobile_Game_One_Shot_Action_Pogo_Jump_2 (rebond sur un ennemi)	20708268-c833-4800-aabe-7bdf531b4e80	2
 decor/rebonds	ESM_Springs_3_Mobile_App_Game_FX_Magic_Touch_Movement_Whoosh	2d339fac-5292-46a0-96da-b56200c9df2a	2
@@ -689,3 +689,15 @@ boss/impacts	FF_IE_fx_slam_massive (onde de choc)	e50e46aa-5269-4826-9849-73f366
 boss/impacts	FF_IE_fx_slam_smash	7852fc2f-31d0-4029-9784-1f7332d3d4ab	2
 boss/impacts	FF_IE_fx_slam_piledrive (chute du boss)	08539b0c-cb30-4b6d-b608-a832a4ac0196	2
 creatures/attaques	BladeScrape_BW.54368 (griffe qui racle)	b49bc287-f2e3-407a-9175-b76fac329d86	2
+interface/navigation	ESM_Empire_Game_Menu_User_Interface_UI_Tab_Click_Switch_Wooden_1 (clic bois, remplace 244)	98f8c28e-9dd4-4b10-81bc-c807b726c1cd	1
+interface/navigation	ESM_Empire_Game_Menu_User_Interface_UI_Tab_Click_Switch_Wooden_2 (remplace 245)	174f0333-903d-4c6a-9ffa-e9f809d814a0	1
+interface/navigation	ESM_Empire_Game_Menu_User_Interface_UI_Select_1_Stone_Rock_Hit_Click (choix confirmé, pierre)	572df561-8e15-41ff-a73b-3b4fb000f7bb	1
+interface/carte	ESM_MVG_fx_item_one_shot_map_paper_book_scroll_open (ouvrir la carte, remplace 252)	94e5fc99-f574-4c87-98e9-4b9370e0a3a1	1
+interface/carte	ESM_Empire_Game_Settlement_UI_Open_Paper_Quest_Log_1_UI_Crinkle_Map_Menu	08d384a5-32c3-4f7c-a196-3ed1f03c7d06	1
+decor/pieges	ESM_MVG_fx_object_one_shot_interactive_spike_trap_metal_trap_sharp_mechanical (pointes qui sortent)	41ef4b1b-dcf1-4967-9672-48f779357322	1
+decor/pieges	ESM_MVG_fx_object_one_shot_interactive_spike_trap_2_metal_trap_sharp_mechanical	07c4ef6a-cffe-4c7a-8137-ec3873983074	1
+decor/eboulement	ESM_EMWI_FX_impact_stone_immediate_slate_crash_crumble_tumble_boom_14 (plateforme qui s'effondre)	74022a3f-7e1e-400c-9635-3cfe23d548dc	1
+decor/mecanismes	ESM_HDLM_fx_foley_click_button_mechanism_latch_push_press_double_07 (bouton, dalle de pression)	3d5011a5-42cf-4553-9433-2b78a4ac4975	1
+peuple/metiers	FF_CA_foley_shop_bell_short_lower (clochette d'échoppe, marchand)	3e259313-5d74-4e60-b916-3d391fbb736c	1
+objets/repos	ESM_FG2_FX_magic_one_shot_shimmer_legendary_item_found_swell_01 (point de repos, objet rare trouvé)	0f8c524b-7fff-4c89-bbc8-cfa65e418c84	1
+objets/repos	ESM_FG2_FX_magic_one_shot_shimmer_weapon_unlock_swell_03 (amélioration du Sépale)	19325e38-a6a2-4699-8c4e-b1faacf5ecbf	1
