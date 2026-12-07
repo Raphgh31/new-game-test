@@ -21,6 +21,7 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 - L'arme, le **Sépale mécanique** (estoc, parade, planage ; dessin, machine d'états, réglages) → `docs/sepale-mecanique.md`.
 - **Reprendre le travail sur les personnages : lire d'abord `docs/reprise-personnages.md`** (état, décisions validées, en suspens, image de référence).
 - **Site provisoire « The Sun Shadow »** (jeu web, manette DualSense) : https://raphgh31.github.io/new-game-test/, publié depuis `main` seulement (`outils/site.py`, `.github/workflows/site.yml`).
+- **Réseaux sociaux** (Reels / TikTok « Week N », rythme, zones sûres, montage automatique `outils/reel/`) → `docs/reseaux-sociaux.md`.
 - Méthode et outils de vérification (variantes, relevé au pixel, film Godot, test web) : skill `atelier-personnages` (`.claude/skills/`), scripts dans `outils/`.
 
 ## Façon de travailler
