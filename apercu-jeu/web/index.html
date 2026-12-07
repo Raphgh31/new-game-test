@@ -927,21 +927,47 @@ function pierre(r, fond) {
   if (!fond) { ctx.fillStyle = "#68686e"; ctx.fillRect(r.x, r.y, r.w, 1); }
   if (r.h <= 16 && !fond) { ctx.fillStyle = "#36363b"; ctx.fillRect(r.x, r.y + r.h - 1, r.w, 1); }
 }
-// le fond : le mur du fond, à peine plus clair en bas ; trois piliers lointains, sombres, pour la profondeur
+// le fond : le mur du fond, à peine plus clair en bas (les piliers lointains retirés à la demande de Raph)
 function dessinerFond() {
   ctx.fillStyle = "#27272b"; ctx.fillRect(0, 0, L, H);
   ctx.fillStyle = "#29292d"; ctx.fillRect(0, SOL - 64, L, 64);
-  for (const x of [400, 688, 880]) {
-    ctx.fillStyle = "#232327"; ctx.fillRect(x, 0, 24, SOL);
-    ctx.fillStyle = "#29292e"; ctx.fillRect(x - 4, SOL - 12, 32, 12); ctx.fillRect(x - 4, 48, 32, 8);
+}
+// Le courant d'air (7 décembre, retour de Raph : « plus visible, qu'on le lise mieux ») : des filets qui montent de
+// la grille, chacun avec sa vitesse et sa longueur, la tête claire et la queue qui s'efface, qui ondulent un peu ;
+// des grains emportés, plus lents ; une brume très légère au ras de la grille ; tout s'efface vers le haut.
+const FILETS = Array.from({length: 24}, (_, i) => ({x: 2 + ((i * 37) % 53), v: 120 + ((i * 53) % 80), l: 10 + ((i * 29) % 16), p: i * 71}));
+const GRAINS = Array.from({length: 12}, (_, i) => ({x: 4 + ((i * 23) % 48), v: 55 + ((i * 41) % 40), p: i * 97, a: 2 + (i % 3)}));
+function dessinerCourant(t) {
+  const s = t / 1000, C = COLONNE, bas = C.y + C.h;
+  const fondu = y => Math.min(1, (y - C.y) / 70) * Math.min(1, (bas - y) / 12 + 0.6);
+  for (let k = 0; k < 6; k++) { ctx.fillStyle = `rgba(214,206,186,${0.05 * (1 - k / 6)})`; ctx.fillRect(C.x, bas - 3 - k * 3, C.w, 3); }
+  // un voile à peine visible sur toute la colonne, plus léger sur les bords et vers le haut : on voit où est l'air
+  for (let y = C.y; y < bas; y += 8) {
+    const f = Math.min(1, (y - C.y) / 90);
+    ctx.fillStyle = `rgba(214,206,186,${0.022 * f})`; ctx.fillRect(C.x + 4, y, C.w - 8, 8);
+    ctx.fillStyle = `rgba(214,206,186,${0.012 * f})`; ctx.fillRect(C.x, y, 4, 8); ctx.fillRect(C.x + C.w - 4, y, 4, 8);
+  }
+  for (const f of FILETS) {
+    const tete = bas - ((s * f.v + f.p) % (C.h + f.l));
+    for (let j = 0; j < f.l; j++) {
+      const y = Math.round(tete + j);
+      if (y < C.y || y >= bas) continue;
+      const x = C.x + f.x + Math.round(Math.sin(y / 23 + f.p) * 1.5);
+      ctx.fillStyle = `rgba(232,224,204,${(j === 0 ? 0.75 : 0.5 * (1 - j / f.l)) * fondu(y)})`;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  for (const g of GRAINS) {
+    const y = Math.round(bas - ((s * g.v + g.p) % C.h));
+    const x = C.x + g.x + Math.round(Math.sin(s * 2 + g.p) * g.a);
+    ctx.fillStyle = `rgba(242,234,214,${0.7 * fondu(y)})`; ctx.fillRect(x, y, 1, 1);
   }
 }
 function dessinerSalle(t) {
   // la colonne d'air : une grille au sol, d'où montent des traits clairs
   ctx.fillStyle = "#3a3a40"; ctx.fillRect(COLONNE.x - 4, SOL - 3, COLONNE.w + 8, 3);
   ctx.fillStyle = "#2a2a2e"; for (let x = COLONNE.x; x < COLONNE.x + COLONNE.w; x += 4) ctx.fillRect(x, SOL - 2, 2, 1);
-  ctx.fillStyle = "rgba(214,206,186,.16)";
-  for (let i = 0; i < 9; i++) ctx.fillRect(COLONNE.x + 4 + i * 6, Math.round(COLONNE.y + COLONNE.h - ((t / 1000 * 90 + i * 47) % COLONNE.h)), 1, 6);
+  dessinerCourant(t);
   for (const e of eclats) { ctx.fillStyle = `rgba(242,230,204,${1 - e.age / 0.35})`; ctx.fillRect(Math.round(e.x), Math.round(e.y), 1, 1); }
   for (const g of poussiere) { ctx.fillStyle = `rgba(150,146,140,${0.67 * (1 - g.age / g.vie)})`; ctx.fillRect(Math.round(g.x), Math.round(g.y), g.w, 1); }
   for (const f of fissures) {   // les fissures de la plongeante, dans la pierre
