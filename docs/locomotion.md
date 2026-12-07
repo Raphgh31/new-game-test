@@ -201,6 +201,12 @@ Raph a joué sur le site. Ses mots, puis ce qui a été fait.
   normale ne soulève plus de poussière (c'était le seul ajout du 7 décembre au soir ; l'animation n'avait pas
   changé). Seule la réception lourde (chute de plus de 500 px/s, en pratique une chute rapide ou une longue chute)
   a ses effets.
+- Retour suivant (7 décembre, soir) : « on ne voit encore quasiment rien des halos de poussière ». En plus des grains
+  et de l'onde, la réception lourde soulève des **nuages** (`nuages` et `_bouffer` dans `apercu.gd`, copie web) :
+  six à huit bouffées rondes et pleines, couleur de la pierre (le haut plus clair, le bas plus sombre), qui partent
+  des deux côtés au ras du sol, gonflent de 2 à 6 ou 8 px de rayon en roulant, freinent, et s'effacent en tramé en
+  une demi-seconde ; deux plus lentes près des pieds. Dessinées devant le héros (elles voilent un peu ses pieds).
+  Connu : sur le bord d'un rebord, les nuages qui dépassent flottent dans le vide (ils gardent la hauteur du sol).
 - L'enchaînement au sol (jab, balayage, et la longueur des coups) : `docs/sepale-mecanique.md` § 17.
 
 ### Vérifié

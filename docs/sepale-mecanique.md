@@ -617,3 +617,23 @@ démonstration Godot (enchaînement en deux coups) ; manette et plongeante incha
   **4 px** (`anim_sepale.DOS_REPOS`, choix de Raph parmi six essais) : plus redressée, la lame dépasse de la capuche
   comme dans la course. Les autres poses ne changent pas. En passant du repos à la marche, l'arme se déplace de
   4 px et pivote de 2° en une image (à surveiller en jouant).
+
+### Retour suivant (7 décembre, soir) : l'arme au dos partout pareille, plus courte ; la plongeante sans lueur
+- « Raccourcis un tout petit peu l'aiguillon, au repos il ressort un peu trop » : allonge **-12** au lieu de -10
+  (`anim_sepale.DOS`). Essais -11, -12, -13 sur repos, marche, course, saut, chute, réception, ruée et glissade.
+- « Pendant le saut et d'autres animations, l'ancienne version a été gardée » : il n'y a plus qu'**une règle**
+  (`anim_sepale.angle_dos`) pour toutes les poses et pour les images de rangement (`_au_dos`, qui forçaient -35°) :
+  buste droit, -36° et recul de 4 px (le repos) ; chaque pixel de buste penché redresse l'arme de 0,6° et l'avance de
+  0,8 px, d'où la course (penchée de 5) à -33° sans recul, comme avant. Saut, sommet, chute et réception (buste
+  droit) prennent donc l'arme du repos. `DOS_REPOS = None` rend l'ancienne règle (-45°, +2,4° par pixel).
+- Plongeante : « la boule lumineuse au bout de l'aiguillon fait bizarre ; pas d'effet lumineux, mais quand
+  l'aiguillon percute le sol, des effets beaux, travaillés et visibles ». Retirés du sprite : la lueur du dernier
+  armé et l'éclat en étoile du contact (il garde l'onde et les éclats de pierre). L'impact est maintenant joué par la
+  salle (signal `effet("onde")` de `sepale.gd`, branché sur `apercu._effet_arme` ; événement `plonge_impact` dans la
+  page web) : deux ondes au sol (52 px, puis une plus courte 0,1 s après), onze à treize nuages de poussière (plus
+  loin du côté du piqué, et une colonne qui monte de la pointe), 14 grains, **dix cailloux** de 1 à 2 px (trois gris
+  de pierre) qui partent en cloche, surtout vers l'avant, retombent et rebondissent une fois, **des fissures** dans
+  la pierre autour de la pointe (un petit cratère et quatre traits brisés, sombres, 1,3 s), et la secousse forte.
+  Aucune lumière.
+- Vérifié : planches 20/20, `cou_vide.py`, tests Godot et web, film Godot de la réception lourde et de la plongeante
+  regardé image par image.

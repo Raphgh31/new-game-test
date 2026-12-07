@@ -68,7 +68,16 @@ var demo_sepale := "--demo-sepale" in OS.get_cmdline_user_args()
 ## glissade, au départ d'une ruée. Discrets : ils ne doivent jamais cacher les pieds.
 var poussiere := []            # [position, vitesse, âge, vie, taille]
 var t_glisse := 0.0
-var ondes := []                # réception lourde : [centre, âge, vie, rayon]
+var ondes := []                # réception lourde, plongeante : [centre, âge (négatif : pas encore partie), vie, rayon]
+## Nuages de poussière (7 décembre, soir : « on ne voit encore quasiment rien des halos de poussière ») : des
+## bouffées rondes, pleines, couleur de la pierre (le haut plus clair), qui gonflent en s'écartant, montent un peu
+## et s'effacent en tramé. Réception lourde et impact de la plongeante. Dessinées devant le héros.
+var nuages := []               # [position, vitesse, âge, vie, rayon de départ, rayon final, sol]
+## L'impact de la plongeante (même soir : « pas d'effet lumineux, mais quand l'aiguillon percute le sol, des effets
+## beaux, travaillés et visibles ») : nuages, cailloux qui retombent et rebondissent une fois, fissures dans le sol
+## autour de la pointe, deux ondes, la salle qui tremble. Aucune lueur.
+var cailloux := []             # [position, vitesse, âge, vie, taille, couleur, sol, rebonds]
+var fissures := []             # [points (pixels du sol), âge, vie]
 
 
 func _ready() -> void:
@@ -82,6 +91,7 @@ func _ready() -> void:
 	heros.add_child(sepale)
 	sepale.arret_sur_image.connect(_arret_sur_image)
 	sepale.son.connect(func(n: String) -> void: dernier = n)
+	sepale.effet.connect(_effet_arme)
 	heros.evenement.connect(_evenement)
 	animateur = preload("res://animateur_heros.gd").new()
 	heros.add_child(animateur)
@@ -146,6 +156,11 @@ func _draw() -> void:
 	_dessiner_salle()
 	draw_rect(Rect2(0, SOL, LARGEUR, HAUTEUR - SOL), Color8(72, 72, 78))
 	draw_line(Vector2(0, SOL), Vector2(LARGEUR, SOL), Color8(104, 104, 110))
+	# les fissures de la plongeante : dans la pierre (par-dessus le sol), sombres, qui s'effacent à la fin
+	for f in fissures:
+		var al := int(230 * clampf((f[2] - f[1]) / 0.4, 0.0, 1.0))
+		for p in f[0]:
+			draw_rect(Rect2(p.x, p.y, 1, 1), Color8(40, 38, 44, al))
 	if quadrillage:
 		var c := Color8(255, 255, 255, 18)
 		for x in range(0, LARGEUR + 1, TUILE):
@@ -335,6 +350,9 @@ func _evenement(nom: String, ou: Vector2, force: float) -> void:
 			_soulever(ou, 16 + roundi(6.0 * force), 210.0 + 50.0 * force, 0.0, 0.0)
 			_soulever(ou, 6, 90.0, 0.0, 0.0)
 			ondes.append([ou, 0.0, 0.3, 30.0 + 14.0 * force])
+			# les nuages (7 décembre, soir) : trois ou quatre bouffées de chaque côté, qui roulent au ras du sol
+			_bouffer(ou, 6 + roundi(2.0 * force), 0.0, 80.0 + 50.0 * force, 2.0, 6.0 + 2.0 * force, 0.5 + 0.1 * force)
+			_bouffer(ou, 2, 0.0, 25.0, 3.0, 7.0, 0.6)          # et deux, lentes, près des pieds
 			secousse = 0.12
 			secousse_amp = heros.R.secousse_lourde * (0.6 + 0.4 * force)
 			sepale.vibrer(0.4, 0.3 + 0.4 * force, 0.12)
@@ -355,6 +373,58 @@ func _evenement(nom: String, ou: Vector2, force: float) -> void:
 		"ruee":
 			_soulever(ou + Vector2(-heros.sens_ruee * 6.0, -2.0), 4, 60.0, -float(heros.sens_ruee), 0.0)
 			sepale.vibrer(0.25, 0.0, 0.06)
+
+
+## L'arme agit sur la salle : l'impact de la plongeante (la pointe plantée en « ou »).
+func _effet_arme(nom: String, ou: Vector2) -> void:
+	if nom != "onde":
+		return
+	var s := float(sepale.sens_plonge)
+	ondes.append([ou, 0.0, 0.34, 52.0])
+	ondes.append([ou, -0.1, 0.3, 30.0])                     # une deuxième, plus courte, juste derrière
+	_bouffer(ou, 8, 0.0, 120.0, 2.0, 8.0, 0.55)             # les nuages, des deux côtés…
+	_bouffer(ou, 3, s, 150.0, 3.0, 9.0, 0.6)                # …plus loin du côté où il piquait
+	_bouffer(ou + Vector2(0, -2), 2, 0.0, 15.0, 4.0, 9.0, 0.65)   # et une colonne qui monte de la pointe
+	_soulever(ou, 14, 220.0, 0.0, 0.0)
+	for k in 10:                                             # les cailloux : en cloche, plus vers l'avant
+		var c := s if k < 6 else -s
+		var v := Vector2(c * hasard.randf_range(40.0, 150.0), -hasard.randf_range(110.0, 230.0))
+		var col: Color = [Color8(111, 108, 106), Color8(150, 146, 140), Color8(88, 84, 84)][k % 3]
+		cailloux.append([ou + Vector2(c * hasard.randf_range(0.0, 3.0), -1.0), v, 0.0, hasard.randf_range(0.6, 0.85),
+				2 if k % 3 == 0 else 1, col, ou.y, 0])
+	_fissurer(ou)
+	secousse = 0.18
+	secousse_amp = sepale.R.secousse_fort
+
+
+## Des nuages de poussière : de part et d'autre (cote 0) ou d'un côté, au ras du sol ; ils gonflent de r0 à r1.
+func _bouffer(ou: Vector2, n: int, cote: float, v: float, r0: float, r1: float, vie: float) -> void:
+	for k in n:
+		var c := cote if cote != 0.0 else (1.0 if k % 2 == 0 else -1.0)
+		var depart := ou + Vector2(c * hasard.randf_range(2.0, 8.0), -hasard.randf_range(1.0, 3.0))
+		var vel := Vector2(c * hasard.randf_range(0.45, 1.0) * v, -hasard.randf_range(6.0, 24.0))
+		nuages.append([depart, vel, 0.0, vie * hasard.randf_range(0.8, 1.15), r0, r1 * hasard.randf_range(0.75, 1.1), ou.y])
+
+
+## Des fissures dans le sol, autour de la pointe plantée : trois ou quatre traits brisés qui partent en biais
+## dans la pierre, et un petit cratère sombre.
+func _fissurer(ou: Vector2) -> void:
+	var pts := PackedVector2Array()
+	var o := Vector2(roundf(ou.x), roundf(ou.y))
+	for x in range(-3, 4):
+		pts.append(o + Vector2(x, 0))
+		if absi(x) <= 1:
+			pts.append(o + Vector2(x, 1))
+	for k in 4:
+		var c := 1.0 if k % 2 == 0 else -1.0
+		var p := o + Vector2(c * 3.0, 0.0)
+		var lon := hasard.randi_range(9, 20) if k < 2 else hasard.randi_range(5, 10)
+		var pente := hasard.randf_range(0.15, 0.5) if k < 2 else hasard.randf_range(0.5, 1.0)
+		for i in lon:
+			p += Vector2(c, pente + hasard.randf_range(-0.35, 0.35))
+			p.y = clampf(p.y, o.y, o.y + 6.0)
+			pts.append(Vector2(roundf(p.x), roundf(p.y)))
+	fissures.append([pts, 0.0, 1.3])
 
 
 ## Des grains de poussière : au sol, ils partent de part et d'autre (cote 0) ou d'un côté (−1, 1), en cloche
@@ -380,6 +450,26 @@ func _poussiere(delta: float) -> void:
 	for o in ondes:
 		o[1] += delta
 	ondes = ondes.filter(func(o): return o[1] < o[2])
+	for n in nuages:
+		n[0] += n[1] * delta
+		n[1] *= maxf(0.0, 1.0 - 4.5 * delta)                # freinés : ils roulent puis s'arrêtent
+		n[2] += delta
+	nuages = nuages.filter(func(n): return n[2] < n[3])
+	for c in cailloux:
+		c[0] += c[1] * delta
+		c[1].y += 560.0 * delta
+		c[2] += delta
+		if c[0].y >= c[6] - 1.0 and c[1].y > 0.0:
+			c[0].y = c[6] - 1.0
+			if c[7] == 0:
+				c[1] = Vector2(c[1].x * 0.5, -c[1].y * 0.3)      # un rebond, puis il glisse et s'arrête
+				c[7] = 1
+			else:
+				c[1] = Vector2(c[1].x * 0.6, 0.0)
+	cailloux = cailloux.filter(func(c): return c[2] < c[3])
+	for f in fissures:
+		f[1] += delta
+	fissures = fissures.filter(func(f): return f[1] < f[2])
 	# en glissade murale, un grain de temps en temps contre la paroi
 	t_glisse -= delta
 	if heros.etat == "mur" and heros.velocity.y > 30.0 and t_glisse <= 0.0:
@@ -451,7 +541,12 @@ func _dessiner_salle() -> void:
 		draw_rect(Rect2(roundf(g[0].x), roundf(g[0].y), g[4], 1), Color8(150, 146, 140, al))
 	# l'onde de la réception lourde : la moitié haute d'une ellipse aplatie, crème, qui s'élargit vite, s'efface,
 	# et passe en pointillé
+	for c in cailloux:
+		var al := int(255 * clampf((c[3] - c[2]) / 0.2, 0.0, 1.0))
+		draw_rect(Rect2(roundf(c[0].x), roundf(c[0].y) - c[4] + 1, c[4], c[4]), Color(c[5], al / 255.0))
 	for o in ondes:
+		if o[1] < 0.0:
+			continue
 		var k: float = o[1] / o[2]
 		var rx: float = o[3] * (1.0 - pow(1.0 - k, 3.0))
 		var ry := rx * 0.2
@@ -482,6 +577,23 @@ func _dessiner_coups(c: CanvasItem) -> void:
 		for k in lon:
 			var p: Vector2 = e[0] - d * k
 			c.draw_rect(Rect2(roundf(p.x), roundf(p.y), 1, 1), creme if k == 0 else reflet)
+	# les nuages de poussière : des disques pleins, le haut éclairé, le bas plus sombre ; ils s'effacent en tramé
+	for n in nuages:
+		var k: float = n[2] / n[3]
+		var r: float = n[4] + (n[5] - n[4]) * (1.0 - pow(1.0 - k, 2.0))
+		var cx := roundf(n[0].x)
+		var cy := roundf(minf(n[0].y, n[6] - r * 0.6))     # posé sur le sol, jamais dedans
+		var al := 0.62 * (1.0 - k * k)
+		var ri := int(ceilf(r))
+		for y in range(-ri, ri + 1):
+			if cy + y >= n[6]:
+				break
+			var dx := int(floorf(sqrt(maxf(0.0, r * r - y * y)) + 0.3))
+			var col := Color8(196, 190, 178) if y < -r * 0.3 else Color8(150, 146, 140) if y < r * 0.45 else Color8(118, 114, 112)
+			for x in range(-dx, dx + 1):
+				if k > 0.55 and (int(cx) + x + int(cy) + y) % 2 == 0:
+					continue                                  # tramé : la poussière se dissipe
+				c.draw_rect(Rect2(cx + x, cy + y, 1, 1), Color(col, al))
 	# l'impact : une étoile à quatre branches (pendant l'arrêt sur image), puis un anneau en pointillé
 	for i in impacts:
 		var o: Vector2 = Vector2(roundf(i[0].x), roundf(i[0].y))

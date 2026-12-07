@@ -35,7 +35,9 @@ CELLULE = (208, 152, 40, 24)          # largeur, hauteur, décalage du gabarit 9
 # Retour de Raph (6 décembre au soir) : « un peu trop grande, trop éloignée du dos ; plus collée au dos et un peu
 # plus cachée ». Variantes : B près (-3, 14), -42°, -9 ; C collé (retenu) ; D collé bas (0, 15), -40°, -10 (presque
 # caché). Avant : prise (-5, 15), -40°, allonge -6.
-DOS = dict(prise=(-1, 13), angle=-45, allonge=-10)     # depuis le centre du col (essais : -24°, trop caché ; -52°)
+DOS = dict(prise=(-1, 13), angle=-45, allonge=-12)     # depuis le centre du col (essais : -24°, trop caché ; -52°)
+# Retour de Raph (7 décembre, soir) : « raccourcis un tout petit peu l'aiguillon, au repos il ressort un peu trop ».
+# Allonge -10 → -12 (essais -11, -12, -13 sur repos, marche, course, saut, réception, ruée, glissade).
 ARME_PORTEE = True
 # Au repos et au regard (poses « vue », buste droit) : l'arme comme dans la course (retour de Raph, 7 décembre :
 # « celui de la course est vraiment bien, applique-le à la position de repos »). La course l'incline à -33° (le buste
@@ -43,6 +45,17 @@ ARME_PORTEE = True
 # recule de 4 px. Choix de Raph parmi les essais : -36°, reculée de 4 px. Autres essais : -33° reculée de 3, 4 ou
 # 5 px (à 5 px, la base se décolle du dos), -30° reculée de 5 px. None : -45°, comme avant.
 DOS_REPOS = dict(angle=-36, dx=-4)
+# Une seule règle pour toutes les poses (7 décembre, soir : le saut, la chute, la réception gardaient l'ancienne
+# arme à -45°) : buste droit, -36° reculée de 4 px (le repos) ; le buste qui penche la redresse et l'avance, jusqu'à
+# la course (penchée de 5) : -33°, sans recul, comme avant. Au-delà (ruée), le recul reste à 0.
+DOS_PENTE = dict(angle=0.6, dx=0.8)
+
+
+def angle_dos(inc):
+    """L'angle et le recul de l'arme au dos, selon l'inclinaison du buste."""
+    if not DOS_REPOS:   # l'ancienne règle (-45°, redressée de 2,4° par pixel de penché)
+        return DOS["angle"] + inc * 2.4, 0
+    return DOS_REPOS["angle"] + DOS_PENTE["angle"] * inc, min(0, DOS_REPOS["dx"] + DOS_PENTE["dx"] * inc)
 
 
 def col_de(pose):
@@ -58,9 +71,7 @@ def porte_dos(pose, retard=0):
     nx, ny, inc = col_de(pose)
     a, b = DOS["prise"]
     # la sangle est sur le dos : elle descend avec le buste tassé (corps.KY)
-    angle, dx = DOS["angle"] + inc * 2.4, 0
-    if "vue" in pose and DOS_REPOS:
-        angle, dx = DOS_REPOS["angle"], DOS_REPOS["dx"]
+    angle, dx = angle_dos(inc)
     return dict(prise=(nx - 48 + a + dx - inc * b / 24, ny - co.col(93) + b * co.KY + retard), angle=angle,
                 allonge=DOS["allonge"], ouverture=0, dessous=0)
 
@@ -452,7 +463,8 @@ def _au_dos(pose, retard=0):
     """Le Sépale sanglé dans le dos, pour une pose de profil (même place que porte_dos)."""
     a, b = DOS["prise"]
     inc = pose.get("incline", 0)
-    return dict(prise=(a - inc * b / 24, b * co.KY + retard), angle=DOS["angle"] + inc * 2.4,
+    angle, dx = angle_dos(inc)
+    return dict(prise=(a + dx - inc * b / 24, b * co.KY + retard), angle=angle,
                 allonge=DOS["allonge"], ouverture=0, plan="fond")
 
 
@@ -487,7 +499,7 @@ FENTE_ECLAIR = [
 ]
 FENTE_ECLAIR_RANGEE = FENTE_ECLAIR[:-1] + [
     (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
-            sepale=dict(_au_dos({}, -4), angle=-35)), 70),
+            sepale=_au_dos({}, -4)), 70),
     _rangee(90),
 ]
 # --- Le jab (premier coup), 6 décembre au soir : demande de Raph, « pas d'animation, juste la lame qui avance et
@@ -622,7 +634,7 @@ RANGEMENT = [
     (_estoc((5, 3), 30, -10, 0, [(-6, 0), (6, 0)], bob=1, x=1, cape=dict(leve=6, devant=0, avant=(0, 0))), 50),
     # il glisse l'arme dans son dos, par-dessus l'épaule
     (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
-            sepale=dict(_au_dos({}, -4), angle=-35)), 60),
+            sepale=_au_dos({}, -4)), 60),
     _rangee(80),
 ]
 
@@ -662,9 +674,9 @@ def _plongee(b):
                 sepale=dict(ouverture=0, angle=-25, allonge=-6, plan="fond")), 90),
         # il pivote : la pointe vers le bas et vers l'avant, le buste au-dessus
         (_estoc((6, 5), 160 - b // 2, -4, 3, _PLONGE_AIR, bob=-2, cape=dict(leve=38, devant=2, avant=(2, -1))), 90),
-        # dernier armé : il se ramasse sur l'arme, l'aiguille brille
-        (_estoc((5, 4), a - 4, -2, 2, [(-5, -8), (2, -9)], bob=-3, cape=dict(leve=46, devant=0, avant=(1, -1)),
-                effets=[("lueur", 2)]), 60),
+        # dernier armé : il se ramasse sur l'arme (7 décembre, soir : plus de lueur au bout de l'aiguille, « la boule
+        # lumineuse fait bizarre » ; aucun effet lumineux sur ce coup)
+        (_estoc((5, 4), a - 4, -2, 2, [(-5, -8), (2, -9)], bob=-3, cape=dict(leve=46, devant=0, avant=(1, -1))), 60),
         # le piqué : l'aiguille sortie jusqu'au bout, dans la pente ; traînée, traits de vitesse
         (_estoc(m, a, 10, pc, _PLONGE_CHUTE, bob=-3, cape=dict(_CHUTE, onde=1),
                 effets=[("traine", 26, 2.5), ("vitesse", 0, b)]), 40),
@@ -672,7 +684,7 @@ def _plongee(b):
                 effets=[("sillage", 22, 7), ("vitesse", 1, b)]), 40),
         # la pointe touche : il reste perché sur l'arme plantée (même pose, la cape continue de monter) ; l'onde part
         (_estoc(m, a, 10, pc, _PLONGE_CHUTE, bob=-3, cape=dict(_CHUTE, leve=78, devant=-2, onde=1, gonfle=1),
-                effets=[("eclat", 5), ("onde", 12, 3), ("debris", 0)]), 70),
+                effets=[("onde", 12, 3), ("debris", 0)]), 70),   # l'éclat en étoile retiré (lumineux) ; la salle ajoute nuages, cailloux, fissures
         # il se laisse tomber sur ses pieds, la hampe rentre ; l'onde s'élargit, les éclats retombent
         (_estoc((7, 6), 164 - b // 2, _pointe_au_sol((7, 6), 164 - b // 2, 2, 0, 0), 3, [(-7, -2), (5, -1)], bob=2,
                 cape=dict(leve=52, devant=6, avant=(1, -1)),
@@ -686,7 +698,7 @@ def _plongee(b):
         (_estoc((8, 1), 140, _pointe_au_sol((8, 1), 140, 2, 0, -3), 1, [(-6, 0), (6, 0)], bob=2,
                 cape=dict(leve=8, devant=2, avant=(0, 0))), 70),
         (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
-                sepale=dict(_au_dos({}, -4), angle=-35)), 70),
+                sepale=_au_dos({}, -4)), 70),
         _rangee(90),
     ]
 

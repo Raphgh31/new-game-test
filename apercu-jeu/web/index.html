@@ -318,6 +318,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
         if (!sol && dSol > R.aiguille_plonge) corps.y += dSol - R.aiguille_plonge;
         this.perche = sol ? 0 : Math.min(dSol, R.aiguille_plonge);
         corps.vx = 0; corps.vy = 0; this.phase = 2; this.tPhase = 0; this.son("impact"); vibrer(0.6, 0.9, 0.18);
+        evt.push(["plonge_impact", corps.x + this.sensPlonge * R.pointe_plonge_x, corps.y + this.perche, 1]);   // effet.emit("onde")
       }
     } else if (this.phase === 1 && this.tPhase >= d[1]) { this.phase = 2; this.tPhase -= d[1]; }
     else if (this.phase === 2) {
@@ -794,7 +795,45 @@ const gerbe = [], impacts = [];
 let eclairMannequin = 0, secousse = 0, secousseAmp = 0, montrerZones = false;
 // poussière de la locomotion (copie de apercu.gd, _evenement) : grains de 1 à 2 px, discrets
 const poussiere = [];
-const ondes = [];        // réception lourde (copie de apercu.gd)
+const ondes = [];        // réception lourde, plongeante (copie de apercu.gd) ; âge négatif : pas encore partie
+// nuages de poussière, cailloux et fissures (7 décembre, soir ; copie de apercu.gd)
+const nuages = [], cailloux = [], fissures = [];
+const hasard = (a, b) => a + Math.random() * (b - a);
+function bouffer(x, y, n, cote, v, r0, r1, vie) {
+  for (let k = 0; k < n; k++) {
+    const c = cote || (k % 2 ? -1 : 1);
+    nuages.push({x: x + c * hasard(2, 8), y: y - hasard(1, 3), vx: c * hasard(0.45, 1) * v, vy: -hasard(6, 24), age: 0,
+                 vie: vie * hasard(0.8, 1.15), r0, r1: r1 * hasard(0.75, 1.1), sol: y});
+  }
+}
+function fissurer(x, y) {
+  const o = [Math.round(x), Math.round(y)], pts = [];
+  for (let i = -3; i <= 3; i++) { pts.push([o[0] + i, o[1]]); if (Math.abs(i) <= 1) pts.push([o[0] + i, o[1] + 1]); }
+  for (let k = 0; k < 4; k++) {
+    const c = k % 2 ? -1 : 1, lon = k < 2 ? 9 + Math.floor(Math.random() * 12) : 5 + Math.floor(Math.random() * 6);
+    const pente = k < 2 ? hasard(0.15, 0.5) : hasard(0.5, 1);
+    let px = o[0] + c * 3, py = o[1];
+    for (let i = 0; i < lon; i++) {
+      px += c; py = Math.min(o[1] + 6, Math.max(o[1], py + pente + hasard(-0.35, 0.35)));
+      pts.push([Math.round(px), Math.round(py)]);
+    }
+  }
+  fissures.push({pts, age: 0, vie: 1.3});
+}
+function impactPlonge(x, y) {   // apercu.gd, _effet_arme : aucune lueur
+  const s = sep.sensPlonge;
+  ondes.push({x, y, age: 0, vie: 0.34, r: 52}); ondes.push({x, y, age: -0.1, vie: 0.3, r: 30});
+  bouffer(x, y, 8, 0, 120, 2, 8, 0.55); bouffer(x, y, 3, s, 150, 3, 9, 0.6); bouffer(x, y - 2, 2, 0, 15, 4, 9, 0.65);
+  soulever(x, y, 14, 220, 0, false);
+  const cols = ["#6f6c6a", "#96928c", "#585454"];
+  for (let k = 0; k < 10; k++) {
+    const c = k < 6 ? s : -s;
+    cailloux.push({x: x + c * hasard(0, 3), y: y - 1, vx: c * hasard(40, 150), vy: -hasard(110, 230), age: 0, vie: hasard(0.6, 0.85),
+                   w: k % 3 === 0 ? 2 : 1, col: cols[k % 3], sol: y, rebonds: 0});
+  }
+  fissurer(x, y);
+  secousse = 0.18; secousseAmp = R.secousse_fort;
+}
 let tGlisse = 0;
 function soulever(x, y, n, v, cote, vertical) {
   for (let k = 0; k < n; k++) {
@@ -809,9 +848,12 @@ function evenementSalle([n, x, y, f]) {
   else if (n === "reception") { }   // réception normale : sans effet, comme avant le 7 décembre
   else if (n === "reception_lourde") {   // plus de poussière, et une onde au sol (7 décembre, retour de Raph)
     soulever(x, y, 16 + Math.round(6 * f), 210 + 50 * f, 0, false); soulever(x, y, 6, 90, 0, false);
-    ondes.push({x, y, age: 0, vie: 0.3, r: 30 + 14 * f}); secousse = 0.12; secousseAmp = RH.secousse_lourde * (0.6 + 0.4 * f);
+    ondes.push({x, y, age: 0, vie: 0.3, r: 30 + 14 * f});
+    bouffer(x, y, 6 + Math.round(2 * f), 0, 80 + 50 * f, 2, 6 + 2 * f, 0.5 + 0.1 * f); bouffer(x, y, 2, 0, 25, 3, 7, 0.6);   // les nuages
+    secousse = 0.12; secousseAmp = RH.secousse_lourde * (0.6 + 0.4 * f);
     vibrer(0.4, 0.3 + 0.4 * f, 0.12); if (RH.arret_sur_image_lourde > 0) sep.figer(RH.arret_sur_image_lourde);
   }
+  else if (n === "plonge_impact") impactPlonge(x, y);
   else if (n === "derapage") { if (f > 0.5) soulever(x, y, 3 + Math.round(2 * f), 60, anim.sens, false); }
   else if (n === "saut_mural") { soulever(x, y, 5, 70, anim.sens, true); vibrer(0.2, 0, 0.05); }
   else if (n === "mur") { if (f > 0.4) soulever(x, y, 3, 40, -corps.mur, true); }
@@ -863,6 +905,18 @@ function salle(dt) {
   for (let i = poussiere.length - 1; i >= 0; i--) if (poussiere[i].age >= poussiere[i].vie) poussiere.splice(i, 1);
   for (const o of ondes) o.age += dt;
   for (let i = ondes.length - 1; i >= 0; i--) if (ondes[i].age >= ondes[i].vie) ondes.splice(i, 1);
+  for (const n of nuages) { n.x += n.vx * dt; n.y += n.vy * dt; const fr = Math.max(0, 1 - 4.5 * dt); n.vx *= fr; n.vy *= fr; n.age += dt; }
+  for (let i = nuages.length - 1; i >= 0; i--) if (nuages[i].age >= nuages[i].vie) nuages.splice(i, 1);
+  for (const c of cailloux) {
+    c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 560 * dt; c.age += dt;
+    if (c.y >= c.sol - 1 && c.vy > 0) {
+      c.y = c.sol - 1;
+      if (!c.rebonds) { c.vx *= 0.5; c.vy = -c.vy * 0.3; c.rebonds = 1; } else { c.vx *= 0.6; c.vy = 0; }
+    }
+  }
+  for (let i = cailloux.length - 1; i >= 0; i--) if (cailloux[i].age >= cailloux[i].vie) cailloux.splice(i, 1);
+  for (const f of fissures) f.age += dt;
+  for (let i = fissures.length - 1; i >= 0; i--) if (fissures[i].age >= fissures[i].vie) fissures.splice(i, 1);
   tGlisse -= dt;
   if (corps.etat === "mur" && corps.vy > 30 && tGlisse <= 0) { tGlisse = 0.09; soulever(corps.x + corps.mur * 9, corps.y - 4 - Math.random() * 26, 1, 20, -corps.mur, true); }
   secousse = Math.max(0, secousse - dt);
@@ -882,7 +936,16 @@ function dessinerSalle(t) {
   for (const g of graines) { ctx.fillStyle = g.renvoyee ? "#f2e6cc" : "#c4a860"; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 2, 4, 4); }
   for (const e of eclats) { ctx.fillStyle = `rgba(242,230,204,${1 - e.age / 0.35})`; ctx.fillRect(Math.round(e.x), Math.round(e.y), 1, 1); }
   for (const g of poussiere) { ctx.fillStyle = `rgba(150,146,140,${0.67 * (1 - g.age / g.vie)})`; ctx.fillRect(Math.round(g.x), Math.round(g.y), g.w, 1); }
+  for (const f of fissures) {   // les fissures de la plongeante, dans la pierre
+    ctx.fillStyle = `rgba(40,38,44,${(230 * Math.min(1, Math.max(0, (f.vie - f.age) / 0.4))) / 255})`;
+    for (const [x, y] of f.pts) ctx.fillRect(x, y, 1, 1);
+  }
+  for (const c of cailloux) {
+    ctx.globalAlpha = Math.min(1, Math.max(0, (c.vie - c.age) / 0.2)); ctx.fillStyle = c.col;
+    ctx.fillRect(Math.round(c.x), Math.round(c.y) - c.w + 1, c.w, c.w); ctx.globalAlpha = 1;
+  }
   for (const o of ondes) {   // l'onde : moitié haute d'une ellipse aplatie, qui s'élargit, s'efface, en pointillé
+    if (o.age < 0) continue;
     const k = o.age / o.vie, rx = o.r * (1 - Math.pow(1 - k, 3)), ry = rx * 0.2;
     ctx.fillStyle = `rgba(242,230,204,${(200 * (1 - k)) / 255})`;
     for (let x = -Math.floor(rx); x <= Math.floor(rx); x++) {
@@ -901,6 +964,19 @@ function dessinerSalle(t) {
 // les effets du coup qui touche, devant le héros (copie de apercu.gd, _dessiner_coups)
 function dessinerCoups() {
   const creme = "#f9f1df", reflet = "#e3e6e3", px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  for (const n of nuages) {   // les nuages : disques pleins, le haut éclairé, le bas plus sombre, tramés à la fin
+    const k = n.age / n.vie, r = n.r0 + (n.r1 - n.r0) * (1 - (1 - k) ** 2), cx = Math.round(n.x), cy = Math.round(Math.min(n.y, n.sol - r * 0.6));
+    const al = 0.62 * (1 - k * k), ri = Math.ceil(r);
+    for (let y = -ri; y <= ri; y++) {
+      if (cy + y >= n.sol) break;
+      const dx = Math.floor(Math.sqrt(Math.max(0, r * r - y * y)) + 0.3);
+      ctx.fillStyle = y < -r * 0.3 ? `rgba(196,190,178,${al})` : y < r * 0.45 ? `rgba(150,146,140,${al})` : `rgba(118,114,112,${al})`;
+      for (let x = -dx; x <= dx; x++) {
+        if (k > 0.55 && ((cx + x + cy + y) % 2 + 2) % 2 === 0) continue;
+        ctx.fillRect(cx + x, cy + y, 1, 1);
+      }
+    }
+  }
   for (const e of gerbe) {
     const f = 1 - e.age / e.vie, n = Math.hypot(e.vx, e.vy) || 1, lon = Math.round(1 + 4 * f * Math.min(1, n / 120));
     for (let k = 0; k < lon; k++) px(e.x - e.vx / n * k, e.y - e.vy / n * k, k === 0 ? creme : reflet);
@@ -1037,7 +1113,7 @@ charger("").catch(() => charger("../personnage/")).then(async ({m, base}) => {
   anim.jouer("repos");
 }).catch(() => { elNom.textContent = "images introuvables"; });
 ajuster();
-window.__jeu = {corps, sep, anim, poussiere, ondes, evt};   // pour les tests (outils/test_plongeante_web.js, test_locomotion_web.js)
+window.__jeu = {corps, sep, anim, poussiere, ondes, nuages, cailloux, fissures, evt};   // pour les tests (outils/test_plongeante_web.js, test_locomotion_web.js)
 cv.addEventListener("pointerdown", () => cv.focus());
 requestAnimationFrame(boucle);
 }
