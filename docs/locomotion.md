@@ -1,0 +1,170 @@
+# Locomotion du héros : audit, architecture, mécaniques (7 décembre 2026)
+
+Demande de Raph : un système de locomotion et d'animation « professionnel ». Les références sont Hollow Knight
+(précision, sobriété), Ori (souplesse), Dead Cells (impacts), Celeste (contrôle aérien) et Nine Sols
+(transitions). Il faut **préserver** ce qui est validé : marche, course, coups du Sépale, planage, parade.
+Ce document fait d'abord l'audit, puis décrit ce qui a été fait le 7 décembre. Il dit aussi ce qui reste
+provisoire et ce qui n'a pas été fait, avec la raison.
+
+Vocabulaire : le « parapluie » ou la « lame-parapluie » de la demande est **le Sépale mécanique**, la fleur
+repliable (`docs/sepale-mecanique.md`). Son lien avec l'ombrelle du père n'est pas encore décidé
+(`docs/univers.md`).
+
+## 1. Audit (état avant le 7 décembre, soir)
+
+| Sujet | Ce qui existe | Fichiers |
+|---|---|---|
+| Moteur | Godot 4.7.2, GDScript ; aperçu jouable = une salle grise de 960 × 540 ; **copie web** à l'identique (JavaScript, même physique, même animateur) | `apercu-jeu/`, `apercu-jeu/web/index.html` |
+| Corps | `CharacterBody2D`, boîte 18 × 37, `move_and_slide` ; vitesses en constantes | `heros.gd` |
+| Collisions | `StaticBody2D` rectangulaires (sol, deux murs d'écran, trois rebords de 16 px, promontoire) ; la page web refait les mêmes boîtes à la main | `apercu.gd` (`_murs`), web `solides` |
+| Animation | **image par image, générée en Python** (aucun PNG retouché) ; deux feuilles : déplacements (96 × 96) et Sépale (208 × 152) ; un animateur qui **regarde** l'état physique et choisit l'image, sans jamais toucher aux commandes | `art/personnages/outils/anim_heros.py`, `anim_sepale.py` ; `animateur_heros.gd` |
+| Animations de déplacement | repos (respiration), regard, marche, course, élan, décollage, montée, sommet, descente (et leurs variantes « en mouvement »), chute, réception, réception en courant, arrêt, arrêt après la marche, demi-tour | `docs/animations-heros.md` |
+| Animations du Sépale | jab, fente éclair, balayage, rangement, estoc aérien plié, plongeante en diagonale, riposte, estoc plongeant, parade (ouverture, garde, impact, parfaite, fermeture), planage (table 5 × 5 d'inclinaisons, descente, demi-tour en vol), déploiement, fermeture en vol, atterrissage plané | `docs/sepale-mecanique.md` |
+| États | locomotion **implicite** (au sol ou non) ; l'arme a sa machine d'états explicite, avec priorités et tampon (`sepale.gd`) | `heros.gd`, `sepale.gd` |
+| Entrées | clavier et manette (DualSense), dans `apercu.gd` (`_touches`) et dans la page web | |
+| Caméra | **aucune** : la salle tient dans l'écran ; la page web a un gros plan ×2 et ×3 qui suit le héros | |
+| Effets | arrêt sur image, secousse, vibration, gerbe, étoile, anneau, onde de choc, traits de vitesse, vent du planage ; aucun son (seulement des signaux `son`) | `apercu.gd`, `sepale.gd` |
+| Saut déjà présent | hauteur variable (relâcher coupe ×0,45), gravité plus douce en descente, chute plafonnée | |
+| « Capture du vent » déjà présente | la **colonne d'air** de la salle porte le Sépale ouvert (`courant`, `courant_montee`, `courant_vitesse_max`) | `sepale.gd` (`vertical_plane`), `apercu.gd` |
+
+Ce qui manquait : coyote, tampon de saut, sommet suspendu, chute rapide, réception lourde, élan gardé en l'air,
+correction des coins, murs, ruée, réglages centralisés, poussière.
+
+## 2. Architecture
+
+Deux couches d'états, chacune avec sa machine. Elles ne se contredisent pas, car **l'arme prime** :
+
+1. **Locomotion** (`heros.gd`, variable `etat`) : `sol` · `air` · `mur` · `ruee`.
+2. **Arme** (`sepale.gd`, variable `etat`) : `range` · `rangement` · `estoc` · `ouverture`, `garde`, `impact`,
+   `parfaite`, `fermeture` · `deploiement`, `planage`, `fermeture_vol`, `atterrissage`.
+
+`Heros._libre()` est vrai quand l'arme est rangée (`range` ou `rangement`). Sinon, aucune mécanique de
+locomotion nouvelle ne commence (glissade, saut mural, ruée, chute rapide). Une parade ou un coup ne peut donc pas
+être interrompu par la locomotion, et le planage ne s'accroche pas aux murs.
+
+L'animateur reste un **observateur** : il lit `corps.etat`, la vitesse et l'état de l'arme, puis choisit l'image.
+Ordre de priorité de l'affichage :
+
+1. une animation de l'arme ;
+2. la vitrine (touches 1 à 0) ;
+3. la glissade ou la ruée (image provisoire tenue) ;
+4. au sol / en l'air (logique d'avant, inchangée).
+
+La marche ou la course ne peuvent pas prendre le dessus en l'air : `_au_sol` n'est appelé que si le corps touche
+réellement le sol.
+
+### Les états de locomotion
+
+| État | Entrée | Sortie | Physique | Image |
+|---|---|---|---|---|
+| `sol` | le corps touche le sol (`is_on_floor`) | quitter le sol, ruée | accélération, frein et demi-tour au sol ; vitesse réduite un instant après une réception lourde | repos, marche, course, arrêts, demi-tour, réceptions (inchangés) |
+| `air` | quitter le sol, saut, saut mural, fin de ruée en l'air | sol, mur, ruée | gravités montée / descente, sommet suspendu, chute rapide, contrôle aérien, élan gardé, correction des coins | élan, décollage, montée, sommet, descente, chute (inchangés) |
+| `mur` | en l'air, arme rangée, commande **vers** un mur assez haut (26 px sous les épaules), vitesse verticale > −40 | sol ; mur perdu ; arme sortie ; commande opposée tenue 0,10 s ; saut mural ; ruée | chute freinée jusqu'à 95 px/s, plaqué au mur ; ruée rendue | **provisoire** : descente, image 2, tournée à l'opposé du mur |
+| `ruee` | appui ruée (tampon 0,10 s), recharge finie, au sol ou ruée en l'air restante, arme rangée | durée écoulée ; mur touché ; saut (au sol ou pendant le coyote) | 430 px/s en ligne droite, gravité coupée, 0,17 s ; les 0,05 dernières secondes redescendent vers la vitesse de sortie | **provisoire** : course, image 3 (suspension), tenue ; traînée de silhouettes |
+
+### Priorités et transitions particulières
+- Saut : en l'air, **bas + saut** reste la plongeante (`sepale.gd` passe avant). La plongeante « oublie » le saut
+  demandé (`oublier_saut`) : pas de rebond parasite à l'atterrissage.
+- Saut demandé en l'air (tampon) : il part à l'atterrissage s'il est encore frais (0,12 s). Il part aussitôt contre
+  un mur ou pendant le coyote.
+- Ruée : interdite pendant les coups, la garde et le planage. Elle termine un `rangement` en cours. Un estoc demandé
+  pendant la ruée attend dans le tampon de l'arme (0,15 s) et part juste après.
+- Saut mural : il regarde où il part (pas vers le mur) pendant le blocage, même si la commande pousse encore vers
+  le mur.
+
+## 3. Mécaniques (toutes dans `reglages_heros.tres`, copie dans la page web)
+
+| Mécanique | Réglage | Valeur | Commentaire |
+|---|---|---|---|
+| Coyote | `coyote` | 0,10 s | saut encore possible après avoir quitté un rebord |
+| Tampon de saut | `tampon_saut` | 0,12 s | demandé avant de toucher le sol ; déjà relâché → **saut court** (20 px) |
+| Hauteur variable | `coupe_saut` | ×0,45 | une seule coupe par saut (avant, un saut tamponné pouvait être coupé deux fois) |
+| Sommet suspendu | `seuil_suspension`, `gravite_suspension` | 70 px/s, ×0,6 | bouton tenu, **en début de descente seulement** : la hauteur reste 93 px, le sommet dure 3 images de plus |
+| Contrôle aérien | `accel_air` | 1035 px/s² | inchangé |
+| Élan gardé en l'air | `frein_air`, `frein_elan_air` | 520, 260 px/s² | sans commande, l'élan se perd deux fois moins vite qu'avant ; au-delà de la vitesse visée (course, ruée, saut mural), il se garde |
+| Chute rapide | `gravite_rapide`, `chute_rapide` | ×1,6, 700 px/s | bas tenu en descente ; deux traits de vitesse très discrets |
+| Réception lourde | `seuil_lourde`, `recuperation_lourde`, `vitesse_recuperation` | 500 px/s, 0,16 s au plus, ×0,45 | poussière plus forte, secousse de 1,5 px, vibration ; vitesse au sol réduite proportionnellement à l'impact |
+| Correction des coins | `correction_coin`, `correction_rebord` | 4 px, 3 px | la tête qui accroche le coin d'un plafond glisse de côté ; le pied qui bute sur un coin de rebord monte ; jamais à travers (tests de déplacement avant) |
+| Glissade murale | `glissade_murale`, `glisse_mur`, `frein_mur`, `hauteur_mur`, `decroche_mur` | oui, 95 px/s, 1400, 26 px, 0,10 s | le flanc d'un rebord de 16 px n'est pas un mur |
+| Saut mural | `saut_mural_x`, `saut_mural_y`, `blocage_mural`, `accel_blocage`, `grace_mur` | 180, −380 px/s, 0,10 s, 260, 0,08 s | un seul mur se grimpe (essai : 314 px jusque sous le promontoire ; 215 px/s et 0,14 s l'éloignaient de 43 px et il ne montait que de 260 px) |
+| Ruée | `ruee`, `vitesse_ruee`, `duree_ruee`, `fin_ruee`, `sortie_ruee`, `recharge_ruee`, `ruees_en_l_air` | oui, 430 px/s, 0,17 s, 0,05 s, ×1 la course, 0,38 s, 1 | environ 78 px ; horizontale seulement (la plongeante couvre déjà la diagonale vers le bas) ; sauter pendant la ruée garde l'élan |
+
+**Commandes** : ruée = **E** au clavier, **L1** à la manette (le seul bouton libre : R1 et R2 courent déjà) ;
+chute rapide = **bas** tenu en l'air ; glissade = pousser vers le mur ; saut mural = saut contre le mur.
+
+**Effets** (`apercu.gd`, `_evenement` ; page web `evenementSalle`). Le héros émet `evenement(nom, ou, force)`.
+La salle en tire de la poussière (grains de 1 à 2 px, couleur de la pierre) au saut, à la réception (à partir
+d'un tiers de la vitesse lourde), à la réception lourde, au dérapage (arrêt de course, demi-tour), au saut mural,
+contre le mur en glissade et au départ de la ruée. Ajoutons la secousse et la vibration de la réception lourde,
+les traits de la chute rapide et la traînée de la ruée (trois silhouettes unies couleur crème, derrière le héros,
+0,14 s). Tous sont réglés pour ne jamais cacher les pieds ni la silhouette.
+
+## 4. Ce qui est PROVISOIRE (à dire à Raph, à remplacer)
+- **Glissade murale et ruée n'ont pas de poses dessinées.** Chacune tient une image existante
+  (`PROVISOIRE` dans `animateur_heros.gd` et la page web). Il ne s'agit pas d'animations : ce sont des images
+  témoins, le temps de régler les sensations dans la salle grise (méthode du projet : sensations d'abord, dessin
+  ensuite).
+- Le saut mural joue l'élan et la montée du saut normal.
+
+## 5. Assets à dessiner (générateur Python, planche de variantes d'abord)
+Par ordre de priorité. Chaque animation passe par la méthode habituelle : variantes côte à côte, choix de Raph,
+puis intégration.
+1. **Glissade murale** (2 à 3 images en boucle) : dos au mur, une main et un pied qui frottent, cape plaquée qui
+   remonte, tête tournée vers le vide. Plus l'**entrée** (1 image de contact qui écrase).
+2. **Saut mural** (3 à 4 images) : compression contre la paroi, poussée des jambes, rotation du buste, extension.
+3. **Ruée** (4 à 5 images) : anticipation d'une image (le corps se ramasse), extension couchée vers l'avant, cape
+   tirée à l'horizontale, une image étirée (*smear*) au départ seulement, récupération qui se redresse.
+4. **Réception lourde** (3 à 4 images) : genoux très pliés, buste qui plonge, bras et Sépale qui rebondissent
+   (aujourd'hui : la réception normale entière, plus de poussière).
+5. **Chute rapide** (2 images) : corps groupé, pointe vers le bas (aujourd'hui : la chute normale, plus deux traits).
+6. **Dérapage** (2 images) en plus de l'arrêt et du demi-tour existants : seulement si Raph trouve l'arrêt actuel
+   trop doux après une ruée.
+7. Le **Sépale porté** qui suit avec retard en ruée et en saut mural : il suit déjà le buste avec une image de
+   retard (`anim_sepale.dessiner_porte`) ; il faudra ses images sur les nouvelles poses.
+
+## 6. Étudié et pas fait (raison)
+- **Salto** : rien dans les contrôles actuels ne le réclame. Il demanderait une rotation dessinée (une rotation de
+  sprite est exclue : jamais de demi-pixel ni de rotation dans ce projet). À reprendre si un double saut existe.
+- **Accrochage aux rebords** : il change le *level design* (hauteurs de saut, rebords « accrochables »). Raph veut
+  fixer les capacités et la carte avant de coder (`CLAUDE.md`). Le test de mur (deux rayons) en est la base.
+- **Rebond du Sépale (pogo)** : la plongeante existe déjà (piqué, impact, onde). Un rebond sur un ennemi
+  demande des ennemis. À décider : la plongeante rebondit-elle, ou un coup vers le bas distinct ?
+- **Rotation offensive (spin)** et **appui sur le Sépale (vault)** : nouvelles capacités, donc décision de
+  game design et planche d'abord ; aucune géométrie de la salle ne les exige.
+- **Capture du vent** : l'architecture existe déjà (colonne d'air, `courant`). Rien n'a été inventé de plus.
+- **Smear frames** : à dessiner sur une image au plus (départ de la ruée) ; pas de déformation automatique.
+- **Squash & stretch** : déjà dessiné dans les poses (élan, réceptions) ; aucune déformation d'échelle du sprite
+  (elle casserait la grille de pixels).
+- **Ruée verticale ou diagonale** : non. La plongeante couvre le bas ; vers le haut, elle doublerait le saut mural
+  et le planage. À rediscuter si une capacité le demande.
+- **Arrêt sur image à la réception lourde** : réglage prêt (`arret_sur_image_lourde`), laissé à 0 (une réception
+  n'est pas un coup).
+- Caméra : aucune dans l'aperçu (salle fixe). Pas de caméra inventée.
+
+## 7. Vérifié (7 décembre)
+- `outils/test_locomotion.gd` (Godot, 24 cas) et `outils/test_locomotion_web.js` (page web, 12 cas) : coyote,
+  tampon (entier et court), saut de 93,5 px, glissade et regard opposé au mur, saut mural, escalade d'un mur,
+  flanc de rebord refusé, ruée (départ, distance, une seule en l'air, gravité coupée), saut pendant la ruée (élan
+  gardé), chute rapide, réception lourde, correction de coin (2 px oui, 8 px non), plongeante intacte et sans saut
+  parasite, Sépale ouvert qui ne s'accroche pas ; 390 px sans débordement ; aucune erreur JavaScript.
+- Démonstration des déplacements (`outils/journal.sh`) : mêmes états, mêmes positions au sol, même saut (93,5 px) ;
+  le sommet dure 3 images de plus (suspension). Démonstration du Sépale : identique image par image jusqu'au
+  dernier planage, où l'élan gardé change un peu la trajectoire.
+- `test_manette.gd`, `test_manette_web.js`, `test_web.js`, `test_plongeante_web.js` : inchangés, sauf un point.
+  Dans `test_plongeante_web.js`, un appui instantané (appui et relâchement dans la même image) donnait un saut
+  entier sur la page web. Il donne désormais le saut court, comme dans Godot. Le test tient donc le saut pour
+  mesurer le piqué : 24 px, perché à 26 px, comme avant.
+- Rendu réel (film Godot sous `xvfb-run`, captures web ×3) : traînée derrière le héros, poussière visible sans
+  cacher les pieds.
+
+## 8. Retour en arrière
+- Tout est dans `reglages_heros.tres`. Pour retrouver le héros d'avant : `coyote` 0, `tampon_saut` 0,
+  `gravite_suspension` 1, `frein_air` = `accel_air`, `frein_elan_air` = `accel_air`, `gravite_rapide` 1,
+  `chute_rapide` 520, `correction_coin` 0, `correction_rebord` 0, `recuperation_lourde` 0,
+  `glissade_murale` false, `ruee` false (et la même chose dans `RH`, page web).
+- Version d'avant : commit da6fcf2.
+
+## 9. À juger en jouant (Raph)
+Vitesse et durée de la ruée (78 px, est-ce assez ?) ; vitesse de glissade (95 px/s) ; force et blocage du saut
+mural ; chute rapide (700 px/s) ; coyote et tampon (perceptibles seulement quand ils manquent) ; élan gardé en
+l'air (sauts en course plus longs si l'on lâche la direction) ; quantité de poussière ; L1 pour la ruée.

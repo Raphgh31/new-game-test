@@ -1,50 +1,66 @@
 class_name Heros
 extends CharacterBody2D
-## Le héros : la PHYSIQUE seulement (vitesses, gravité, saut, collisions).
-## Il ne sait rien de ses images : l'animateur (animateur_heros.gd) le regarde
-## et choisit quoi montrer. Aucune animation ne bloque jamais une commande.
+## Le héros : la PHYSIQUE seulement (vitesses, gravité, saut, collisions) et l'état de LOCOMOTION.
+## Il ne sait rien de ses images : l'animateur (animateur_heros.gd) le regarde et choisit quoi montrer.
+## Aucune animation ne bloque jamais une commande. Réglages : reglages_heros.tres (docs/locomotion.md).
 ##
-## Réglage du 3 décembre (retour de Raph : trop lourd, saut laborieux) :
-## marche ×1,5 et course plus rapide, accélérations plus vives ; saut un peu plus haut
-## (74 px au lieu de 64) et surtout plus aérien : la gravité est plus douce à la descente.
+## Deux couches d'états, chacune avec sa machine (docs/locomotion.md, « Architecture ») :
+##   - la locomotion, ici : sol · air · mur (glissade) · ruee (dash) ;
+##   - l'arme, dans sepale.gd : range · estoc · garde · planage… Elle prime : tant qu'elle n'est pas rangée
+##     (`_libre()`), ni glissade murale, ni saut mural, ni ruée, ni chute rapide ne commencent.
+##
+## Historique : 3 décembre, plus vif et plus aérien ; 7 décembre, déplacements ×1,15 et saut de 93 px ;
+## 7 décembre (locomotion) : coyote, tampon de saut, suspension au sommet, chute rapide, élan gardé en l'air,
+## correction des coins, réception lourde, glissade et saut muraux, ruée.
 
 signal a_saute
 signal a_atterri(vitesse_chute: float)
+## Pour la salle (effets, secousses) et l'animateur : saut, saut_mural, reception, reception_lourde, ruee,
+## derapage, mur (contact). « force » va de 0 à 1.
+signal evenement(nom: String, ou: Vector2, force: float)
 
-## Plus rapide (3 décembre, retour suivant : « la marche surtout est trop lente », sans aller aussi vite que
-## le Knight de Hollow Knight, environ 5 à 6 hauteurs de personnage par seconde).
+## Vitesses liées à la cadence des images dessinées (une image tous les N pixels) : constantes, pas réglages.
 ## 7 décembre (Raph : « accélère un peu tous les mouvements », sans toucher aux animations ni à leur cadence) :
-## vitesses et accélérations ×1,15 ; les animations gardent leur cadence (images/s) : voir RYTHME_DESSIN.
+## ×1,15 ; les animations gardent leur cadence (images/s) : voir RYTHME_DESSIN.
 const VIF := 1.15
 const MARCHE := 125.0 * VIF    # 144 px/s (125 jusqu'au 6 décembre)
 const COURSE := 215.0 * VIF    # 247 px/s (215)
 ## Vitesses pour lesquelles marche et course ont été dessinées (une image tous les 10,5 et 15 px) : l'animateur
 ## étire ces pas d'autant, pour que la cadence des images ne change pas (les pieds glissent un peu plus).
 const RYTHME_DESSIN := VIF
-const ACCEL := 1050.0 * VIF     # vitesse de marche toujours atteinte en 0,12 s
-const FREIN := 1250.0 * VIF
-const DEMI_TOUR := 2400.0 * VIF
-const ACCEL_AIR := 900.0 * VIF
-## Saut plus haut (7 décembre) : 90 px au lieu de 74 (1,6 fois sa taille), montée en 0,42 s ; la descente un peu
-## plus douce (780 au lieu de 820) : la chute dure 0,48 s au lieu de 0,42.
-const IMPULSION := -424.0
-const GRAVITE_MONTEE := 1000.0
-const GRAVITE_DESCENTE := 780.0
-const CHUTE_MAX := 520.0         # vitesse de chute plafonnée : on garde la main dans les longues chutes
-## Relâcher le saut pendant la montée le coupe (saut à hauteur variable).
-const COUPE_SAUT := 0.45
 
+var R: ReglagesHeros
 var direction := 0.0        # commande gauche/droite (-1, 0, 1)
+var bas := false            # bas tenu (chute rapide ; plongeante avec saut ou estoc, dans sepale.gd)
 var sens := 1               # côté où il regarde (tenu à jour par l'animateur ; l'arme frappe et pare de ce côté)
-## L'arme (sepale.gd), branchée par la salle. Sans elle (null), le héros est exactement celui d'avant :
-## elle ne change la physique que dans ses propres états (planage, garde, estoc).
+## L'arme (sepale.gd), branchée par la salle. Sans elle (null), le héros se déplace seul.
 var sepale: Node = null
 var court := false
 var temps_en_l_air := 0.0
+var etat := "sol"           # sol · air · mur · ruee
+var t_etat := 0.0
+var mur := 0                # en glissade : côté du mur (-1 à gauche, 1 à droite)
+var saut_mural := false     # en l'air après un saut mural (l'animateur s'oriente sur la vitesse)
+var blocage := 0.0          # > 0 : juste après un saut mural, la commande vers le mur est presque sans effet
+var recuperation := 0.0     # > 0 : juste après une réception lourde, il repart moins vite
+var sens_ruee := 1
 var _en_l_air := false
+var _tampon_saut := 0.0
+var _coyote := 0.0
+var _saute := false         # en l'air après un saut (sommet suspendu si le bouton reste tenu)
+var _coupe := false         # ce saut a déjà été coupé (une seule fois)
+var _dernier_mur := 0
+var _grace_mur := 0.0
+var _decroche := 0.0
+var _tampon_ruee := 0.0
+var _recharge := 0.0
+var _ruees := 1
 
 
 func _ready() -> void:
+	if R == null:
+		R = load("res://reglages_heros.tres")
+	_ruees = R.ruees_en_l_air
 	var forme := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	# 18×45 jusqu'au 6 décembre ; le corps tassé (55 px au lieu de 63, art/personnages/outils/corps.py) : le col
@@ -59,38 +75,267 @@ func _physics_process(delta: float) -> void:
 	# tout ou rien : le joystick (au-delà de sa zone morte) donne la même vitesse que les touches
 	direction = signf(Input.get_axis("gauche", "droite"))
 	court = Input.is_action_pressed("courir")
+	bas = Input.is_action_pressed("bas")
+	_tampon_saut = R.tampon_saut if Input.is_action_just_pressed("saut") else maxf(0.0, _tampon_saut - delta)
+	_tampon_ruee = R.tampon_ruee if InputMap.has_action("ruee") and Input.is_action_just_pressed("ruee") \
+			else maxf(0.0, _tampon_ruee - delta)
 	if sepale != null:
 		sepale.avant_physique(delta)
+	var sol := is_on_floor()
+	t_etat += delta
+	_recharge = maxf(0.0, _recharge - delta)
+	blocage = maxf(0.0, blocage - delta)
+	recuperation = maxf(0.0, recuperation - delta)
+	_grace_mur = maxf(0.0, _grace_mur - delta)
+	if sol:
+		_coyote = R.coyote
+		_ruees = R.ruees_en_l_air
+	else:
+		_coyote = maxf(0.0, _coyote - delta)
 
-	if not is_on_floor():
+	if etat == "ruee":
+		_pas_ruee(sol)
+	elif _tampon_ruee > 0.0 and R.ruee and _recharge <= 0.0 and (sol or _ruees > 0) and _libre():
+		_lancer_ruee(sol)
+	else:
+		_pas_normal(delta, sol)
+	_bouger(delta)
+
+
+## L'arme est rangée : la locomotion a la main (glissade, saut mural, ruée, chute rapide).
+func _libre() -> bool:
+	return sepale == null or sepale.etat in ["range", "rangement"]
+
+
+func _pas_normal(delta: float, sol: bool) -> void:
+	if not sol:
 		if sepale != null and sepale.plane():
 			velocity.y = sepale.vertical_plane(velocity.y, delta)
+		elif etat == "mur" and velocity.y > 0.0:
+			# la glissade : la chute est freinée jusqu'à la vitesse de glissade, puis la tient
+			if velocity.y > R.glisse_mur:
+				velocity.y = move_toward(velocity.y, R.glisse_mur, R.frein_mur * delta)
+			else:
+				velocity.y = minf(velocity.y + R.gravite_descente * delta, R.glisse_mur)
 		else:
-			velocity.y += (GRAVITE_MONTEE if velocity.y < 0.0 else GRAVITE_DESCENTE) * delta
-			velocity.y = minf(velocity.y, CHUTE_MAX)
-		if velocity.y < 0.0 and Input.is_action_just_released("saut"):
-			velocity.y *= COUPE_SAUT
+			var g := R.gravite_montee if velocity.y < 0.0 else R.gravite_descente
+			var plafond := R.chute_max
+			if _saute and velocity.y >= 0.0 and velocity.y < R.seuil_suspension and Input.is_action_pressed("saut"):
+				g *= R.gravite_suspension          # le sommet s'attarde (en début de descente : même hauteur)
+			elif bas and velocity.y > 0.0 and _libre():
+				g *= R.gravite_rapide              # chute rapide : bas tenu en descente
+				plafond = R.chute_rapide
+			if velocity.y <= plafond:
+				velocity.y = minf(velocity.y + g * delta, plafond)
+			else:
+				velocity.y = move_toward(velocity.y, plafond, 1500.0 * delta)   # bas relâché : on revient au plafond
+		if velocity.y < 0.0 and Input.is_action_just_released("saut") and not _coupe:
+			velocity.y *= R.coupe_saut
+			_coupe = true
 
 	var cible := direction * (COURSE if court else MARCHE)
-	var a := ACCEL_AIR
-	if is_on_floor():
-		a = FREIN if direction == 0.0 else (DEMI_TOUR if velocity.x * direction < 0.0 else ACCEL)
+	var a: float
+	if sol:
+		a = R.frein if direction == 0.0 else (R.demi_tour if velocity.x * direction < 0.0 else R.accel)
+		if recuperation > 0.0:
+			cible *= R.vitesse_recuperation
+	else:
+		a = R.accel_air if direction != 0.0 else R.frein_air
+		if direction != 0.0 and velocity.x * direction > absf(cible):
+			a = R.frein_elan_air                   # l'élan au-delà de la vitesse visée se garde (course, ruée, mur)
+		if blocage > 0.0:
+			a = R.accel_blocage
 	if sepale != null:
-		var h: Vector2 = sepale.horizontal(cible, a, is_on_floor())
+		var h: Vector2 = sepale.horizontal(cible, a, sol)
 		cible = h.x
 		a = h.y
 	velocity.x = move_toward(velocity.x, cible, a * delta)
+	if etat == "mur":
+		velocity.x = mur * 30.0                    # il reste plaqué au mur (le mur l'arrête)
 
-	if Input.is_action_just_pressed("saut") and is_on_floor() and (sepale == null or sepale.saut_permis()):
-		velocity.y = IMPULSION
-		if sepale != null:
-			sepale.a_saute()
-		a_saute.emit()
+	if _tampon_saut > 0.0 and (sepale == null or sepale.saut_permis()):
+		if sol or _coyote > 0.0:
+			_sauter()
+		elif R.glissade_murale and (etat == "mur" or _grace_mur > 0.0) and _libre():
+			_sauter_du_mur()
 
+
+func _sauter() -> void:
+	velocity.y = R.impulsion
+	_coupe = not Input.is_action_pressed("saut")
+	if _coupe:
+		velocity.y *= R.coupe_saut                 # demandé en avance et déjà relâché : le saut court
+	_tampon_saut = 0.0
+	_coyote = 0.0
+	_saute = true
+	saut_mural = false
+	etat = "air"
+	if sepale != null:
+		sepale.a_saute()
+	a_saute.emit()
+	evenement.emit("saut", position, clampf(absf(velocity.x) / COURSE, 0.0, 1.0))
+
+
+func _sauter_du_mur() -> void:
+	var c := mur if etat == "mur" else _dernier_mur
+	velocity = Vector2(-c * R.saut_mural_x, R.saut_mural_y)
+	_coupe = false
+	_tampon_saut = 0.0
+	_coyote = 0.0
+	_grace_mur = 0.0
+	_saute = true
+	saut_mural = true
+	blocage = R.blocage_mural
+	_ruees = R.ruees_en_l_air
+	sens = -c
+	etat = "air"
+	mur = 0
+	if sepale != null:
+		sepale.a_saute()
+	a_saute.emit()
+	evenement.emit("saut_mural", position + Vector2(c * 9.0, -12.0), 1.0)
+
+
+## Oublie un saut demandé (la plongeante l'a pris : il ne doit pas repartir à l'atterrissage).
+func oublier_saut() -> void:
+	_tampon_saut = 0.0
+	_coupe = false                                 # son sursaut se coupe au relâchement, comme avant
+
+
+# --- Ruée ------------------------------------------------------------------------------------------------
+func _lancer_ruee(sol: bool) -> void:
+	sens_ruee = int(direction) if direction != 0.0 else sens
+	if etat == "mur":
+		sens_ruee = -mur                           # depuis le mur : à l'opposé
+	etat = "ruee"
+	t_etat = 0.0
+	mur = 0
+	_tampon_ruee = 0.0
+	_recharge = R.recharge_ruee + R.duree_ruee
+	if not sol:
+		_ruees -= 1
+	velocity = Vector2(sens_ruee * R.vitesse_ruee, 0.0)
+	sens = sens_ruee
+	saut_mural = false
+	blocage = 0.0
+	if sepale != null:
+		sepale.liberer()
+	evenement.emit("ruee", position, 1.0)
+
+
+func _pas_ruee(sol: bool) -> void:
+	# sauter pendant une ruée au sol : le saut part et garde l'élan
+	if _tampon_saut > 0.0 and (sol or _coyote > 0.0) and (sepale == null or sepale.saut_permis()):
+		etat = "air"
+		_sauter()
+		return
+	var reste := R.duree_ruee - t_etat
+	var sortie := COURSE * R.sortie_ruee if direction == sens_ruee else MARCHE
+	velocity.y = 0.0                               # gravité coupée : une ligne droite, lisible
+	if reste < R.fin_ruee:
+		var k := clampf(reste / maxf(R.fin_ruee, 0.001), 0.0, 1.0)
+		velocity.x = sens_ruee * lerpf(sortie, R.vitesse_ruee, k)
+	else:
+		velocity.x = sens_ruee * R.vitesse_ruee
+	if reste <= 0.0 or (t_etat > 0.02 and is_on_wall()):
+		velocity.x = sens_ruee * minf(absf(velocity.x), sortie)
+		etat = "sol" if sol else "air"
+		t_etat = 0.0
+
+
+# --- Déplacement, murs, coins ----------------------------------------------------------------------------
+func _bouger(delta: float) -> void:
+	_corriger_coins(delta)
 	var vy_avant := velocity.y
 	move_and_slide()
-	var en_l_air := not is_on_floor()
-	temps_en_l_air = temps_en_l_air + delta if en_l_air else 0.0
-	if _en_l_air and not en_l_air:
-		a_atterri.emit(vy_avant)
-	_en_l_air = en_l_air
+	var sol := is_on_floor()
+	if etat != "ruee":
+		_maj_mur(sol, delta)
+		if etat != "mur":
+			etat = "sol" if sol else "air"
+	temps_en_l_air = 0.0 if sol else temps_en_l_air + delta
+	if _en_l_air and sol:
+		_atterrir(vy_avant)
+	_en_l_air = not sol
+
+
+func _atterrir(vy: float) -> void:
+	_saute = false
+	saut_mural = false
+	blocage = 0.0
+	if vy > R.seuil_lourde:
+		var k := clampf((vy - R.seuil_lourde) / maxf(1.0, R.chute_rapide - R.seuil_lourde), 0.0, 1.0)
+		recuperation = R.recuperation_lourde * (0.4 + 0.6 * k)
+		evenement.emit("reception_lourde", position, k)
+	else:
+		evenement.emit("reception", position, clampf(vy / R.seuil_lourde, 0.0, 1.0))
+	a_atterri.emit(vy)
+
+
+func _maj_mur(sol: bool, delta: float) -> void:
+	if etat == "mur":
+		if sol or not _libre() or not _mur_a(mur):
+			_quitter_mur()
+			return
+		_decroche = _decroche + delta if direction == -mur else 0.0
+		if _decroche >= R.decroche_mur:
+			_quitter_mur()
+			velocity.x = -mur * 40.0 if mur != 0 else 0.0
+		return
+	if sol or not R.glissade_murale or not _libre() or direction == 0.0 or velocity.y < -40.0:
+		return
+	var c := int(direction)
+	if _mur_a(c):
+		etat = "mur"
+		mur = c
+		t_etat = 0.0
+		_decroche = 0.0
+		_ruees = R.ruees_en_l_air
+		sens = -c
+		evenement.emit("mur", position + Vector2(c * 9.0, -20.0), clampf(velocity.y / R.chute_max, 0.0, 1.0))
+
+
+func _quitter_mur() -> void:
+	_dernier_mur = mur
+	_grace_mur = R.grace_mur
+	etat = "air"
+	mur = 0
+
+
+## Un mur assez haut touche-t-il le côté c ? Deux rayons, sous les épaules et près des genoux : un rebord de
+## 16 px ne suffit pas (on ne glisse pas contre le flanc d'une marche).
+func _mur_a(c: int) -> bool:
+	if c == 0 or test_move(global_transform, Vector2(c * 1.0, 0.0)) == false:
+		return false
+	var espace := get_world_2d().direct_space_state
+	for h in [32.0, 32.0 - R.hauteur_mur]:
+		var de := global_position + Vector2(0.0, -h)
+		var q := PhysicsRayQueryParameters2D.create(de, de + Vector2(c * 12.0, 0.0))
+		q.exclude = [get_rid()]
+		if espace.intersect_ray(q).is_empty():
+			return false
+	return true
+
+
+## Correction des coins (limitée, sans jamais traverser) :
+## - en montée, la tête accroche le coin d'un plafond : on glisse de 1 à correction_coin px de côté si cela libère ;
+## - en l'air, en descente, le pied bute contre le coin d'un rebord : on monte de 1 à correction_rebord px.
+func _corriger_coins(delta: float) -> void:
+	if is_on_floor():
+		return
+	var m := velocity * delta
+	var t := global_transform
+	if velocity.y < 0.0 and R.correction_coin > 0 and test_move(t, Vector2(0.0, m.y)):
+		var cotes := [1, -1] if velocity.x >= 0.0 else [-1, 1]
+		for d in range(1, R.correction_coin + 1):
+			for s in cotes:
+				var dx := Vector2(s * d, 0.0)
+				if not test_move(t, dx) and not test_move(t.translated(dx), Vector2(0.0, m.y)):
+					position.x += s * d
+					return
+	elif velocity.y >= 0.0 and m.x != 0.0 and R.correction_rebord > 0 and test_move(t, Vector2(m.x, 0.0)):
+		for d in range(1, R.correction_rebord + 1):
+			var dy := Vector2(0.0, -d)
+			if not test_move(t, dy) and not test_move(t.translated(dy), Vector2(m.x, 0.0)):
+				position.y -= d
+				return

@@ -19,7 +19,16 @@ plongeante tolérante (bas + saut, ou bas + estoc, dans n'importe quel ordre en 
 **Site provisoire « The Sun Shadow »** : https://raphgh31.github.io/new-game-test/ (écran de jeu seul, construit par
 `outils/site.py`, publié par `.github/workflows/site.yml` **depuis `main` seulement** : fusionner la PR pour mettre en
 ligne). L'artefact « Aperçu du Vagabond » reste l'atelier (la manette n'y marche pas).
+**7 décembre (soir) : locomotion** → `docs/locomotion.md`. Audit, deux machines d'états (locomotion :
+sol · air · mur · ruée ; arme : `sepale.gd`, qui prime), réglages centralisés (`apercu-jeu/reglages_heros.tres`,
+copie `RH` dans la page web), coyote, tampon de saut, sommet suspendu, chute rapide, réception lourde, élan gardé en
+l'air, correction des coins, glissade et saut muraux, ruée (E, L1), poussière et traînée. Marche, course, coups,
+parade et planage inchangés (démo comparée image par image). **La glissade et la ruée tiennent une image
+provisoire** : leurs poses sont à dessiner (liste et ordre : `docs/locomotion.md` § 5). Tests :
+`outils/test_locomotion.gd`, `outils/test_locomotion_web.js`.
 À faire ensuite, dans l'ordre que Raph choisira :
+0. Faire juger la locomotion en jouant (§ 9 de `docs/locomotion.md`), puis les planches de variantes de la
+   glissade murale, du saut mural et de la ruée.
 1. Recueillir son avis en jouant : `attente_combo`, `temps_rangement`, pente de la plongeante (`PLONGE_BIAIS`,
    `pente_plonge`), hauteur et durée du saut, capuche en mouvement (pointe : `capuche.POINTES` ; yeux ; cou).
 2. Défauts connus : l'étincelle de touche de la salle apparaît encore sur le jab ; pieds qui glissent un peu

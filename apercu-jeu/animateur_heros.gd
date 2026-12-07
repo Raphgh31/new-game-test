@@ -49,6 +49,13 @@ var sepale: Node = null
 var arme := false              # l'arme a la main à cette image
 var vent := []                 # pixels de vent le long de la corolle (planage) : [x, y, âge]
 var hasard := RandomNumberGenerator.new()
+## Locomotion (7 décembre, docs/locomotion.md) : glissade murale et ruée n'ont pas encore leurs poses dessinées.
+## En attendant, chacune tient UNE image existante (provisoire, à remplacer par les planches à venir) :
+const PROVISOIRE := {"mur": ["descente", 1], "ruee": ["course", 2]}
+var special := ""               # « mur » ou « ruee » : l'image provisoire est tenue
+var trainee: Node2D             # la traînée de la ruée (silhouettes qui s'effacent), dessinée dans le monde
+var fantomes := []              # [position, région, sens, âge]
+var t_fantome := 0.0
 
 
 func _ready() -> void:
@@ -64,9 +71,28 @@ func _ready() -> void:
 	sprite.centered = false
 	sprite.region_enabled = true
 	add_child(sprite)
+	trainee = Node2D.new()
+	# silhouettes unies, crème de la palette : une trace de vitesse, pas des copies du héros (yeux, détails)
+	var sh := Shader.new()
+	sh.code = "shader_type canvas_item;\nvoid fragment() { COLOR = vec4(0.949, 0.902, 0.8, texture(TEXTURE, UV).a * COLOR.a); }"
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	trainee.material = mat
+	trainee.draw.connect(_dessiner_trainee)
+	_poser_trainee.call_deferred()
 	corps.a_saute.connect(_saute)
 	corps.a_atterri.connect(_atterrit)
 	jouer("repos")
+
+
+func _poser_trainee() -> void:
+	## Dans la salle, juste avant le héros : devant le fond, derrière le héros (dessin dans l'ordre de l'arbre).
+	var salle := corps.get_parent()
+	if salle == null:
+		add_child(trainee)
+		return
+	salle.add_child(trainee)
+	salle.move_child(trainee, corps.get_index())
 
 
 func _charger(description: String, chemin: String, f: int) -> Dictionary:
@@ -136,7 +162,20 @@ func _process(delta: float) -> void:
 			_avancer_vitrine(delta)
 			_afficher()
 			return
-	_orienter(dir, vx)
+	_fantomes(delta)
+	if corps.etat in PROVISOIRE:
+		_tenir(corps.etat)
+		_afficher()
+		return
+	if special != "":
+		special = ""
+		nom = ""                           # on repart de l'état réel du corps
+		if not corps.is_on_floor():
+			en_saut = corps.velocity.y < 0.0
+	if corps.saut_mural and corps.blocage > 0.0 and vx != 0.0:
+		sens = int(signf(vx))              # juste après un saut mural, il regarde où il part (pas vers le mur)
+	else:
+		_orienter(dir, vx)
 	if corps.is_on_floor():
 		_au_sol(dir, absf(vx))
 	else:
@@ -157,6 +196,7 @@ func _orienter(dir: float, vx: float) -> void:
 	# demi-tour lancé au sol : on freine encore une image dans l'ancien sens, puis on se retourne
 	if corps.is_on_floor() and absf(vx) > SEUIL_DEMI_TOUR and nom in ["marche", "course", "arret", "arret_marche"]:
 		jouer("demi_tour")
+		_derapage(absf(vx))
 	else:
 		sens = int(signf(dir))
 
@@ -183,12 +223,14 @@ func _au_sol(dir: float, v: float) -> void:
 	if v < 4.0:
 		if nom == "course":
 			jouer("arret")
+			_derapage(v)
 		elif nom == "marche":
 			jouer("arret_marche")
 		else:
 			_reposer()
 	elif dir == 0.0 and nom == "course":
 		jouer("arret")                   # on lâche en pleine allure : le pied se plante, la cape continue
+		_derapage(v)
 	elif dir == 0.0 and nom == "marche":
 		jouer("arret_marche")            # le même arrêt, plus doux
 	elif dir == 0.0 and nom == "reception_course":
@@ -201,6 +243,46 @@ func _au_sol(dir: float, v: float) -> void:
 		jouer("course", nom == "marche")
 	else:
 		jouer("marche", nom == "course")
+
+
+func _derapage(v: float) -> void:
+	## Le pied avant se plante : un peu de poussière devant lui (la salle la dessine).
+	corps.evenement.emit("derapage", corps.position + Vector2(sens * 8.0, 0.0), clampf(v / Heros.COURSE, 0.0, 1.0))
+
+
+func _tenir(e: String) -> void:
+	## Glissade murale ou ruée : l'image provisoire, tenue. Il regarde à l'opposé du mur, ou dans le sens de la ruée.
+	var p: Array = PROVISOIRE[e]
+	special = e
+	vitrine = ""
+	sens = corps.sens_ruee if e == "ruee" else corps.sens
+	if nom != p[0] or image != p[1]:
+		nom = p[0]
+		image = p[1]
+		chrono = 0.0
+	fini = true
+
+
+func _fantomes(delta: float) -> void:
+	## La traînée de la ruée : une silhouette unie tous les 40 ms, qui s'efface en 0,14 s (trois au plus).
+	for f in fantomes:
+		f[3] += delta
+	fantomes = fantomes.filter(func(f): return f[3] < 0.14)
+	t_fantome -= delta
+	if corps.etat == "ruee" and t_fantome <= 0.0 and feuille >= 0:
+		t_fantome = 0.04
+		fantomes.append([corps.global_position, sprite.region_rect, sens, 0.0, feuille])
+	trainee.queue_redraw()
+
+
+func _dessiner_trainee() -> void:
+	for f in fantomes:
+		var fe: Dictionary = feuilles[f[4]]
+		trainee.draw_set_transform(f[0] + Vector2(0.0 if f[2] > 0 else 1.0, 0.0), 0.0, Vector2(f[2], 1.0))
+		var r: Rect2 = f[1]
+		var a: float = 0.35 * (1.0 - f[3] / 0.14)
+		trainee.draw_texture_rect_region(fe["texture"], Rect2(fe["offset"], r.size), r, Color(1.0, 0.9, 0.75, a))
+	trainee.draw_set_transform(Vector2.ZERO)
 
 
 func _reposer() -> void:

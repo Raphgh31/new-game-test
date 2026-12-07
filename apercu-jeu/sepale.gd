@@ -85,7 +85,9 @@ func avant_physique(delta: float) -> void:
 	t += delta
 	match etat:
 		"range":
-			if plonge_demandee(sol):
+			if corps.etat == "ruee":
+				pass                            # pendant la ruée, l'arme attend (l'estoc demandé reste en tampon)
+			elif plonge_demandee(sol):
 				_estoc("plonge")                # en l'air, bas + saut : l'attaque plongeante
 			elif tampon_estoc > 0.0 and not (sol and attente > 0.0 and riposte <= 0.0):
 				# (juste après le balayage, au sol, on souffle : pas de nouveau jab avant la fin de l'attente)
@@ -172,6 +174,12 @@ func plonge_demandee(sol: bool) -> bool:
 
 
 ## Vibration de la manette (toutes celles branchées) : faible et fort de 0 à 1, durée en secondes.
+## La locomotion prend la main (ruée) : un rangement en cours se termine.
+func liberer() -> void:
+	if etat == "rangement":
+		_etat("range")
+
+
 func vibrer(faible: float, fort_: float, duree: float) -> void:
 	for j in Input.get_connected_joypads():
 		Input.start_joy_vibration(j, faible, fort_, duree)
@@ -226,6 +234,7 @@ func _estoc(c: String) -> void:
 		riposte = 0.0
 	elif c == "plonge":
 		sens_plonge = corps.sens
+		corps.oublier_saut()                    # le saut qui a lancé la plongeante ne repart pas à l'atterrissage
 		corps.velocity.y = -R.sursaut_plonge    # la chute s'arrête : un petit sursaut, puis tout flotte
 	son.emit("estoc")
 
@@ -394,7 +403,7 @@ func vertical_plane(vy: float, delta: float) -> float:
 		vy += (R.gravite_planage - courant) * delta
 		return clampf(vy, -R.courant_vitesse_max, R.chute_max_planage)
 	if vy < 0.0:
-		return vy + Heros.GRAVITE_MONTEE * delta    # monter sous le Sépale ne fait pas sauter plus haut
+		return vy + corps.R.gravite_montee * delta    # monter sous le Sépale ne fait pas sauter plus haut
 	if vy > R.chute_max_planage:
 		return move_toward(vy, R.chute_max_planage, R.frein_ouverture * delta)   # sans prise d'air : on freine
 	return minf(vy + R.gravite_planage * delta, R.chute_max_planage)

@@ -6,6 +6,8 @@ extends Node2D
 ##   ← → / Q D     marcher            stick / croix
 ##   Maj           courir             gâchette droite
 ##   Espace / Z    sauter (relâcher tôt : saut plus court)   A
+##   E             ruée (dash)                        L1
+##   ↓ en l'air     chute rapide ; contre un mur : glissade, saut mural
 ##   J / X         estoc (deux coups enchaînés)  X
 ##   K / C (tenir) Sépale : parade au sol, planage en l'air   B ou gâchette gauche
 ##   H             aller sur le promontoire (pour planer)
@@ -61,6 +63,11 @@ var lent_echelle := 1.0
 var hasard := RandomNumberGenerator.new()
 var dernier := ""              # dernier événement de l'arme, pour l'affichage et le journal
 var demo_sepale := "--demo-sepale" in OS.get_cmdline_user_args()
+## Poussière de la locomotion (7 décembre, docs/locomotion.md) : grains de 1 à 2 px, couleur de la pierre de la
+## salle, au saut, à la réception (plus à la réception lourde), au dérapage, au saut mural, contre le mur en
+## glissade, au départ d'une ruée. Discrets : ils ne doivent jamais cacher les pieds.
+var poussiere := []            # [position, vitesse, âge, vie, taille]
+var t_glisse := 0.0
 
 
 func _ready() -> void:
@@ -74,6 +81,7 @@ func _ready() -> void:
 	heros.add_child(sepale)
 	sepale.arret_sur_image.connect(_arret_sur_image)
 	sepale.son.connect(func(n: String) -> void: dernier = n)
+	heros.evenement.connect(_evenement)
 	animateur = preload("res://animateur_heros.gd").new()
 	heros.add_child(animateur)
 	devant = Node2D.new()                 # les effets du coup qui touche, dessinés devant le héros
@@ -123,7 +131,7 @@ func _process(_delta: float) -> void:
 		print("J %d %s %d %d %.2f %.2f %.1f %.1f %d %s %s" % [Engine.get_process_frames(), animateur.nom,
 				animateur.image, animateur.sens, heros.position.x, heros.position.y, heros.velocity.x,
 				heros.velocity.y, 1 if heros.is_on_floor() else 0, sepale.etat, dernier])
-	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · J estoc · en l'air ↓ + Espace ou J : plongeante · K tenir : parade / planage\nmanette : croix sauter · carré estoc · rond tenir le Sépale · joystick gauche · R2 courir · en l'air bas + croix ou carré · Options retour\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
+	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · E ruée · J estoc · en l'air ↓ + Espace ou J : plongeante · K tenir : parade / planage\nmanette : croix sauter · L1 ruée · carré estoc · rond tenir le Sépale · joystick gauche · R2 courir · en l'air bas + croix ou carré · Options retour\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
 		animateur.nom, animateur.image + 1, a["images"], "   RALENTI ×0,25" if lent else "",
 		roundi(heros.velocity.x), roundi(heros.velocity.y), sepale.etat, dernier,
 		"" if lanceur_actif else " (arrêté)"]
@@ -170,7 +178,7 @@ func _touches() -> void:
 		"courir": [KEY_SHIFT], "saut": [KEY_SPACE, KEY_Z, KEY_W, KEY_UP],
 		"ralenti": [KEY_TAB], "quadrillage": [KEY_G], "retour": [KEY_R], "plein_ecran": [KEY_F11],
 		"estoc": [KEY_J, KEY_X], "sepale": [KEY_K, KEY_C], "promontoire": [KEY_H], "lanceur": [KEY_L],
-		"zones": [KEY_V],
+		"zones": [KEY_V], "ruee": [KEY_E],
 	}
 	for i in 10:
 		t["vitrine_%d" % i] = [KEY_1 + i if i < 9 else KEY_0]
@@ -187,7 +195,7 @@ func _touches() -> void:
 	# courir ; en l'air, bas + croix : attaque plongeante. Options : retour au départ ; Créer : ralenti.
 	var manette := {"saut": [JOY_BUTTON_A], "estoc": [JOY_BUTTON_X], "sepale": [JOY_BUTTON_B],
 			"gauche": [JOY_BUTTON_DPAD_LEFT], "droite": [JOY_BUTTON_DPAD_RIGHT], "bas": [JOY_BUTTON_DPAD_DOWN],
-			"courir": [JOY_BUTTON_RIGHT_SHOULDER], "retour": [JOY_BUTTON_START], "ralenti": [JOY_BUTTON_BACK]}
+			"courir": [JOY_BUTTON_RIGHT_SHOULDER], "ruee": [JOY_BUTTON_LEFT_SHOULDER], "retour": [JOY_BUTTON_START], "ralenti": [JOY_BUTTON_BACK]}
 	for action in manette:
 		for bouton in manette[action]:
 			var b := InputEventJoypadButton.new()
@@ -306,11 +314,67 @@ func _salle(delta: float) -> void:
 		position = Vector2.ZERO
 	if Input.is_action_just_pressed("zones"):
 		montrer_zones = not montrer_zones
+	_poussiere(delta)
 	choc_mannequin = maxf(0.0, choc_mannequin - delta)
 	choc_lanceur = maxf(0.0, choc_lanceur - delta)
 	touche_heros = maxf(0.0, touche_heros - delta)
 	heros.modulate = Color(1.0, 0.55, 0.5) if touche_heros > 0.0 and int(touche_heros * 20) % 2 == 0 else Color.WHITE
 	queue_redraw()
+
+
+func _evenement(nom: String, ou: Vector2, force: float) -> void:
+	match nom:
+		"saut":
+			_soulever(ou, 2 + roundi(2.0 * force), 60.0, 0.0, 0.0)
+		"reception":
+			if force > 0.35:
+				_soulever(ou, 2 + roundi(4.0 * force), 70.0 + 60.0 * force, 0.0, 0.0)
+		"reception_lourde":
+			_soulever(ou, 8 + roundi(4.0 * force), 170.0, 0.0, 0.0)
+			secousse = 0.12
+			secousse_amp = heros.R.secousse_lourde * (0.6 + 0.4 * force)
+			sepale.vibrer(0.4, 0.3 + 0.4 * force, 0.12)
+			if heros.R.arret_sur_image_lourde > 0.0:
+				_arret_sur_image(heros.R.arret_sur_image_lourde)
+		"derapage":
+			if force > 0.5:
+				_soulever(ou, 3 + roundi(2.0 * force), 60.0, float(heros.sens), 0.0)
+		"saut_mural":
+			_soulever(ou, 5, 70.0, float(heros.sens), 1.0)
+			sepale.vibrer(0.2, 0.0, 0.05)
+		"mur":
+			if force > 0.4:
+				_soulever(ou, 3, 40.0, -float(heros.mur), 1.0)
+		"ruee":
+			_soulever(ou + Vector2(-heros.sens_ruee * 6.0, -2.0), 4, 60.0, -float(heros.sens_ruee), 0.0)
+			sepale.vibrer(0.25, 0.0, 0.06)
+
+
+## Des grains de poussière : au sol, ils partent de part et d'autre (cote 0) ou d'un côté (−1, 1), en cloche
+## basse ; contre un mur (vertical 1), ils tombent en s'écartant de la paroi.
+func _soulever(ou: Vector2, n: int, v: float, cote: float, vertical: float) -> void:
+	for k in n:
+		var c := cote if cote != 0.0 else (1.0 if k % 2 == 0 else -1.0)
+		var vel := Vector2(c * hasard.randf_range(0.5, 1.0) * v, -hasard.randf_range(20.0, 55.0))
+		var depart := ou + Vector2(c * hasard.randf_range(3.0, 7.0), -1.0)    # depuis le bord des pieds
+		if vertical > 0.0:
+			vel = Vector2(c * hasard.randf_range(15.0, 45.0), hasard.randf_range(-20.0, 30.0))
+			depart = ou + Vector2(0.0, hasard.randf_range(-3.0, 3.0))
+		poussiere.append([depart, vel, 0.0, hasard.randf_range(0.22, 0.4), 2 if hasard.randf() < 0.35 else 1])
+
+
+func _poussiere(delta: float) -> void:
+	for g in poussiere:
+		g[0] += g[1] * delta
+		g[1] *= maxf(0.0, 1.0 - 5.0 * delta)
+		g[1].y += 140.0 * delta
+		g[2] += delta
+	poussiere = poussiere.filter(func(g): return g[2] < g[3])
+	# en glissade murale, un grain de temps en temps contre la paroi
+	t_glisse -= delta
+	if heros.etat == "mur" and heros.velocity.y > 30.0 and t_glisse <= 0.0:
+		t_glisse = 0.09
+		_soulever(heros.position + Vector2(heros.mur * 9.0, -hasard.randf_range(4.0, 30.0)), 1, 20.0, -float(heros.mur), 1.0)
 
 
 func tirer() -> void:
@@ -371,6 +435,17 @@ func _dessiner_salle() -> void:
 		draw_rect(Rect2(roundf(g[0].x) - 2, roundf(g[0].y) - 2, 4, 4), Color8(196, 168, 96) if not g[2] else Color8(242, 230, 204))
 	for e in eclats:
 		draw_rect(Rect2(roundf(e[0].x), roundf(e[0].y), 1, 1), Color8(242, 230, 204, int(255 * (1.0 - e[2] / 0.35))))
+	# poussière de la locomotion : la pierre claire de la salle, qui s'efface
+	for g in poussiere:
+		var al := int(170 * (1.0 - g[2] / g[3]))
+		draw_rect(Rect2(roundf(g[0].x), roundf(g[0].y), g[4], 1), Color8(150, 146, 140, al))
+	# chute rapide : deux traits de vitesse très discrets au-dessus de lui
+	if heros.velocity.y > heros.R.chute_max + 20.0 and heros.etat == "air":
+		var k := clampf((heros.velocity.y - heros.R.chute_max) / (heros.R.chute_rapide - heros.R.chute_max), 0.0, 1.0)
+		for i in 2:
+			var x := roundf(heros.position.x - 5.0 + i * 10.0)
+			var y := roundf(heros.position.y - 62.0 - fmod(t * 300.0 + i * 13.0, 10.0))
+			draw_rect(Rect2(x, y, 1, 5 + roundi(5.0 * k)), Color8(214, 206, 186, int(40 + 50 * k)))
 	devant.queue_redraw()
 
 
