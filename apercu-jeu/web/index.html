@@ -69,14 +69,14 @@ ul.etats li{margin:3px 0}
         <tr><td>En l'air : <kbd>↓</kbd> (ou <kbd>S</kbd>) + <kbd>Espace</kbd> ou <kbd>J</kbd></td><td>Attaque plongeante : un piqué en diagonale raide, devant lui ou du côté de la flèche (ou du joystick, même un peu penché) ; l'impact au sol (aussi en planant)</td></tr>
         <tr><td>Manette (DualSense…)</td><td>Croix sauter · L1 ruée · carré estoc · rond ou L2 (tenir) le Sépale · joystick gauche ou croix directionnelle se déplacer · R2 ou R1 courir · en l'air, bas + croix ou carré : plongeante · Options retour · Créer ralenti. La manette vibre quand un coup touche.</td></tr>
         <tr><td><kbd>K</kbd> ou <kbd>C</kbd> (tenir)</td><td>Ouvrir le Sépale. Au sol, on pare : la parade est parfaite si l'on appuie au dernier moment, et l'estoc suivant est une riposte. En l'air, on plane : ouvert en pleine chute, il prend l'air. La direction incline le Sépale, puis le vol suit.</td></tr>
-        <tr><td><kbd>H</kbd> · <kbd>L</kbd></td><td>Monter sur le promontoire · arrêter ou relancer le lance-graines</td></tr>
+        <tr><td><kbd>H</kbd></td><td>Monter directement sur le promontoire (en haut à gauche)</td></tr>
         <tr><td><kbd>V</kbd></td><td>Montrer la zone de dégâts des coups</td></tr>
         <tr><td><kbd>Tab</kbd></td><td>Ralenti ×0,25, pour juger la fluidité</td></tr>
         <tr><td><kbd>F</kbd></td><td>Gros plan ×2 (le héros fait alors 20 % de la hauteur au lieu de 10 %), ×3, puis retour à la salle entière</td></tr>
         <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
         <tr><td><kbd>1</kbd> à <kbd>0</kbd></td><td>Jouer une animation telle quelle</td></tr>
       </table>
-      <p class="note">À essayer : planer depuis le promontoire jusqu'à la colonne d'air ; parer une graine au dernier moment puis riposter ; un estoc plongeant depuis le planage ; les deux coups enchaînés sur le mannequin (puis un temps de souffle) ; en l'air, bas + saut pour la plongeante ; glisser contre un mur jusqu'à ce qu'il lâche ; une chute rapide (bas tenu) depuis haut, pour la réception lourde.</p>
+      <p class="note">La salle, de gauche à droite : un escalier de rebords jusqu'au promontoire, le sol dégagé, la colonne d'air, une marche basse, et un mur de chaque côté. À essayer : monter l'escalier en sautant ; du promontoire, se laisser tomber en tenant bas, pour la réception lourde ; planer depuis le promontoire jusqu'à la colonne d'air, qui fait remonter ; un estoc plongeant depuis le planage ; courir puis faire une ruée sur le sol dégagé ; les deux coups enchaînés (puis un temps de souffle) ; en l'air, bas + saut pour la plongeante ; glisser contre un mur jusqu'à ce qu'il lâche, ou rebondir une fois dessus.</p>
     </section>
     <section>
       <h2>Regarder une animation</h2>
@@ -87,11 +87,20 @@ ul.etats li{margin:3px 0}
 </main>
 <script>
 {
-const L = 960, H = 540, TUILE = 16, SOL = 496, DEPART = {x: 320, y: SOL};
-const REBORDS = [{x: 64, y: 448, w: 96, h: 16}, {x: 176, y: 400, w: 80, h: 16}, {x: 752, y: 448, w: 160, h: 16}];
-// la salle du Sépale : mêmes lieux que apercu.gd
-const PROMONTOIRE = {x: 16, y: 128, w: 96, h: 16}, COLONNE = {x: 576, y: 176, w: 56, h: 320};
-const MANNEQUIN = {x: 456, y: SOL}, LANCEUR = {x: 944, y: SOL - 26}, CADENCE_GRAINES = 2.4, VITESSE_GRAINE = 110;
+const L = 960, H = 540, TUILE = 16, SOL = 496, DEPART = {x: 448, y: SOL};
+// La salle de démonstration (7 décembre, demande de Raph : « un espace de test plus propre, parfait pour une
+// démonstration des mécaniques ; supprime le lance-graines et la cible pour l'instant »). Elle n'est plus la copie
+// de la salle de apercu.gd (qui garde mannequin et lance-graines pour ses essais). De gauche à droite :
+// un escalier de rebords qui monte au promontoire (sauts, coins, réception lourde, planage), le sol dégagé
+// (course, ruée, coups), la colonne d'air (planage), une marche basse, et deux vrais murs d'une tuile, visibles,
+// pour la glissade et le saut mural. Tout tombe sur la grille de 16 px.
+const MUR = 16;
+// marches de 64 px (le saut entier monte de 93 px : chacune se prend sans viser au pixel)
+// en diagonale, sans qu'une marche n'en surplombe une autre (on s'y cognerait la tête)
+const REBORDS = [{x: 288, y: 432, w: 48, h: 16}, {x: 208, y: 368, w: 48, h: 16}, {x: 128, y: 304, w: 48, h: 16},
+                 {x: 736, y: 448, w: 112, h: 16}];
+const PROMONTOIRE = {x: MUR, y: 240, w: 112, h: 16}, COLONNE = {x: 576, y: 176, w: 56, h: 320};
+const MURS = [{x: 0, y: 0, w: MUR, h: SOL}, {x: L - MUR, y: 0, w: MUR, h: SOL}];
 // Sépale : copie de reglages_sepale.tres (la modifier aussi)
 const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 172, accel_planage: 552, frein_planage: 300,
   frein_elan: 120, prise_d_air: -40, temps_deploiement: 0.21, frein_ouverture: 1600, delai_fermeture: 0.18,
@@ -151,11 +160,11 @@ const tenu = new Set(), appuye = new Set(), lache = new Set();
 const CARTE = {ArrowLeft:"gauche", KeyA:"gauche", KeyQ:"gauche", ArrowRight:"droite", KeyD:"droite", ArrowDown:"bas", KeyS:"bas",
   ShiftLeft:"courir", ShiftRight:"courir", Space:"saut", KeyZ:"saut", KeyW:"saut", ArrowUp:"saut",
   Tab:"ralenti", KeyG:"grille", KeyR:"retour", KeyF:"zoom", KeyJ:"estoc", KeyX:"estoc", KeyK:"sepale", KeyC:"sepale",
-  KeyH:"promontoire", KeyL:"lanceur", KeyV:"zones", KeyE:"ruee"};
+  KeyH:"promontoire", KeyV:"zones", KeyE:"ruee"};
 function action(e) {
   if (CARTE[e.code]) return CARTE[e.code];
   return {q:"gauche", a:"gauche", d:"droite", z:"saut", w:"saut", g:"grille", r:"retour", f:"zoom", j:"estoc", x:"estoc",
-    k:"sepale", c:"sepale", h:"promontoire", l:"lanceur", v:"zones", s:"bas", e:"ruee"}[(e.key || "").toLowerCase()];
+    k:"sepale", c:"sepale", h:"promontoire", v:"zones", s:"bas", e:"ruee"}[(e.key || "").toLowerCase()];
 }
 const presser = a => { if (!tenu.has(a)) appuye.add(a); tenu.add(a); };
 const relacher = a => { if (tenu.has(a)) lache.add(a); tenu.delete(a); };
@@ -446,7 +455,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
   }
 };
 const boite = (x, y) => ({x: x - LARG / 2, y: y - HAUT, w: LARG, h: HAUT});
-const solides = [{x: 0, y: SOL, w: L, h: H - SOL}, {x: -16, y: 0, w: 16, h: H}, {x: L, y: 0, w: 16, h: H}, ...REBORDS, PROMONTOIRE];
+const solides = [{x: 0, y: SOL, w: L, h: H - SOL}, ...MURS, ...REBORDS, PROMONTOIRE];
 // distance des pieds au sol juste dessous (au-delà de j : j + 1)
 function solSous(j) {
   const b = boite(corps.x, corps.y);
@@ -787,9 +796,10 @@ function imageDe(a, phase, avance) {
 }
 function montrer(n) { if (!A[n]) return; anim.vitrine = n; anim.nom = ""; anim.jouer(n); cv.focus(); }
 
-// ---- la salle du Sépale : mannequin, lance-graines, colonne d'air (copie de apercu.gd)
-const graines = [], eclats = [];
-let lanceur = true, prochaine = 1.5, chocMannequin = 0, chocLanceur = 0, toucheHeros = 0;
+// ---- la salle : colonne d'air, effets (copie de apercu.gd, sans mannequin ni lance-graines depuis le 7 décembre ;
+// coupPorte reste prêt pour la prochaine cible)
+const eclats = [];
+let chocMannequin = 0, toucheHeros = 0;
 // le coup qui touche (copie de apercu.gd, _coup_porte) : gerbe, étoile puis anneau, cible blanche, secousse
 const gerbe = [], impacts = [];
 let eclairMannequin = 0, secousse = 0, secousseAmp = 0, montrerZones = false;
@@ -876,24 +886,6 @@ function eclater(x, y, n, cote) { for (let i = 0; i < n; i++) eclats.push({x, y,
 function salle(dt) {
   const cx = corps.x, cy = corps.y - 18;
   sep.courant = cx >= COLONNE.x && cx < COLONNE.x + COLONNE.w && cy >= COLONNE.y && cy < COLONNE.y + COLONNE.h ? R.courant_montee : 0;
-  const z = sep.zone();
-  if (z && touche(z, {x: MANNEQUIN.x - 7, y: MANNEQUIN.y - 40, w: 14, h: 40})) {
-    if (!sep.aTouche) coupPorte(MANNEQUIN.x - 7 * anim.sens, z.y + z.h / 2, sep.fort());
-    sep.touche(true);
-  }
-  if (lanceur && (prochaine -= dt) <= 0) { prochaine = CADENCE_GRAINES; graines.push({x: LANCEUR.x - 10, y: LANCEUR.y, vx: -VITESSE_GRAINE, renvoyee: false, fin: false}); }
-  const b = boite(corps.x, corps.y);
-  for (const g of graines) {
-    g.x += g.vx * dt;
-    if (!g.renvoyee && g.x >= b.x && g.x < b.x + b.w && g.y >= b.y && g.y < b.y + b.h) {
-      const r = sep.recevoir(g.x - g.vx * 0.05);
-      if (r === "parfaite") { g.vx = -g.vx * 1.6; g.renvoyee = true; eclater(g.x, g.y, 8, Math.sign(g.vx)); }
-      else if (r === "paree") { g.fin = true; eclater(g.x, g.y, 3, -Math.sign(g.vx)); }
-      else { g.fin = true; toucheHeros = 0.3; sep.dernier = "touché"; }
-    }
-    if (g.renvoyee && g.x >= LANCEUR.x - 8) { g.fin = true; chocLanceur = 0.3; }
-  }
-  for (let i = graines.length - 1; i >= 0; i--) if (graines[i].fin || graines[i].x < -8 || graines[i].x > L + 8) graines.splice(i, 1);
   for (const e of eclats) { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 300 * dt; e.age += dt; }
   for (let i = eclats.length - 1; i >= 0; i--) if (eclats[i].age >= 0.35) eclats.splice(i, 1);
   for (const e of gerbe) { e.x += e.vx * dt; e.y += e.vy * dt; const fr = Math.max(0, 1 - 7 * dt); e.vx *= fr; e.vy *= fr; e.vy += 120 * dt; e.age += dt; }
@@ -920,20 +912,36 @@ function salle(dt) {
   tGlisse -= dt;
   if (corps.etat === "mur" && corps.vy > 30 && tGlisse <= 0) { tGlisse = 0.09; soulever(corps.x + corps.mur * 9, corps.y - 4 - Math.random() * 26, 1, 20, -corps.mur, true); }
   secousse = Math.max(0, secousse - dt);
-  chocMannequin = Math.max(0, chocMannequin - dt); chocLanceur = Math.max(0, chocLanceur - dt); toucheHeros = Math.max(0, toucheHeros - dt);
+  chocMannequin = Math.max(0, chocMannequin - dt); toucheHeros = Math.max(0, toucheHeros - dt);
+}
+// La pierre de la salle : des blocs de 32 × 16 posés en quinconce, un joint plus sombre, l'arête du dessus
+// éclairée, celle du dessous dans l'ombre. Sans ombre portée ni arrondi : une maçonnerie simple.
+function pierre(r, fond) {
+  ctx.fillStyle = fond ? "#3e3e44" : "#48484e"; ctx.fillRect(r.x, r.y, r.w, r.h);
+  ctx.fillStyle = fond ? "#36363b" : "#404046";
+  for (let y = r.y; y < r.y + r.h; y += 16) {
+    if (y > r.y) ctx.fillRect(r.x, y, r.w, 1);
+    const dec = ((y / 16) & 1) ? 16 : 0;
+    for (let x = r.x + 32 - dec; x < r.x + r.w; x += 32) if (x > r.x) ctx.fillRect(x, y + (y > r.y ? 1 : 0), 1, Math.min(16, r.y + r.h - y) - (y > r.y ? 1 : 0));
+  }
+  if (!fond) { ctx.fillStyle = "#68686e"; ctx.fillRect(r.x, r.y, r.w, 1); }
+  if (r.h <= 16 && !fond) { ctx.fillStyle = "#36363b"; ctx.fillRect(r.x, r.y + r.h - 1, r.w, 1); }
+}
+// le fond : le mur du fond, à peine plus clair en bas ; trois piliers lointains, sombres, pour la profondeur
+function dessinerFond() {
+  ctx.fillStyle = "#27272b"; ctx.fillRect(0, 0, L, H);
+  ctx.fillStyle = "#29292d"; ctx.fillRect(0, SOL - 64, L, 64);
+  for (const x of [400, 688, 880]) {
+    ctx.fillStyle = "#232327"; ctx.fillRect(x, 0, 24, SOL);
+    ctx.fillStyle = "#29292e"; ctx.fillRect(x - 4, SOL - 12, 32, 12); ctx.fillRect(x - 4, 48, 32, 8);
+  }
 }
 function dessinerSalle(t) {
-  ctx.fillStyle = "#48484e"; ctx.fillRect(PROMONTOIRE.x, PROMONTOIRE.y, PROMONTOIRE.w, PROMONTOIRE.h);
-  ctx.fillStyle = "#68686e"; ctx.fillRect(PROMONTOIRE.x, PROMONTOIRE.y, PROMONTOIRE.w, 1);
+  // la colonne d'air : une grille au sol, d'où montent des traits clairs
+  ctx.fillStyle = "#3a3a40"; ctx.fillRect(COLONNE.x - 4, SOL - 3, COLONNE.w + 8, 3);
+  ctx.fillStyle = "#2a2a2e"; for (let x = COLONNE.x; x < COLONNE.x + COLONNE.w; x += 4) ctx.fillRect(x, SOL - 2, 2, 1);
   ctx.fillStyle = "rgba(214,206,186,.16)";
   for (let i = 0; i < 9; i++) ctx.fillRect(COLONNE.x + 4 + i * 6, Math.round(COLONNE.y + COLONNE.h - ((t / 1000 * 90 + i * 47) % COLONNE.h)), 1, 6);
-  ctx.fillStyle = "rgba(214,206,186,.2)"; ctx.fillRect(COLONNE.x, COLONNE.y + COLONNE.h - 2, COLONNE.w, 2);
-  const dx = Math.round(Math.sin(chocMannequin * 80) * chocMannequin * 8), sac = eclairMannequin > 0 ? "#f9f1df" : chocMannequin > 0 ? "#e8d6aa" : "#96805c";
-  ctx.fillStyle = "#5a4a3c"; ctx.fillRect(MANNEQUIN.x - 1, MANNEQUIN.y - 16, 3, 16);
-  ctx.fillStyle = sac; ctx.fillRect(MANNEQUIN.x - 7 + dx, MANNEQUIN.y - 40, 14, 26); ctx.fillRect(MANNEQUIN.x - 4 + dx, MANNEQUIN.y - 46, 8, 7);
-  ctx.fillStyle = chocLanceur > 0 ? "#e8d6aa" : "#6e7854"; ctx.fillRect(LANCEUR.x - 8, LANCEUR.y - 7, 16, 14);
-  ctx.fillStyle = "#3c3430"; ctx.fillRect(LANCEUR.x - 12, LANCEUR.y - 2, 4, 4);
-  for (const g of graines) { ctx.fillStyle = g.renvoyee ? "#f2e6cc" : "#c4a860"; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 2, 4, 4); }
   for (const e of eclats) { ctx.fillStyle = `rgba(242,230,204,${1 - e.age / 0.35})`; ctx.fillRect(Math.round(e.x), Math.round(e.y), 1, 1); }
   for (const g of poussiere) { ctx.fillStyle = `rgba(150,146,140,${0.67 * (1 - g.age / g.vie)})`; ctx.fillRect(Math.round(g.x), Math.round(g.y), g.w, 1); }
   for (const f of fissures) {   // les fissures de la plongeante, dans la pierre
@@ -1004,11 +1012,11 @@ function dessinerCoups() {
 }
 
 // ---- dessin
-let grille = true, lent = false, zoom = 1;   // salle entière : les proportions réelles du jeu
+let grille = false, lent = false, zoom = 1;   // salle entière : les proportions réelles du jeu
 const elZoom = document.getElementById("zoom");
 function dessiner(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#28282c"; ctx.fillRect(0, 0, L, H);
+  dessinerFond();
   if (zoom > 1) {
     // gros plan : une caméra entière qui suit le héros, bornée à la salle (×2 = la taille réelle sur un écran 1080p)
     const w = L / zoom, h = H / zoom;
@@ -1020,8 +1028,9 @@ function dessiner(t) {
     const a = secousseAmp * secousse / 0.14;
     ctx.translate(Math.round((Math.random() * 2 - 1) * a), Math.round((Math.random() * 2 - 1) * a * 0.5));
   }
-  for (const r of REBORDS) { ctx.fillStyle = "#48484e"; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.fillStyle = "#68686e"; ctx.fillRect(r.x, r.y, r.w, 1); }
-  ctx.fillStyle = "#48484e"; ctx.fillRect(0, SOL, L, H - SOL); ctx.fillStyle = "#68686e"; ctx.fillRect(0, SOL, L, 1);
+  for (const m of MURS) pierre(m, true);
+  for (const r of [...REBORDS, PROMONTOIRE]) pierre(r);
+  pierre({x: 0, y: SOL, w: L, h: H - SOL});
   dessinerSalle(t);
   if (grille) {
     ctx.fillStyle = "rgba(255,255,255,.07)";
@@ -1081,13 +1090,12 @@ function boucle(t) {
   if (appuye.has("zoom")) zoom = zoom === 3 ? 1 : zoom + 1;
   if (appuye.has("retour")) { corps.x = DEPART.x; corps.y = DEPART.y; corps.vx = corps.vy = 0; }
   if (appuye.has("promontoire")) { corps.x = PROMONTOIRE.x + 48; corps.y = PROMONTOIRE.y; corps.vx = corps.vy = 0; }
-  if (appuye.has("lanceur")) lanceur = !lanceur;
   let premier = true;
   while (reste >= 1000 / 60) {
     physique(1 / 60); anim.pas(1 / 60); salle(1 / 60); reste -= 1000 / 60;
     if (premier) { appuye.clear(); lache.clear(); premier = false; }
   }
-  if (premier) for (const a of ["ralenti", "grille", "retour", "zoom", "promontoire", "lanceur", "zones"]) appuye.delete(a);
+  if (premier) for (const a of ["ralenti", "grille", "retour", "zoom", "promontoire", "zones"]) appuye.delete(a);
   dessiner(t);
   requestAnimationFrame(boucle);
 }
