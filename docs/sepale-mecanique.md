@@ -612,3 +612,8 @@ démonstration Godot (enchaînement en deux coups) ; manette et plongeante incha
   de 34 (`anim_sepale.JAB_LAME_MAX`) : la hampe de bois sombre raccourcit de 4 px, la pointe reste à +82 px
   (portée de jeu inchangée). Essais : lame de 42 (la hampe disparaît presque), portée ramenée à +78 ou +76 px.
 - Vérifié : planches 20/20, `cou_vide.py`, bouts mesurés sur la feuille (jab +82, balayage +98), `test_web.js`.
+- « Pour l'aiguillon dans le dos, celui de la course est vraiment bien : applique-le à la position de repos. » Au
+  repos et au regard (poses « vue »), l'arme portée s'incline à **-36°** (au lieu de -45°) et sa prise recule de
+  **4 px** (`anim_sepale.DOS_REPOS`, choix de Raph parmi six essais) : plus redressée, la lame dépasse de la capuche
+  comme dans la course. Les autres poses ne changent pas. En passant du repos à la marche, l'arme se déplace de
+  4 px et pivote de 2° en une image (à surveiller en jouant).

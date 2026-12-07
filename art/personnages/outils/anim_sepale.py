@@ -37,6 +37,12 @@ CELLULE = (208, 152, 40, 24)          # largeur, hauteur, décalage du gabarit 9
 # caché). Avant : prise (-5, 15), -40°, allonge -6.
 DOS = dict(prise=(-1, 13), angle=-45, allonge=-10)     # depuis le centre du col (essais : -24°, trop caché ; -52°)
 ARME_PORTEE = True
+# Au repos et au regard (poses « vue », buste droit) : l'arme comme dans la course (retour de Raph, 7 décembre :
+# « celui de la course est vraiment bien, applique-le à la position de repos »). La course l'incline à -33° (le buste
+# penché la redresse) et la capuche, avancée, la dégage ; au repos, la capuche la cachait à -33° sur place : la prise
+# recule de 4 px. Choix de Raph parmi les essais : -36°, reculée de 4 px. Autres essais : -33° reculée de 3, 4 ou
+# 5 px (à 5 px, la base se décolle du dos), -30° reculée de 5 px. None : -45°, comme avant.
+DOS_REPOS = dict(angle=-36, dx=-4)
 
 
 def col_de(pose):
@@ -52,7 +58,10 @@ def porte_dos(pose, retard=0):
     nx, ny, inc = col_de(pose)
     a, b = DOS["prise"]
     # la sangle est sur le dos : elle descend avec le buste tassé (corps.KY)
-    return dict(prise=(nx - 48 + a - inc * b / 24, ny - co.col(93) + b * co.KY + retard), angle=DOS["angle"] + inc * 2.4,
+    angle, dx = DOS["angle"] + inc * 2.4, 0
+    if "vue" in pose and DOS_REPOS:
+        angle, dx = DOS_REPOS["angle"], DOS_REPOS["dx"]
+    return dict(prise=(nx - 48 + a + dx - inc * b / 24, ny - co.col(93) + b * co.KY + retard), angle=angle,
                 allonge=DOS["allonge"], ouverture=0, dessous=0)
 
 
