@@ -233,11 +233,19 @@ def _proj(p):
 FERME_STYLE = "fuseau"
 FUSEAUX = {"fin": dict(base=3.2, debut=9, bandes=0, metal=3),
            "moyen": dict(base=4.0, debut=9, bandes=0, metal=3),
-           "bandes": dict(base=3.6, debut=9, bandes=2, metal=3)}
+           "bandes": dict(base=3.6, debut=9, bandes=2, metal=3),
+           # 7 décembre (retour de Raph : au dos, « l'aiguillon fait un peu trop penser à une antenne car il passe
+           # directement de 3 pixels à 1 pixel ; remets-lui une forme triangulaire plus douce ») : la largeur passe
+           # par 2 px (décalée d'un demi-pixel vers l'ombre), et le profil reste plein plus longtemps (ogive douce).
+           # Essais : « seuil » (le 3 px plus long, cassure aussi brutale), ogive seule (bulbe), « 321 » (droit,
+           # plus maigre), « 4321 » (base de 4 px, trop lourd), pointe de métal de 2 px (moins nette).
+           "doux": dict(base=3.3, debut=9, bandes=0, metal=3, pair=True, seuil=0.2, courbe=0.7),
+           "321": dict(base=3.2, debut=9, bandes=0, metal=3, pair=True, seuil=0.3),
+           "4321": dict(base=4.0, debut=9, bandes=0, metal=3, pair=True, seuil=0.2, courbe=0.85)}
 # Quand la hampe sort (allonge > 0 : l'estoc), la lame garde au plus LAME_MAX px et la hampe de bois apparaît
 # entre la poignée et elle ; None : une seule lance effilée de la main à la pointe.
 LAME_MAX = 34
-FUSEAU = "fin"
+FUSEAU = "doux"          # "fin" : celui du 6 décembre (3 px puis 1 px)
 SEUIL_FUSEAU = 0.16     # au-delà de cette ouverture, les pétales s'écartent : on revient au modèle 3D
 
 
@@ -256,8 +264,9 @@ def _fuseau(t, G, E):
     if u1 - u0 < 8:
         u0 = u1 - 8
     ub = u0                                        # fin de la poignée
-    if LAME_MAX and u1 - u0 > LAME_MAX:
-        u0 = u1 - LAME_MAX
+    lame_max = E.get("lame_max", LAME_MAX)        # un coup peut garder une lame plus longue (hampe plus courte)
+    if lame_max and u1 - u0 > lame_max:
+        u0 = u1 - lame_max
     w0 = F["base"] + 6 * max(0.0, o)
     gx, gy = G
     m = t.vide()
@@ -265,15 +274,22 @@ def _fuseau(t, G, E):
     rx, ry = xs + 0.5 - (gx + 0.5), ys + 0.5 - (gy + 0.5)
     u = (rx * dx + ry * dy) / k
     v = -rx * dy + ry * dx
-    # largeur : elle s'effile en droite ligne de la bague à la pointe (0,9 px), sans épaulement
+    # largeur : elle s'effile de la bague à la pointe (0,9 px), sans épaulement ; « courbe » < 1 : le profil
+    # reste large plus longtemps, puis se referme (ogive) ; 1 : en droite ligne
     f = np.clip((u - u0) / max(1.0, (u1 - u0)), 0, 1)
-    w = w0 + (0.9 - w0) * f
-    # largeurs impaires seulement (3 puis 1 px…) : une largeur paire ne se centre pas sur l'axe, la lame
-    # s'effilait d'un seul côté
-    w = 1 + 2 * np.floor((w - 1) / 2 + 0.35) + 0.2
-    lame = (u >= u0) & (u <= u1) & (np.abs(v) <= w / 2)
+    w = 0.9 + (w0 - 0.9) * (1 - f) ** F.get("courbe", 1.0)
+    if F.get("pair"):
+        # toutes les largeurs (3, 2, 1) : le palier de 2 px adoucit le passage ; il penche du côté de l'ombre
+        w = np.floor(w + F.get("seuil", 0.35)) + 0.2
+    else:
+        # largeurs impaires seulement (3 puis 1 px…) : une largeur paire ne se centre pas sur l'axe, la lame
+        # s'effilait d'un seul côté
+        w = 1 + 2 * np.floor((w - 1) / 2 + F.get("seuil", 0.35)) + 0.2
     # éclairage : la lumière vient d'en haut à gauche
     lx, ly = float(LUMIERE[0]), float(LUMIERE[1])
+    # une largeur paire se décale d'un demi-pixel vers l'ombre (le côté clair garde son bord droit)
+    dec = np.where(np.floor(w) % 2 == 0, -0.5 * np.sign(-dy * lx + dx * ly), 0.0) if F.get("pair") else 0.0
+    lame = (u >= u0) & (u <= u1) & (np.abs(v - dec) <= w / 2)
     cote = np.sign(v) * (-dy * lx + dx * ly)        # > 0 : le flanc tourné vers la lumière
     rel = np.abs(v) / np.maximum(w / 2, 0.5)
     metal = u > u1 - F["metal"]

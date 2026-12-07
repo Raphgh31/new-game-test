@@ -534,8 +534,21 @@ def _jab_engage(k, plus=None):
     ]
 
 
-JAB_MODERE = _jab_engage(1.0)
-JAB_ENGAGE = _jab_engage(1.4)
+# La lame du jab : au-delà de cette longueur, la hampe de bois sombre apparaît entre la poignée et la lame
+# (None : sepale.LAME_MAX, 34 px, comme les autres coups). 7 décembre (retour de Raph : « le manche est un tout
+# petit peu trop long pour la première attaque ») : 38, la hampe raccourcit de 4 px, la portée reste (+82 px).
+# Essais : lame 42 (hampe presque absente), portée réduite à +78 (JAB_PLUS 8, lame 34 ou 38) ou +76 (6, lame 40).
+JAB_LAME_MAX = 38
+
+
+def _lame_jab(images):
+    if JAB_LAME_MAX is None:
+        return images
+    return [(dict(p, sepale=dict(p["sepale"], lame_max=JAB_LAME_MAX)) if "sepale" in p else p, d) for p, d in images]
+
+
+JAB_MODERE = _lame_jab(_jab_engage(1.0))
+JAB_ENGAGE = _lame_jab(_jab_engage(1.4))
 JAB = "engage"          # "lame" : la lame seule (6 décembre au soir) ; "modere" : corps moins engagé
 ESTOC_1_GESTE = ESTOC_1
 ESTOC_1 = {"lame": JAB_LAME, "modere": JAB_MODERE, "engage": JAB_ENGAGE, "geste": ESTOC_1}[JAB]

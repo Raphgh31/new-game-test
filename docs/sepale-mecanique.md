@@ -598,3 +598,17 @@ démonstration Godot (enchaînement en deux coups) ; manette et plongeante incha
   effet.
 - La fente éclair, dessinée et réglée, n'est plus utilisée ; à garder pour une capacité ou une attaque chargée
   plus tard (à décider).
+
+### Retour suivant (7 décembre) : un fuseau plus doux, une hampe de jab un peu plus courte
+- « Au repos, l'aiguillon derrière le dos fait un peu trop penser à une antenne car il passe directement de 3 pixels
+  à 1 pixel ; remets-lui une forme triangulaire plus douce et plus naturelle. » Le fuseau fermé (`sepale.FUSEAU`)
+  passe à **`"doux"`** : la largeur passe par 2 px (décalée d'un demi-pixel vers l'ombre, le côté éclairé garde son
+  bord) et le profil reste plein un peu plus longtemps avant de se refermer (`courbe` 0,7) ; base 3,3, pointe de
+  métal de 3 px. Il vaut partout où l'arme est fermée (au dos, dans les coups). Variantes comparées en gros plan :
+  `seuil` long (le 3 px plus long, cassure aussi brutale), ogive seule (un bulbe), `"321"` droit (plus maigre),
+  `"4321"` (base de 4 px, trop lourd), pointe de métal de 2 px (moins nette). `"fin"` rend celui d'avant. Nouveaux
+  réglages du fuseau : `courbe`, `seuil`, `pair`.
+- « Le manche est un tout petit peu trop long pour la première attaque de base. » La lame du jab garde 38 px au lieu
+  de 34 (`anim_sepale.JAB_LAME_MAX`) : la hampe de bois sombre raccourcit de 4 px, la pointe reste à +82 px
+  (portée de jeu inchangée). Essais : lame de 42 (la hampe disparaît presque), portée ramenée à +78 ou +76 px.
+- Vérifié : planches 20/20, `cou_vide.py`, bouts mesurés sur la feuille (jab +82, balayage +98), `test_web.js`.
