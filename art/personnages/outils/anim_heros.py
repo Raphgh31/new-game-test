@@ -333,6 +333,88 @@ RECEPTIONS_LOURDES["actuel_plie"] = _plus_plie(RECEPTION, PLI_LOURDE)
 RECEPTION_LOURDE_STYLE = "actuel_plie"
 RECEPTION_LOURDE = RECEPTIONS_LOURDES[RECEPTION_LOURDE_STYLE]
 
+# --- Accroupi (8 décembre, demande de Raph) ------------------------------------------------------------------
+# « Passer sous des obstacles un peu trop bas » : il se recroqueville et avance plus lentement. La capuche, rigide,
+# fait près de la moitié de sa hauteur : c'est le corps dessous qui se replie. Les hanches descendent presque au
+# sol (bob 7 à 8, les jambes de 12 px sont pliées à fond), le buste se tasse (cou_dy) et se penche, la capuche
+# s'enfonce dans les épaules (tete dy) et avance un peu : le dos s'arrondit. La tunique, basse et évasée, couvre les
+# genoux (retour de Raph : ils n'ont pas à se voir) ; l'ourlet s'arrête un pixel plus haut que debout pour que les
+# pieds se voient trotter dessous. La cape couvre le dos comme une carapace et tombe jusqu'au sol derrière.
+# La cape est raccourcie (long -9) : à sa longueur debout, son pan proche descendait jusqu'au sol et cachait la
+# tunique et les pieds ; la pointe arrière est abaissée (ourlet) pour que le dos reste couvert jusque près du sol.
+# Essais écartés : la cape courte et à peine levée (leve 10), « en aile » à l'horizontale, illisible ; la cape
+# entière (long -4), une carapace jusqu'au sol, mais plus de pieds du tout : on ne voit plus qu'il marche.
+# Styles (ACCROUPI_STYLE) : la hauteur dessinée, capuche comprise, est donnée pour la pose de repos.
+ACCROUPIS = {
+    # le dos rond, la capuche en avant, la cape en carapace (37 px)
+    "coque": dict(bob=8, cou=5, penche=5, tete=(2, 4), cape=dict(leve=40, devant=4, long=-9, ourlet=(-1, 5),
+                                                                  avant=(1, -1), gonfle=2), pointe=(2, 0)),
+    # plus bas : le buste écrasé, la pointe de la capuche couchée en arrière (35 px)
+    "bas": dict(bob=8, cou=6, penche=6, tete=(3, 5), cape=dict(leve=44, devant=4, long=-10, ourlet=(-1, 6),
+                                                                avant=(1, -1), gonfle=2), pointe=(3, -1)),
+    # moins penché, plus haut, la cape drapée plutôt qu'en carapace (39 px)
+    "redresse": dict(bob=7, cou=4, penche=3, tete=(1, 3), cape=dict(leve=24, devant=3, long=-9, ourlet=(-2, 4),
+                                                                     avant=(1, -1), onde=0.5), pointe=(1, 0)),
+}
+ACCROUPI_STYLE = "coque"
+
+
+def _acc(st, pieds, dbob=0, dcou=0, dtete=(0, 0), dpenche=0, cape=None, pointe=None, ourlet=90, **k):
+    """Une pose accroupie du style st, avec ses écarts (en pixels entiers)."""
+    a = ACCROUPIS[st]
+    bob, cou = a["bob"] + dbob, a["cou"] + dcou
+    c = dict(a["cape"])
+    c.update(cape or {})
+    p = dict(pieds=[tuple(x) for x in pieds], bob=bob, cou_dy=cou, penche=a["penche"] + dpenche,
+             incline=a["penche"] + dpenche, tete=(a["tete"][0] + dtete[0], a["tete"][1] + dtete[1]), cape=c,
+             tunique=_tunique_basse(bob, cou, avant=8, arriere=-5, ourlet=ourlet),
+             capuche=pointe if pointe is not None else a["pointe"])
+    p.update(k)
+    return p
+
+
+def _accroupi_anims(st):
+    """Entrée, repos (il respire), marche (8 images, deux petits pas), sortie, pour un style."""
+    a = ACCROUPIS[st]
+    pt = a["pointe"]
+    lc = a["cape"]["leve"]
+    pieds_repos = [(-5, 0), (6, 0)]
+    # entrée : il plie d'un coup (à mi-hauteur, la cape encore haute), descend un pixel trop bas, se pose
+    mi = dict(pieds=pieds_repos, bob=4, cou_dy=2, penche=2, incline=2, tete=(1, 1),
+              cape=dict(leve=lc - 10, devant=3, long=-2, avant=(1, -1), onde=-1), capuche=(pt[0] - 1, 1))
+    entree = [(mi, 50), (_acc(st, pieds_repos, dbob=1, dcou=1, cape=dict(leve=lc + 8, onde=1), pointe=(pt[0], 1)), 70),
+              (_acc(st, pieds_repos, cape=dict(leve=lc - 4), pointe=(pt[0], pt[1])), 90)]
+    # repos : le buste se soulève d'un pixel à l'inspiration, la cape se gonfle à peine, la pointe suit en retard
+    repos = [(_acc(st, pieds_repos), 520),
+             (_acc(st, pieds_repos, dcou=-1, cape=dict(gonfle=3), pointe=pt), 420),
+             (_acc(st, pieds_repos, dcou=-1, cape=dict(gonfle=3, leve=lc + 2), pointe=pt), 520),
+             (_acc(st, pieds_repos, cape=dict(leve=lc + 1), pointe=(pt[0], pt[1] - 1)), 420)]
+    # marche : petits pas trottinés sous la tunique. Le pied d'appui recule de 4 px par image (avant KF) ;
+    # le pied levé ne monte que de 2 à 3 px (les genoux sont déjà pliés à fond). Le corps tangue d'un pixel
+    # (le plus bas quand l'appui passe sous lui), la capuche suit avec une image de retard, la cape se balance.
+    # accroupi, les pieds travaillent devant les hanches : l'appui va de +9 à -3 (ils sortent de la tunique à l'avant)
+    appui = [(9, 0), (5, 0), (1, 0), (-3, 0), (-2, -2), (2, -3), (6, -3), (10, -1)]
+    dbob = [0, 1, 0, -1]
+    dtet = [0, 0, 1, 0]
+    marche = []
+    for i in range(8):
+        proche, loin = appui[i], appui[(i + 4) % 8]
+        marche.append((_acc(st, [loin, proche], ourlet=89, dbob=dbob[i % 4], dtete=(0, dtet[i % 4]), dpenche=1,
+                            cape=dict(leve=lc + (2 if i % 4 in (1, 2) else -1), onde=(0.5 if i % 4 < 2 else -0.5),
+                                      ourlet=(a["cape"].get("ourlet", (0, 0))[0] - (1 if i % 4 in (2, 3) else 0),
+                                              a["cape"].get("ourlet", (0, 0))[1])),
+                            pointe=(pt[0] + (1 if i % 4 in (2, 3) else 0), pt[1] - (1 if i % 4 == 1 else 0))), 0))
+    # sortie : il se redresse (le buste d'abord, la cape retombe en dernier)
+    sortie = [(dict(pieds=pieds_repos, bob=4, cou_dy=2, penche=2, incline=2, tete=(1, 1),
+                    cape=dict(leve=lc - 6, devant=3, long=-2, avant=(1, -1)), capuche=(pt[0], 0)), 60),
+              (dict(pieds=[(-4, 0), (5, 0)], bob=1, cou_dy=0, penche=0, tete=(0, 0),
+                    cape=dict(leve=14, devant=2, long=0, ourlet=(1, 1)), capuche=(1, 1)), 80)]
+    return dict(entree=entree, repos=repos, marche=marche, sortie=sortie)
+
+
+ACCROUPI_ANIMS = {st: _accroupi_anims(st) for st in ACCROUPIS}
+PAS_ACCROUPI = 4.0       # px par image dessinés (avant KF) ; vitesse du jeu : MARCHE_ACCROUPI dans heros.gd
+
 # --- Arrêt après la course, demi-tour --------------------------------------------------------------------
 # L'enfant plante le pied avant et se redresse ; la cape, lancée, continue vers l'avant, le dépasse
 # un peu, puis revient pendre. Le demi-tour : on freine dans l'ancien sens, la cape passe devant,
