@@ -1,4 +1,4 @@
-# Reprise : création des personnages (état au 6 décembre 2026)
+# Reprise : création des personnages (état au 8 décembre 2026)
 
 À lire en premier par la conversation qui reprend le travail sur le héros et le peuple, avec la skill
 `atelier-personnages` (`.claude/skills/`) : méthode, réglages, outils de vérification (`outils/`).
@@ -32,9 +32,18 @@ et **de la glissade murale** (cape tirée vers le haut contre la paroi) dessiné
 mains cèdent, il lâche) ; **un seul saut mural** avant de retoucher le sol ; réception lourde plus marquée (onde au
 sol, poussière) et réception normale sans effet, comme avant ; **enchaînement jab → balayage** (fente du milieu
 retirée), jab et balayage plus longs.
+**7 décembre (fin)** → `docs/sepale-mecanique.md` § 17 (fin) et `docs/animations-heros.md` (dernière section) :
+fuseau du Sépale fermé plus doux ; **arme au dos** : une seule règle pour toutes les poses (`anim_sepale.angle_dos` :
+-36° et reculée de 4 px buste droit, course à -33°), allonge -12 ; **réception lourde** avec nuages de poussière ;
+**plongeante sans aucune lueur**, impact joué par la salle (ondes, nuages, cailloux, fissures) ; **page web** : salle
+de démonstration propre (escalier jusqu'au promontoire, colonne d'air lisible, deux vrais murs ; sans mannequin ni
+lance-graines, que la salle Godot garde). Tout est sur la PR n° 8 (branche `site-web/charming-goodall-viidz9`) et dans
+l'artefact ; **pas encore sur le site** tant que la PR n'est pas fusionnée.
 À faire ensuite, dans l'ordre que Raph choisira :
-0. Faire juger ce lot en jouant ; ensuite le saut mural dessiné (§ 5 de `docs/locomotion.md`), le Sépale porté sur
-   les nouvelles poses, peut-être une vraie paroi dans la salle d'essai.
+0. Fusionner la PR n° 8 si Raph le confirme (le site se met alors à jour). Lui proposer la **pose dédiée de la
+   réception lourde** (en variantes d'abord ; § 5 de `docs/locomotion.md`) : aujourd'hui elle joue la réception
+   normale, d'où « ça fait comme un saut normal ». Puis le saut mural dessiné ; la même salle propre dans Godot s'il
+   le veut ; remettre une cible et des graines quand il le demandera.
 1. Recueillir son avis en jouant : `attente_combo`, `temps_rangement`, pente de la plongeante (`PLONGE_BIAIS`,
    `pente_plonge`), hauteur et durée du saut, capuche en mouvement (pointe : `capuche.POINTES` ; yeux ; cou).
 2. Défauts connus : l'étincelle de touche de la salle apparaît encore sur le jab ; pieds qui glissent un peu
