@@ -244,7 +244,7 @@ func _deroule() -> void:
 	await _attendre(0.02)
 	var lourde := evts.any(func(e): return e[0] == "reception_lourde")
 	_verifier("réception lourde signalée (poussière, secousse)", lourde)
-	_verifier("réception lourde : l'animation de réception entière", salle.animateur.nom == "reception", salle.animateur.nom)
+	_verifier("réception lourde : sa propre animation, pliée plus bas", salle.animateur.nom == "reception_lourde", salle.animateur.nom)
 
 	# 10. Correction de coin : la tête accroche de 2 px le coin du promontoire, il passe
 	await _placer(Vector2(121, 190), Vector2(0, -320))

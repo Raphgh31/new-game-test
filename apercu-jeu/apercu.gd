@@ -244,7 +244,7 @@ func _manette_branchee(j: int, branchee: bool) -> void:
 func _demo() -> void:
 	## Démonstration automatique (« -- --demo ») : sert aux captures et aux vérifications.
 	## Repos, marche, course, arrêt, demi-tour, saut sur place, saut court, saut en courant,
-	## longue chute depuis la marche haute.
+	## longue chute depuis la marche haute, chute rapide (bas tenu) jusqu'à la réception lourde.
 	var pas := [
 		[1.0, "droite", true], [2.4, "courir", true], [3.3, "courir", false], [3.3, "droite", false],
 		[4.6, "gauche", true], [5.4, "courir", true], [5.8, "droite", true], [5.8, "gauche", false],
@@ -254,6 +254,7 @@ func _demo() -> void:
 		[9.6, "gauche", true], [9.6, "courir", true], [10.0, "saut", true], [10.5, "saut", false],
 		[11.4, "courir", false], [11.4, "gauche", false],
 		[12.0, "marche_haute", true], [12.3, "droite", true], [13.6, "droite", false],
+		[14.4, "tout_en_haut", true], [14.4, "bas", true], [15.4, "bas", false],
 	]
 	var t0 := 0.0
 	for p in pas:
@@ -262,6 +263,9 @@ func _demo() -> void:
 			t0 = p[0]
 		if p[1] == "marche_haute":
 			heros.position = Vector2(200, 400)
+			heros.velocity = Vector2.ZERO
+		elif p[1] == "tout_en_haut":
+			heros.position = Vector2(480, 120)
 			heros.velocity = Vector2.ZERO
 		elif p[2]:
 			Input.action_press(p[1])

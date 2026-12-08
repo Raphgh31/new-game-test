@@ -40,9 +40,9 @@ de démonstration propre (escalier jusqu'au promontoire, colonne d'air lisible, 
 lance-graines, que la salle Godot garde). Tout est sur la PR n° 8 (branche `site-web/charming-goodall-viidz9`) et dans
 l'artefact ; **pas encore sur le site** tant que la PR n'est pas fusionnée.
 À faire ensuite, dans l'ordre que Raph choisira :
-0. Fusionner la PR n° 8 si Raph le confirme (le site se met alors à jour). Lui proposer la **pose dédiée de la
-   réception lourde** (en variantes d'abord ; § 5 de `docs/locomotion.md`) : aujourd'hui elle joue la réception
-   normale, d'où « ça fait comme un saut normal ». Puis le saut mural dessiné ; la même salle propre dans Godot s'il
+0. Fusionner la PR n° 8 si Raph le confirme (le site se met alors à jour), puis la PR n° 11 (empilée dessus).
+   **8 décembre : réception lourde dessinée** (la réception normale pliée de 2 px de plus, choix de Raph après trois
+   variantes ; `docs/locomotion.md` § 11) : à juger en jouant. Ensuite : le saut mural dessiné ; la même salle propre dans Godot s'il
    le veut ; remettre une cible et des graines quand il le demandera.
 1. Recueillir son avis en jouant : `attente_combo`, `temps_rangement`, pente de la plongeante (`PLONGE_BIAIS`,
    `pente_plonge`), hauteur et durée du saut, capuche en mouvement (pointe : `capuche.POINTES` ; yeux ; cou).

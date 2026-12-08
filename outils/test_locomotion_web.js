@@ -78,10 +78,11 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
   await w(400);
   await placer(400, 100);
   await p.keyboard.down('ArrowDown');
-  let vmax = 0;
-  for (let i = 0; i < 40; i++) { await w(25); vmax = Math.max(vmax, (await c()).vy); }
+  let vmax = 0, lourde = false;
+  for (let i = 0; i < 40; i++) { await w(25); const k3 = await c(); vmax = Math.max(vmax, k3.vy); if (k3.nom === 'reception_lourde') lourde = true; }
   await p.keyboard.up('ArrowDown'); await w(400);
   verifier('chute rapide jusqu\'à 700 px/s', Math.abs(vmax - 700) < 1, Math.round(vmax) + '');
+  verifier('réception lourde : sa propre animation, pliée plus bas', lourde);
 
   // la plongeante est toujours là
   await placer(400, 300); await w(30);

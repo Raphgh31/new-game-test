@@ -646,7 +646,8 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
   atterrit(vy) {
     this.enSaut = false;
     if (this.arme) return;
-    if (Math.abs(corps.vx) > SEUIL_COURSE && corps.dir) this.jouer("reception_course");
+    if (vy > RH.seuil_lourde && A.reception_lourde) this.jouer("reception_lourde");   // pliée plus bas (8 décembre)
+    else if (Math.abs(corps.vx) > SEUIL_COURSE && corps.dir) this.jouer("reception_course");
     else if (vy > SEUIL_IMPACT) this.jouer("reception");
     else this.jouer("reception", false, 2);
   },
@@ -659,6 +660,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     switch (this.nom) {
       case "demi_tour": if (this.image >= 1 && dir) this.sens = Math.sign(dir); if (!this.fini) return; break;
       case "reception": if (!this.fini && (!dir || this.image === 0)) return; break;
+      case "reception_lourde": if (!this.fini && (!dir || this.image <= 1)) return; break;
       case "reception_course": if (!this.fini) return; break;
       case "arret": case "arret_marche": if (!this.fini && !dir) return; break;
       case "elan": case "elan_c": return;
@@ -667,7 +669,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     else if (!dir && this.nom === "course") { this.jouer("arret"); this.derapage(v); }
     else if (!dir && this.nom === "marche") this.jouer("arret_marche");
     else if (!dir && this.nom === "reception_course") this.jouer("arret");
-    else if (!dir && this.nom === "reception") this.jouer("arret_marche");
+    else if (!dir && (this.nom === "reception" || this.nom === "reception_lourde")) this.jouer("arret_marche");
     else if (!dir && ["arret", "arret_marche", "repos", "regard"].includes(this.nom)) {}
     else if (v > SEUIL_COURSE) this.jouer("course", this.nom === "marche");
     else this.jouer("marche", this.nom === "course");

@@ -254,10 +254,10 @@ RECEPTION_COURSE = [
 # lire. Accroupi, la tunique ne pend pas comme un sac : elle s'évase et se pose juste au-dessus des pieds
 # (_tunique_basse), les pieds dépassent devant et derrière.
 # « dos » : (dx, dy, degrés) du Sépale sanglé, en plus de sa place normale (anim_sepale.porte_dos).
-def _tunique_basse(bob, cou, avant=11, arriere=-7, plis=1):
+def _tunique_basse(bob, cou, avant=11, arriere=-7, plis=1, ourlet=91):
     """La tunique d'un corps accroupi : évasée, l'ourlet à 2 px du sol (les pieds dépassent), un pli au milieu."""
     import corps as co
-    b = 91 - (co.col(93) + bob + cou)
+    b = ourlet - (co.col(93) + bob + cou)
     b = b / co.KY
     return [(-3, 3), (5, 3), (8, 8), (avant, b - 2), (avant - 2, b), (3, b - plis), (-1, b), (arriere, b - 1),
             (arriere + 1, 10)]
@@ -302,7 +302,35 @@ RECEPTIONS_LOURDES = {
         (_lourde([(-4, 0), (5, 0)], 1, 1, (0, 1), _CL_POSE, cou=1, tunique=None), 120),
     ],
 }
-RECEPTION_LOURDE_STYLE = "plonge"
+
+
+# Choix de Raph (8 décembre) : « garde l'actuel mais plie un tout petit peu plus les jambes et le corps sous
+# l'effet de la chute ». La réception normale, enfoncée de PLI_LOURDE px de plus (jambes : bob ; buste : cou_dy),
+# un peu moins au rebond et pas du tout à la dernière image. Le Sépale suit le buste comme dans la réception.
+# Les trois variantes ci-dessus restent pour mémoire.
+PLI_LOURDE = 2
+_PLI_IMAGES = [(1, 1), (1, 1), (0.5, 0), (0, 0)]     # part du pli (jambes, buste) par image
+
+
+def _plus_plie(images, pli):
+    sortie = []
+    for (pose, d), (kj, kb) in zip(images, _PLI_IMAGES):
+        p = dict(pose)
+        p["bob"] = p.get("bob", 0) + round(pli * kj)
+        p["cou_dy"] = p.get("cou_dy", 0) + round(pli * kb / 2)
+        # la tunique ne passe pas sous le sol : elle s'évase et se pose au-dessus des pieds (_tunique_basse)
+        # la cape descend avec le corps : elle se raccourcit d'autant, pour ne pas cacher les pieds
+        dy = round(pli * kj) + round(pli * kb / 2)
+        if dy:
+            p["cape"] = dict(p.get("cape", {}), long=p.get("cape", {}).get("long", 0) - dy)
+        if round(pli * kj):
+            p["tunique"] = _tunique_basse(p["bob"], p["cou_dy"], avant=9, arriere=-5, ourlet=90)
+        sortie.append((p, d))
+    return sortie
+
+
+RECEPTIONS_LOURDES["actuel_plie"] = _plus_plie(RECEPTION, PLI_LOURDE)
+RECEPTION_LOURDE_STYLE = "actuel_plie"
 RECEPTION_LOURDE = RECEPTIONS_LOURDES[RECEPTION_LOURDE_STYLE]
 
 # --- Arrêt après la course, demi-tour --------------------------------------------------------------------
@@ -418,6 +446,7 @@ ANIMATIONS = {
     "descente_c": dict(images=DESCENTE_C, boucle=False),
     "reception": dict(images=RECEPTION, boucle=False),
     "reception_course": dict(images=RECEPTION_COURSE, boucle=False),
+    "reception_lourde": dict(images=RECEPTION_LOURDE, boucle=False),
     "arret": dict(images=ARRET, boucle=False),
     "arret_marche": dict(images=ARRET_MARCHE, boucle=False),
     "demi_tour": dict(images=DEMI_TOUR, boucle=False),

@@ -213,6 +213,10 @@ func _au_sol(dir: float, v: float) -> void:
 			# l'impact (première image) se voit toujours ; ensuite marcher l'interrompt
 			if not fini and (dir == 0.0 or image == 0):
 				return
+		"reception_lourde":
+			# l'impact et le fond (deux premières images) se voient toujours
+			if not fini and (dir == 0.0 or image <= 1):
+				return
 		"reception_course":
 			if not fini:
 				return
@@ -236,7 +240,7 @@ func _au_sol(dir: float, v: float) -> void:
 		jouer("arret_marche")            # le même arrêt, plus doux
 	elif dir == 0.0 and nom == "reception_course":
 		jouer("arret")                   # on lâche en retombant d'un saut en pleine course
-	elif dir == 0.0 and nom == "reception":
+	elif dir == 0.0 and nom in ["reception", "reception_lourde"]:
 		jouer("arret_marche")
 	elif dir == 0.0 and nom in ["arret", "arret_marche", "repos", "regard"]:
 		pass
@@ -368,7 +372,9 @@ func _atterrit(vy: float) -> void:
 	en_saut = false
 	if arme:
 		return                             # atterrissage plané : c'est l'arme qui le montre
-	if absf(corps.velocity.x) > SEUIL_COURSE and corps.direction != 0.0:
+	if vy > corps.R.seuil_lourde and anims.has("reception_lourde"):
+		jouer("reception_lourde")          # chute rapide ou longue : la réception, pliée plus bas (8 décembre)
+	elif absf(corps.velocity.x) > SEUIL_COURSE and corps.direction != 0.0:
 		jouer("reception_course")
 	elif vy > SEUIL_IMPACT:
 		jouer("reception")

@@ -110,8 +110,7 @@ puis intégration.
 1. ~~**Glissade murale**~~ (fait le 7 décembre, § 10). Reste l'**entrée** (1 image de contact qui écrase).
 2. **Saut mural** (3 à 4 images) : compression contre la paroi, poussée des jambes, rotation du buste, extension.
 3. ~~**Ruée**~~ (fait le 7 décembre, § 10, sans *smear*).
-4. **Réception lourde** (3 à 4 images) : genoux très pliés, buste qui plonge, bras et Sépale qui rebondissent
-   (aujourd'hui : la réception normale entière, plus de poussière).
+4. ~~**Réception lourde**~~ (fait le 8 décembre, § 11 : la réception normale, pliée de 2 px de plus).
 5. **Chute rapide** (2 images) : corps groupé, pointe vers le bas (aujourd'hui : la chute normale, plus deux traits).
 6. **Dérapage** (2 images) en plus de l'arrêt et du demi-tour existants : seulement si Raph trouve l'arrêt actuel
    trop doux après une ruée.
@@ -222,3 +221,31 @@ onde) ; planches 20/20.
 - En glissade, le Sépale porté au dos dépasse en diagonale vers le mur (il entre de quelques pixels dans la
   paroi) : il garde sa place sanglée ; à revoir avec le Sépale porté sur les nouvelles poses (§ 5, point 7).
 - Le saut mural joue toujours l'élan et la montée du saut normal.
+
+## 11. Réception lourde : sa propre animation (8 décembre)
+Elle jouait la réception normale : « ça fait comme un saut normal ». Rangée `reception_lourde` de la feuille, jouée
+quand la chute dépasse `seuil_lourde` (500 px/s : une chute rapide ou une longue chute), avant la réception de
+course ; les effets (onde, nuages, secousse, vibration) ne changent pas.
+- **Variantes montrées** (`anim_heros.RECEPTIONS_LOURDES`, gardées dans le code) : « accroupi » (tassé sur place,
+  buste droit), « plonge » (buste et tête qui plongent en avant), « genou » (genou arrière presque au sol), toutes
+  sur quatre images (impact, fond, rebond, relevé) avec la cape étalée derrière jusqu'au sol et le Sépale qui
+  rebondit au dos. Retour de Raph en cours de route : « les genoux ne sont pas obligés d'apparaître pour la position
+  accroupie, la tunique est plus longue ; il faut cependant qu'on lise bien la posture ». D'où la **tunique basse**
+  (`_tunique_basse`) : accroupi, elle s'évase et se pose juste au-dessus des pieds au lieu de pendre comme un sac.
+- **Choix de Raph** : « garde l'actuel mais plie un tout petit peu plus les jambes et le corps sous l'effet de la
+  chute ». `RECEPTION_LOURDE_STYLE = "actuel_plie"` : les quatre images de la réception normale, enfoncées de
+  `PLI_LOURDE` = 2 px (jambes : `bob` +2, buste : `cou_dy` +1) à l'impact et au fond, +1 au rebond, rien au relevé.
+  La cape se raccourcit d'autant (sinon elle cache les pieds), la tunique est la tunique basse, resserrée.
+  Essayés côte à côte : +1 (à peine visible), +2 retenu, +3 (il commence à s'écraser).
+- Commande : l'impact et le fond (deux premières images) se voient toujours ; ensuite marcher interrompt, comme la
+  réception normale ; lâcher les touches mène à l'arrêt de marche.
+- Le Sépale au dos peut maintenant suivre un rebond dessiné (clé facultative `dos` : dx, dy, degrés, dans
+  `anim_sepale.porte_dos`) ; seules les variantes écartées s'en servent, la retenue suit le buste comme avant.
+- Démonstration Godot : une chute rapide (bas tenu, de tout en haut) à la fin de `_demo()`, pour le film.
+
+### Vérifié
+`outils/test_locomotion.gd` (la vérification « l'animation de réception entière » devient « sa propre animation ») et
+`outils/test_locomotion_web.js` (même vérification ajoutée) sans échec ; `test_web.js`, `test_plongeante_web.js`,
+`test_manette.gd`, `test_manette_web.js`, `journal.sh` sans erreur ; `cou_vide.py` 0 vide ; planches 20/20 ;
+film Godot regardé (images 916 à 960 : chute à 700 px/s, quatre images, poussière, relevé).
+
