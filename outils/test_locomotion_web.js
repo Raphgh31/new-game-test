@@ -93,6 +93,32 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
   k = await c();
   verifier('pas de saut parasite après la plongeante', k.sol, `sol ${k.sol} vy ${Math.round(k.vy)}`);
 
+  // accroupi (8 décembre) : bas tenu au sol ; la marche basse de droite (x 736 à 848, 32 px sous elle)
+  await placer(500, 496); await w(300);
+  await p.keyboard.down('ArrowDown'); await w(100);
+  let k4 = await c();
+  verifier('accroupi : bas tenu au sol', k4.accroupi && k4.nom === 'accroupi_entree', 'anim ' + k4.nom);
+  await w(400); k4 = await c();
+  verifier('accroupi : il respire (repos accroupi)', k4.nom === 'accroupi', k4.nom);
+  await p.keyboard.down('ArrowRight'); await w(500); k4 = await c();
+  verifier('marche accroupie à 72 px/s', Math.abs(k4.vx - 72) < 1 && k4.nom === 'accroupi_marche', `vx ${Math.round(k4.vx)} anim ${k4.nom}`);
+  await p.keyboard.up('ArrowDown'); await p.keyboard.up('ArrowRight'); await w(300);
+  await placer(690, 496); await w(200);
+  await p.keyboard.down('ArrowRight'); await w(1000); k4 = await c();
+  verifier('debout, il bute contre la marche basse', k4.x < 736, 'x ' + Math.round(k4.x));
+  await p.keyboard.down('ArrowDown'); await w(1200); k4 = await c();
+  verifier('accroupi, il passe dessous', k4.x > 760 && k4.accroupi, 'x ' + Math.round(k4.x));
+  await p.keyboard.up('ArrowRight'); await p.keyboard.up('ArrowDown'); await w(300); k4 = await c();
+  verifier('sous la marche, il reste accroupi (bas lâché)', k4.accroupi && k4.nom === 'accroupi', 'anim ' + k4.nom);
+  await p.keyboard.press('Space'); await w(200); k4 = await c();
+  verifier('sous la marche, pas de saut', k4.sol && k4.accroupi, `vy ${Math.round(k4.vy)}`);
+  await p.keyboard.down('ArrowRight');
+  for (let i = 0; i < 160 && (await c()).accroupi; i++) await w(25);
+  k4 = await c();
+  verifier('sorti de dessous, il se relève seul', !k4.accroupi && k4.x > 848, 'x ' + Math.round(k4.x));
+  verifier('… en jouant la sortie', ['accroupi_sortie', 'marche'].includes(k4.nom), k4.nom);
+  await p.keyboard.up('ArrowRight'); await w(300);
+
   // largeur mobile
   const m = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   m.on('pageerror', e => err.push(e.message));

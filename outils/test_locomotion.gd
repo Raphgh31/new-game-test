@@ -279,6 +279,55 @@ func _deroule() -> void:
 	await _attendre(0.4)
 	_verifier("le Sépale ouvert ne s'accroche pas au mur", h.etat != "mur", "état %s arme %s" % [h.etat, h.sepale.etat])
 
+	# 13. Accroupi (8 décembre) : bas tenu au sol ; la marche basse de droite (32 px sous elle) ne se passe qu'accroupi
+	var anim: Node = salle.animateur
+	await _placer(Vector2(560, sol))
+	Input.action_press("bas")
+	await _attendre(0.1)
+	_verifier("accroupi : bas tenu au sol", h.accroupi and anim.nom == "accroupi_entree", "anim %s" % anim.nom)
+	await _attendre(0.4)
+	_verifier("accroupi : il respire (repos accroupi)", anim.nom == "accroupi", anim.nom)
+	Input.action_press("droite")
+	await _attendre(0.5)
+	_verifier("marche accroupie à 72 px/s", absf(h.velocity.x - h.R.vitesse_accroupi) < 1.0 and anim.nom == "accroupi_marche",
+			"vx %d anim %s" % [h.velocity.x, anim.nom])
+	Input.action_press("courir")
+	Input.action_press("ruee")
+	await _attendre(0.2)
+	_verifier("accroupi : ni course ni ruée", h.etat == "sol" and absf(h.velocity.x - h.R.vitesse_accroupi) < 1.0,
+			"état %s vx %d" % [h.etat, h.velocity.x])
+	Input.action_release("courir")
+	Input.action_release("ruee")
+	Input.action_press("estoc")
+	await _attendre(0.1)
+	Input.action_release("estoc")
+	_verifier("accroupi : l'arme reste rangée", h.sepale.etat == "range", h.sepale.etat)
+	# debout, il bute contre la marche basse ; accroupi, il passe dessous
+	await _placer(Vector2(700, sol))
+	Input.action_press("droite")
+	await _attendre(1.0)
+	_verifier("debout, il bute contre la marche basse", h.position.x < 752.0, "x %.0f" % h.position.x)
+	Input.action_press("bas")
+	await _attendre(1.2)
+	_verifier("accroupi, il passe dessous", h.position.x > 770.0 and h.accroupi, "x %.0f" % h.position.x)
+	Input.action_release("droite")
+	Input.action_release("bas")
+	await _attendre(0.3)
+	_verifier("sous la marche, il reste accroupi (bas lâché)", h.accroupi and anim.nom == "accroupi", "anim %s" % anim.nom)
+	Input.action_press("saut")
+	await _attendre(0.2)
+	Input.action_release("saut")
+	_verifier("sous la marche, pas de saut", h.is_on_floor() and h.accroupi, "vy %d" % h.velocity.y)
+	Input.action_press("droite")
+	var t_sortie := 0.0
+	while h.accroupi and t_sortie < 4.0:
+		await physics_frame
+		t_sortie += 1.0 / 60.0
+	_verifier("sorti de dessous, il se relève seul", not h.accroupi and h.position.x > 912.0, "x %.0f" % h.position.x)
+	await _attendre(0.05)
+	_verifier("… en jouant la sortie", anim.nom in ["accroupi_sortie", "marche"], anim.nom)
+	Input.action_release("droite")
+
 	_lacher_tout()
 	print("%d échec(s)" % echecs)
 	quit(echecs)

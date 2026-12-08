@@ -41,6 +41,8 @@ lance-graines, que la salle Godot garde). Tout est sur la PR n° 8 (branche `sit
 l'artefact ; **pas encore sur le site** tant que la PR n'est pas fusionnée.
 À faire ensuite, dans l'ordre que Raph choisira :
 0. Fusionner la PR n° 8 si Raph le confirme (le site se met alors à jour), puis la PR n° 11 (empilée dessus).
+   **8 décembre : accroupi** (bas tenu au sol, 0,5 × la marche, passe sous 2 tuiles ; version « carapace »
+   choisie par Raph, relevée d'un pixel ; `docs/locomotion.md` § 12) : à juger en jouant.
    **8 décembre : réception lourde dessinée** (la réception normale pliée de 2 px de plus, choix de Raph après trois
    variantes ; `docs/locomotion.md` § 11) : à juger en jouant. Ensuite : le saut mural dessiné ; la même salle propre dans Godot s'il
    le veut ; remettre une cible et des graines quand il le demandera.

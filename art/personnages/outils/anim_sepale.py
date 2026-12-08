@@ -854,6 +854,7 @@ def dessiner_porte(pose, retard=0):
     prise = e.pop("prise")
     sp.dessiner(d, (48 + prise[0], co.col(93) + prise[1]), sp.etat(**e))
     d.contour()
+    mv.decaler(d, pose.get("dy", 0))     # le corps est déjà décalé par mv.dessiner
     vide = t.c == None  # noqa: E711
     t.c[vide] = d.c[vide]
     return t

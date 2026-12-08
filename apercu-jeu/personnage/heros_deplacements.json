@@ -301,6 +301,60 @@
     60
    ],
    "px_par_image": 0
+  },
+  {
+   "nom": "accroupi_entree",
+   "ligne": 24,
+   "images": 4,
+   "boucle": false,
+   "durees_ms": [
+    50,
+    60,
+    70,
+    90
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "accroupi",
+   "ligne": 25,
+   "images": 4,
+   "boucle": true,
+   "durees_ms": [
+    520,
+    420,
+    520,
+    420
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "accroupi_marche",
+   "ligne": 26,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "px_par_image": 6.125
+  },
+  {
+   "nom": "accroupi_sortie",
+   "ligne": 27,
+   "images": 2,
+   "boucle": false,
+   "durees_ms": [
+    60,
+    70
+   ],
+   "px_par_image": 0
   }
  ],
  "attente_regard": 2.5,

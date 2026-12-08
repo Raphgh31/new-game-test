@@ -11,6 +11,11 @@ extends Resource
 @export var frein := 1437.5                ## sans commande (1250 × 1,15)
 @export var demi_tour := 2760.0            ## commande contraire à la vitesse (2400 × 1,15)
 
+@export_group("Accroupi")
+@export var accroupi := true               ## interrupteur ; bas tenu au sol (8 décembre, demande de Raph)
+@export var vitesse_accroupi := 72.0       ## px/s : 0,5 × la marche (144), « pour l'instant », dit Raph
+@export var hauteur_accroupi := 24.0       ## px de la boîte de collision accroupie (37 debout) : il passe sous 2 tuiles
+
 @export_group("Saut")
 @export var impulsion := -424.0            ## 93 px de haut avec les gravités ci-dessous
 @export var gravite_montee := 1000.0

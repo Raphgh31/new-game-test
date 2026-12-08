@@ -59,6 +59,10 @@ var _ruees := 1
 var _sauts_muraux := 1      # rendus au sol
 var _endurance := 0.0       # s de glissade depuis le dernier passage au sol
 var _epuise := false        # il a lâché le mur, à bout : plus de glissade avant le sol
+var accroupi := false       # bas tenu au sol : boîte basse, il avance à vitesse_accroupi (l'animateur le lit)
+var _forme: CollisionShape2D
+var _rect: RectangleShape2D
+const H_DEBOUT := 37.0
 
 
 func _ready() -> void:
@@ -66,14 +70,13 @@ func _ready() -> void:
 		R = load("res://reglages_heros.tres")
 	_ruees = R.ruees_en_l_air
 	_sauts_muraux = R.sauts_muraux
-	var forme := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
+	_forme = CollisionShape2D.new()
+	_rect = RectangleShape2D.new()
 	# 18×45 jusqu'au 6 décembre ; le corps tassé (55 px au lieu de 63, art/personnages/outils/corps.py) : le col
 	# descend de 8 px, la boîte aussi (la tête, inchangée, dépasse toujours au-dessus)
-	rect.size = Vector2(18, 37)
-	forme.shape = rect
-	forme.position = Vector2(0, -18.5)
-	add_child(forme)
+	_forme.shape = _rect
+	_hauteur(H_DEBOUT)
+	add_child(_forme)
 
 
 func _physics_process(delta: float) -> void:
@@ -101,13 +104,40 @@ func _physics_process(delta: float) -> void:
 	else:
 		_coyote = maxf(0.0, _coyote - delta)
 
+	_maj_accroupi(sol)
 	if etat == "ruee":
 		_pas_ruee(sol)
-	elif _tampon_ruee > 0.0 and R.ruee and _recharge <= 0.0 and (sol or _ruees > 0) and _libre():
+	elif _tampon_ruee > 0.0 and R.ruee and _recharge <= 0.0 and (sol or _ruees > 0) and _libre() and not accroupi:
 		_lancer_ruee(sol)
 	else:
 		_pas_normal(delta, sol)
 	_bouger(delta)
+
+
+# --- Accroupi (8 décembre) ---------------------------------------------------------------------------------
+## Bas tenu au sol, l'arme rangée : il s'accroupit (boîte de hauteur_accroupi, la base aux pieds). Il se relève
+## dès que bas est lâché ou qu'il quitte le sol, mais seulement si la boîte debout tient : sous un plafond trop
+## bas, il reste accroupi.
+func _maj_accroupi(sol: bool) -> void:
+	var veut := R.accroupi and bas and sol and etat == "sol" and _libre()
+	if veut and not accroupi:
+		accroupi = true
+		_hauteur(R.hauteur_accroupi)
+	elif accroupi and not veut and _peut_se_lever():
+		accroupi = false
+		_hauteur(H_DEBOUT)
+
+
+func _hauteur(h: float) -> void:
+	_rect.size = Vector2(18, h)
+	_forme.position = Vector2(0, -h / 2.0)
+
+
+## La boîte debout tiendrait-elle ici ? (la boîte basse, montée de la différence, ne touche rien)
+func _peut_se_lever() -> bool:
+	if not accroupi:
+		return true
+	return not test_move(global_transform, Vector2(0, -(H_DEBOUT - R.hauteur_accroupi)))
 
 
 ## L'arme est rangée : la locomotion a la main (glissade, saut mural, ruée, chute rapide).
@@ -144,6 +174,8 @@ func _pas_normal(delta: float, sol: bool) -> void:
 			_coupe = true
 
 	var cible := direction * (COURSE if court else MARCHE)
+	if accroupi:
+		cible = direction * R.vitesse_accroupi    # ni course ni ruée accroupi
 	var a: float
 	if sol:
 		a = R.frein if direction == 0.0 else (R.demi_tour if velocity.x * direction < 0.0 else R.accel)
@@ -163,7 +195,8 @@ func _pas_normal(delta: float, sol: bool) -> void:
 	if etat == "mur":
 		velocity.x = mur * 30.0                    # il reste plaqué au mur (le mur l'arrête)
 
-	if _tampon_saut > 0.0 and (sepale == null or sepale.saut_permis()):
+	if _tampon_saut > 0.0 and (sepale == null or sepale.saut_permis()) and not (accroupi and not _peut_se_lever()):
+		# (sous un plafond trop bas, il ne saute pas : le saut reste en tampon le temps d'en sortir)
 		if sol or _coyote > 0.0:
 			_sauter()
 		elif R.glissade_murale and (etat == "mur" or _grace_mur > 0.0) and _sauts_muraux > 0 and _libre():

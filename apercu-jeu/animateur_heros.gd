@@ -202,7 +202,38 @@ func _orienter(dir: float, vx: float) -> void:
 		sens = int(signf(dir))
 
 
+const ACCROUPI := ["accroupi_entree", "accroupi", "accroupi_marche"]
+
+
+## Accroupi (8 décembre) : l'entrée se joue entière, puis le repos (il respire) ou la marche accroupie (au pas,
+## d'après la distance) ; quand il se relève, la sortie, puis la locomotion debout reprend. Rend vrai s'il a
+## décidé de l'image.
+func _accroupi(v: float) -> bool:
+	if corps.accroupi:
+		if nom == "reception_lourde" and image <= 1 and not fini:
+			return true                    # l'impact d'une chute se voit, puis il s'accroupit
+		if nom == "accroupi_entree":
+			if fini:
+				jouer("accroupi_marche" if v > 4.0 else "accroupi")
+			return true
+		if not nom in ACCROUPI:
+			jouer("accroupi_entree")
+		elif v > 4.0:
+			jouer("accroupi_marche")
+		else:
+			jouer("accroupi")
+		return true
+	if nom in ACCROUPI:
+		jouer("accroupi_sortie")
+		return true
+	if nom == "accroupi_sortie" and not fini:
+		return true
+	return false
+
+
 func _au_sol(dir: float, v: float) -> void:
+	if anims.has("accroupi") and _accroupi(v):
+		return
 	match nom:
 		"demi_tour":
 			if image >= 1 and dir != 0.0:

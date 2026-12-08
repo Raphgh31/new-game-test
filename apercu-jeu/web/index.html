@@ -64,6 +64,7 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>Maj</kbd> (tenir)</td><td>Courir ; lâcher en pleine course : arrêt, la cape continue</td></tr>
         <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court ; tenir au sommet le fait durer. Le saut part encore juste après avoir quitté un rebord, ou s'il est demandé juste avant de toucher le sol. Contre un grand mur, en poussant vers lui : glissade (2,5 s, puis il lâche), et un seul saut mural avant de retoucher le sol</td></tr>
         <tr><td><kbd>E</kbd></td><td>Ruée (dash) : une propulsion courte et droite ; une seule en l'air, rendue au sol ou au mur ; sauter pendant la ruée garde l'élan</td></tr>
+        <tr><td>Au sol : <kbd>↓</kbd> (tenir)</td><td>S'accroupir : il avance deux fois moins vite et passe sous les obstacles bas ; dessous, il reste accroupi</td></tr>
         <tr><td>En l'air : <kbd>↓</kbd> (tenir)</td><td>Chute rapide ; une chute rapide finit en réception lourde (poussière, secousse)</td></tr>
         <tr><td><kbd>J</kbd> ou <kbd>X</kbd></td><td>Estoc ; appuyer de nouveau pendant le coup enchaîne le suivant : jab, puis balayage ; après le balayage, un court temps avant de recommencer</td></tr>
         <tr><td>En l'air : <kbd>↓</kbd> (ou <kbd>S</kbd>) + <kbd>Espace</kbd> ou <kbd>J</kbd></td><td>Attaque plongeante : un piqué en diagonale raide, devant lui ou du côté de la flèche (ou du joystick, même un peu penché) ; l'impact au sol (aussi en planant)</td></tr>
@@ -76,7 +77,7 @@ ul.etats li{margin:3px 0}
         <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
         <tr><td><kbd>1</kbd> à <kbd>0</kbd></td><td>Jouer une animation telle quelle</td></tr>
       </table>
-      <p class="note">La salle, de gauche à droite : un escalier de rebords jusqu'au promontoire, le sol dégagé, la colonne d'air, une marche basse, et un mur de chaque côté. À essayer : monter l'escalier en sautant ; du promontoire, se laisser tomber en tenant bas, pour la réception lourde ; planer depuis le promontoire jusqu'à la colonne d'air, qui fait remonter ; un estoc plongeant depuis le planage ; courir puis faire une ruée sur le sol dégagé ; les deux coups enchaînés (puis un temps de souffle) ; en l'air, bas + saut pour la plongeante ; glisser contre un mur jusqu'à ce qu'il lâche, ou rebondir une fois dessus.</p>
+      <p class="note">La salle, de gauche à droite : un escalier de rebords jusqu'au promontoire, le sol dégagé, la colonne d'air, une marche basse (on passe dessous accroupi), et un mur de chaque côté. À essayer : monter l'escalier en sautant ; du promontoire, se laisser tomber en tenant bas, pour la réception lourde ; planer depuis le promontoire jusqu'à la colonne d'air, qui fait remonter ; un estoc plongeant depuis le planage ; courir puis faire une ruée sur le sol dégagé ; les deux coups enchaînés (puis un temps de souffle) ; en l'air, bas + saut pour la plongeante ; passer accroupi sous la marche basse ; glisser contre un mur jusqu'à ce qu'il lâche, ou rebondir une fois dessus.</p>
     </section>
     <section>
       <h2>Regarder une animation</h2>
@@ -92,7 +93,7 @@ const L = 960, H = 540, TUILE = 16, SOL = 496, DEPART = {x: 448, y: SOL};
 // démonstration des mécaniques ; supprime le lance-graines et la cible pour l'instant »). Elle n'est plus la copie
 // de la salle de apercu.gd (qui garde mannequin et lance-graines pour ses essais). De gauche à droite :
 // un escalier de rebords qui monte au promontoire (sauts, coins, réception lourde, planage), le sol dégagé
-// (course, ruée, coups), la colonne d'air (planage), une marche basse, et deux vrais murs d'une tuile, visibles,
+// (course, ruée, coups), la colonne d'air (planage), une marche basse (on passe dessous accroupi), et deux vrais murs d'une tuile, visibles,
 // pour la glissade et le saut mural. Tout tombe sur la grille de 16 px.
 const MUR = 16;
 // marches de 64 px (le saut entier monte de 93 px : chacune se prend sans viser au pixel)
@@ -122,9 +123,10 @@ const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 172, ac
 // 7 décembre : tous les déplacements ×1,15 (VIF) ; les animations gardent leur cadence (pas dessinés étirés d'autant)
 const VIF = 1.15, RYTHME_DESSIN = VIF;
 const MARCHE = 125 * VIF, COURSE = 215 * VIF;
-const LARG = 18, HAUT = 37;   // 45 avant le corps tassé (6 décembre)
+const LARG = 18, HAUT_DEBOUT = 37;   // 45 avant le corps tassé (6 décembre)
+let HAUT = HAUT_DEBOUT;               // accroupi : RH.hauteur_accroupi (8 décembre)
 // locomotion : copie de reglages_heros.tres (la modifier aussi ; docs/locomotion.md)
-const RH = {accel: 1207.5, frein: 1437.5, demi_tour: 2760, impulsion: -424, gravite_montee: 1000, gravite_descente: 780,
+const RH = {accel: 1207.5, accroupi: true, vitesse_accroupi: 72, hauteur_accroupi: 24, frein: 1437.5, demi_tour: 2760, impulsion: -424, gravite_montee: 1000, gravite_descente: 780,
   chute_max: 520, coupe_saut: 0.45, coyote: 0.10, tampon_saut: 0.12, seuil_suspension: 70, gravite_suspension: 0.6,
   accel_air: 1035, frein_air: 520, frein_elan_air: 260, gravite_rapide: 1.6, chute_rapide: 700, correction_coin: 4,
   correction_rebord: 3, seuil_lourde: 500, recuperation_lourde: 0.16, vitesse_recuperation: 0.45,
@@ -215,7 +217,7 @@ function vibrer(faible, fort, duree) {
 const corps = {x: DEPART.x, y: DEPART.y, vx: 0, vy: 0, sol: true, dir: 0, enAir: 0, bas: false,
   etat: "sol", tEtat: 0, mur: 0, sautMural: false, blocage: 0, recuperation: 0, sensRuee: 1, tamponSaut: 0, coyote: 0,
   saute: false, coupe: false, dernierMur: 0, graceMur: 0, decroche: 0, tamponRuee: 0, recharge: 0, ruees: 1, contreMur: false,
-  fatigue: 0, sautsMuraux: 1, endurance: 0, epuise: false};
+  fatigue: 0, sautsMuraux: 1, endurance: 0, epuise: false, accroupi: false};
 
 // ---- le Sépale : copie de sepale.gd (machine d'états de l'arme ; elle ne dessine rien)
 const ANIM_ESTOC = {"1": "estoc_1", "2": "estoc_2", "3": "balayage", air: "estoc_air", riposte: "riposte", plongeant: "estoc_plongeant",
@@ -245,7 +247,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     this.t += dt;
     switch (this.etat) {
       case "range":
-        if (corps.etat === "ruee") {}   // pendant la ruée, l'arme attend (l'estoc demandé reste en tampon)
+        if (corps.etat === "ruee" || corps.accroupi) {}   // pendant la ruée, ou accroupi, l'arme attend (l'estoc reste en tampon)
         else if (this.plongeDemandee(sol)) this.estoc("plonge");   // en l'air, bas + saut : la plongeante
         else if (this.tampon > 0 && !(sol && this.attente > 0 && this.riposte <= 0)) this.estoc(this.riposte > 0 && sol ? "riposte" : (sol ? "1" : "air"));
         else if (tient && sol) { this.vers("ouverture"); this.son("fermoir"); }
@@ -495,10 +497,21 @@ function physique(dt) {
   corps.recharge = Math.max(0, corps.recharge - dt); corps.blocage = Math.max(0, corps.blocage - dt);
   corps.recuperation = Math.max(0, corps.recuperation - dt); corps.graceMur = Math.max(0, corps.graceMur - dt);
   if (sol) { corps.coyote = RH.coyote; corps.ruees = RH.ruees_en_l_air; corps.sautsMuraux = RH.sauts_muraux; corps.endurance = 0; corps.epuise = false; } else corps.coyote = Math.max(0, corps.coyote - dt);
+  majAccroupi(sol);
   if (corps.etat === "ruee") pasRuee(sol);
-  else if (corps.tamponRuee > 0 && RH.ruee && corps.recharge <= 0 && (sol || corps.ruees > 0) && libreArme()) lancerRuee(sol);
+  else if (corps.tamponRuee > 0 && RH.ruee && corps.recharge <= 0 && (sol || corps.ruees > 0) && libreArme() && !corps.accroupi) lancerRuee(sol);
   else pasNormal(dt, sol, court);
   bouger(dt);
+}
+// accroupi (copie de heros.gd) : bas tenu au sol, l'arme rangée ; il ne se relève que si la boîte debout tient
+function majAccroupi(sol) {
+  const veut = RH.accroupi && corps.bas && sol && corps.etat === "sol" && libreArme();
+  if (veut && !corps.accroupi) { corps.accroupi = true; HAUT = RH.hauteur_accroupi; }
+  else if (corps.accroupi && !veut && peutSeLever()) { corps.accroupi = false; HAUT = HAUT_DEBOUT; }
+}
+function peutSeLever() {
+  if (!corps.accroupi) return true;
+  const h = HAUT; HAUT = HAUT_DEBOUT; const ok = libre(corps.x, corps.y); HAUT = h; return ok;
 }
 function pasNormal(dt, sol, court) {
   if (!sol) {
@@ -515,6 +528,7 @@ function pasNormal(dt, sol, court) {
     if (corps.vy < 0 && lache.has("saut") && !corps.coupe) { corps.vy *= RH.coupe_saut; corps.coupe = true; }
   }
   let cible = corps.dir * (court ? COURSE : MARCHE), a;
+  if (corps.accroupi) cible = corps.dir * RH.vitesse_accroupi;   // ni course ni ruée accroupi
   if (sol) {
     a = !corps.dir ? RH.frein : (corps.vx * corps.dir < 0 ? RH.demi_tour : RH.accel);
     if (corps.recuperation > 0) cible *= RH.vitesse_recuperation;
@@ -526,7 +540,7 @@ function pasNormal(dt, sol, court) {
   [cible, a] = sep.horizontal(cible, a, sol);
   corps.vx = vers(corps.vx, cible, a * dt);
   if (corps.etat === "mur") corps.vx = corps.mur * 30;   // plaqué au mur
-  if (corps.tamponSaut > 0 && sep.sautPermis()) {
+  if (corps.tamponSaut > 0 && sep.sautPermis() && !(corps.accroupi && !peutSeLever())) {
     if (sol || corps.coyote > 0) sauter();
     else if (RH.glissade_murale && (corps.etat === "mur" || corps.graceMur > 0) && corps.sautsMuraux > 0 && libreArme()) sauterDuMur();
   }
@@ -656,7 +670,21 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     if (corps.sol && Math.abs(vx) > SEUIL_DEMI_TOUR && ["marche", "course", "arret", "arret_marche"].includes(this.nom)) { this.jouer("demi_tour"); this.derapage(Math.abs(vx)); }
     else this.sens = Math.sign(dir);
   },
+  // accroupi (copie de animateur_heros.gd) : l'entrée entière, puis repos ou marche au pas ; en se relevant, la sortie
+  accroupi(v) {
+    const ACC = ["accroupi_entree", "accroupi", "accroupi_marche"];
+    if (corps.accroupi) {
+      if (this.nom === "reception_lourde" && this.image <= 1 && !this.fini) return true;
+      if (this.nom === "accroupi_entree") { if (this.fini) this.jouer(v > 4 ? "accroupi_marche" : "accroupi"); return true; }
+      if (!ACC.includes(this.nom)) this.jouer("accroupi_entree");
+      else this.jouer(v > 4 ? "accroupi_marche" : "accroupi");
+      return true;
+    }
+    if (ACC.includes(this.nom)) { this.jouer("accroupi_sortie"); return true; }
+    return this.nom === "accroupi_sortie" && !this.fini;
+  },
   auSol(dir, v) {
+    if (A.accroupi && this.accroupi(v)) return;
     switch (this.nom) {
       case "demi_tour": if (this.image >= 1 && dir) this.sens = Math.sign(dir); if (!this.fini) return; break;
       case "reception": if (!this.fini && (!dir || this.image === 0)) return; break;

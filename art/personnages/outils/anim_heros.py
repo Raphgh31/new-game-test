@@ -334,86 +334,115 @@ RECEPTION_LOURDE_STYLE = "actuel_plie"
 RECEPTION_LOURDE = RECEPTIONS_LOURDES[RECEPTION_LOURDE_STYLE]
 
 # --- Accroupi (8 décembre, demande de Raph) ------------------------------------------------------------------
-# « Passer sous des obstacles un peu trop bas » : il se recroqueville et avance plus lentement. La capuche, rigide,
-# fait près de la moitié de sa hauteur : c'est le corps dessous qui se replie. Les hanches descendent presque au
-# sol (bob 7 à 8, les jambes de 12 px sont pliées à fond), le buste se tasse (cou_dy) et se penche, la capuche
-# s'enfonce dans les épaules (tete dy) et avance un peu : le dos s'arrondit. La tunique, basse et évasée, couvre les
-# genoux (retour de Raph : ils n'ont pas à se voir) ; l'ourlet s'arrête un pixel plus haut que debout pour que les
-# pieds se voient trotter dessous. La cape couvre le dos comme une carapace et tombe jusqu'au sol derrière.
-# La cape est raccourcie (long -9) : à sa longueur debout, son pan proche descendait jusqu'au sol et cachait la
-# tunique et les pieds ; la pointe arrière est abaissée (ourlet) pour que le dos reste couvert jusque près du sol.
-# Essais écartés : la cape courte et à peine levée (leve 10), « en aile » à l'horizontale, illisible ; la cape
-# entière (long -4), une carapace jusqu'au sol, mais plus de pieds du tout : on ne voit plus qu'il marche.
-# Styles (ACCROUPI_STYLE) : la hauteur dessinée, capuche comprise, est donnée pour la pose de repos.
+# « Passer sous des obstacles un peu trop bas » : il se recroqueville et avance plus lentement (0,5 × la marche).
+# La capuche, rigide, fait près de la moitié de sa hauteur (26 px sur 55) : c'est le corps dessous qui se replie.
+# Les hanches descendent presque au sol (bob 8 : les jambes de 12 px sont pliées à fond), le buste se tasse
+# (cou_dy 5) et se penche (5), la capuche s'enfonce dans les épaules (tete dy 4) et avance : le dos s'arrondit.
+# Choix de Raph : la version « carapace », où l'on ne voit pas du tout les jambes : la cape couvre le dos rond et
+# tombe jusqu'au sol, la tunique basse et évasée descend jusqu'au sol (elle est dessinée par-dessus les jambes :
+# rien ne dépasse, et l'ouverture de la cape n'a plus de trou ; sans pli à l'ourlet, qui faisait une encoche où
+# passait un pied). Tout le dessin est relevé d'un pixel (dy -1) :
+# il s'enfonçait de deux rangées dans le sol, une de plus que les pieds debout (« c'est bien, mais un peu trop »).
+# Variantes montrées et gardées (ACCROUPI_STYLE) : « bas » (35 px, la pointe couchée), « redresse » (40 px, cape
+# drapée), « coque_courte » (la cape raccourcie pour montrer les pieds : écartée par Raph).
+# Essai écarté aussi : la cape courte et à peine levée (« en aile », à l'horizontale, illisible).
 ACCROUPIS = {
-    # le dos rond, la capuche en avant, la cape en carapace (37 px)
-    "coque": dict(bob=8, cou=5, penche=5, tete=(2, 4), cape=dict(leve=40, devant=4, long=-9, ourlet=(-1, 5),
+    # le dos rond, la capuche en avant, la cape en carapace jusqu'au sol (37 px) : retenu
+    "coque": dict(bob=8, cou=5, penche=5, tete=(2, 4), cape=dict(leve=40, devant=4, long=-4, ourlet=(-1, 3),
                                                                   avant=(1, -1), gonfle=2), pointe=(2, 0)),
-    # plus bas : le buste écrasé, la pointe de la capuche couchée en arrière (35 px)
-    "bas": dict(bob=8, cou=6, penche=6, tete=(3, 5), cape=dict(leve=44, devant=4, long=-10, ourlet=(-1, 6),
+    "coque_courte": dict(bob=8, cou=5, penche=5, tete=(2, 4), cape=dict(leve=40, devant=4, long=-9, ourlet=(-1, 5),
+                                                                         avant=(1, -1), gonfle=2), pointe=(2, 0)),
+    "bas": dict(bob=8, cou=6, penche=6, tete=(3, 5), cape=dict(leve=44, devant=4, long=-5, ourlet=(-1, 3),
                                                                 avant=(1, -1), gonfle=2), pointe=(3, -1)),
-    # moins penché, plus haut, la cape drapée plutôt qu'en carapace (39 px)
-    "redresse": dict(bob=7, cou=4, penche=3, tete=(1, 3), cape=dict(leve=24, devant=3, long=-9, ourlet=(-2, 4),
+    "redresse": dict(bob=7, cou=4, penche=3, tete=(1, 3), cape=dict(leve=24, devant=3, long=-6, ourlet=(-2, 2),
                                                                      avant=(1, -1), onde=0.5), pointe=(1, 0)),
 }
 ACCROUPI_STYLE = "coque"
+DY_ACCROUPI = -1          # tout le dessin relevé d'un pixel (retour de Raph)
+PAS_ACCROUPI = 7.0        # px par image en jeu avant KF (6,1 px ; 72 px/s → 11,8 images/s : 1,5 cycle par seconde) ;
+                          # les pieds, cachés, ne suivent pas ce pas : c'est la cadence qui compte
 
 
-def _acc(st, pieds, dbob=0, dcou=0, dtete=(0, 0), dpenche=0, cape=None, pointe=None, ourlet=90, **k):
-    """Une pose accroupie du style st, avec ses écarts (en pixels entiers)."""
+def _acc(st, pieds, dbob=0, dcou=0, dtete=(0, 0), dpenche=0, cape=None, pointe=None, ourlet=94, **k):
+    """Une pose accroupie du style st, avec ses écarts (pixels entiers ; cape : écarts ajoutés aux valeurs du style,
+    sauf pour les clés absentes du style)."""
     a = ACCROUPIS[st]
     bob, cou = a["bob"] + dbob, a["cou"] + dcou
     c = dict(a["cape"])
-    c.update(cape or {})
+    for cle, v in (cape or {}).items():
+        if cle in c and isinstance(v, (int, float)):
+            c[cle] = c[cle] + v
+        elif cle in c and isinstance(v, tuple):
+            c[cle] = (c[cle][0] + v[0], c[cle][1] + v[1])
+        else:
+            c[cle] = v
     p = dict(pieds=[tuple(x) for x in pieds], bob=bob, cou_dy=cou, penche=a["penche"] + dpenche,
              incline=a["penche"] + dpenche, tete=(a["tete"][0] + dtete[0], a["tete"][1] + dtete[1]), cape=c,
-             tunique=_tunique_basse(bob, cou, avant=8, arriere=-5, ourlet=ourlet),
-             capuche=pointe if pointe is not None else a["pointe"])
+             tunique=_tunique_basse(bob, cou, avant=10, arriere=-7, plis=0, ourlet=ourlet),
+             capuche=(a["pointe"][0] + (pointe or (0, 0))[0], a["pointe"][1] + (pointe or (0, 0))[1]),
+             dy=DY_ACCROUPI)
     p.update(k)
     return p
 
 
 def _accroupi_anims(st):
-    """Entrée, repos (il respire), marche (8 images, deux petits pas), sortie, pour un style."""
-    a = ACCROUPIS[st]
-    pt = a["pointe"]
-    lc = a["cape"]["leve"]
-    pieds_repos = [(-5, 0), (6, 0)]
-    # entrée : il plie d'un coup (à mi-hauteur, la cape encore haute), descend un pixel trop bas, se pose
-    mi = dict(pieds=pieds_repos, bob=4, cou_dy=2, penche=2, incline=2, tete=(1, 1),
-              cape=dict(leve=lc - 10, devant=3, long=-2, avant=(1, -1), onde=-1), capuche=(pt[0] - 1, 1))
-    entree = [(mi, 50), (_acc(st, pieds_repos, dbob=1, dcou=1, cape=dict(leve=lc + 8, onde=1), pointe=(pt[0], 1)), 70),
-              (_acc(st, pieds_repos, cape=dict(leve=lc - 4), pointe=(pt[0], pt[1])), 90)]
-    # repos : le buste se soulève d'un pixel à l'inspiration, la cape se gonfle à peine, la pointe suit en retard
-    repos = [(_acc(st, pieds_repos), 520),
-             (_acc(st, pieds_repos, dcou=-1, cape=dict(gonfle=3), pointe=pt), 420),
-             (_acc(st, pieds_repos, dcou=-1, cape=dict(gonfle=3, leve=lc + 2), pointe=pt), 520),
-             (_acc(st, pieds_repos, cape=dict(leve=lc + 1), pointe=(pt[0], pt[1] - 1)), 420)]
-    # marche : petits pas trottinés sous la tunique. Le pied d'appui recule de 4 px par image (avant KF) ;
-    # le pied levé ne monte que de 2 à 3 px (les genoux sont déjà pliés à fond). Le corps tangue d'un pixel
-    # (le plus bas quand l'appui passe sous lui), la capuche suit avec une image de retard, la cape se balance.
-    # accroupi, les pieds travaillent devant les hanches : l'appui va de +9 à -3 (ils sortent de la tunique à l'avant)
-    appui = [(9, 0), (5, 0), (1, 0), (-3, 0), (-2, -2), (2, -3), (6, -3), (10, -1)]
-    dbob = [0, 1, 0, -1]
-    dtet = [0, 0, 1, 0]
+    """Entrée, repos, marche, sortie d'un style. Règle de fluidité : d'une image à la suivante, rien ne bouge de
+    plus d'un pixel (hors entrée et sortie, qui changent de posture) ; chaque mouvement secondaire suit celui qui
+    le cause avec une image de retard (le corps, puis la capuche, puis sa pointe et la cape)."""
+    lc = ACCROUPIS[st]["cape"]["leve"]
+    pp = [(-5, 0), (6, 0)]
+    # Entrée (270 ms) : il plie d'un coup ; la cape, restée en l'air, se soulève par rapport au corps qui descend ;
+    # il descend un pixel trop bas (la capuche, qui suit, s'enfonce d'un pixel de plus), puis se pose.
+    entree = [
+        (dict(pieds=pp, bob=3, cou_dy=1, penche=2, incline=2, tete=(1, 1), capuche=(1, 1),
+              cape=dict(leve=30, devant=3, long=-1, avant=(1, -1), onde=-1)), 50),
+        (_acc(st, pp, dbob=-1, dcou=-1, dpenche=-1, dtete=(0, -1), cape=dict(leve=10, onde=1), pointe=(0, 1)), 60),
+        (_acc(st, pp, dbob=1, dtete=(0, 1), cape=dict(leve=4, gonfle=1), pointe=(0, 1)), 70),
+        (_acc(st, pp, cape=dict(leve=-2), pointe=(0, 0)), 90),
+    ]
+    # Repos (1,88 s) : il respire. L'inspiration soulève le buste d'un pixel ; la pointe de la capuche reste en
+    # arrière d'une image (elle s'abaisse quand la capuche monte, se relève quand elle redescend) ; la cape se
+    # gonfle à peine et se soulève de deux degrés avec l'air.
+    repos = [(_acc(st, pp), 520),
+             (_acc(st, pp, dcou=-1, cape=dict(gonfle=1, leve=1), pointe=(0, -1)), 420),
+             (_acc(st, pp, dcou=-1, cape=dict(gonfle=1, leve=2)), 520),
+             (_acc(st, pp, cape=dict(leve=1), pointe=(0, 1)), 420)]
+    # Marche (8 images, deux pas) : on ne voit pas les jambes, alors tout passe par le corps. Par pas : contact,
+    # appui (le corps descend d'un pixel), passage, poussée (il remonte, le buste avance d'un pixel). La capuche
+    # suit le corps avec une image de retard (elle reste haute quand il descend, basse quand il remonte) ; la cape
+    # suit avec deux images de retard : elle se soulève quand le corps vient de descendre, son ourlet traîne en
+    # arrière pendant la poussée, une onde court le long du pan ; la pointe de la capuche, au bout de la chaîne,
+    # part en arrière quand le buste avance. Le second pas reprend le premier, le pied lointain en appui.
+    # pieds resserrés (de +5 à -5) : ils restent toujours sous la tunique, même le pied levé (aux pleins pas de
+    # +10 à -11, un pixel de pied dépassait derrière)
+    appui = [(5, 0), (2, 0), (-2, 0), (-5, 0), (-3, -1), (-1, -2), (2, -2), (4, -1)]
+    dbob = [0, 1, 1, 0]
+    dtete = [0, -1, 0, 1]          # capuche = corps avec une image de retard : 0, 0, 1, 1
+    dpen = [0, 0, 1, 1]
+    leve = [-2, 0, 3, 2]
+    ourl = [0, -1, -1, 0]
+    onde = [0.5, 0, -0.5, 0]
+    devant = [0, 0, 1, 1]
+    pointe = [(0, 0), (0, 0), (0, 1), (1, 0)]     # la pointe se relève quand la capuche descend (inertie)
     marche = []
     for i in range(8):
+        k = i % 4
         proche, loin = appui[i], appui[(i + 4) % 8]
-        marche.append((_acc(st, [loin, proche], ourlet=89, dbob=dbob[i % 4], dtete=(0, dtet[i % 4]), dpenche=1,
-                            cape=dict(leve=lc + (2 if i % 4 in (1, 2) else -1), onde=(0.5 if i % 4 < 2 else -0.5),
-                                      ourlet=(a["cape"].get("ourlet", (0, 0))[0] - (1 if i % 4 in (2, 3) else 0),
-                                              a["cape"].get("ourlet", (0, 0))[1])),
-                            pointe=(pt[0] + (1 if i % 4 in (2, 3) else 0), pt[1] - (1 if i % 4 == 1 else 0))), 0))
-    # sortie : il se redresse (le buste d'abord, la cape retombe en dernier)
-    sortie = [(dict(pieds=pieds_repos, bob=4, cou_dy=2, penche=2, incline=2, tete=(1, 1),
-                    cape=dict(leve=lc - 6, devant=3, long=-2, avant=(1, -1)), capuche=(pt[0], 0)), 60),
-              (dict(pieds=[(-4, 0), (5, 0)], bob=1, cou_dy=0, penche=0, tete=(0, 0),
-                    cape=dict(leve=14, devant=2, long=0, ourlet=(1, 1)), capuche=(1, 1)), 80)]
+        marche.append((_acc(st, [loin, proche], dbob=dbob[k], dtete=(0, dtete[k]), dpenche=dpen[k],
+                            cape=dict(leve=leve[k], ourlet=(ourl[k], 0), onde=onde[k], devant=devant[k]),
+                            pointe=pointe[k]), 0))
+    # Sortie (130 ms) : il se redresse ; la cape, plus lente, reste basse un instant (elle traîne sous le corps
+    # qui monte) et la pointe de la capuche s'abaisse, puis tout revient à la pose debout.
+    sortie = [(dict(pieds=pp, bob=5, cou_dy=3, penche=3, incline=3, tete=(1, 2), capuche=(2, -1),
+                    cape=dict(leve=lc - 12, devant=3, long=-3, avant=(1, -1), onde=-0.5),
+                    tunique=_tunique_basse(5, 3, avant=8, arriere=-5, ourlet=89)), 60),
+              (dict(pieds=[(-4, 0), (5, 0)], bob=2, cou_dy=1, penche=1, incline=1, tete=(0, 1), capuche=(1, 0),
+                    cape=dict(leve=14, devant=2, long=0, ourlet=(1, 1))), 70)]
     return dict(entree=entree, repos=repos, marche=marche, sortie=sortie)
 
 
 ACCROUPI_ANIMS = {st: _accroupi_anims(st) for st in ACCROUPIS}
-PAS_ACCROUPI = 4.0       # px par image dessinés (avant KF) ; vitesse du jeu : MARCHE_ACCROUPI dans heros.gd
+ACCROUPI = ACCROUPI_ANIMS[ACCROUPI_STYLE]
 
 # --- Arrêt après la course, demi-tour --------------------------------------------------------------------
 # L'enfant plante le pied avant et se redresse ; la cape, lancée, continue vers l'avant, le dépasse
@@ -535,6 +564,10 @@ ANIMATIONS = {
     "ruee": dict(images=RUEE, boucle=False),
     "glissade_mur": dict(images=GLISSADE_MUR, boucle=True),
     "glissade_cede": dict(images=GLISSADE_CEDE, boucle=True),
+    "accroupi_entree": dict(images=ACCROUPI["entree"], boucle=False),
+    "accroupi": dict(images=ACCROUPI["repos"], boucle=True),
+    "accroupi_marche": dict(images=ACCROUPI["marche"], boucle=True, px_par_image=PAS_ACCROUPI),
+    "accroupi_sortie": dict(images=ACCROUPI["sortie"], boucle=False),
 }
 # la pointe de la capuche, image par image (capuche.POINTES)
 import capuche as _cp

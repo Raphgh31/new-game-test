@@ -249,3 +249,61 @@ course ; les effets (onde, nuages, secousse, vibration) ne changent pas.
 `test_manette.gd`, `test_manette_web.js`, `journal.sh` sans erreur ; `cou_vide.py` 0 vide ; planches 20/20 ;
 film Godot regardé (images 916 à 960 : chute à 700 px/s, quatre images, poussière, relevé).
 
+## 12. Accroupi (8 décembre)
+Demande de Raph : « les animations accroupies, quand le personnage doit passer sous des obstacles un peu trop bas :
+il va un peu plus lentement et il est tassé sur lui-même, recroquevillé […] analyse bien les mouvements et la
+physionomie du personnage ».
+
+### Physionomie
+La capuche, rigide, fait près de la moitié de sa hauteur (26 px sur 55) : c'est le corps dessous qui se replie.
+Les hanches descendent presque au sol (`bob` 8 : les jambes de 12 px sont pliées à fond), le buste se tasse
+(`cou_dy` 5) et se penche (5), la capuche s'enfonce dans les épaules (`tete` dy 4) et avance : le dos s'arrondit.
+37 px de haut, capuche comprise.
+
+### Ce que Raph a choisi
+- Trois styles montrés côte à côte (`anim_heros.ACCROUPIS`, gardés dans le code) : « coque » (dos rond, cape en
+  carapace), « bas » (plus écrasé, pointe couchée, 34 px), « redresse » (moins penché, cape drapée, 40 px), puis
+  « coque_courte » (cape raccourcie pour montrer les pieds).
+- Raph : la version où **on ne voit absolument pas les jambes** (« coque », cape jusqu'au sol, tunique basse) ;
+  **relevé d'un pixel** (« enfoncé de quelques pixels dans le sol, c'est bien, mais un peu trop ») : `dy` -1 sur
+  tout le dessin (corps et Sépale, `mouvement.decaler`) ; le bas du dessin est maintenant à la même rangée que les
+  pieds debout. Vitesse **0,5 × la marche** (72 px/s) « pour l'instant », à rejuger en jouant.
+- Pour que rien ne dépasse : la tunique basse descend jusqu'au sol et s'élargit (elle est dessinée par-dessus les
+  jambes), sans pli à l'ourlet (le pli faisait une encoche où passait un pied) ; les pieds dessinés sont resserrés
+  (de +5 à -5 px). Vérifié image par image : aucun pixel de jambe ni de pied, aucun trou dans la silhouette.
+
+### Les animations (`accroupi_entree`, `accroupi`, `accroupi_marche`, `accroupi_sortie`)
+Règle : d'une image à la suivante, rien ne bouge de plus d'un pixel (hors entrée et sortie) ; chaque mouvement
+secondaire suit celui qui le cause avec une image de retard : le corps, puis la capuche, puis sa pointe et la cape.
+- **Entrée** (4 images, 270 ms) : il plie d'un coup ; la cape, restée en l'air, se soulève par rapport au corps
+  qui descend ; il descend un pixel trop bas, puis se pose.
+- **Repos** (4 images, 1,88 s, en boucle) : l'inspiration soulève le buste d'un pixel ; la pointe de la capuche
+  reste en arrière d'une image ; la cape se gonfle à peine.
+- **Marche** (8 images, deux pas, au pas : une image tous les 7 px, 10 images/s à 72 px/s) : on ne voit pas les
+  jambes, alors tout passe par le corps : il descend d'un pixel à l'appui, le buste avance d'un pixel à la poussée ;
+  la capuche suit le corps avec une image de retard ; la cape avec deux (elle se soulève quand le corps vient de
+  descendre, l'ourlet traîne pendant la poussée, une onde court le long du pan) ; la pointe se relève quand la
+  capuche descend.
+- **Sortie** (2 images, 130 ms) : le buste se relève, la cape reste basse un instant, puis la pose debout.
+
+### Le jeu (`heros.gd`, copie dans la page web)
+- Bas tenu **au sol**, l'arme rangée : il s'accroupit (en l'air, bas garde la chute rapide et la plongeante).
+- Boîte de collision de `hauteur_accroupi` = 24 px (37 debout), la base aux pieds : il passe sous 2 tuiles.
+- Il se relève dès que bas est lâché ou qu'il quitte le sol, **seulement si la boîte debout tient** : sous un
+  plafond trop bas, il reste accroupi (et ne saute pas : le saut reste en tampon).
+- Ni course ni ruée accroupi ; l'arme reste rangée (un estoc demandé attend).
+- La marche basse de droite des deux salles (32 px sous elle) ne se passe qu'accroupi. Démonstration Godot : il
+  bute contre elle, s'accroupit, passe dessous et se relève de l'autre côté (fin de `_demo()`).
+- Réglages : `accroupi`, `vitesse_accroupi`, `hauteur_accroupi` (`reglages_heros.tres`, copie `RH`).
+
+### Vérifié
+`test_locomotion.gd` (11 cas d'accroupi) et `test_locomotion_web.js` (8 cas) : 0 échec ; `test_web.js`,
+`test_plongeante_web.js`, `test_manette.gd`, `test_manette_web.js`, `journal.sh` sans erreur ; `cou_vide.py` 0 ;
+planches 20/20 ; film Godot regardé (images 1020 à 1190) ; capture de la page web sous la marche basse.
+Piège : après un changement de feuille, Godot sans écran garde l'ancienne image importée (les nouvelles rangées
+sont vides) : `godot --headless --path apercu-jeu --import` avant de filmer.
+
+### À juger en jouant
+La vitesse (0,5 × la marche) ; si la pointe de la capuche qui effleure le plafond gêne ; frapper accroupi (non pour
+l'instant) ; faut-il pouvoir se laisser glisser accroupi après une course (glissade au sol) ?
+

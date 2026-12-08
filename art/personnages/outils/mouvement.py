@@ -497,6 +497,24 @@ def dessiner(P):
     t.contour()
     for fx in P.get("effets", []):
         _effet(t, fx, nx, ny, P)
+    decaler(t, P.get("dy", 0))
+    return t
+
+
+def decaler(t, dy):
+    """Décale tout le dessin de dy pixels entiers (négatif : vers le haut). Accroupi (8 décembre, retour de Raph :
+    « un pixel trop enfoncé dans le sol, relève-le d'un pixel »)."""
+    if not dy:
+        return t
+    import numpy as np
+    for nom in ("c", "sans_contour"):
+        a = getattr(t, nom)
+        b = np.full_like(a, None if nom == "c" else False)
+        if dy < 0:
+            b[:dy] = a[-dy:]
+        else:
+            b[dy:] = a[:-dy]
+        setattr(t, nom, b)
     return t
 
 

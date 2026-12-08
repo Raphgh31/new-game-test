@@ -142,7 +142,7 @@ func _process(_delta: float) -> void:
 		print("J %d %s %d %d %.2f %.2f %.1f %.1f %d %s %s" % [Engine.get_process_frames(), animateur.nom,
 				animateur.image, animateur.sens, heros.position.x, heros.position.y, heros.velocity.x,
 				heros.velocity.y, 1 if heros.is_on_floor() else 0, sepale.etat, dernier])
-	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · Maj courir · Espace sauter · E ruée · J estoc · en l'air ↓ + Espace ou J : plongeante · K tenir : parade / planage\nmanette : croix sauter · L1 ruée · carré estoc · rond tenir le Sépale · joystick gauche · R2 courir · en l'air bas + croix ou carré · Options retour\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
+	texte.text = "%s  %d/%d%s   vx %d  vy %d   arme : %s %s\nflèches marcher · ↓ au sol s'accroupir · Maj courir · Espace sauter · E ruée · J estoc · en l'air ↓ + Espace ou J : plongeante · K tenir : parade / planage\nmanette : croix sauter · L1 ruée · carré estoc · rond tenir le Sépale · joystick gauche · R2 courir · en l'air bas + croix ou carré · Options retour\nH promontoire · L lance-graines%s · V zones · 1-0 animations · Tab ralenti · G grille · R retour" % [
 		animateur.nom, animateur.image + 1, a["images"], "   RALENTI ×0,25" if lent else "",
 		roundi(heros.velocity.x), roundi(heros.velocity.y), sepale.etat, dernier,
 		"" if lanceur_actif else " (arrêté)"]
@@ -244,7 +244,8 @@ func _manette_branchee(j: int, branchee: bool) -> void:
 func _demo() -> void:
 	## Démonstration automatique (« -- --demo ») : sert aux captures et aux vérifications.
 	## Repos, marche, course, arrêt, demi-tour, saut sur place, saut court, saut en courant,
-	## longue chute depuis la marche haute, chute rapide (bas tenu) jusqu'à la réception lourde.
+	## longue chute depuis la marche haute, chute rapide (bas tenu) jusqu'à la réception lourde ; puis il bute
+	## contre la marche basse de droite, s'accroupit, passe dessous et se relève de l'autre côté.
 	var pas := [
 		[1.0, "droite", true], [2.4, "courir", true], [3.3, "courir", false], [3.3, "droite", false],
 		[4.6, "gauche", true], [5.4, "courir", true], [5.8, "droite", true], [5.8, "gauche", false],
@@ -254,7 +255,9 @@ func _demo() -> void:
 		[9.6, "gauche", true], [9.6, "courir", true], [10.0, "saut", true], [10.5, "saut", false],
 		[11.4, "courir", false], [11.4, "gauche", false],
 		[12.0, "marche_haute", true], [12.3, "droite", true], [13.6, "droite", false],
-		[14.4, "tout_en_haut", true], [14.4, "bas", true], [15.4, "bas", false],
+		[14.4, "tout_en_haut", true], [14.4, "bas", true], [15.2, "bas", false],
+		[16.0, "devant_marche_basse", true], [16.3, "droite", true], [17.0, "bas", true], [18.2, "bas", false],
+		[20.4, "droite", false],
 	]
 	var t0 := 0.0
 	for p in pas:
@@ -263,6 +266,9 @@ func _demo() -> void:
 			t0 = p[0]
 		if p[1] == "marche_haute":
 			heros.position = Vector2(200, 400)
+			heros.velocity = Vector2.ZERO
+		elif p[1] == "devant_marche_basse":
+			heros.position = Vector2(680, SOL)
 			heros.velocity = Vector2.ZERO
 		elif p[1] == "tout_en_haut":
 			heros.position = Vector2(480, 120)
@@ -290,7 +296,8 @@ func _salle(delta: float) -> void:
 		if prochaine_graine <= 0.0:
 			prochaine_graine = CADENCE_GRAINES
 			tirer()
-	var corps := Rect2(heros.position.x - 9, heros.position.y - 37, 18, 37)
+	var h_corps: float = heros.R.hauteur_accroupi if heros.accroupi else 37.0     # accroupi, les graines passent dessus
+	var corps := Rect2(heros.position.x - 9, heros.position.y - h_corps, 18, h_corps)
 	for g in graines:
 		g[0] += g[1] * delta
 		if not g[2] and corps.has_point(g[0]):

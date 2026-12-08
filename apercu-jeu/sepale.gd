@@ -86,8 +86,8 @@ func avant_physique(delta: float) -> void:
 	t += delta
 	match etat:
 		"range":
-			if corps.etat == "ruee":
-				pass                            # pendant la ruée, l'arme attend (l'estoc demandé reste en tampon)
+			if corps.etat == "ruee" or corps.accroupi:
+				pass                            # pendant la ruée, ou accroupi, l'arme attend (l'estoc reste en tampon)
 			elif plonge_demandee(sol):
 				_estoc("plonge")                # en l'air, bas + saut : l'attaque plongeante
 			elif tampon_estoc > 0.0 and not (sol and attente > 0.0 and riposte <= 0.0):

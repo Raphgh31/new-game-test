@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1")
 accel = 1207.5
+accroupi = true
+vitesse_accroupi = 72.0
+hauteur_accroupi = 24.0
 frein = 1437.5
 demi_tour = 2760.0
 impulsion = -424.0
