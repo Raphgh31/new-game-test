@@ -51,6 +51,20 @@ DOS_REPOS = dict(angle=-36, dx=-4)
 DOS_PENTE = dict(angle=0.6, dx=0.8)
 
 
+# Nouvelle forme (8 décembre, lance.py) : au dos, le bouton de trois feuilles se tient comme sur la référence de
+# Raph, presque droit (lance.BOUTON_ANGLE), à gauche de la capuche ; la boule de laiton (« noeud ») à hauteur de
+# l'épaule, 14 px derrière le col ; la hampe plonge derrière la cape. Le buste penché l'avance et la redresse un peu.
+DOS_BOUTON = dict(noeud=(-14, 0), pente=(0.8, 0.6))
+
+
+def _dos_bouton(nx, ny, inc, ex=0, ey=0, ea=0, retard=0):
+    import lance
+    kx, ky = DOS_BOUTON["noeud"]
+    px, pa = DOS_BOUTON["pente"]
+    return dict(prise=(nx - 48 + kx + px * inc + ex, ny - co.col(93) + ky + retard + ey),
+                angle=lance.BOUTON_ANGLE + pa * inc + ea, allonge=DOS["allonge"], ouverture=0, dessous=0, dos=True)
+
+
 def angle_dos(inc):
     """L'angle et le recul de l'arme au dos, selon l'inclinaison du buste."""
     if not DOS_REPOS:   # l'ancienne règle (-45°, redressée de 2,4° par pixel de penché)
@@ -74,9 +88,12 @@ def porte_dos(pose, retard=0):
     angle, dx = angle_dos(inc)
     # « dos » (facultatif) : le rebond de l'arme sanglée, dessiné pose par pose (réception lourde) : (dx, dy, degrés)
     ex, ey, ea = pose.get("dos", (0, 0, 0))
+    import sepale as sp
+    if sp.FERME_STYLE == "lance":
+        return _dos_bouton(nx, ny, inc, ex, ey, ea, retard)
     angle, dx = angle + ea, dx + ex
     return dict(prise=(nx - 48 + a + dx - inc * b / 24, ny - co.col(93) + b * co.KY + retard + ey), angle=angle,
-                allonge=DOS["allonge"], ouverture=0, dessous=0)
+                allonge=DOS["allonge"], ouverture=0, dessous=0, dos=True)
 
 
 # --- Outils ------------------------------------------------------------------------------------------
@@ -466,9 +483,14 @@ def _au_dos(pose, retard=0):
     """Le Sépale sanglé dans le dos, pour une pose de profil (même place que porte_dos)."""
     a, b = DOS["prise"]
     inc = pose.get("incline", 0)
+    import sepale as sp
+    if sp.FERME_STYLE == "lance":
+        e = _dos_bouton(48, co.col(93), inc, retard=retard)
+        e["plan"] = "fond"
+        return e
     angle, dx = angle_dos(inc)
     return dict(prise=(a + dx - inc * b / 24, b * co.KY + retard), angle=angle,
-                allonge=DOS["allonge"], ouverture=0, plan="fond")
+                allonge=DOS["allonge"], ouverture=0, plan="fond", dos=True)
 
 
 def _rangee(duree=90):
@@ -857,6 +879,13 @@ def dessiner_porte(pose, retard=0):
     mv.decaler(d, pose.get("dy", 0))     # le corps est déjà décalé par mv.dessiner
     vide = t.c == None  # noqa: E711
     t.c[vide] = d.c[vide]
+    if e.get("dos") and sp.FERME_STYLE == "lance":
+        # comme sur la référence : la boule de laiton et la hampe passent devant le bord de la cape (la sangle),
+        # les trois feuilles restent derrière la capuche
+        gy = int(math.floor(co.col(93) + prise[1])) + pose.get("dy", 0)
+        devant = d.occ.copy()
+        devant[:gy - 1] = False
+        t.c[devant] = d.c[devant]
     return t
 
 

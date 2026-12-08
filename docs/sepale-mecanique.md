@@ -637,3 +637,53 @@ démonstration Godot (enchaînement en deux coups) ; manette et plongeante incha
   Aucune lumière.
 - Vérifié : planches 20/20, `cou_vide.py`, tests Godot et web, film Godot de la réception lourde et de la plongeante
   regardé image par image.
+
+## 18. Nouvelle forme : la lance aux sépales (8 décembre 2026)
+Retour de Raph après la vidéo « Week 1 » : l'aiguille fermée ressemblait trop à l'aiguillon d'un autre jeu. Il a choisi
+un nouveau dessin : `art/personnages/reference/sepale-lance-reference.jpg` (en haut l'estoc, en bas le repos). Consigne :
+restituer la référence pixel par pixel, quasiment sans différence ; si la référence est trop fine pour le jeu, privilégier
+la ressemblance de loin. Les gestes des coups ne changent pas, seulement l'arme.
+
+### La lecture de la référence
+- Ses pixels ont la taille de ceux du jeu : **1 pixel du jeu = 11 pixels de l'image** (mesuré par autocorrélation, puis
+  la grille calée par la plus faible variance dans chaque case). Le héros de la référence a la même taille que le nôtre.
+- La lance (de la main à la pointe, 41 px à allonge 0) : poignée gainée sous la main, un anneau de laiton, une perle
+  claire, la hampe de bois (une bague claire, une sombre), le collier (deux bagues), la douille, puis la tête : le fer en
+  losange, nervure sombre, pointe claire ; **deux sépales en feuille** au-dessus et au-dessous, écartés vers l'avant (celui
+  du haut un pixel plus long : vue de trois quarts). Tête : 16 px de long, 11 de haut.
+- Au repos : les deux sépales refermés contre le fer font **un bouton de trois feuilles** (le fer au milieu, le plus haut ;
+  le sépale proche à gauche, au soleil ; le lointain à droite, dans l'ombre), sur une boule de laiton (le collier) ; la
+  perle et la hampe plongent derrière la cape. Presque droit (-18°), à gauche de la capuche, la boule à hauteur d'épaule.
+
+### Le dessin (`art/personnages/outils/lance.py`, `sepale.FERME_STYLE = "lance"`, `"fuseau"` rend l'ancienne)
+- Grilles dessinées à la main, comme la capuche : `LANCE` (l'estoc), `LANCE_FERME` (sépales refermés, de profil),
+  `BOUTON` (au dos). Comparées à la référence échantillonnée, en gros plan et à taille réelle, à chaque retouche.
+- **Hampe télescopique** : les bagues sont ses joints ; `allonger` ajoute ou retire des colonnes de hampe nue (une bague
+  claire tous les 7 px). Les portées de jeu ne changent pas (jab +82 px, balayage +98 px).
+- **Rotation au pixel (RotSprite)** pour les angles des coups : la grille agrandie ×8 par Scale2x (les formes gardent leurs
+  angles), tournée, ramenée au pixel ; raccourcie le long de l'axe quand l'arme fuit (`dessous`, le balayage). Pointe vers
+  la gauche : la grille est retournée pour que le dessus reste en haut.
+- **Au dos** (`anim_sepale.DOS_BOUTON`) : la boule 14 px derrière le col, à hauteur d'épaule ; le buste penché l'avance et
+  la redresse un peu. Comme sur la référence, la boule et la hampe passent **devant** le bord de la cape, les feuilles
+  restent derrière. Variantes du bouton essayées : trop large (feuille de gauche couchée), trop claire (« éventail ») ; le
+  retenu suit les pointes mesurées sur la référence.
+
+### L'ouverture : premier jet du mécanisme (parade, planage) — à reprendre
+Demande de Raph : un vrai système d'ouverture « avec des petits bras qui s'ouvrent », qui paraisse complexe mais se lise
+simplement (on imaginera plus tard les bruits d'un parapluie mécanique). Premier jet, dans le modèle 3D existant :
+1. **déverrouillage** : les deux sépales se dressent à angle droit, puis se rabattent contre la hampe (dessinés à la main
+   dans ces trois positions, `SEPALE_DRESSE`, `SEPALE_RABATTU` : tournés au pixel, ils tombaient en miettes) ;
+2. **les petits bras** : le curseur de laiton remonte la hampe et ses entretoises (taupe, articulation dorée) poussent
+   les nervures, visibles par-dessus pendant l'ouverture, sous la corolle une fois ouverte ;
+3. **la corolle** : les nervures sortent du collier (télescopiques, de 0,3 à la taille finale) en s'ouvrant une à une.
+Le fer de lance reste la pointe de l'ombrelle ouverte (l'ancienne aiguille grise a disparu).
+
+### Vérifié
+Planches 20/20, `cou_vide.py`, tests Godot et web (locomotion, coups, plongeante, manette), film Godot de la démonstration
+du Sépale (jab, balayage, plongeante, parade, planage).
+
+### Ce qui reste à faire
+- **L'ouverture** : à ce jour, pendant la montée des nervures, elles dépassent des pétales comme des antennes ; les petits
+  bras se lisent mal à la taille du jeu. À reprendre en images clés dessinées (parade de profil, planage par-dessous), avec
+  la fermeture et la riposte.
+- Balayage : la lance tournée et en fuite se lit, sans retouche particulière (demande de Raph : qu'on reconnaisse l'arme).
