@@ -258,7 +258,7 @@ physionomie du personnage ».
 La capuche, rigide, fait près de la moitié de sa hauteur (26 px sur 55) : c'est le corps dessous qui se replie.
 Les hanches descendent presque au sol (`bob` 8 : les jambes de 12 px sont pliées à fond), le buste se tasse
 (`cou_dy` 5) et se penche (5), la capuche s'enfonce dans les épaules (`tete` dy 4) et avance : le dos s'arrondit.
-37 px de haut, capuche comprise.
+39 px de haut, capuche et contour compris (34 sous un plafond bas, pointe pliée).
 
 ### Ce que Raph a choisi
 - Trois styles montrés côte à côte (`anim_heros.ACCROUPIS`, gardés dans le code) : « coque » (dos rond, cape en
@@ -271,6 +271,19 @@ Les hanches descendent presque au sol (`bob` 8 : les jambes de 12 px sont pliée
 - Pour que rien ne dépasse : la tunique basse descend jusqu'au sol et s'élargit (elle est dessinée par-dessus les
   jambes), sans pli à l'ourlet (le pli faisait une encoche où passait un pied) ; les pieds dessinés sont resserrés
   (de +5 à -5 px). Vérifié image par image : aucun pixel de jambe ni de pied, aucun trou dans la silhouette.
+
+- **Le bas fermé** (retour de Raph : « on a l'impression qu'il est coupé en bas, il n'y a pas de pixel noir ») :
+  le tissu touchait le bas de la case avant le contour, et le décalage d'un pixel vers le haut venait après : la
+  dernière rangée n'avait pas de trait. Maintenant (pose `au_sol`, `mouvement.dessiner`), rien ne passe sous la
+  rangée du sol, et le contour ferme le bas comme sous les pieds debout : la cape et la tunique sont **posées**
+  au sol, on comprend que le corps continue dessous. Essai écarté : un bout de pied qui dépasse sous l'ourlet
+  (`orteils`, gardé dans le code), détaché et peu lisible.
+- **La pointe de la capuche pliée sous un plafond bas** : à découvert, il garde sa pointe levée (39 px de haut) ;
+  quand un plafond passe sous elle (`heros.plafond_bas`, 40 px), elle se plie contre lui en deux temps de 0,07 s
+  (`capuche.PLIS` : -2, à moitié, 37 px ; -3, écrasée et rabattue sur la nuque, la capuche enfoncée d'un pixel de
+  plus, 34 px), et se relève de même. L'animateur passe d'une rangée à l'autre (`accroupi_pli1`, `_pli2`,
+  `accroupi_marche_pli1`, `_pli2`) à la même image : le pas et la respiration continuent. Pressée, la pointe ne bat
+  plus. Variantes montrées : pointe basse (38 px), rabat (37), rabat long, écrasée.
 
 ### Les animations (`accroupi_entree`, `accroupi`, `accroupi_marche`, `accroupi_sortie`)
 Règle : d'une image à la suivante, rien ne bouge de plus d'un pixel (hors entrée et sortie) ; chaque mouvement

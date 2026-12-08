@@ -202,7 +202,11 @@ func _orienter(dir: float, vx: float) -> void:
 		sens = int(signf(dir))
 
 
-const ACCROUPI := ["accroupi_entree", "accroupi", "accroupi_marche"]
+const ACCROUPI := ["accroupi_entree", "accroupi", "accroupi_marche", "accroupi_pli1", "accroupi_pli2",
+		"accroupi_marche_pli1", "accroupi_marche_pli2"]
+const PAS_PLI := 0.07           # s entre deux états de la pointe pliée (levée, à moitié, écrasée)
+var pli := 0                    # 0 : pointe levée ; 1, 2 : pliée sous un plafond bas
+var t_pli := 0.0
 
 
 ## Accroupi (8 décembre) : l'entrée se joue entière, puis le repos (il respire) ou la marche accroupie (au pas,
@@ -214,21 +218,41 @@ func _accroupi(v: float) -> bool:
 			return true                    # l'impact d'une chute se voit, puis il s'accroupit
 		if nom == "accroupi_entree":
 			if fini:
-				jouer("accroupi_marche" if v > 4.0 else "accroupi")
+				_jouer_accroupi("accroupi_marche" if v > 4.0 else "accroupi")
 			return true
 		if not nom in ACCROUPI:
+			pli = 0
 			jouer("accroupi_entree")
-		elif v > 4.0:
-			jouer("accroupi_marche")
 		else:
-			jouer("accroupi")
+			_jouer_accroupi("accroupi_marche" if v > 4.0 else "accroupi")
 		return true
+	pli = 0
 	if nom in ACCROUPI:
 		jouer("accroupi_sortie")
 		return true
 	if nom == "accroupi_sortie" and not fini:
 		return true
 	return false
+
+
+## Sous un plafond bas, la pointe de la capuche se plie contre lui en deux temps (et se relève de même dehors) ;
+## on passe d'une rangée à l'autre à la même image : le pas et la respiration continuent.
+func _jouer_accroupi(base: String) -> void:
+	var cible := 2 if corps.plafond_bas() else 0
+	t_pli += get_process_delta_time()
+	if pli == cible:
+		t_pli = 0.0
+	elif t_pli >= PAS_PLI:
+		t_pli = 0.0
+		pli += signi(cible - pli)
+	var n := base if pli == 0 else "%s_pli%d" % [base, pli]
+	if not anims.has(n):
+		n = base
+	var meme := nom.split("_pli")[0] == base
+	var c := chrono
+	jouer(n, meme)
+	if meme:
+		chrono = c                     # la même image continue : seule la pointe a changé
 
 
 func _au_sol(dir: float, v: float) -> void:

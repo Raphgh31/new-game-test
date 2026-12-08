@@ -494,6 +494,14 @@ def dessiner(P):
             main_bandee(t, _main(P["bras"], nx, ny), False)
     if P.get("bras_libre") and P["bras_libre"].get("plan") == "devant":
         _bras(t, P["bras_libre"], nx, ny, proche=True)
+    if P.get("au_sol"):
+        # le tissu posé au sol (accroupi) : rien ne passe sous la rangée du sol, et le contour ferme le bas comme
+        # sous les pieds debout (retour de Raph : « on a l'impression qu'il est coupé en bas »)
+        sol = SOL - P.get("dy", 0)
+        t.c[sol + 1:] = None
+        t.sans_contour[sol + 1:] = False
+        for dx, dy_, c in P.get("orteils", []):      # le bout d'un pied qui dépasse sous l'ourlet
+            t.c[sol - dy_, 48 + dx] = c
     t.contour()
     for fx in P.get("effets", []):
         _effet(t, fx, nx, ny, P)

@@ -380,9 +380,21 @@ def _acc(st, pieds, dbob=0, dcou=0, dtete=(0, 0), dpenche=0, cape=None, pointe=N
              incline=a["penche"] + dpenche, tete=(a["tete"][0] + dtete[0], a["tete"][1] + dtete[1]), cape=c,
              tunique=_tunique_basse(bob, cou, avant=10, arriere=-7, plis=0, ourlet=ourlet),
              capuche=(a["pointe"][0] + (pointe or (0, 0))[0], a["pointe"][1] + (pointe or (0, 0))[1]),
-             dy=DY_ACCROUPI)
+             dy=DY_ACCROUPI, au_sol=True)
     p.update(k)
     return p
+
+
+def _plie(images, pli):
+    """Les mêmes images sous un plafond bas : la pointe de la capuche pliée contre lui (pli 1 : à moitié, 2 :
+    écrasée, et la capuche s'enfonce d'un pixel de plus dans les épaules). Pressée, la pointe ne bat plus."""
+    sortie = []
+    for p, d in images:
+        q = dict(p, capuche=(p["capuche"][0], -1 - pli))
+        if pli >= 2:
+            q["tete"] = (p["tete"][0], p["tete"][1] + 1)
+        sortie.append((q, d))
+    return sortie
 
 
 def _accroupi_anims(st):
@@ -438,7 +450,9 @@ def _accroupi_anims(st):
                     tunique=_tunique_basse(5, 3, avant=8, arriere=-5, ourlet=89)), 60),
               (dict(pieds=[(-4, 0), (5, 0)], bob=2, cou_dy=1, penche=1, incline=1, tete=(0, 1), capuche=(1, 0),
                     cape=dict(leve=14, devant=2, long=0, ourlet=(1, 1))), 70)]
-    return dict(entree=entree, repos=repos, marche=marche, sortie=sortie)
+    return dict(entree=entree, repos=repos, marche=marche, sortie=sortie,
+                repos_pli1=_plie(repos, 1), repos_pli2=_plie(repos, 2),
+                marche_pli1=_plie(marche, 1), marche_pli2=_plie(marche, 2))
 
 
 ACCROUPI_ANIMS = {st: _accroupi_anims(st) for st in ACCROUPIS}
@@ -568,6 +582,12 @@ ANIMATIONS = {
     "accroupi": dict(images=ACCROUPI["repos"], boucle=True),
     "accroupi_marche": dict(images=ACCROUPI["marche"], boucle=True, px_par_image=PAS_ACCROUPI),
     "accroupi_sortie": dict(images=ACCROUPI["sortie"], boucle=False),
+    # sous un plafond bas, la pointe de la capuche se plie en deux temps (l'animateur passe d'une rangée à
+    # l'autre à la même image : le pas et la respiration continuent)
+    "accroupi_pli1": dict(images=ACCROUPI["repos_pli1"], boucle=True),
+    "accroupi_pli2": dict(images=ACCROUPI["repos_pli2"], boucle=True),
+    "accroupi_marche_pli1": dict(images=ACCROUPI["marche_pli1"], boucle=True, px_par_image=PAS_ACCROUPI),
+    "accroupi_marche_pli2": dict(images=ACCROUPI["marche_pli2"], boucle=True, px_par_image=PAS_ACCROUPI),
 }
 # la pointe de la capuche, image par image (capuche.POINTES)
 import capuche as _cp

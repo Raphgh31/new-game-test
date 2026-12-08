@@ -126,6 +126,19 @@ ARRIERE = {
 }
 
 
+PLIS = {
+    -2: ["", "",
+         "....TLLLLLLLTTCCC",
+         "...TFBBFBCCCCCCCCCC",
+         "...FFFFFFBBCCCCCCCC"],
+    -3: ["", "", "", "",
+         "....TLLLLLLLTTCCCCC",
+         "..TLFFBBFFBCCCCCCCCCC",
+         "..FFFFFFFFBBBCCCCCCCCCB",
+         "...FFFFFFFFBBCCCCCCCCCCB"],
+}
+
+
 def _glisser(ligne, s, garder_avant):
     """Décale une rangée de s px vers la gauche (s < 0 : vers la droite), sans lissage."""
     n = len(ligne)
@@ -158,6 +171,13 @@ def grille(arriere=0, haut=0, base=None):
         ins = "".join(c2 if c1 != "." and c2 != "." else ("B" if c1 != "." else ".") for c1, c2 in zip(r1, r2))
         g = g[:2] + [ins] + g[2:]
         dy = -1
+    elif haut <= -2:
+        # sous un plafond bas (accroupi, 8 décembre) : la pointe se plie contre lui et se rabat en arrière, sur la
+        # nuque ; -2 : à moitié (2 rangées de moins), -3 : écrasée (4 rangées de moins). Le dôme garde son bord
+        # avant, le pli prend la lumière, le rabat est dans l'ombre.
+        n = len(g[0])
+        for k, r in enumerate(PLIS[max(-3, haut)]):
+            g[k] = r.ljust(n, ".") if r else "." * n
     elif haut < 0:
         # la pointe s'abaisse : le dessus de la pointe (rangée 0) disparaît, la rangée 1 prend sa lumière
         g[0] = "." * len(g[0])

@@ -63,6 +63,7 @@ var accroupi := false       # bas tenu au sol : boîte basse, il avance à vites
 var _forme: CollisionShape2D
 var _rect: RectangleShape2D
 const H_DEBOUT := 37.0
+const H_CAPUCHE_ACCROUPI := 40.0   # haut de la capuche dessinée, accroupi (pointe levée) : 39 px, plus 1
 
 
 func _ready() -> void:
@@ -138,6 +139,11 @@ func _peut_se_lever() -> bool:
 	if not accroupi:
 		return true
 	return not test_move(global_transform, Vector2(0, -(H_DEBOUT - R.hauteur_accroupi)))
+
+
+## Accroupi, un plafond passe-t-il sous la pointe de sa capuche ? (l'animateur la plie contre lui)
+func plafond_bas() -> bool:
+	return accroupi and test_move(global_transform, Vector2(0, -(H_CAPUCHE_ACCROUPI - R.hauteur_accroupi)))
 
 
 ## L'arme est rangée : la locomotion a la main (glissade, saut mural, ruée, chute rapide).

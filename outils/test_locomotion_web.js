@@ -108,8 +108,9 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
   verifier('debout, il bute contre la marche basse', k4.x < 736, 'x ' + Math.round(k4.x));
   await p.keyboard.down('ArrowDown'); await w(1200); k4 = await c();
   verifier('accroupi, il passe dessous', k4.x > 760 && k4.accroupi, 'x ' + Math.round(k4.x));
+  verifier('sous la marche, la pointe de la capuche est pliée', k4.nom === 'accroupi_marche_pli2', 'anim ' + k4.nom);
   await p.keyboard.up('ArrowRight'); await p.keyboard.up('ArrowDown'); await w(300); k4 = await c();
-  verifier('sous la marche, il reste accroupi (bas lâché)', k4.accroupi && k4.nom === 'accroupi', 'anim ' + k4.nom);
+  verifier('sous la marche, il reste accroupi, la pointe pliée (bas lâché)', k4.accroupi && k4.nom === 'accroupi_pli2', 'anim ' + k4.nom);
   await p.keyboard.press('Space'); await w(200); k4 = await c();
   verifier('sous la marche, pas de saut', k4.sol && k4.accroupi, `vy ${Math.round(k4.vy)}`);
   await p.keyboard.down('ArrowRight');

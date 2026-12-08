@@ -287,6 +287,7 @@ func _deroule() -> void:
 	_verifier("accroupi : bas tenu au sol", h.accroupi and anim.nom == "accroupi_entree", "anim %s" % anim.nom)
 	await _attendre(0.4)
 	_verifier("accroupi : il respire (repos accroupi)", anim.nom == "accroupi", anim.nom)
+	_verifier("à découvert, la pointe de la capuche reste levée", not h.plafond_bas() and anim.pli == 0, "pli %d" % anim.pli)
 	Input.action_press("droite")
 	await _attendre(0.5)
 	_verifier("marche accroupie à 72 px/s", absf(h.velocity.x - h.R.vitesse_accroupi) < 1.0 and anim.nom == "accroupi_marche",
@@ -310,10 +311,12 @@ func _deroule() -> void:
 	Input.action_press("bas")
 	await _attendre(1.2)
 	_verifier("accroupi, il passe dessous", h.position.x > 770.0 and h.accroupi, "x %.0f" % h.position.x)
+	_verifier("sous la marche, la pointe de la capuche est pliée", h.plafond_bas() and anim.nom == "accroupi_marche_pli2",
+			"anim %s" % anim.nom)
 	Input.action_release("droite")
 	Input.action_release("bas")
 	await _attendre(0.3)
-	_verifier("sous la marche, il reste accroupi (bas lâché)", h.accroupi and anim.nom == "accroupi", "anim %s" % anim.nom)
+	_verifier("sous la marche, il reste accroupi (bas lâché)", h.accroupi and anim.nom == "accroupi_pli2", "anim %s" % anim.nom)
 	Input.action_press("saut")
 	await _attendre(0.2)
 	Input.action_release("saut")
