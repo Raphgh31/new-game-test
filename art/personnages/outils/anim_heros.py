@@ -245,6 +245,66 @@ RECEPTION_COURSE = [
           cape=dict(leve=58, devant=12, long=0, onde=-1, gonfle=1, avant=(2, -1))), 70),
 ]
 
+# --- Réception lourde (8 décembre) ---------------------------------------------------------------------------
+# docs/locomotion.md § 5 : « genoux très pliés, buste qui plonge, cape et Sépale qui rebondissent ». Elle jouait la
+# réception normale (« ça fait comme un saut normal »). Quatre images : l'impact (le corps arrive, la cape et
+# l'arme sont encore en l'air), le fond (le plus bas, la cape retombe et s'étale derrière jusqu'au sol, l'arme
+# cogne le dos), le rebond (le corps remonte à moitié, la cape et l'arme repartent un peu vers le haut), le relevé.
+# Retour de Raph (8 décembre) : les genoux n'ont pas à se voir, la tunique est longue ; mais la posture doit se
+# lire. Accroupi, la tunique ne pend pas comme un sac : elle s'évase et se pose juste au-dessus des pieds
+# (_tunique_basse), les pieds dépassent devant et derrière.
+# « dos » : (dx, dy, degrés) du Sépale sanglé, en plus de sa place normale (anim_sepale.porte_dos).
+def _tunique_basse(bob, cou, avant=11, arriere=-7, plis=1):
+    """La tunique d'un corps accroupi : évasée, l'ourlet à 2 px du sol (les pieds dépassent), un pli au milieu."""
+    import corps as co
+    b = 91 - (co.col(93) + bob + cou)
+    b = b / co.KY
+    return [(-3, 3), (5, 3), (8, 8), (avant, b - 2), (avant - 2, b), (3, b - plis), (-1, b), (arriere, b - 1),
+            (arriere + 1, 10)]
+
+
+def _lourde(pieds, bob, penche, tete, cape, dos=(0, 0, 0), cou=2, incline=None, tunique=True, **k):
+    p = dict(pieds=pieds, bob=bob, penche=penche, incline=penche if incline is None else incline, cou_dy=cou,
+             tete=tete, cape=cape, dos=dos)
+    if tunique is True:
+        p["tunique"] = _tunique_basse(bob, cou)
+    elif tunique:
+        p["tunique"] = tunique
+    p.update(k)
+    return p
+
+
+# la cape, image par image : encore levée par la chute ; retombée, étalée derrière jusqu'au sol ; rebond ; posée
+_CL_IMPACT = dict(leve=80, devant=12, long=-3, onde=-2, gonfle=2, avant=(1, -2))
+_CL_FOND = dict(leve=2, devant=0, long=-6, onde=-1, ourlet=(-3, 1), avant=(1, -1), gonfle=1)
+_CL_REBOND = dict(leve=24, devant=6, long=-2, onde=1, avant=(1, -1))
+_CL_POSE = dict(leve=4, devant=1, long=1, ourlet=(1, 1))
+RECEPTIONS_LOURDES = {
+    # « accroupi » : tassé sur place, pieds écartés, buste presque droit, la tête rentrée dans les épaules
+    "accroupi": [
+        (_lourde([(-7, 0), (7, 0)], 5, 1, (0, 2), _CL_IMPACT, dos=(0, -2, -4)), 50),
+        (_lourde([(-8, 0), (8, 0)], 7, 2, (0, 3), _CL_FOND, dos=(0, 2, 5), cou=3), 120),
+        (_lourde([(-7, 0), (7, 0)], 4, 1, (0, 2), _CL_REBOND, dos=(0, -1, -2)), 100),
+        (_lourde([(-4, 0), (5, 0)], 1, 0, (0, 1), _CL_POSE, cou=1, tunique=None), 120),
+    ],
+    # « plonge » : le buste plonge en avant au fond de l'impact, la tête basse, devant les pieds
+    "plonge": [
+        (_lourde([(-7, 0), (6, 0)], 5, 3, (1, 2), _CL_IMPACT, dos=(0, -2, -4)), 50),
+        (_lourde([(-9, 0), (7, 0)], 7, 7, (3, 4), _CL_FOND, dos=(1, 2, 6), cou=3), 120),
+        (_lourde([(-8, 0), (6, 0)], 4, 4, (2, 2), _CL_REBOND, dos=(0, -1, -3)), 100),
+        (_lourde([(-4, 0), (5, 0)], 1, 1, (0, 1), _CL_POSE, cou=1, tunique=None), 120),
+    ],
+    # « genou » : le pied proche planté devant, le genou lointain presque au sol derrière, le buste sur la cuisse
+    "genou": [
+        (_lourde([(-6, 0), (6, 0)], 5, 3, (1, 2), _CL_IMPACT, dos=(0, -2, -4)), 50),
+        (_lourde([(-11, -1), (8, 0)], 8, 6, (2, 4), _CL_FOND, dos=(1, 2, 6), cou=3, genoux=[(-4, -1), None]), 130),
+        (_lourde([(-9, 0), (7, 0)], 4, 4, (1, 2), _CL_REBOND, dos=(0, -1, -3)), 100),
+        (_lourde([(-4, 0), (5, 0)], 1, 1, (0, 1), _CL_POSE, cou=1, tunique=None), 120),
+    ],
+}
+RECEPTION_LOURDE_STYLE = "plonge"
+RECEPTION_LOURDE = RECEPTIONS_LOURDES[RECEPTION_LOURDE_STYLE]
+
 # --- Arrêt après la course, demi-tour --------------------------------------------------------------------
 # L'enfant plante le pied avant et se redresse ; la cape, lancée, continue vers l'avant, le dépasse
 # un peu, puis revient pendre. Le demi-tour : on freine dans l'ancien sens, la cape passe devant,
@@ -383,6 +443,8 @@ def _retard_dos(a, i):
     """Décalage vertical de l'arme portée : la hauteur du col à l'image d'avant moins l'actuelle (±1 px)."""
     import anim_sepale as asp
     imgs = a["images"]
+    if "dos" in imgs[i][0]:
+        return 0                     # rebond dessiné pose par pose (réception lourde)
     if i == 0 and not a["boucle"]:
         return 0
     avant = asp.col_de(imgs[i - 1][0])[1]

@@ -72,7 +72,10 @@ def porte_dos(pose, retard=0):
     a, b = DOS["prise"]
     # la sangle est sur le dos : elle descend avec le buste tassé (corps.KY)
     angle, dx = angle_dos(inc)
-    return dict(prise=(nx - 48 + a + dx - inc * b / 24, ny - co.col(93) + b * co.KY + retard), angle=angle,
+    # « dos » (facultatif) : le rebond de l'arme sanglée, dessiné pose par pose (réception lourde) : (dx, dy, degrés)
+    ex, ey, ea = pose.get("dos", (0, 0, 0))
+    angle, dx = angle + ea, dx + ex
+    return dict(prise=(nx - 48 + a + dx - inc * b / 24, ny - co.col(93) + b * co.KY + retard + ey), angle=angle,
                 allonge=DOS["allonge"], ouverture=0, dessous=0)
 
 
