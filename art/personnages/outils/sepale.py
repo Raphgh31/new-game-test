@@ -250,6 +250,7 @@ FUSEAUX = {"fin": dict(base=3.2, debut=9, bandes=0, metal=3),
 # entre la poignée et elle ; None : une seule lance effilée de la main à la pointe.
 LAME_MAX = 34
 FUSEAU = "doux"          # "fin" : celui du 6 décembre (3 px puis 1 px)
+SEUIL_OUVERT = 0.5     # nouvelle forme : en deçà, l'ouverture est dessinée à plat (lance.mecanisme) ; au-delà, la corolle 3D
 SEUIL_FUSEAU = 0.16     # au-delà de cette ouverture, les pétales s'écartent : on revient au modèle 3D
 
 
@@ -331,9 +332,14 @@ def dessiner(t, G, E, variante=None, ordre=None):
     """Peint le Sépale sur la toile t, main en G (x, y), dans l'état E. Rend le masque peint."""
     ouv = E["ouverture"]
     o_max = max(ouv) if isinstance(ouv, (list, tuple)) else ouv
-    if FERME_STYLE == "lance" and (o_max <= SEUIL_FUSEAU and E.get("taille", 1.0) <= 1.0 + 1e-6 or o_max <= 0.001):
+    if FERME_STYLE == "lance":
         import lance
-        return lance.dessiner(t, G, E)
+        if o_max <= 0.001 or E.get("dos"):
+            return lance.dessiner(t, G, E)
+        o_moy = float(np.mean(ouv)) if isinstance(ouv, (list, tuple)) else float(ouv)
+        if o_moy < SEUIL_OUVERT:
+            # l'ouverture et la fermeture : le mécanisme dans le plan de l'arme (lance.mecanisme)
+            return lance.mecanisme(t, G, E, o_moy / SEUIL_OUVERT)
     if FERME_STYLE == "fuseau" and o_max <= SEUIL_FUSEAU and E.get("taille", 1.0) <= 1.0 + 1e-6 or (
             FERME_STYLE == "fuseau" and o_max <= 0.001):
         return _fuseau(t, G, E)

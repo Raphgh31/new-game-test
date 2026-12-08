@@ -1,6 +1,6 @@
 """Le Sépale, nouvelle forme (8 décembre 2026, référence de Raph : art/personnages/reference/sepale-lance-reference.jpg).
 
-Retour de Raph : l'aiguille fermée ressemblait trop à l'aiguillon d'un autre jeu. La nouvelle forme, choisie par lui :
+Retour de Raph : l'aiguille fermée ressemblait trop à l'aiguillon de Hollow Knight. La nouvelle forme, choisie par lui :
 une lance d'enfant, hampe de bois sombre cerclée de bagues, et une tête de métal clair en fer de lance, flanquée de
 deux lames-sépales qui s'écartent vers l'avant. Au dos, les deux sépales se referment contre la lame : un bouton de
 trois feuilles au-dessus d'une boule de laiton.
@@ -278,3 +278,93 @@ def hampe_ouverte(t, G, E, o):
     """La lance quand la corolle est sortie : hampe, perle, collier, fer ; les sépales rabattus."""
     px = allonger(avec_sepales(LANCE, bascule_de(o)), E.get("allonge", 0.0))
     return peindre(t, G, orienter(px, E.get("angle", 0.0), E.get("dessous", 0.0)))
+
+
+# --- L'ouverture, dessinée dans le plan de l'arme (premier retour : le modèle 3D, aux étapes intermédiaires, donnait
+# des nervures en antennes et des petits bras invisibles) ---------------------------------------------------------
+# Trois temps, chacun lisible à la taille du jeu (et chacun un bruit plus tard) :
+#   1. le verrou (f < 0,12) : les sépales se dressent puis se rabattent contre la hampe — « clac » ;
+#   2. les bras (0,12 à 0,5) : le curseur de laiton remonte la hampe ; ses petits bras clairs, articulés d'un point
+#      doré, poussent six nervures sombres qui sortent du collier et s'écartent — cliquetis ;
+#   3. la corolle (au-delà) : la toile se tend entre les nervures, d'abord en plis étroits, puis pleine — « froup ».
+# Les nervures partent vers la main : la corolle est creuse de son côté (elle prend les coups, et l'air en vol).
+NERVURES_PROFIL = [(1.0, 1.0), (0.68, 0.94), (0.38, 0.86)]     # (part de l'angle, part de la longueur), du bord vers l'axe
+ALPHA_FIN = 46    # angle atteint à la fin du dessin à plat : la corolle 3D prend le relais à mi-ouverture, de même forme
+
+
+def _lisse01(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def mecanisme(t, G, E, f):
+    """Le Sépale en train de s'ouvrir (f de 0 à 1) : lance, sépales, curseur, petits bras, nervures, toile."""
+    a = math.radians(E.get("angle", 0.0))
+    d = (math.sin(a), -math.cos(a))
+    n = (d[1], -d[0])                       # le côté « haut » quand la pointe est à droite
+    gx, gy = G
+    al = E.get("allonge", 0.0)
+    uh = 26 + al                            # le collier, d'où sortent les nervures (base du fer)
+
+    def P(u, v):
+        return (gx + d[0] * u + n[0] * v + 0.5, gy + d[1] * u + n[1] * v + 0.5)
+
+    m = hampe_ouverte(t, G, E, f)
+    g = _lisse01((f - 0.12) / 0.88)
+    ur = uh - 13 + 9 * _lisse01(f / 0.6)    # le curseur remonte (il a fini aux trois cinquièmes)
+    if g <= 0:
+        mm = t.trait([P(ur, 0), P(ur + 1, 0)], 2)
+        t.c[mm] = "or"
+        return m | mm
+    lmax = 17.0 * E.get("taille", 1.3)
+    L = lmax * (0.35 + 0.65 * g)            # les nervures sortent du collier (télescopiques)
+    alpha = 9 + ALPHA_FIN * g               # angle avec la hampe, côté main
+    pointes, bras = {}, []
+    for cote in (1, -1):
+        for k, (fa, fl) in enumerate(NERVURES_PROFIL):
+            ang = math.radians(alpha * fa)
+            vx, vy = -math.cos(ang), cote * math.sin(ang)
+            l = L * fl
+            mil = (uh + vx * l * 0.5, cote * (abs(vy) * l * 0.5 + 1.2 * g))   # elle ploie (la toile tire)
+            bout = (uh + vx * l, vy * l)
+            pointes[(cote, k)] = [(uh, 0.0), mil, bout]
+            bras.append(((ur + 0.5, cote * 0.6), (uh + vx * l * 0.45, vy * l * 0.45 + cote * 0.6 * g)))
+    # 3. la toile : entre deux nervures voisines d'un même côté, et entre les deux nervures intérieures ; pliée, le
+    # creux entre deux bouts remonte vers le collier, puis elle se tend
+    tg = _lisse01((g - 0.25) / 0.6)
+    if tg > 0:
+        paires = [((c, 0), (c, 1)) for c in (1, -1)] + [((c, 1), (c, 2)) for c in (1, -1)] + [((1, 2), (-1, 2))]
+        for p1, p2 in paires:
+            b1, b2 = pointes[p1][2], pointes[p2][2]
+            cx, cy = (b1[0] + b2[0]) / 2, (b1[1] + b2[1]) / 2
+            creux = (uh + (cx - uh) * (0.45 + 0.5 * tg), cy * (0.45 + 0.5 * tg))
+            mp = t.poly([P(uh, 0), P(*pointes[p1][1]), P(*b1), P(*creux), P(*b2), P(*pointes[p2][1])])
+            haut = p1[0] > 0 and p2[0] > 0
+            bas = p1[0] < 0 and p2[0] < 0
+            t.c[mp] = "ivoire_ch" if haut else "beige" if bas else "ivoire_ch_o"
+            mb = t.trait([P(*b1), P(*creux), P(*b2)])
+            t.c[mb & mp] = "creme" if haut else "ivoire_ch_o" if bas else "beige"
+            m |= mp
+    # les nervures (bois sombre), leur bout doré
+    for (cote, k), pts in pointes.items():
+        mm = t.trait([P(*q) for q in pts])
+        t.c[mm] = "brun_f" if k == 0 else "brun"
+        m |= mm
+        bx, by = (int(c) for c in P(*pts[2]))
+        if 0 <= bx < t.w and 0 <= by < t.h:
+            t.c[by, bx] = "or"
+            m[by, bx] = True
+    # 2. les petits bras, clairs, par-dessus, avec leur articulation dorée
+    for c, j in bras:
+        mm = t.trait([P(*c), P(*j)])
+        t.c[mm] = "beige"
+        m |= mm
+        jx, jy = (int(v) for v in P(*j))
+        if 0 <= jx < t.w and 0 <= jy < t.h:
+            t.c[jy, jx] = "or"
+    mm = t.trait([P(ur, 0), P(ur + 1, 0)], 2)
+    t.c[mm] = "or"
+    # le fer par-dessus tout (il est devant la corolle)
+    fer = {k: v for k, v in allonger(avec_sepales(LANCE, bascule_de(f)), al).items() if k[0] >= 27 + round(al) and abs(k[1]) <= 2}
+    m |= peindre(t, G, orienter(fer, E.get("angle", 0.0), E.get("dessous", 0.0)))
+    return m | mm
