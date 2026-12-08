@@ -194,7 +194,7 @@ func _etat(e: String, depart := 0) -> void:
 
 func _deployer_depuis_garde() -> void:
 	# il saute (ou tombe) en garde : l'arme est déjà ouverte, le déploiement reprend aux membranes tendues
-	_etat("deploiement", 4)
+	_etat("deploiement", 6)
 	t = R.temps_deploiement * 0.6
 
 

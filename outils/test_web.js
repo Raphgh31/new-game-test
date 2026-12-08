@@ -58,7 +58,7 @@ async function ouvrir(b, opts) {
   await p.waitForTimeout(600); await p.keyboard.up('ArrowLeft'); await p.waitForTimeout(1600); log.push('longue descente: ' + await etat());
   await p.keyboard.up('KeyK'); await p.waitForTimeout(2500); log.push('au sol: ' + await etat());
   await p.keyboard.press('KeyJ'); await p.waitForTimeout(60); log.push('estoc: ' + await etat());
-  await p.waitForTimeout(500); await p.keyboard.down('KeyK'); await p.waitForTimeout(200); log.push('garde: ' + await etat());
+  await p.waitForTimeout(500); await p.keyboard.down('KeyK'); await p.waitForTimeout(300); log.push('garde: ' + await etat());
   await p.screenshot({ path: SORTIE + 'web_garde.png', clip: { x: 0, y: 0, width: 1440, height: 760 } });
   await p.keyboard.up('KeyK'); await p.waitForTimeout(300); log.push('rangé: ' + await etat());
   // l'enchaînement en deux coups (jab, balayage ; la fente du milieu retirée le 7 décembre), puis le souffle : un 3e appui juste après ne relance rien

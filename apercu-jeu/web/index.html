@@ -104,10 +104,10 @@ const PROMONTOIRE = {x: MUR, y: 240, w: 112, h: 16}, COLONNE = {x: 576, y: 176, 
 const MURS = [{x: 0, y: 0, w: MUR, h: SOL}, {x: L - MUR, y: 0, w: MUR, h: SOL}];
 // Sépale : copie de reglages_sepale.tres (la modifier aussi)
 const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 172, accel_planage: 552, frein_planage: 300,
-  frein_elan: 120, prise_d_air: -40, temps_deploiement: 0.21, frein_ouverture: 1600, delai_fermeture: 0.18,
+  frein_elan: 120, prise_d_air: -40, temps_deploiement: 0.27, frein_ouverture: 1600, delai_fermeture: 0.18,
   delai_reouverture: 0.25, raideur_inclinaison: 60, amorti_inclinaison: 11, raideur_sepale: 28, amorti_sepale: 7,
   courant_montee: 820, courant_vitesse_max: 150, attente_descente: 1.0,
-  temps_ouverture: 0.10, protege_des: 0.05, fenetre_parfaite: 0.13, recul_parade: 110, blocage_impact: 0.20,
+  temps_ouverture: 0.20, protege_des: 0.05, fenetre_parfaite: 0.13, recul_parade: 110, blocage_impact: 0.20,
   duree_parfaite: 0.24, temps_fermeture: 0.11, vitesse_garde: 52, riposte_prete: 0.5, rebond_parfaite_air: -160,
   anticipation_1: 0.07, coup_1: 0.06, recuperation_1: 0.18, portee_1: 76, anticipation_air: 0.10, coup_air: 0.06, recuperation_air: 0.20, portee_air: 64,
   anticipation_2: 0.13, coup_2: 0.10,
@@ -288,7 +288,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     }
     this.ressorts(dt);
   },
-  depuisGarde() { this.vers("deploiement", 4); this.t = R.temps_deploiement * 0.6; },
+  depuisGarde() { this.vers("deploiement", 6); this.t = R.temps_deploiement * 0.6; },
   fermerVol() { this.vers("fermeture_vol"); this.reouverture = R.delai_reouverture; this.son("fermoir"); },
   durees(c) {
     if (c === "2") return [R.anticipation_2, R.coup_2, R.recuperation_2, R.portee_2];

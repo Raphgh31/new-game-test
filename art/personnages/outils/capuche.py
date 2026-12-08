@@ -308,7 +308,7 @@ POINTES = {
     "arret_marche": [(1, 0), (0, 0), (-1, 0), (0, 0), (0, 0)],
     "demi_tour": [(-1, 0), (0, 0)],
     # Sépale : planage (l'air soulève la pointe), atterrissage, repli
-    "deploiement": [(1, 1), (1, 1), (1, 1), (1, 1), (1, 0), (0, -1), (0, 0), (1, 0)],
+    "deploiement": [(1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 0), (0, -1), (0, 0), (1, 0)],
     "fermeture_vol": [(1, 0), (1, 1), (1, 1), (1, 1)],
     "atterrissage_plane": [(0, 1), (-1, -1), (0, 0), (0, 0), (0, 0)],
     "demi_tour_vol": [(-1, 1), (0, 1), (1, 1)],

@@ -54,7 +54,7 @@ DOS_PENTE = dict(angle=0.6, dx=0.8)
 # Nouvelle forme (8 décembre, lance.py) : au dos, le bouton de trois feuilles se tient comme sur la référence de
 # Raph, presque droit (lance.BOUTON_ANGLE), à gauche de la capuche ; la boule de laiton (« noeud ») à hauteur de
 # l'épaule, 14 px derrière le col ; la hampe plonge derrière la cape. Le buste penché l'avance et la redresse un peu.
-DOS_BOUTON = dict(noeud=(-14, 0), pente=(0.8, 0.6))
+DOS_BOUTON = dict(noeud=(-12, 0), pente=(0.8, 0.6))   # 8 déc. : 2 px plus près du dos (était -14)
 
 
 def _dos_bouton(nx, ny, inc, ex=0, ey=0, ea=0, retard=0):
@@ -115,6 +115,10 @@ def echelonne(debut, fin, f, n=12, ordre=(0, 4, 1, 5, 2, 6, 3, 7, 8, 9, 10, 11),
         g = g * g * (3 - 2 * g)          # ease-in-out : le mécanisme démarre doucement et se cale
         r.append(round(debut + (fin - debut) * g, 3))
     return r
+
+
+# Les étapes du mécanisme d'ouverture (ouverture moyenne : sous sepale.SEUIL_OUVERT, l'arme est dessinée à plat)
+MECA = dict(verrou=0.06, bras=0.14, nervures=0.24, toile=0.4)
 
 
 def bouts(p, ampl=5.0, n=12, periode=8):
@@ -240,19 +244,28 @@ DEPLOIEMENT = [
     # le bras monte en tirant l'arme du dos, fermée, encore courte
     (dict(pieds=_chute_pieds(0), tete=(0, -1), cou_dy=1, cape=dict(leve=70, devant=10, long=-1, onde=-2, gonfle=3, avant=(2, -2)),
           vent=(16, -90), bras=dict(main=(9, 2), coude=-1),
-          sepale=dict(ouverture=0, angle=10, allonge=-4)), 45),
+          sepale=dict(ouverture=0, angle=10, allonge=-4)), 35),
     # hampe dressée ; les segments coulissent (« shhk »)
     (dict(pieds=_chute_pieds(1), tete=(0, -1), cou_dy=1, cape=dict(leve=66, devant=10, long=-1, onde=1, gonfle=3, avant=(2, -2)),
           vent=(16, -90), bras=dict(main=(14, -2), coude=-1),
-          sepale=dict(ouverture=0, angle=-2, allonge=12)), 45),
-    # déverrouillage : le fermoir glisse vers la main, les pointes se décollent
+          sepale=dict(ouverture=0, angle=-2, allonge=12)), 35),
+    # 8 décembre : le mécanisme a ses propres images (lance.mecanisme), assez longues pour se lire.
+    # déverrouillage : les sépales se dressent
     (dict(pieds=_chute_pieds(0), tete=(0, -1), cou_dy=1, cape=dict(leve=62, devant=9, long=-1, onde=-1, gonfle=3, avant=(2, -2)),
           vent=(14, -90), bras=dict(main=(15, -2), coude=-1),
-          sepale=dict(ouverture=echelonne(0, 0.3, 0.25), fermoir=1, angle=-3, allonge=18)), 40),
-    # les nervures pivotent, chacune à son rythme ; le curseur monte
-    (dict(pieds=_chute_pieds(1), tete=(0, -1), cape=dict(leve=56, devant=8, long=0, onde=0, gonfle=3, avant=(1, -2)),
+          sepale=dict(ouverture=MECA["verrou"], fermoir=1, angle=-3, allonge=18)), 40),
+    # les petits bras sortent les nervures du collier ; le curseur monte
+    (dict(pieds=_chute_pieds(1), tete=(0, -1), cou_dy=1, cape=dict(leve=60, devant=9, long=-1, onde=0, gonfle=3, avant=(2, -2)),
+          vent=(13, -90), bras=dict(main=(15, -2), coude=-1),
+          sepale=dict(ouverture=MECA["bras"], fermoir=1, angle=-3, allonge=18)), 40),
+    # les nervures s'écartent
+    (dict(pieds=_chute_pieds(0), tete=(0, -1), cape=dict(leve=58, devant=8, long=0, onde=0, gonfle=3, avant=(1, -2)),
           vent=(12, -90), bras=dict(main=(15, -2), coude=-1),
-          sepale=dict(ouverture=echelonne(0, 1.0, 0.45), fermoir=1, angle=-4, allonge=18, gonfle=0.3)), 40),
+          sepale=dict(ouverture=MECA["nervures"], angle=-4, allonge=18)), 40),
+    # la toile se déplie
+    (dict(pieds=_chute_pieds(1), tete=(0, -1), cape=dict(leve=55, devant=8, long=0, onde=0, gonfle=3, avant=(1, -2)),
+          vent=(12, -90), bras=dict(main=(15, -2), coude=-1),
+          sepale=dict(ouverture=MECA["toile"], angle=-4, allonge=18)), 40),
     # les membranes se tendent
     (dict(pieds=[(-5, -2), (3, -2)], tete=(0, -1), cape=dict(leve=50, devant=8, long=0, onde=-1, gonfle=3, avant=(1, -2)),
           vent=(10, -90), bras=dict(main=(15, -1), coude=-1), bras_libre=dict(main=(6, 8), seul_poing=True),
@@ -368,10 +381,13 @@ def _garde(p=0, **k):
 OUVERTURE_PARADE = [
     # le bras ramène l'arme devant (tirée du dos), fermée ; les genoux se fléchissent
     (_garde(0, bob=1, sepale=dict(ouverture=0, angle=60, allonge=-6, plan="milieu"), bras=dict(main=(8, 5)),
-            bras_libre=dict(main=(4, 9), seul_poing=True, plan="milieu")), 25),
-    # déverrouillage, les nervures partent
-    (_garde(0, sepale=dict(ouverture=echelonne(0, 1.0, 0.35), fermoir=1, angle=80)), 25),
-    (_garde(0, sepale=dict(ouverture=echelonne(0, 1.08, 0.75), angle=84)), 25),
+            bras_libre=dict(main=(4, 9), seul_poing=True, plan="milieu")), 30),
+    # 8 décembre (retour de Raph : « on ne voit jamais le dépliement ») : le mécanisme a ses propres images, assez
+    # longues pour se lire (lance.mecanisme) : déverrouillage (les sépales se dressent), petits bras, nervures, toile
+    (_garde(0, sepale=dict(ouverture=MECA["verrou"], fermoir=1, angle=74)), 35),
+    (_garde(0, sepale=dict(ouverture=MECA["bras"], fermoir=1, angle=80)), 35),
+    (_garde(0, sepale=dict(ouverture=MECA["nervures"], angle=83)), 35),
+    (_garde(0, sepale=dict(ouverture=MECA["toile"], angle=84)), 35),
     # calé, un peu au-delà
     (_garde(0, sepale=dict(ouverture=nervures(1.12, 0.03, 0.5), angle=85, flexion=3)), 30),
 ]

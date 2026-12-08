@@ -679,8 +679,17 @@ habituelle prend le relais. Trois temps :
    nervures (trois par côté, `NERVURES_PROFIL`) qui sortent du collier, télescopiques ;
 3. **la toile** : elle se déplie entre les nervures, d'abord en creux vers le collier, puis se tend ; l'angle atteint
    `ALPHA_FIN` (46°) à la fin du dessin à plat.
-Dans les animations, les images intermédiaires valent 0,03 · 0,23 · 0,4 (à plat) puis ~1 (corolle pleine) : la jonction
-entre les deux dessins ne se voit jamais. Le fer de lance reste la pointe de l'ombrelle ouverte.
+**Visible en jeu (retour de Raph, 8 décembre au soir : « on ne voit jamais le dépliement »)** : l'ouverture de parade
+durait 0,10 s (4 images de 25 ms, une seule à plat). Le mécanisme a maintenant ses images, aux étapes `anim_sepale.MECA`
+(verrou 0,06 · bras 0,14 · nervures 0,24 · toile 0,4) : parade 30 + 4×35 + 30 ms, **`temps_ouverture` 0,10 → 0,20 s**
+(protection inchangée, dès 0,05 s) ; déploiement 35 + 35 + 4×40 ms avant les membranes tendues, **`temps_deploiement`
+0,21 → 0,27 s** (la prise d'air arrive avec son image ; le déploiement depuis la garde repart de l'image 6). Le fer de
+lance reste la pointe de l'ombrelle ouverte.
+
+### Repos au dos (8 décembre au soir)
+Retour de Raph : un peu trop sur le côté, pas assez derrière le dos ; le haut un peu plus fin. Le bouton est 2 px plus
+près du dos (`DOS_BOUTON` noeud −14 → −12) et ses sépales perdent une colonne à gauche (rangées −9 à −4 ;
+`BOUTON_LIGNES_LARGE` garde l'ancienne grille).
 
 ### Vérifié
 Planches 20/20, `cou_vide.py`, tests Godot et web (locomotion, coups, plongeante, manette), film Godot de la démonstration

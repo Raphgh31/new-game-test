@@ -59,7 +59,33 @@ LANCE = _grille(LANCE_LIGNES, -4)
 # (BOUTON_ANGLE, angle du Sépale : 0 la pointe en haut) ; x, y depuis le centre de la boule.
 BOUTON_ANGLE = -18
 #                  x = -8 ... +2
+# 8 décembre (retour de Raph : « le haut un tout petit peu plus fin ») : une colonne de moins à gauche des sépales.
 BOUTON_LIGNES = [
+    (-15, "...c"),
+    (-14, "...Io"),
+    (-13, "...IoB"),
+    (-12, "...IoB.c"),
+    (-11, "...IotBo"),
+    (-10, "...IotBIt"),
+    (-9, "...KotBot"),
+    (-8, "...oKtBot"),
+    (-7, "..IooKBtB"),
+    (-6, "..IootKtB"),
+    (-5, "...IootBB"),
+    (-4, "....IotBf"),
+    (-3, ".....otBf"),
+    (-2, "......tB"),
+    (-1, ".......gc"),
+    (0, "......gcIt"),
+    (1, "......tgoB"),
+    (2, ".......tB"),
+    (3, "........Bb"),
+    (4, "........gIo"),
+    (5, ".........oB"),
+    (6, ".........bf"),
+]
+# la version d'avant (plus large en haut), gardée :
+BOUTON_LIGNES_LARGE = [
     (-15, "...c"),
     (-14, "...Io"),
     (-13, "...IoB"),

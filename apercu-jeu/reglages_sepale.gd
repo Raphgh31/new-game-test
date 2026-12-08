@@ -12,7 +12,7 @@ extends Resource
 @export var frein_planage := 300.0          ## sans commande
 @export var frein_elan := 120.0             ## au-delà de vitesse_planage (élan de course gardé)
 @export var prise_d_air := -40.0            ## vitesse verticale donnée à la prise d'air (une fois par saut)
-@export var temps_deploiement := 0.21       ## de l'appui à la prise d'air (s) ; la gravité normale avant
+@export var temps_deploiement := 0.27       ## de l'appui à la prise d'air (s) ; la gravité normale avant
 @export var frein_ouverture := 1600.0       ## sans prise d'air (déjà prise), la chute est freinée jusqu'au plafond
 @export var delai_fermeture := 0.18         ## fermeture en vol : durée avant la chute libre
 @export var delai_reouverture := 0.25       ## après une fermeture en vol
@@ -25,7 +25,7 @@ extends Resource
 @export var attente_descente := 1.0         ## sans commande, après ce temps : la pose de longue descente
 
 @export_group("Parade")
-@export var temps_ouverture := 0.10
+@export var temps_ouverture := 0.20
 @export var protege_des := 0.05             ## protégé dès la moitié de l'ouverture
 @export var fenetre_parfaite := 0.13        ## appui moins de 130 ms avant le coup
 @export var recul_parade := 110.0

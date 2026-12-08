@@ -320,3 +320,6 @@ sont vides) : `godot --headless --path apercu-jeu --import` avant de filmer.
 La vitesse (0,5 × la marche) ; si la pointe de la capuche qui effleure le plafond gêne ; frapper accroupi (non pour
 l'instant) ; faut-il pouvoir se laisser glisser accroupi après une course (glissade au sol) ?
 
+**Bas de l'accroupi, suite (8 décembre au soir)** : retour de Raph, « on a un peu l'impression qu'il est coupé ». Le bout
+du pied avant dépasse de l'ourlet, posé au sol (3 px, 2 au-dessus) : `mouvement.BAS_ACCROUPI = "gros_pied"`, variantes
+gardées (plat, arrondi, pied, pied_arrondi, gros_pied_arrondi).
