@@ -1,11 +1,11 @@
-# Site provisoire « The Sun Shadow » : l'écran de jeu seul (outils/site.py, tiré de apercu-jeu/web), sur GitHub Pages.
+# Site provisoire « The Sun Shadow » : le Hameau des Ronces, le jeu Godot exporté pour le web (outils/site.py), sur GitHub Pages.
 # Dans Settings → Pages, la source doit être « GitHub Actions ».
 name: Site provisoire
 
 on:
   push:
-    branches: [main, site-web/practical-fermat-5ypav9]
-    paths: ["apercu-jeu/**", "outils/site.py", ".github/workflows/site.yml"]
+    branches: [main, site-web/determined-franklin-hjjh3y]
+    paths: ["apercu-jeu/**", "outils/site.py", "outils/modeles_web.py", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Construire l'écran de jeu
+      - name: Installer Godot 4.7.2 et son modèle d'export web
+        run: |
+          curl -sSfL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+          python3 outils/modeles_web.py 4.7.2
+      - name: Exporter le jeu
         run: python3 outils/site.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -7,7 +7,7 @@ ICI="$(cd "$(dirname "$0")" && pwd)"
 N="${1:-1200}"
 SORTIE="${2:-/tmp/verif/journal.txt}"
 mkdir -p "$(dirname "$SORTIE")"
-godot --headless --path "$ICI/../apercu-jeu" --fixed-fps 60 --quit-after "$N" -- --demo --journal > "$SORTIE" 2>&1 || true
+godot --headless --path "$ICI/../apercu-jeu" res://apercu.tscn --fixed-fps 60 --quit-after "$N" -- --demo --journal > "$SORTIE" 2>&1 || true
 grep -E "ERROR|SCRIPT ERROR|Parse Error" "$SORTIE" && echo "!! erreurs ci-dessus" || true
 awk '/^J/{ if ($3 != p) { printf "%s %s x=%d, ", $2, $3, $6; p = $3 } } END { print "" }' "$SORTIE"
 echo "journal complet : $SORTIE"
