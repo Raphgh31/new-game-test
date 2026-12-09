@@ -319,6 +319,35 @@ def cape(leve=0.0, devant=0.0, ourlet=(0, 0), onde=0.0, gonfle=0.0, avant=(0, 0)
     return contour, plis, revers, loin
 
 
+# Le bas de l'accroupi (8 décembre, retour de Raph : « on a un peu l'impression que le personnage est coupé ; rajoute
+# une dernière rangée ou un dernier truc »). Variantes : "plat" (le bas tout droit, version du 8 au matin), "arrondi"
+# (les coins du tissu posé s'arrondissent), "pied" (le bout du pied avant dépasse de l'ourlet, 2 px), "pied_arrondi",
+# "gros_pied" (retenu : 3 px au sol et 2 au-dessus), "gros_pied_arrondi".
+BAS_ACCROUPI = "gros_pied"
+
+
+def _bas_accroupi(t, sol):
+    xs = [x for x in range(t.w) if t.c[sol, x] is not None]
+    if not xs:
+        return
+    if "arrondi" in BAS_ACCROUPI:
+        # chaque coin du bas recule d'un pixel : le tissu se pose, il n'est pas tranché
+        t.c[sol, xs[0]] = None
+        t.c[sol, xs[-1]] = None
+    if "pied" in BAS_ACCROUPI:
+        # le bout du pied avant sort de l'ourlet, posé au sol, du côté où il regarde
+        xr = xs[-1] + (0 if "arrondi" in BAS_ACCROUPI else 1)
+        if "gros" in BAS_ACCROUPI:      # 3 px au sol, 2 au-dessus : un vrai bout de pied
+            for dx, c in enumerate(("ivoire_ch_o", "ivoire_ch", "ivoire_ch")):
+                t.c[sol, xr + dx] = c
+            for dx, c in enumerate(("ivoire_ch_o", "ivoire_ch")):
+                if t.c[sol - 1, xr + dx] is None:
+                    t.c[sol - 1, xr + dx] = c
+        else:
+            t.c[sol, xr] = "ivoire_ch_o"
+            t.c[sol, xr + 1] = "ivoire_ch"
+
+
 def dessiner(P):
     """Dessine une pose. Toutes les mesures sont des entiers de pixel (pas de demi-pixel).
 
@@ -494,9 +523,36 @@ def dessiner(P):
             main_bandee(t, _main(P["bras"], nx, ny), False)
     if P.get("bras_libre") and P["bras_libre"].get("plan") == "devant":
         _bras(t, P["bras_libre"], nx, ny, proche=True)
+    if P.get("au_sol"):
+        # le tissu posé au sol (accroupi) : rien ne passe sous la rangée du sol, et le contour ferme le bas comme
+        # sous les pieds debout (retour de Raph : « on a l'impression qu'il est coupé en bas »)
+        sol = SOL - P.get("dy", 0)
+        t.c[sol + 1:] = None
+        t.sans_contour[sol + 1:] = False
+        for dx, dy_, c in P.get("orteils", []):      # le bout d'un pied qui dépasse sous l'ourlet
+            t.c[sol - dy_, 48 + dx] = c
+        _bas_accroupi(t, sol)
     t.contour()
     for fx in P.get("effets", []):
         _effet(t, fx, nx, ny, P)
+    decaler(t, P.get("dy", 0))
+    return t
+
+
+def decaler(t, dy):
+    """Décale tout le dessin de dy pixels entiers (négatif : vers le haut). Accroupi (8 décembre, retour de Raph :
+    « un pixel trop enfoncé dans le sol, relève-le d'un pixel »)."""
+    if not dy:
+        return t
+    import numpy as np
+    for nom in ("c", "sans_contour"):
+        a = getattr(t, nom)
+        b = np.full_like(a, None if nom == "c" else False)
+        if dy < 0:
+            b[:dy] = a[-dy:]
+        else:
+            b[dy:] = a[:-dy]
+        setattr(t, nom, b)
     return t
 
 

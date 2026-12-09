@@ -62,21 +62,22 @@ ul.etats li{margin:3px 0}
       <table>
         <tr><td><kbd>←</kbd> <kbd>→</kbd> ou <kbd>Q</kbd> <kbd>D</kbd></td><td>Marcher ; changer de sens en marchant ou en courant fait un demi-tour</td></tr>
         <tr><td><kbd>Maj</kbd> (tenir)</td><td>Courir ; lâcher en pleine course : arrêt, la cape continue</td></tr>
-        <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court ; tenir au sommet le fait durer. Le saut part encore juste après avoir quitté un rebord, ou s'il est demandé juste avant de toucher le sol. Contre un grand mur, en poussant vers lui : glissade, puis saut mural</td></tr>
-        <tr><td><kbd>E</kbd></td><td>Ruée (dash) : une propulsion courte et droite ; une seule en l'air, rendue au sol ou au mur ; sauter pendant la ruée garde l'élan (images provisoires)</td></tr>
+        <tr><td><kbd>Espace</kbd> ou <kbd>Z</kbd></td><td>Sauter ; relâcher tôt donne un saut plus court ; tenir au sommet le fait durer. Le saut part encore juste après avoir quitté un rebord, ou s'il est demandé juste avant de toucher le sol. Contre un grand mur, en poussant vers lui : glissade (2,5 s, puis il lâche), et un seul saut mural avant de retoucher le sol</td></tr>
+        <tr><td><kbd>E</kbd></td><td>Ruée (dash) : une propulsion courte et droite ; une seule en l'air, rendue au sol ou au mur ; sauter pendant la ruée garde l'élan</td></tr>
+        <tr><td>Au sol : <kbd>↓</kbd> (tenir)</td><td>S'accroupir : il avance deux fois moins vite et passe sous les obstacles bas ; dessous, il reste accroupi</td></tr>
         <tr><td>En l'air : <kbd>↓</kbd> (tenir)</td><td>Chute rapide ; une chute rapide finit en réception lourde (poussière, secousse)</td></tr>
-        <tr><td><kbd>J</kbd> ou <kbd>X</kbd></td><td>Estoc ; appuyer de nouveau pendant le coup enchaîne le suivant : jab, fente éclair, balayage ; après le balayage, un court temps avant de recommencer</td></tr>
+        <tr><td><kbd>J</kbd> ou <kbd>X</kbd></td><td>Estoc ; appuyer de nouveau pendant le coup enchaîne le suivant : jab, puis balayage ; après le balayage, un court temps avant de recommencer</td></tr>
         <tr><td>En l'air : <kbd>↓</kbd> (ou <kbd>S</kbd>) + <kbd>Espace</kbd> ou <kbd>J</kbd></td><td>Attaque plongeante : un piqué en diagonale raide, devant lui ou du côté de la flèche (ou du joystick, même un peu penché) ; l'impact au sol (aussi en planant)</td></tr>
         <tr><td>Manette (DualSense…)</td><td>Croix sauter · L1 ruée · carré estoc · rond ou L2 (tenir) le Sépale · joystick gauche ou croix directionnelle se déplacer · R2 ou R1 courir · en l'air, bas + croix ou carré : plongeante · Options retour · Créer ralenti. La manette vibre quand un coup touche.</td></tr>
         <tr><td><kbd>K</kbd> ou <kbd>C</kbd> (tenir)</td><td>Ouvrir le Sépale. Au sol, on pare : la parade est parfaite si l'on appuie au dernier moment, et l'estoc suivant est une riposte. En l'air, on plane : ouvert en pleine chute, il prend l'air. La direction incline le Sépale, puis le vol suit.</td></tr>
-        <tr><td><kbd>H</kbd> · <kbd>L</kbd></td><td>Monter sur le promontoire · arrêter ou relancer le lance-graines</td></tr>
+        <tr><td><kbd>H</kbd></td><td>Monter directement sur le promontoire (en haut à gauche)</td></tr>
         <tr><td><kbd>V</kbd></td><td>Montrer la zone de dégâts des coups</td></tr>
         <tr><td><kbd>Tab</kbd></td><td>Ralenti ×0,25, pour juger la fluidité</td></tr>
         <tr><td><kbd>F</kbd></td><td>Gros plan ×2 (le héros fait alors 20 % de la hauteur au lieu de 10 %), ×3, puis retour à la salle entière</td></tr>
         <tr><td><kbd>G</kbd> · <kbd>R</kbd></td><td>Quadrillage · revenir au départ</td></tr>
         <tr><td><kbd>1</kbd> à <kbd>0</kbd></td><td>Jouer une animation telle quelle</td></tr>
       </table>
-      <p class="note">À essayer : planer depuis le promontoire jusqu'à la colonne d'air ; parer une graine au dernier moment puis riposter ; un estoc plongeant depuis le planage ; les trois coups enchaînés sur le mannequin (puis un temps de souffle) ; en l'air, bas + saut pour la plongeante ; grimper le mur de gauche en sauts muraux, jusque sous le promontoire.</p>
+      <p class="note">La salle, de gauche à droite : un escalier de rebords jusqu'au promontoire, le sol dégagé, la colonne d'air, une marche basse (on passe dessous accroupi), et un mur de chaque côté. À essayer : monter l'escalier en sautant ; du promontoire, se laisser tomber en tenant bas, pour la réception lourde ; planer depuis le promontoire jusqu'à la colonne d'air, qui fait remonter ; un estoc plongeant depuis le planage ; courir puis faire une ruée sur le sol dégagé ; les deux coups enchaînés (puis un temps de souffle) ; en l'air, bas + saut pour la plongeante ; passer accroupi sous la marche basse ; glisser contre un mur jusqu'à ce qu'il lâche, ou rebondir une fois dessus.</p>
     </section>
     <section>
       <h2>Regarder une animation</h2>
@@ -87,22 +88,31 @@ ul.etats li{margin:3px 0}
 </main>
 <script>
 {
-const L = 960, H = 540, TUILE = 16, SOL = 496, DEPART = {x: 320, y: SOL};
-const REBORDS = [{x: 64, y: 448, w: 96, h: 16}, {x: 176, y: 400, w: 80, h: 16}, {x: 752, y: 448, w: 160, h: 16}];
-// la salle du Sépale : mêmes lieux que apercu.gd
-const PROMONTOIRE = {x: 16, y: 128, w: 96, h: 16}, COLONNE = {x: 576, y: 176, w: 56, h: 320};
-const MANNEQUIN = {x: 456, y: SOL}, LANCEUR = {x: 944, y: SOL - 26}, CADENCE_GRAINES = 2.4, VITESSE_GRAINE = 110;
+const L = 960, H = 540, TUILE = 16, SOL = 496, DEPART = {x: 448, y: SOL};
+// La salle de démonstration (7 décembre, demande de Raph : « un espace de test plus propre, parfait pour une
+// démonstration des mécaniques ; supprime le lance-graines et la cible pour l'instant »). Elle n'est plus la copie
+// de la salle de apercu.gd (qui garde mannequin et lance-graines pour ses essais). De gauche à droite :
+// un escalier de rebords qui monte au promontoire (sauts, coins, réception lourde, planage), le sol dégagé
+// (course, ruée, coups), la colonne d'air (planage), une marche basse (on passe dessous accroupi), et deux vrais murs d'une tuile, visibles,
+// pour la glissade et le saut mural. Tout tombe sur la grille de 16 px.
+const MUR = 16;
+// marches de 64 px (le saut entier monte de 93 px : chacune se prend sans viser au pixel)
+// en diagonale, sans qu'une marche n'en surplombe une autre (on s'y cognerait la tête)
+const REBORDS = [{x: 288, y: 432, w: 48, h: 16}, {x: 208, y: 368, w: 48, h: 16}, {x: 128, y: 304, w: 48, h: 16},
+                 {x: 736, y: 448, w: 112, h: 16}];
+const PROMONTOIRE = {x: MUR, y: 240, w: 112, h: 16}, COLONNE = {x: 576, y: 176, w: 56, h: 320};
+const MURS = [{x: 0, y: 0, w: MUR, h: SOL}, {x: L - MUR, y: 0, w: MUR, h: SOL}];
 // Sépale : copie de reglages_sepale.tres (la modifier aussi)
 const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 172, accel_planage: 552, frein_planage: 300,
-  frein_elan: 120, prise_d_air: -40, temps_deploiement: 0.21, frein_ouverture: 1600, delai_fermeture: 0.18,
+  frein_elan: 120, prise_d_air: -40, temps_deploiement: 0.27, frein_ouverture: 1600, delai_fermeture: 0.18,
   delai_reouverture: 0.25, raideur_inclinaison: 60, amorti_inclinaison: 11, raideur_sepale: 28, amorti_sepale: 7,
   courant_montee: 820, courant_vitesse_max: 150, attente_descente: 1.0,
-  temps_ouverture: 0.10, protege_des: 0.05, fenetre_parfaite: 0.13, recul_parade: 110, blocage_impact: 0.20,
-  duree_parfaite: 0.24, temps_fermeture: 0.11, vitesse_garde: 52, riposte_prete: 0.5, rebond_parfaite_air: -160,
-  anticipation_1: 0.07, coup_1: 0.06, recuperation_1: 0.18, portee_1: 64, anticipation_air: 0.10, coup_air: 0.06, recuperation_air: 0.20, portee_air: 64,
+  temps_ouverture: 0.20, protege_des: 0.05, fenetre_parfaite: 0.13, recul_parade: 110, blocage_impact: 0.20,
+  duree_parfaite: 0.24, temps_fermeture: 0.16, vitesse_garde: 52, riposte_prete: 0.5, rebond_parfaite_air: -160,
+  anticipation_1: 0.07, coup_1: 0.06, recuperation_1: 0.18, portee_1: 76, anticipation_air: 0.10, coup_air: 0.06, recuperation_air: 0.20, portee_air: 64,
   anticipation_2: 0.13, coup_2: 0.10,
   recuperation_2: 0.24, portee_2: 86, fente_2: 110, anticipation_3: 0.15, coup_3: 0.12, recuperation_3: 0.26,
-  portee_3: 74, pas_3: 70, attente_combo: 0.30, temps_rangement: 0.18, anticipation_plonge: 0.24, coup_plonge: 0.08, recuperation_plonge: 0.52,
+  portee_3: 84, pas_3: 70, attente_combo: 0.30, temps_rangement: 0.18, anticipation_plonge: 0.24, coup_plonge: 0.08, recuperation_plonge: 0.52,
   portee_plonge: 26, aiguille_plonge: 26, pointe_plonge_x: 32, pente_plonge: 0.466, choix_cote_plonge: 0.15, sursaut_plonge: 70, gravite_plonge: 520, depart_plonge: 200, accel_plonge: 2600,
   chute_plonge: 460, plante_plonge: 0.07, impact_plonge: 0.06, anticipation_riposte: 0.03, coup_riposte: 0.10,
   recuperation_riposte: 0.24, portee_riposte: 86, anticipation_plongeant: 0.08, coup_plongeant: 0.13,
@@ -113,16 +123,18 @@ const R = {gravite_planage: 260, chute_max_planage: 62, vitesse_planage: 172, ac
 // 7 décembre : tous les déplacements ×1,15 (VIF) ; les animations gardent leur cadence (pas dessinés étirés d'autant)
 const VIF = 1.15, RYTHME_DESSIN = VIF;
 const MARCHE = 125 * VIF, COURSE = 215 * VIF;
-const LARG = 18, HAUT = 37;   // 45 avant le corps tassé (6 décembre)
+const LARG = 18, HAUT_DEBOUT = 37;   // 45 avant le corps tassé (6 décembre)
+let HAUT = HAUT_DEBOUT;               // accroupi : RH.hauteur_accroupi (8 décembre)
 // locomotion : copie de reglages_heros.tres (la modifier aussi ; docs/locomotion.md)
-const RH = {accel: 1207.5, frein: 1437.5, demi_tour: 2760, impulsion: -424, gravite_montee: 1000, gravite_descente: 780,
+const RH = {accel: 1207.5, accroupi: true, vitesse_accroupi: 72, hauteur_accroupi: 24, frein: 1437.5, demi_tour: 2760, impulsion: -424, gravite_montee: 1000, gravite_descente: 780,
   chute_max: 520, coupe_saut: 0.45, coyote: 0.10, tampon_saut: 0.12, seuil_suspension: 70, gravite_suspension: 0.6,
   accel_air: 1035, frein_air: 520, frein_elan_air: 260, gravite_rapide: 1.6, chute_rapide: 700, correction_coin: 4,
   correction_rebord: 3, seuil_lourde: 500, recuperation_lourde: 0.16, vitesse_recuperation: 0.45,
   glissade_murale: true, glisse_mur: 95, frein_mur: 1400, hauteur_mur: 26, decroche_mur: 0.10, grace_mur: 0.08,
   saut_mural_x: 180, saut_mural_y: -380, blocage_mural: 0.10, accel_blocage: 260,
-  ruee: true, vitesse_ruee: 430, duree_ruee: 0.17, fin_ruee: 0.05, sortie_ruee: 1.0, recharge_ruee: 0.38, tampon_ruee: 0.10,
-  ruees_en_l_air: 1, secousse_lourde: 1.5, arret_sur_image_lourde: 0};
+  sauts_muraux: 1, endurance_mur: 2.5, fin_glissade: 0.6, glisse_fin: 210,
+  ruee: true, vitesse_ruee: 470, duree_ruee: 0.17, fin_ruee: 0.05, sortie_ruee: 1.0, recharge_ruee: 0.38, tampon_ruee: 0.10,
+  ruees_en_l_air: 1, secousse_lourde: 2.5, arret_sur_image_lourde: 0};
 // animateur : mêmes seuils que animateur_heros.gd
 const SEUIL_DEMI_TOUR = 100, SEUIL_COURSE = 160 * VIF, SEUIL_SOMMET = 100, SEUIL_CHUTE = 380, SEUIL_IMPACT = 300, SEUIL_ELAN = 40;
 const vers = (v, c, d) => Math.abs(c - v) <= d ? c : v + Math.sign(c - v) * d;
@@ -150,11 +162,11 @@ const tenu = new Set(), appuye = new Set(), lache = new Set();
 const CARTE = {ArrowLeft:"gauche", KeyA:"gauche", KeyQ:"gauche", ArrowRight:"droite", KeyD:"droite", ArrowDown:"bas", KeyS:"bas",
   ShiftLeft:"courir", ShiftRight:"courir", Space:"saut", KeyZ:"saut", KeyW:"saut", ArrowUp:"saut",
   Tab:"ralenti", KeyG:"grille", KeyR:"retour", KeyF:"zoom", KeyJ:"estoc", KeyX:"estoc", KeyK:"sepale", KeyC:"sepale",
-  KeyH:"promontoire", KeyL:"lanceur", KeyV:"zones", KeyE:"ruee"};
+  KeyH:"promontoire", KeyV:"zones", KeyE:"ruee"};
 function action(e) {
   if (CARTE[e.code]) return CARTE[e.code];
   return {q:"gauche", a:"gauche", d:"droite", z:"saut", w:"saut", g:"grille", r:"retour", f:"zoom", j:"estoc", x:"estoc",
-    k:"sepale", c:"sepale", h:"promontoire", l:"lanceur", v:"zones", s:"bas", e:"ruee"}[(e.key || "").toLowerCase()];
+    k:"sepale", c:"sepale", h:"promontoire", v:"zones", s:"bas", e:"ruee"}[(e.key || "").toLowerCase()];
 }
 const presser = a => { if (!tenu.has(a)) appuye.add(a); tenu.add(a); };
 const relacher = a => { if (tenu.has(a)) lache.add(a); tenu.delete(a); };
@@ -204,12 +216,13 @@ function vibrer(faible, fort, duree) {
 // ---- le corps : physique seule
 const corps = {x: DEPART.x, y: DEPART.y, vx: 0, vy: 0, sol: true, dir: 0, enAir: 0, bas: false,
   etat: "sol", tEtat: 0, mur: 0, sautMural: false, blocage: 0, recuperation: 0, sensRuee: 1, tamponSaut: 0, coyote: 0,
-  saute: false, coupe: false, dernierMur: 0, graceMur: 0, decroche: 0, tamponRuee: 0, recharge: 0, ruees: 1, contreMur: false};
+  saute: false, coupe: false, dernierMur: 0, graceMur: 0, decroche: 0, tamponRuee: 0, recharge: 0, ruees: 1, contreMur: false,
+  fatigue: 0, sautsMuraux: 1, endurance: 0, epuise: false, accroupi: false};
 
 // ---- le Sépale : copie de sepale.gd (machine d'états de l'arme ; elle ne dessine rien)
 const ANIM_ESTOC = {"1": "estoc_1", "2": "estoc_2", "3": "balayage", air: "estoc_air", riposte: "riposte", plongeant: "estoc_plongeant",
   plonge: "plongee"};
-const SUITE = {"1": "2", "2": "3", riposte: "3"};   // jab, fente éclair, balayage ; ensuite il faut attendre un peu
+const SUITE = {"1": "3", riposte: "3"};   // jab, balayage (la fente du milieu retirée le 7 décembre) ; ensuite il faut attendre un peu
 const ANIM_ETAT = {ouverture: "ouverture_parade", garde: "garde", impact: "impact_parade", parfaite: "parade_parfaite",
   fermeture: "fermeture_parade", deploiement: "deploiement", planage: "planage", fermeture_vol: "fermeture_vol",
   atterrissage: "atterrissage_plane", rangement: "rangement"};
@@ -234,7 +247,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     this.t += dt;
     switch (this.etat) {
       case "range":
-        if (corps.etat === "ruee") {}   // pendant la ruée, l'arme attend (l'estoc demandé reste en tampon)
+        if (corps.etat === "ruee" || corps.accroupi) {}   // pendant la ruée, ou accroupi, l'arme attend (l'estoc reste en tampon)
         else if (this.plongeDemandee(sol)) this.estoc("plonge");   // en l'air, bas + saut : la plongeante
         else if (this.tampon > 0 && !(sol && this.attente > 0 && this.riposte <= 0)) this.estoc(this.riposte > 0 && sol ? "riposte" : (sol ? "1" : "air"));
         else if (tient && sol) { this.vers("ouverture"); this.son("fermoir"); }
@@ -275,7 +288,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
     }
     this.ressorts(dt);
   },
-  depuisGarde() { this.vers("deploiement", 4); this.t = R.temps_deploiement * 0.6; },
+  depuisGarde() { this.vers("deploiement", 6); this.t = R.temps_deploiement * 0.6; },
   fermerVol() { this.vers("fermeture_vol"); this.reouverture = R.delai_reouverture; this.son("fermoir"); },
   durees(c) {
     if (c === "2") return [R.anticipation_2, R.coup_2, R.recuperation_2, R.portee_2];
@@ -316,6 +329,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
         if (!sol && dSol > R.aiguille_plonge) corps.y += dSol - R.aiguille_plonge;
         this.perche = sol ? 0 : Math.min(dSol, R.aiguille_plonge);
         corps.vx = 0; corps.vy = 0; this.phase = 2; this.tPhase = 0; this.son("impact"); vibrer(0.6, 0.9, 0.18);
+        evt.push(["plonge_impact", corps.x + this.sensPlonge * R.pointe_plonge_x, corps.y + this.perche, 1]);   // effet.emit("onde")
       }
     } else if (this.phase === 1 && this.tPhase >= d[1]) { this.phase = 2; this.tPhase -= d[1]; }
     else if (this.phase === 2) {
@@ -443,7 +457,7 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
   }
 };
 const boite = (x, y) => ({x: x - LARG / 2, y: y - HAUT, w: LARG, h: HAUT});
-const solides = [{x: 0, y: SOL, w: L, h: H - SOL}, {x: -16, y: 0, w: 16, h: H}, {x: L, y: 0, w: 16, h: H}, ...REBORDS, PROMONTOIRE];
+const solides = [{x: 0, y: SOL, w: L, h: H - SOL}, ...MURS, ...REBORDS, PROMONTOIRE];
 // distance des pieds au sol juste dessous (au-delà de j : j + 1)
 function solSous(j) {
   const b = boite(corps.x, corps.y);
@@ -482,17 +496,35 @@ function physique(dt) {
   corps.tEtat += dt;
   corps.recharge = Math.max(0, corps.recharge - dt); corps.blocage = Math.max(0, corps.blocage - dt);
   corps.recuperation = Math.max(0, corps.recuperation - dt); corps.graceMur = Math.max(0, corps.graceMur - dt);
-  if (sol) { corps.coyote = RH.coyote; corps.ruees = RH.ruees_en_l_air; } else corps.coyote = Math.max(0, corps.coyote - dt);
+  if (sol) { corps.coyote = RH.coyote; corps.ruees = RH.ruees_en_l_air; corps.sautsMuraux = RH.sauts_muraux; corps.endurance = 0; corps.epuise = false; } else corps.coyote = Math.max(0, corps.coyote - dt);
+  majAccroupi(sol);
   if (corps.etat === "ruee") pasRuee(sol);
-  else if (corps.tamponRuee > 0 && RH.ruee && corps.recharge <= 0 && (sol || corps.ruees > 0) && libreArme()) lancerRuee(sol);
+  else if (corps.tamponRuee > 0 && RH.ruee && corps.recharge <= 0 && (sol || corps.ruees > 0) && libreArme() && !corps.accroupi) lancerRuee(sol);
   else pasNormal(dt, sol, court);
   bouger(dt);
+}
+// accroupi (copie de heros.gd) : bas tenu au sol, l'arme rangée ; il ne se relève que si la boîte debout tient
+function majAccroupi(sol) {
+  const veut = RH.accroupi && corps.bas && sol && corps.etat === "sol" && libreArme();
+  if (veut && !corps.accroupi) { corps.accroupi = true; HAUT = RH.hauteur_accroupi; }
+  else if (corps.accroupi && !veut && peutSeLever()) { corps.accroupi = false; HAUT = HAUT_DEBOUT; }
+}
+// accroupi, un plafond passe-t-il sous la pointe de sa capuche (40 px) ? l'animateur la plie contre lui
+const H_CAPUCHE_ACCROUPI = 40;
+function plafondBas() {
+  if (!corps.accroupi) return false;
+  const h = HAUT; HAUT = H_CAPUCHE_ACCROUPI; const ok = libre(corps.x, corps.y); HAUT = h; return !ok;
+}
+function peutSeLever() {
+  if (!corps.accroupi) return true;
+  const h = HAUT; HAUT = HAUT_DEBOUT; const ok = libre(corps.x, corps.y); HAUT = h; return ok;
 }
 function pasNormal(dt, sol, court) {
   if (!sol) {
     if (sep.plane()) corps.vy = sep.verticalPlane(corps.vy, dt);
     else if (corps.etat === "mur" && corps.vy > 0) {
-      corps.vy = corps.vy > RH.glisse_mur ? vers(corps.vy, RH.glisse_mur, RH.frein_mur * dt) : Math.min(corps.vy + RH.gravite_descente * dt, RH.glisse_mur);
+      const g = RH.glisse_mur + (RH.glisse_fin - RH.glisse_mur) * cede();   // les mains cèdent : elle accélère
+      corps.vy = corps.vy > g ? vers(corps.vy, g, RH.frein_mur * dt) : Math.min(corps.vy + RH.gravite_descente * dt, g);
     } else {
       let g = corps.vy < 0 ? RH.gravite_montee : RH.gravite_descente, plafond = RH.chute_max;
       if (corps.saute && corps.vy >= 0 && corps.vy < RH.seuil_suspension && tenu.has("saut")) g *= RH.gravite_suspension;
@@ -502,6 +534,7 @@ function pasNormal(dt, sol, court) {
     if (corps.vy < 0 && lache.has("saut") && !corps.coupe) { corps.vy *= RH.coupe_saut; corps.coupe = true; }
   }
   let cible = corps.dir * (court ? COURSE : MARCHE), a;
+  if (corps.accroupi) cible = corps.dir * RH.vitesse_accroupi;   // ni course ni ruée accroupi
   if (sol) {
     a = !corps.dir ? RH.frein : (corps.vx * corps.dir < 0 ? RH.demi_tour : RH.accel);
     if (corps.recuperation > 0) cible *= RH.vitesse_recuperation;
@@ -513,9 +546,9 @@ function pasNormal(dt, sol, court) {
   [cible, a] = sep.horizontal(cible, a, sol);
   corps.vx = vers(corps.vx, cible, a * dt);
   if (corps.etat === "mur") corps.vx = corps.mur * 30;   // plaqué au mur
-  if (corps.tamponSaut > 0 && sep.sautPermis()) {
+  if (corps.tamponSaut > 0 && sep.sautPermis() && !(corps.accroupi && !peutSeLever())) {
     if (sol || corps.coyote > 0) sauter();
-    else if (RH.glissade_murale && (corps.etat === "mur" || corps.graceMur > 0) && libreArme()) sauterDuMur();
+    else if (RH.glissade_murale && (corps.etat === "mur" || corps.graceMur > 0) && corps.sautsMuraux > 0 && libreArme()) sauterDuMur();
   }
 }
 function sauter() {
@@ -529,7 +562,7 @@ function sauter() {
 function sauterDuMur() {
   const c = corps.etat === "mur" ? corps.mur : corps.dernierMur;
   corps.vx = -c * RH.saut_mural_x; corps.vy = RH.saut_mural_y; corps.coupe = false;
-  corps.tamponSaut = 0; corps.coyote = 0; corps.graceMur = 0; corps.saute = true; corps.sautMural = true;
+  corps.tamponSaut = 0; corps.coyote = 0; corps.graceMur = 0; corps.saute = true; corps.sautMural = true; corps.sautsMuraux--;
   corps.blocage = RH.blocage_mural; corps.ruees = RH.ruees_en_l_air; anim.sens = -c; corps.etat = "air"; corps.mur = 0;
   sep.aSaute(); anim.saute();
   evenement("saut_mural", corps.x + c * 9, corps.y - 12, 1);
@@ -594,17 +627,23 @@ function atterrir(vy) {
 function majMur(dt) {
   if (corps.etat === "mur") {
     if (corps.sol || !libreArme() || !murA(corps.mur)) { quitterMur(); return; }
+    corps.endurance += dt; corps.fatigue = cede();
+    if (corps.endurance >= RH.endurance_mur) {   // à bout : il lâche et tombe, sans saut mural ni nouvelle glissade avant le sol
+      const m = corps.mur; quitterMur(); corps.graceMur = 0; corps.epuise = true; corps.vx = -m * 40;
+      evenement("lache", corps.x + m * 9, corps.y - 20, 1); return;
+    }
     corps.decroche = corps.dir === -corps.mur ? corps.decroche + dt : 0;
     if (corps.decroche >= RH.decroche_mur) { const m = corps.mur; quitterMur(); corps.vx = -m * 40; }
     return;
   }
-  if (corps.sol || !RH.glissade_murale || !libreArme() || !corps.dir || corps.vy < -40) return;
+  if (corps.sol || !RH.glissade_murale || !libreArme() || !corps.dir || corps.vy < -40 || corps.epuise || corps.sautsMuraux <= 0) return;
   if (murA(corps.dir)) {
     corps.etat = "mur"; corps.mur = corps.dir; corps.tEtat = 0; corps.decroche = 0; corps.ruees = RH.ruees_en_l_air; anim.sens = -corps.dir;
     evenement("mur", corps.x + corps.dir * 9, corps.y - 20, Math.min(1, Math.max(0, corps.vy / RH.chute_max)));
   }
 }
-function quitterMur() { corps.dernierMur = corps.mur; corps.graceMur = RH.grace_mur; corps.etat = "air"; corps.mur = 0; }
+function cede() { return RH.fin_glissade > 0 ? Math.max(0, Math.min(1, (corps.endurance - (RH.endurance_mur - RH.fin_glissade)) / RH.fin_glissade)) : 0; }
+function quitterMur() { corps.fatigue = 0; corps.dernierMur = corps.mur; corps.graceMur = RH.grace_mur; corps.etat = "air"; corps.mur = 0; }
 
 // ---- l'animateur : regarde le corps, choisit l'image, ne touche jamais aux commandes
 let meta, A = {};
@@ -627,7 +666,8 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
   atterrit(vy) {
     this.enSaut = false;
     if (this.arme) return;
-    if (Math.abs(corps.vx) > SEUIL_COURSE && corps.dir) this.jouer("reception_course");
+    if (vy > RH.seuil_lourde && A.reception_lourde) this.jouer("reception_lourde");   // pliée plus bas (8 décembre)
+    else if (Math.abs(corps.vx) > SEUIL_COURSE && corps.dir) this.jouer("reception_course");
     else if (vy > SEUIL_IMPACT) this.jouer("reception");
     else this.jouer("reception", false, 2);
   },
@@ -636,10 +676,39 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     if (corps.sol && Math.abs(vx) > SEUIL_DEMI_TOUR && ["marche", "course", "arret", "arret_marche"].includes(this.nom)) { this.jouer("demi_tour"); this.derapage(Math.abs(vx)); }
     else this.sens = Math.sign(dir);
   },
+  // accroupi (copie de animateur_heros.gd) : l'entrée entière, puis repos ou marche au pas ; en se relevant, la sortie
+  accroupi(v) {
+    const ACC = ["accroupi_entree", "accroupi", "accroupi_marche", "accroupi_pli1", "accroupi_pli2", "accroupi_marche_pli1", "accroupi_marche_pli2"];
+    if (corps.accroupi) {
+      if (this.nom === "reception_lourde" && this.image <= 1 && !this.fini) return true;
+      if (this.nom === "accroupi_entree") { if (this.fini) this.jouerAccroupi(v > 4 ? "accroupi_marche" : "accroupi"); return true; }
+      if (!ACC.includes(this.nom)) { this.pli = 0; this.jouer("accroupi_entree"); }
+      else this.jouerAccroupi(v > 4 ? "accroupi_marche" : "accroupi");
+      return true;
+    }
+    this.pli = 0;
+    if (ACC.includes(this.nom)) { this.jouer("accroupi_sortie"); return true; }
+    return this.nom === "accroupi_sortie" && !this.fini;
+  },
+  // sous un plafond bas, la pointe de la capuche se plie en deux temps (0,07 s), à la même image
+  pli: 0, tPli: 0,
+  jouerAccroupi(base) {
+    const cible = plafondBas() ? 2 : 0;
+    this.tPli += this.dt || 0;
+    if (this.pli === cible) this.tPli = 0;
+    else if (this.tPli >= 0.07) { this.tPli = 0; this.pli += Math.sign(cible - this.pli); }
+    let n = this.pli ? base + "_pli" + this.pli : base;
+    if (!A[n]) n = base;
+    const meme = this.nom.split("_pli")[0] === base, c = this.chrono;
+    this.jouer(n, meme);
+    if (meme) this.chrono = c;
+  },
   auSol(dir, v) {
+    if (A.accroupi && this.accroupi(v)) return;
     switch (this.nom) {
       case "demi_tour": if (this.image >= 1 && dir) this.sens = Math.sign(dir); if (!this.fini) return; break;
       case "reception": if (!this.fini && (!dir || this.image === 0)) return; break;
+      case "reception_lourde": if (!this.fini && (!dir || this.image <= 1)) return; break;
       case "reception_course": if (!this.fini) return; break;
       case "arret": case "arret_marche": if (!this.fini && !dir) return; break;
       case "elan": case "elan_c": return;
@@ -648,19 +717,22 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     else if (!dir && this.nom === "course") { this.jouer("arret"); this.derapage(v); }
     else if (!dir && this.nom === "marche") this.jouer("arret_marche");
     else if (!dir && this.nom === "reception_course") this.jouer("arret");
-    else if (!dir && this.nom === "reception") this.jouer("arret_marche");
+    else if (!dir && (this.nom === "reception" || this.nom === "reception_lourde")) this.jouer("arret_marche");
     else if (!dir && ["arret", "arret_marche", "repos", "regard"].includes(this.nom)) {}
     else if (v > SEUIL_COURSE) this.jouer("course", this.nom === "marche");
     else this.jouer("marche", this.nom === "course");
   },
   // le pied avant se plante : un peu de poussière devant lui
   derapage(v) { evenement("derapage", corps.x + this.sens * 8, corps.y, Math.min(1, v / COURSE)); },
-  // glissade murale ou ruée : l'image provisoire, tenue (en attendant les poses dessinées, docs/locomotion.md)
-  tenir(e) {
-    const [n, i] = PROVISOIRE[e];
+  // glissade murale ou ruée (poses dessinées le 7 décembre) : la ruée une fois, la glissade en boucle, qui tremble
+  // quand les mains cèdent ; sans ces rangées dans la feuille, l'image provisoire, tenue (copie de animateur_heros.gd)
+  tenir(e, dt) {
     this.special = e; this.vitrine = "";
     this.sens = e === "ruee" ? corps.sensRuee : -corps.mur;
-    if (this.nom !== n || this.image !== i) { this.nom = n; this.image = i; this.chrono = 0; }
+    const n = e === "mur" ? (corps.fatigue > 0 ? "glissade_cede" : "glissade_mur") : e;
+    if (A[n]) { this.jouer(n); this.avancerTemps(dt, A[n]); return; }
+    const [p, i] = PROVISOIRE[e];
+    if (this.nom !== p || this.image !== i) { this.nom = p; this.image = i; this.chrono = 0; }
     this.fini = true;
   },
   // immobile : la pose à 45° qui respire, puis de temps en temps le regard
@@ -732,6 +804,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
     return "plane_" + (b >= 0 ? "+" : "-") + Math.abs(b) + "_" + (c >= 0 ? "+" : "-") + Math.abs(c);
   },
   pas(dt) {
+    this.dt = dt;
     const n = sep.anim();
     if (n && A[n === "planage" ? "plane_+0_+0" : n]) { this.vitrine = ""; this.arme = true; this.armePas(n, dt, corps.dir); return; }
     if (this.arme) { this.arme = false; this.nom = ""; if (!corps.sol) this.enSaut = false; }
@@ -740,7 +813,7 @@ const anim = {nom: "", image: 0, chrono: 0, distance: 0, fini: false, sens: 1, e
       else { const a = A[this.nom]; a.px_par_image > 0 ? this.avancer(dt, this.nom === "marche" ? MARCHE : COURSE) : this.avancerTemps(dt, a, true); return; }
     }
     fantomes(dt);
-    if (PROVISOIRE[corps.etat]) { this.tenir(corps.etat); return; }
+    if (PROVISOIRE[corps.etat]) { this.tenir(corps.etat, dt); return; }
     if (this.special) { this.special = ""; this.nom = ""; if (!corps.sol) this.enSaut = corps.vy < 0; }
     if (corps.sautMural && corps.blocage > 0 && corps.vx) this.sens = Math.sign(corps.vx);   // il regarde où il part
     else this.orienter(corps.dir, corps.vx);
@@ -774,14 +847,54 @@ function imageDe(a, phase, avance) {
 }
 function montrer(n) { if (!A[n]) return; anim.vitrine = n; anim.nom = ""; anim.jouer(n); cv.focus(); }
 
-// ---- la salle du Sépale : mannequin, lance-graines, colonne d'air (copie de apercu.gd)
-const graines = [], eclats = [];
-let lanceur = true, prochaine = 1.5, chocMannequin = 0, chocLanceur = 0, toucheHeros = 0;
+// ---- la salle : colonne d'air, effets (copie de apercu.gd, sans mannequin ni lance-graines depuis le 7 décembre ;
+// coupPorte reste prêt pour la prochaine cible)
+const eclats = [];
+let chocMannequin = 0, toucheHeros = 0;
 // le coup qui touche (copie de apercu.gd, _coup_porte) : gerbe, étoile puis anneau, cible blanche, secousse
 const gerbe = [], impacts = [];
 let eclairMannequin = 0, secousse = 0, secousseAmp = 0, montrerZones = false;
 // poussière de la locomotion (copie de apercu.gd, _evenement) : grains de 1 à 2 px, discrets
 const poussiere = [];
+const ondes = [];        // réception lourde, plongeante (copie de apercu.gd) ; âge négatif : pas encore partie
+// nuages de poussière, cailloux et fissures (7 décembre, soir ; copie de apercu.gd)
+const nuages = [], cailloux = [], fissures = [];
+const hasard = (a, b) => a + Math.random() * (b - a);
+function bouffer(x, y, n, cote, v, r0, r1, vie) {
+  for (let k = 0; k < n; k++) {
+    const c = cote || (k % 2 ? -1 : 1);
+    nuages.push({x: x + c * hasard(2, 8), y: y - hasard(1, 3), vx: c * hasard(0.45, 1) * v, vy: -hasard(6, 24), age: 0,
+                 vie: vie * hasard(0.8, 1.15), r0, r1: r1 * hasard(0.75, 1.1), sol: y});
+  }
+}
+function fissurer(x, y) {
+  const o = [Math.round(x), Math.round(y)], pts = [];
+  for (let i = -3; i <= 3; i++) { pts.push([o[0] + i, o[1]]); if (Math.abs(i) <= 1) pts.push([o[0] + i, o[1] + 1]); }
+  for (let k = 0; k < 4; k++) {
+    const c = k % 2 ? -1 : 1, lon = k < 2 ? 9 + Math.floor(Math.random() * 12) : 5 + Math.floor(Math.random() * 6);
+    const pente = k < 2 ? hasard(0.15, 0.5) : hasard(0.5, 1);
+    let px = o[0] + c * 3, py = o[1];
+    for (let i = 0; i < lon; i++) {
+      px += c; py = Math.min(o[1] + 6, Math.max(o[1], py + pente + hasard(-0.35, 0.35)));
+      pts.push([Math.round(px), Math.round(py)]);
+    }
+  }
+  fissures.push({pts, age: 0, vie: 1.3});
+}
+function impactPlonge(x, y) {   // apercu.gd, _effet_arme : aucune lueur
+  const s = sep.sensPlonge;
+  ondes.push({x, y, age: 0, vie: 0.34, r: 52}); ondes.push({x, y, age: -0.1, vie: 0.3, r: 30});
+  bouffer(x, y, 8, 0, 120, 2, 8, 0.55); bouffer(x, y, 3, s, 150, 3, 9, 0.6); bouffer(x, y - 2, 2, 0, 15, 4, 9, 0.65);
+  soulever(x, y, 14, 220, 0, false);
+  const cols = ["#6f6c6a", "#96928c", "#585454"];
+  for (let k = 0; k < 10; k++) {
+    const c = k < 6 ? s : -s;
+    cailloux.push({x: x + c * hasard(0, 3), y: y - 1, vx: c * hasard(40, 150), vy: -hasard(110, 230), age: 0, vie: hasard(0.6, 0.85),
+                   w: k % 3 === 0 ? 2 : 1, col: cols[k % 3], sol: y, rebonds: 0});
+  }
+  fissurer(x, y);
+  secousse = 0.18; secousseAmp = R.secousse_fort;
+}
 let tGlisse = 0;
 function soulever(x, y, n, v, cote, vertical) {
   for (let k = 0; k < n; k++) {
@@ -793,14 +906,19 @@ function soulever(x, y, n, v, cote, vertical) {
 }
 function evenementSalle([n, x, y, f]) {
   if (n === "saut") soulever(x, y, 2 + Math.round(2 * f), 60, 0, false);
-  else if (n === "reception") { if (f > 0.35) soulever(x, y, 2 + Math.round(4 * f), 70 + 60 * f, 0, false); }
-  else if (n === "reception_lourde") {
-    soulever(x, y, 8 + Math.round(4 * f), 170, 0, false); secousse = 0.12; secousseAmp = RH.secousse_lourde * (0.6 + 0.4 * f);
+  else if (n === "reception") { }   // réception normale : sans effet, comme avant le 7 décembre
+  else if (n === "reception_lourde") {   // plus de poussière, et une onde au sol (7 décembre, retour de Raph)
+    soulever(x, y, 16 + Math.round(6 * f), 210 + 50 * f, 0, false); soulever(x, y, 6, 90, 0, false);
+    ondes.push({x, y, age: 0, vie: 0.3, r: 30 + 14 * f});
+    bouffer(x, y, 6 + Math.round(2 * f), 0, 80 + 50 * f, 2, 6 + 2 * f, 0.5 + 0.1 * f); bouffer(x, y, 2, 0, 25, 3, 7, 0.6);   // les nuages
+    secousse = 0.12; secousseAmp = RH.secousse_lourde * (0.6 + 0.4 * f);
     vibrer(0.4, 0.3 + 0.4 * f, 0.12); if (RH.arret_sur_image_lourde > 0) sep.figer(RH.arret_sur_image_lourde);
   }
+  else if (n === "plonge_impact") impactPlonge(x, y);
   else if (n === "derapage") { if (f > 0.5) soulever(x, y, 3 + Math.round(2 * f), 60, anim.sens, false); }
   else if (n === "saut_mural") { soulever(x, y, 5, 70, anim.sens, true); vibrer(0.2, 0, 0.05); }
   else if (n === "mur") { if (f > 0.4) soulever(x, y, 3, 40, -corps.mur, true); }
+  else if (n === "lache") { soulever(x, y, 4, 40, -anim.sens, true); vibrer(0.15, 0, 0.05); }
   else if (n === "ruee") { soulever(x - corps.sensRuee * 6, y - 2, 4, 60, -corps.sensRuee, false); vibrer(0.25, 0, 0.06); }
 }
 function coupPorte(x, y, fort) {
@@ -819,24 +937,6 @@ function eclater(x, y, n, cote) { for (let i = 0; i < n; i++) eclats.push({x, y,
 function salle(dt) {
   const cx = corps.x, cy = corps.y - 18;
   sep.courant = cx >= COLONNE.x && cx < COLONNE.x + COLONNE.w && cy >= COLONNE.y && cy < COLONNE.y + COLONNE.h ? R.courant_montee : 0;
-  const z = sep.zone();
-  if (z && touche(z, {x: MANNEQUIN.x - 7, y: MANNEQUIN.y - 40, w: 14, h: 40})) {
-    if (!sep.aTouche) coupPorte(MANNEQUIN.x - 7 * anim.sens, z.y + z.h / 2, sep.fort());
-    sep.touche(true);
-  }
-  if (lanceur && (prochaine -= dt) <= 0) { prochaine = CADENCE_GRAINES; graines.push({x: LANCEUR.x - 10, y: LANCEUR.y, vx: -VITESSE_GRAINE, renvoyee: false, fin: false}); }
-  const b = boite(corps.x, corps.y);
-  for (const g of graines) {
-    g.x += g.vx * dt;
-    if (!g.renvoyee && g.x >= b.x && g.x < b.x + b.w && g.y >= b.y && g.y < b.y + b.h) {
-      const r = sep.recevoir(g.x - g.vx * 0.05);
-      if (r === "parfaite") { g.vx = -g.vx * 1.6; g.renvoyee = true; eclater(g.x, g.y, 8, Math.sign(g.vx)); }
-      else if (r === "paree") { g.fin = true; eclater(g.x, g.y, 3, -Math.sign(g.vx)); }
-      else { g.fin = true; toucheHeros = 0.3; sep.dernier = "touché"; }
-    }
-    if (g.renvoyee && g.x >= LANCEUR.x - 8) { g.fin = true; chocLanceur = 0.3; }
-  }
-  for (let i = graines.length - 1; i >= 0; i--) if (graines[i].fin || graines[i].x < -8 || graines[i].x > L + 8) graines.splice(i, 1);
   for (const e of eclats) { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 300 * dt; e.age += dt; }
   for (let i = eclats.length - 1; i >= 0; i--) if (eclats[i].age >= 0.35) eclats.splice(i, 1);
   for (const e of gerbe) { e.x += e.vx * dt; e.y += e.vy * dt; const fr = Math.max(0, 1 - 7 * dt); e.vx *= fr; e.vy *= fr; e.vy += 120 * dt; e.age += dt; }
@@ -846,25 +946,99 @@ function salle(dt) {
   while (evt.length) evenementSalle(evt.shift());
   for (const g of poussiere) { g.x += g.vx * dt; g.y += g.vy * dt; const fr = Math.max(0, 1 - 5 * dt); g.vx *= fr; g.vy *= fr; g.vy += 140 * dt; g.age += dt; }
   for (let i = poussiere.length - 1; i >= 0; i--) if (poussiere[i].age >= poussiere[i].vie) poussiere.splice(i, 1);
+  for (const o of ondes) o.age += dt;
+  for (let i = ondes.length - 1; i >= 0; i--) if (ondes[i].age >= ondes[i].vie) ondes.splice(i, 1);
+  for (const n of nuages) { n.x += n.vx * dt; n.y += n.vy * dt; const fr = Math.max(0, 1 - 4.5 * dt); n.vx *= fr; n.vy *= fr; n.age += dt; }
+  for (let i = nuages.length - 1; i >= 0; i--) if (nuages[i].age >= nuages[i].vie) nuages.splice(i, 1);
+  for (const c of cailloux) {
+    c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 560 * dt; c.age += dt;
+    if (c.y >= c.sol - 1 && c.vy > 0) {
+      c.y = c.sol - 1;
+      if (!c.rebonds) { c.vx *= 0.5; c.vy = -c.vy * 0.3; c.rebonds = 1; } else { c.vx *= 0.6; c.vy = 0; }
+    }
+  }
+  for (let i = cailloux.length - 1; i >= 0; i--) if (cailloux[i].age >= cailloux[i].vie) cailloux.splice(i, 1);
+  for (const f of fissures) f.age += dt;
+  for (let i = fissures.length - 1; i >= 0; i--) if (fissures[i].age >= fissures[i].vie) fissures.splice(i, 1);
   tGlisse -= dt;
   if (corps.etat === "mur" && corps.vy > 30 && tGlisse <= 0) { tGlisse = 0.09; soulever(corps.x + corps.mur * 9, corps.y - 4 - Math.random() * 26, 1, 20, -corps.mur, true); }
   secousse = Math.max(0, secousse - dt);
-  chocMannequin = Math.max(0, chocMannequin - dt); chocLanceur = Math.max(0, chocLanceur - dt); toucheHeros = Math.max(0, toucheHeros - dt);
+  chocMannequin = Math.max(0, chocMannequin - dt); toucheHeros = Math.max(0, toucheHeros - dt);
+}
+// La pierre de la salle : des blocs de 32 × 16 posés en quinconce, un joint plus sombre, l'arête du dessus
+// éclairée, celle du dessous dans l'ombre. Sans ombre portée ni arrondi : une maçonnerie simple.
+function pierre(r, fond) {
+  ctx.fillStyle = fond ? "#3e3e44" : "#48484e"; ctx.fillRect(r.x, r.y, r.w, r.h);
+  ctx.fillStyle = fond ? "#36363b" : "#404046";
+  for (let y = r.y; y < r.y + r.h; y += 16) {
+    if (y > r.y) ctx.fillRect(r.x, y, r.w, 1);
+    const dec = ((y / 16) & 1) ? 16 : 0;
+    for (let x = r.x + 32 - dec; x < r.x + r.w; x += 32) if (x > r.x) ctx.fillRect(x, y + (y > r.y ? 1 : 0), 1, Math.min(16, r.y + r.h - y) - (y > r.y ? 1 : 0));
+  }
+  if (!fond) { ctx.fillStyle = "#68686e"; ctx.fillRect(r.x, r.y, r.w, 1); }
+  if (r.h <= 16 && !fond) { ctx.fillStyle = "#36363b"; ctx.fillRect(r.x, r.y + r.h - 1, r.w, 1); }
+}
+// le fond : le mur du fond, à peine plus clair en bas (les piliers lointains retirés à la demande de Raph)
+function dessinerFond() {
+  ctx.fillStyle = "#27272b"; ctx.fillRect(0, 0, L, H);
+  ctx.fillStyle = "#29292d"; ctx.fillRect(0, SOL - 64, L, 64);
+}
+// Le courant d'air (7 décembre, retour de Raph : « plus visible, qu'on le lise mieux ») : des filets qui montent de
+// la grille, chacun avec sa vitesse et sa longueur, la tête claire et la queue qui s'efface, qui ondulent un peu ;
+// des grains emportés, plus lents ; une brume très légère au ras de la grille ; tout s'efface vers le haut.
+const FILETS = Array.from({length: 24}, (_, i) => ({x: 2 + ((i * 37) % 53), v: 120 + ((i * 53) % 80), l: 10 + ((i * 29) % 16), p: i * 71}));
+const GRAINS = Array.from({length: 12}, (_, i) => ({x: 4 + ((i * 23) % 48), v: 55 + ((i * 41) % 40), p: i * 97, a: 2 + (i % 3)}));
+function dessinerCourant(t) {
+  const s = t / 1000, C = COLONNE, bas = C.y + C.h;
+  const fondu = y => Math.min(1, (y - C.y) / 70) * Math.min(1, (bas - y) / 12 + 0.6);
+  for (let k = 0; k < 6; k++) { ctx.fillStyle = `rgba(214,206,186,${0.05 * (1 - k / 6)})`; ctx.fillRect(C.x, bas - 3 - k * 3, C.w, 3); }
+  // un voile à peine visible sur toute la colonne, plus léger sur les bords et vers le haut : on voit où est l'air
+  for (let y = C.y; y < bas; y += 8) {
+    const f = Math.min(1, (y - C.y) / 90);
+    ctx.fillStyle = `rgba(214,206,186,${0.022 * f})`; ctx.fillRect(C.x + 4, y, C.w - 8, 8);
+    ctx.fillStyle = `rgba(214,206,186,${0.012 * f})`; ctx.fillRect(C.x, y, 4, 8); ctx.fillRect(C.x + C.w - 4, y, 4, 8);
+  }
+  for (const f of FILETS) {
+    const tete = bas - ((s * f.v + f.p) % (C.h + f.l));
+    for (let j = 0; j < f.l; j++) {
+      const y = Math.round(tete + j);
+      if (y < C.y || y >= bas) continue;
+      const x = C.x + f.x + Math.round(Math.sin(y / 23 + f.p) * 1.5);
+      ctx.fillStyle = `rgba(232,224,204,${(j === 0 ? 0.75 : 0.5 * (1 - j / f.l)) * fondu(y)})`;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  for (const g of GRAINS) {
+    const y = Math.round(bas - ((s * g.v + g.p) % C.h));
+    const x = C.x + g.x + Math.round(Math.sin(s * 2 + g.p) * g.a);
+    ctx.fillStyle = `rgba(242,234,214,${0.7 * fondu(y)})`; ctx.fillRect(x, y, 1, 1);
+  }
 }
 function dessinerSalle(t) {
-  ctx.fillStyle = "#48484e"; ctx.fillRect(PROMONTOIRE.x, PROMONTOIRE.y, PROMONTOIRE.w, PROMONTOIRE.h);
-  ctx.fillStyle = "#68686e"; ctx.fillRect(PROMONTOIRE.x, PROMONTOIRE.y, PROMONTOIRE.w, 1);
-  ctx.fillStyle = "rgba(214,206,186,.16)";
-  for (let i = 0; i < 9; i++) ctx.fillRect(COLONNE.x + 4 + i * 6, Math.round(COLONNE.y + COLONNE.h - ((t / 1000 * 90 + i * 47) % COLONNE.h)), 1, 6);
-  ctx.fillStyle = "rgba(214,206,186,.2)"; ctx.fillRect(COLONNE.x, COLONNE.y + COLONNE.h - 2, COLONNE.w, 2);
-  const dx = Math.round(Math.sin(chocMannequin * 80) * chocMannequin * 8), sac = eclairMannequin > 0 ? "#f9f1df" : chocMannequin > 0 ? "#e8d6aa" : "#96805c";
-  ctx.fillStyle = "#5a4a3c"; ctx.fillRect(MANNEQUIN.x - 1, MANNEQUIN.y - 16, 3, 16);
-  ctx.fillStyle = sac; ctx.fillRect(MANNEQUIN.x - 7 + dx, MANNEQUIN.y - 40, 14, 26); ctx.fillRect(MANNEQUIN.x - 4 + dx, MANNEQUIN.y - 46, 8, 7);
-  ctx.fillStyle = chocLanceur > 0 ? "#e8d6aa" : "#6e7854"; ctx.fillRect(LANCEUR.x - 8, LANCEUR.y - 7, 16, 14);
-  ctx.fillStyle = "#3c3430"; ctx.fillRect(LANCEUR.x - 12, LANCEUR.y - 2, 4, 4);
-  for (const g of graines) { ctx.fillStyle = g.renvoyee ? "#f2e6cc" : "#c4a860"; ctx.fillRect(Math.round(g.x) - 2, Math.round(g.y) - 2, 4, 4); }
+  // la colonne d'air : une grille au sol, d'où montent des traits clairs
+  ctx.fillStyle = "#3a3a40"; ctx.fillRect(COLONNE.x - 4, SOL - 3, COLONNE.w + 8, 3);
+  ctx.fillStyle = "#2a2a2e"; for (let x = COLONNE.x; x < COLONNE.x + COLONNE.w; x += 4) ctx.fillRect(x, SOL - 2, 2, 1);
+  dessinerCourant(t);
   for (const e of eclats) { ctx.fillStyle = `rgba(242,230,204,${1 - e.age / 0.35})`; ctx.fillRect(Math.round(e.x), Math.round(e.y), 1, 1); }
   for (const g of poussiere) { ctx.fillStyle = `rgba(150,146,140,${0.67 * (1 - g.age / g.vie)})`; ctx.fillRect(Math.round(g.x), Math.round(g.y), g.w, 1); }
+  for (const f of fissures) {   // les fissures de la plongeante, dans la pierre
+    ctx.fillStyle = `rgba(40,38,44,${(230 * Math.min(1, Math.max(0, (f.vie - f.age) / 0.4))) / 255})`;
+    for (const [x, y] of f.pts) ctx.fillRect(x, y, 1, 1);
+  }
+  for (const c of cailloux) {
+    ctx.globalAlpha = Math.min(1, Math.max(0, (c.vie - c.age) / 0.2)); ctx.fillStyle = c.col;
+    ctx.fillRect(Math.round(c.x), Math.round(c.y) - c.w + 1, c.w, c.w); ctx.globalAlpha = 1;
+  }
+  for (const o of ondes) {   // l'onde : moitié haute d'une ellipse aplatie, qui s'élargit, s'efface, en pointillé
+    if (o.age < 0) continue;
+    const k = o.age / o.vie, rx = o.r * (1 - Math.pow(1 - k, 3)), ry = rx * 0.2;
+    ctx.fillStyle = `rgba(242,230,204,${(200 * (1 - k)) / 255})`;
+    for (let x = -Math.floor(rx); x <= Math.floor(rx); x++) {
+      if (k > 0.5 && x % 2 !== 0) continue;
+      const y = -ry * Math.sqrt(Math.max(0, 1 - (x / Math.max(rx, 1)) ** 2));
+      ctx.fillRect(Math.round(o.x) + x, Math.round(o.y + y) - 1, 1, 1);
+    }
+  }
   // chute rapide : deux traits de vitesse très discrets au-dessus de lui
   if (corps.vy > RH.chute_max + 20 && corps.etat === "air") {
     const k = Math.min(1, (corps.vy - RH.chute_max) / (RH.chute_rapide - RH.chute_max));
@@ -875,6 +1049,19 @@ function dessinerSalle(t) {
 // les effets du coup qui touche, devant le héros (copie de apercu.gd, _dessiner_coups)
 function dessinerCoups() {
   const creme = "#f9f1df", reflet = "#e3e6e3", px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  for (const n of nuages) {   // les nuages : disques pleins, le haut éclairé, le bas plus sombre, tramés à la fin
+    const k = n.age / n.vie, r = n.r0 + (n.r1 - n.r0) * (1 - (1 - k) ** 2), cx = Math.round(n.x), cy = Math.round(Math.min(n.y, n.sol - r * 0.6));
+    const al = 0.62 * (1 - k * k), ri = Math.ceil(r);
+    for (let y = -ri; y <= ri; y++) {
+      if (cy + y >= n.sol) break;
+      const dx = Math.floor(Math.sqrt(Math.max(0, r * r - y * y)) + 0.3);
+      ctx.fillStyle = y < -r * 0.3 ? `rgba(196,190,178,${al})` : y < r * 0.45 ? `rgba(150,146,140,${al})` : `rgba(118,114,112,${al})`;
+      for (let x = -dx; x <= dx; x++) {
+        if (k > 0.55 && ((cx + x + cy + y) % 2 + 2) % 2 === 0) continue;
+        ctx.fillRect(cx + x, cy + y, 1, 1);
+      }
+    }
+  }
   for (const e of gerbe) {
     const f = 1 - e.age / e.vie, n = Math.hypot(e.vx, e.vy) || 1, lon = Math.round(1 + 4 * f * Math.min(1, n / 120));
     for (let k = 0; k < lon; k++) px(e.x - e.vx / n * k, e.y - e.vy / n * k, k === 0 ? creme : reflet);
@@ -902,11 +1089,11 @@ function dessinerCoups() {
 }
 
 // ---- dessin
-let grille = true, lent = false, zoom = 1;   // salle entière : les proportions réelles du jeu
+let grille = false, lent = false, zoom = 1;   // salle entière : les proportions réelles du jeu
 const elZoom = document.getElementById("zoom");
 function dessiner(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#28282c"; ctx.fillRect(0, 0, L, H);
+  dessinerFond();
   if (zoom > 1) {
     // gros plan : une caméra entière qui suit le héros, bornée à la salle (×2 = la taille réelle sur un écran 1080p)
     const w = L / zoom, h = H / zoom;
@@ -918,8 +1105,9 @@ function dessiner(t) {
     const a = secousseAmp * secousse / 0.14;
     ctx.translate(Math.round((Math.random() * 2 - 1) * a), Math.round((Math.random() * 2 - 1) * a * 0.5));
   }
-  for (const r of REBORDS) { ctx.fillStyle = "#48484e"; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.fillStyle = "#68686e"; ctx.fillRect(r.x, r.y, r.w, 1); }
-  ctx.fillStyle = "#48484e"; ctx.fillRect(0, SOL, L, H - SOL); ctx.fillStyle = "#68686e"; ctx.fillRect(0, SOL, L, 1);
+  for (const m of MURS) pierre(m, true);
+  for (const r of [...REBORDS, PROMONTOIRE]) pierre(r);
+  pierre({x: 0, y: SOL, w: L, h: H - SOL});
   dessinerSalle(t);
   if (grille) {
     ctx.fillStyle = "rgba(255,255,255,.07)";
@@ -979,13 +1167,12 @@ function boucle(t) {
   if (appuye.has("zoom")) zoom = zoom === 3 ? 1 : zoom + 1;
   if (appuye.has("retour")) { corps.x = DEPART.x; corps.y = DEPART.y; corps.vx = corps.vy = 0; }
   if (appuye.has("promontoire")) { corps.x = PROMONTOIRE.x + 48; corps.y = PROMONTOIRE.y; corps.vx = corps.vy = 0; }
-  if (appuye.has("lanceur")) lanceur = !lanceur;
   let premier = true;
   while (reste >= 1000 / 60) {
     physique(1 / 60); anim.pas(1 / 60); salle(1 / 60); reste -= 1000 / 60;
     if (premier) { appuye.clear(); lache.clear(); premier = false; }
   }
-  if (premier) for (const a of ["ralenti", "grille", "retour", "zoom", "promontoire", "lanceur", "zones"]) appuye.delete(a);
+  if (premier) for (const a of ["ralenti", "grille", "retour", "zoom", "promontoire", "zones"]) appuye.delete(a);
   dessiner(t);
   requestAnimationFrame(boucle);
 }
@@ -1011,7 +1198,7 @@ charger("").catch(() => charger("../personnage/")).then(async ({m, base}) => {
   anim.jouer("repos");
 }).catch(() => { elNom.textContent = "images introuvables"; });
 ajuster();
-window.__jeu = {corps, sep, anim, poussiere, evt};   // pour les tests (outils/test_plongeante_web.js, test_locomotion_web.js)
+window.__jeu = {corps, sep, anim, poussiere, ondes, nuages, cailloux, fissures, evt};   // pour les tests (outils/test_plongeante_web.js, test_locomotion_web.js)
 cv.addEventListener("pointerdown", () => cv.focus());
 requestAnimationFrame(boucle);
 }

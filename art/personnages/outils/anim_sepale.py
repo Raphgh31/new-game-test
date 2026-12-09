@@ -35,8 +35,41 @@ CELLULE = (208, 152, 40, 24)          # largeur, hauteur, décalage du gabarit 9
 # Retour de Raph (6 décembre au soir) : « un peu trop grande, trop éloignée du dos ; plus collée au dos et un peu
 # plus cachée ». Variantes : B près (-3, 14), -42°, -9 ; C collé (retenu) ; D collé bas (0, 15), -40°, -10 (presque
 # caché). Avant : prise (-5, 15), -40°, allonge -6.
-DOS = dict(prise=(-1, 13), angle=-45, allonge=-10)     # depuis le centre du col (essais : -24°, trop caché ; -52°)
+DOS = dict(prise=(-1, 13), angle=-45, allonge=-12)     # depuis le centre du col (essais : -24°, trop caché ; -52°)
+# Retour de Raph (7 décembre, soir) : « raccourcis un tout petit peu l'aiguillon, au repos il ressort un peu trop ».
+# Allonge -10 → -12 (essais -11, -12, -13 sur repos, marche, course, saut, réception, ruée, glissade).
 ARME_PORTEE = True
+# Au repos et au regard (poses « vue », buste droit) : l'arme comme dans la course (retour de Raph, 7 décembre :
+# « celui de la course est vraiment bien, applique-le à la position de repos »). La course l'incline à -33° (le buste
+# penché la redresse) et la capuche, avancée, la dégage ; au repos, la capuche la cachait à -33° sur place : la prise
+# recule de 4 px. Choix de Raph parmi les essais : -36°, reculée de 4 px. Autres essais : -33° reculée de 3, 4 ou
+# 5 px (à 5 px, la base se décolle du dos), -30° reculée de 5 px. None : -45°, comme avant.
+DOS_REPOS = dict(angle=-36, dx=-4)
+# Une seule règle pour toutes les poses (7 décembre, soir : le saut, la chute, la réception gardaient l'ancienne
+# arme à -45°) : buste droit, -36° reculée de 4 px (le repos) ; le buste qui penche la redresse et l'avance, jusqu'à
+# la course (penchée de 5) : -33°, sans recul, comme avant. Au-delà (ruée), le recul reste à 0.
+DOS_PENTE = dict(angle=0.6, dx=0.8)
+
+
+# Nouvelle forme (8 décembre, lance.py) : au dos, le bouton de trois feuilles se tient comme sur la référence de
+# Raph, presque droit (lance.BOUTON_ANGLE), à gauche de la capuche ; la boule de laiton (« noeud ») à hauteur de
+# l'épaule, 14 px derrière le col ; la hampe plonge derrière la cape. Le buste penché l'avance et la redresse un peu.
+DOS_BOUTON = dict(noeud=(-12, 0), pente=(0.8, 0.6))   # 8 déc. : 2 px plus près du dos (était -14)
+
+
+def _dos_bouton(nx, ny, inc, ex=0, ey=0, ea=0, retard=0):
+    import lance
+    kx, ky = DOS_BOUTON["noeud"]
+    px, pa = DOS_BOUTON["pente"]
+    return dict(prise=(nx - 48 + kx + px * inc + ex, ny - co.col(93) + ky + retard + ey),
+                angle=lance.BOUTON_ANGLE + pa * inc + ea, allonge=DOS["allonge"], ouverture=0, dessous=0, dos=True)
+
+
+def angle_dos(inc):
+    """L'angle et le recul de l'arme au dos, selon l'inclinaison du buste."""
+    if not DOS_REPOS:   # l'ancienne règle (-45°, redressée de 2,4° par pixel de penché)
+        return DOS["angle"] + inc * 2.4, 0
+    return DOS_REPOS["angle"] + DOS_PENTE["angle"] * inc, min(0, DOS_REPOS["dx"] + DOS_PENTE["dx"] * inc)
 
 
 def col_de(pose):
@@ -52,8 +85,15 @@ def porte_dos(pose, retard=0):
     nx, ny, inc = col_de(pose)
     a, b = DOS["prise"]
     # la sangle est sur le dos : elle descend avec le buste tassé (corps.KY)
-    return dict(prise=(nx - 48 + a - inc * b / 24, ny - co.col(93) + b * co.KY + retard), angle=DOS["angle"] + inc * 2.4,
-                allonge=DOS["allonge"], ouverture=0, dessous=0)
+    angle, dx = angle_dos(inc)
+    # « dos » (facultatif) : le rebond de l'arme sanglée, dessiné pose par pose (réception lourde) : (dx, dy, degrés)
+    ex, ey, ea = pose.get("dos", (0, 0, 0))
+    import sepale as sp
+    if sp.FERME_STYLE == "lance":
+        return _dos_bouton(nx, ny, inc, ex, ey, ea, retard)
+    angle, dx = angle + ea, dx + ex
+    return dict(prise=(nx - 48 + a + dx - inc * b / 24, ny - co.col(93) + b * co.KY + retard + ey), angle=angle,
+                allonge=DOS["allonge"], ouverture=0, dessous=0, dos=True)
 
 
 # --- Outils ------------------------------------------------------------------------------------------
@@ -75,6 +115,10 @@ def echelonne(debut, fin, f, n=12, ordre=(0, 4, 1, 5, 2, 6, 3, 7, 8, 9, 10, 11),
         g = g * g * (3 - 2 * g)          # ease-in-out : le mécanisme démarre doucement et se cale
         r.append(round(debut + (fin - debut) * g, 3))
     return r
+
+
+# Les étapes du mécanisme d'ouverture (ouverture moyenne : sous sepale.SEUIL_OUVERT, l'arme est dessinée à plat)
+MECA = dict(verrou=0.06, bras=0.14, nervures=0.24, toile=0.4)
 
 
 def bouts(p, ampl=5.0, n=12, periode=8):
@@ -200,19 +244,28 @@ DEPLOIEMENT = [
     # le bras monte en tirant l'arme du dos, fermée, encore courte
     (dict(pieds=_chute_pieds(0), tete=(0, -1), cou_dy=1, cape=dict(leve=70, devant=10, long=-1, onde=-2, gonfle=3, avant=(2, -2)),
           vent=(16, -90), bras=dict(main=(9, 2), coude=-1),
-          sepale=dict(ouverture=0, angle=10, allonge=-4)), 45),
+          sepale=dict(ouverture=0, angle=10, allonge=-4)), 35),
     # hampe dressée ; les segments coulissent (« shhk »)
     (dict(pieds=_chute_pieds(1), tete=(0, -1), cou_dy=1, cape=dict(leve=66, devant=10, long=-1, onde=1, gonfle=3, avant=(2, -2)),
           vent=(16, -90), bras=dict(main=(14, -2), coude=-1),
-          sepale=dict(ouverture=0, angle=-2, allonge=12)), 45),
-    # déverrouillage : le fermoir glisse vers la main, les pointes se décollent
+          sepale=dict(ouverture=0, angle=-2, allonge=12)), 35),
+    # 8 décembre : le mécanisme a ses propres images (lance.mecanisme), assez longues pour se lire.
+    # déverrouillage : les sépales se dressent
     (dict(pieds=_chute_pieds(0), tete=(0, -1), cou_dy=1, cape=dict(leve=62, devant=9, long=-1, onde=-1, gonfle=3, avant=(2, -2)),
           vent=(14, -90), bras=dict(main=(15, -2), coude=-1),
-          sepale=dict(ouverture=echelonne(0, 0.3, 0.25), fermoir=1, angle=-3, allonge=18)), 40),
-    # les nervures pivotent, chacune à son rythme ; le curseur monte
-    (dict(pieds=_chute_pieds(1), tete=(0, -1), cape=dict(leve=56, devant=8, long=0, onde=0, gonfle=3, avant=(1, -2)),
+          sepale=dict(ouverture=MECA["verrou"], fermoir=1, angle=-3, allonge=18)), 40),
+    # les petits bras sortent les nervures du collier ; le curseur monte
+    (dict(pieds=_chute_pieds(1), tete=(0, -1), cou_dy=1, cape=dict(leve=60, devant=9, long=-1, onde=0, gonfle=3, avant=(2, -2)),
+          vent=(13, -90), bras=dict(main=(15, -2), coude=-1),
+          sepale=dict(ouverture=MECA["bras"], fermoir=1, angle=-3, allonge=18)), 40),
+    # les nervures s'écartent
+    (dict(pieds=_chute_pieds(0), tete=(0, -1), cape=dict(leve=58, devant=8, long=0, onde=0, gonfle=3, avant=(1, -2)),
           vent=(12, -90), bras=dict(main=(15, -2), coude=-1),
-          sepale=dict(ouverture=echelonne(0, 1.0, 0.45), fermoir=1, angle=-4, allonge=18, gonfle=0.3)), 40),
+          sepale=dict(ouverture=MECA["nervures"], angle=-4, allonge=18)), 40),
+    # la toile se déplie
+    (dict(pieds=_chute_pieds(1), tete=(0, -1), cape=dict(leve=55, devant=8, long=0, onde=0, gonfle=3, avant=(1, -2)),
+          vent=(12, -90), bras=dict(main=(15, -2), coude=-1),
+          sepale=dict(ouverture=MECA["toile"], angle=-4, allonge=18)), 40),
     # les membranes se tendent
     (dict(pieds=[(-5, -2), (3, -2)], tete=(0, -1), cape=dict(leve=50, devant=8, long=0, onde=-1, gonfle=3, avant=(1, -2)),
           vent=(10, -90), bras=dict(main=(15, -1), coude=-1), bras_libre=dict(main=(6, 8), seul_poing=True),
@@ -328,10 +381,13 @@ def _garde(p=0, **k):
 OUVERTURE_PARADE = [
     # le bras ramène l'arme devant (tirée du dos), fermée ; les genoux se fléchissent
     (_garde(0, bob=1, sepale=dict(ouverture=0, angle=60, allonge=-6, plan="milieu"), bras=dict(main=(8, 5)),
-            bras_libre=dict(main=(4, 9), seul_poing=True, plan="milieu")), 25),
-    # déverrouillage, les nervures partent
-    (_garde(0, sepale=dict(ouverture=echelonne(0, 1.0, 0.35), fermoir=1, angle=80)), 25),
-    (_garde(0, sepale=dict(ouverture=echelonne(0, 1.08, 0.75), angle=84)), 25),
+            bras_libre=dict(main=(4, 9), seul_poing=True, plan="milieu")), 30),
+    # 8 décembre (retour de Raph : « on ne voit jamais le dépliement ») : le mécanisme a ses propres images, assez
+    # longues pour se lire (lance.mecanisme) : déverrouillage (les sépales se dressent), petits bras, nervures, toile
+    (_garde(0, sepale=dict(ouverture=MECA["verrou"], fermoir=1, angle=74)), 35),
+    (_garde(0, sepale=dict(ouverture=MECA["bras"], fermoir=1, angle=80)), 35),
+    (_garde(0, sepale=dict(ouverture=MECA["nervures"], angle=83)), 35),
+    (_garde(0, sepale=dict(ouverture=MECA["toile"], angle=84)), 35),
     # calé, un peu au-delà
     (_garde(0, sepale=dict(ouverture=nervures(1.12, 0.03, 0.5), angle=85, flexion=3)), 30),
 ]
@@ -361,9 +417,19 @@ PARADE_PARFAITE = [
     (_garde(3), 60),
 ]
 FERMETURE_PARADE = [
+    # 9 décembre (retour de Raph : « l'arme plonge vers le bas, on ne retient que cette image ») : la fermeture reste
+    # horizontale, dans l'axe de la hampe, et rejoue le mécanisme à l'envers (toile, nervures, petits bras, verrou)
+    (_garde(0, sepale=dict(ouverture=0.48, angle=84)), 30),
+    (_garde(0, sepale=dict(ouverture=0.3, angle=85)), 30),
+    (_garde(0, sepale=dict(ouverture=MECA["bras"], fermoir=1, angle=86)), 30),
+    (_garde(0, sepale=dict(ouverture=MECA["verrou"], fermoir=1, angle=87)), 30),
+    # refermée, toujours à l'horizontale devant lui : l'image suivante la rend au dos
+    (_garde(0, bob=1, sepale=dict(ouverture=0, angle=88, allonge=-4)), 40),
+]
+# l'ancienne fermeture (pointe plongée vers le bas, comme une canne), gardée :
+FERMETURE_PARADE_CANNE = [
     (_garde(0, sepale=dict(ouverture=echelonne(1.0, 0.4, 0.6), angle=80)), 40),
     (_garde(0, bob=1, sepale=dict(ouverture=echelonne(1.0, 0.0, 1.0), angle=70, fermoir=0.4)), 40),
-    # refermée, pointe en bas devant lui comme une canne : l'image suivante la rend au dos
     (_garde(0, bob=0, pieds=[(-4, 0), (4, 0)], bras=dict(main=(9, 7), coude=-1),
             bras_libre=dict(main=(3, 9), seul_poing=True, plan="milieu"),
             sepale=dict(ouverture=0, angle=135, allonge=-8, plan="devant")), 50),
@@ -443,8 +509,14 @@ def _au_dos(pose, retard=0):
     """Le Sépale sanglé dans le dos, pour une pose de profil (même place que porte_dos)."""
     a, b = DOS["prise"]
     inc = pose.get("incline", 0)
-    return dict(prise=(a - inc * b / 24, b * co.KY + retard), angle=DOS["angle"] + inc * 2.4,
-                allonge=DOS["allonge"], ouverture=0, plan="fond")
+    import sepale as sp
+    if sp.FERME_STYLE == "lance":
+        e = _dos_bouton(48, co.col(93), inc, retard=retard)
+        e["plan"] = "fond"
+        return e
+    angle, dx = angle_dos(inc)
+    return dict(prise=(a + dx - inc * b / 24, b * co.KY + retard), angle=angle,
+                allonge=DOS["allonge"], ouverture=0, plan="fond", dos=True)
 
 
 def _rangee(duree=90):
@@ -478,7 +550,7 @@ FENTE_ECLAIR = [
 ]
 FENTE_ECLAIR_RANGEE = FENTE_ECLAIR[:-1] + [
     (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
-            sepale=dict(_au_dos({}, -4), angle=-35)), 70),
+            sepale=_au_dos({}, -4)), 70),
     _rangee(90),
 ]
 # --- Le jab (premier coup), 6 décembre au soir : demande de Raph, « pas d'animation, juste la lame qui avance et
@@ -504,8 +576,15 @@ JAB_LAME = [
 # arrière en se tassant, puis se plie en avant et descend pendant que la lame part ; la cape suit en retard. La fin
 # reste EN GARDE, l'arme en main, pour enchaîner (le rangement est une animation à part, « rangement »).
 # Aucun effet lumineux sur ce coup (demande de Raph) : ni traînée, ni éclat, ni lueur. Pointe à +70 px des pieds.
-def _jab_engage(k):
-    """k : amplitude du corps (1 : modéré, 1,4 : engagé)."""
+# 7 décembre, retour de Raph (le jab « un peu plus long, portée + ») : la lame sort de 12 px de plus au coup porté
+# (pointe à +82 px des pieds au lieu de +70 ; portee_1 76 au lieu de 64). 0 rend le jab du 6 décembre.
+JAB_PLUS = 12
+
+
+def _jab_engage(k, plus=None):
+    """k : amplitude du corps (1 : modéré, 1,4 : engagé) ; plus : px de lame en plus au coup porté."""
+    plus = JAB_PLUS if plus is None else plus
+
     def c(v):
         return int(round(v * k))
     return [
@@ -513,13 +592,13 @@ def _jab_engage(k):
         (_estoc((3, 7), 92, -10, -c(2), [(-7, 0), (5, 0)], bob=c(2), cou_dy=1,
                 cape=dict(leve=6, devant=-5, avant=(2, -1), ourlet=(1, 0))), 70),
         # départ : il se plie en avant et descend, le pied avant glisse ; la cape n'a pas suivi
-        (_estoc((14 + c(1), 5), 90, 1, c(5), [(-9, 0), (8, 0)], bob=c(3), x=1,
+        (_estoc((14 + c(1), 5), 90, 1 + plus, c(5), [(-9, 0), (8, 0)], bob=c(3), x=1,
                 cape=dict(leve=14, devant=2, avant=(2, -1))), 25),
         # tenue : plié, la lame au bout ; la cape arrive
-        (_estoc((15 + c(1), 5), 90, 4, c(6), [(-9, 0), (8, 0)], bob=c(3), x=1,
+        (_estoc((15 + c(1), 5), 90, 4 + plus, c(6), [(-9, 0), (8, 0)], bob=c(3), x=1,
                 cape=dict(leve=30, devant=7, long=1, onde=1, avant=(1, -1))), 50),
         # la lame rentre, il se relève à moitié, la cape dépasse
-        (_estoc((12, 5), 91, -4, c(4), [(-8, 0), (7, 0)], bob=c(2), x=1,
+        (_estoc((12, 5), 91, -4 + plus // 2, c(4), [(-8, 0), (7, 0)], bob=c(2), x=1,
                 cape=dict(leve=28, devant=8, onde=-1, avant=(1, -1))), 50),
         # en garde : un peu fléchi, l'arme pointée devant
         (_estoc((9, 6), 90, -6, c(2), [(-7, 0), (6, 0)], bob=1, cape=dict(leve=14, devant=3, avant=(1, 0))), 60),
@@ -527,8 +606,21 @@ def _jab_engage(k):
     ]
 
 
-JAB_MODERE = _jab_engage(1.0)
-JAB_ENGAGE = _jab_engage(1.4)
+# La lame du jab : au-delà de cette longueur, la hampe de bois sombre apparaît entre la poignée et la lame
+# (None : sepale.LAME_MAX, 34 px, comme les autres coups). 7 décembre (retour de Raph : « le manche est un tout
+# petit peu trop long pour la première attaque ») : 38, la hampe raccourcit de 4 px, la portée reste (+82 px).
+# Essais : lame 42 (hampe presque absente), portée réduite à +78 (JAB_PLUS 8, lame 34 ou 38) ou +76 (6, lame 40).
+JAB_LAME_MAX = 38
+
+
+def _lame_jab(images):
+    if JAB_LAME_MAX is None:
+        return images
+    return [(dict(p, sepale=dict(p["sepale"], lame_max=JAB_LAME_MAX)) if "sepale" in p else p, d) for p, d in images]
+
+
+JAB_MODERE = _lame_jab(_jab_engage(1.0))
+JAB_ENGAGE = _lame_jab(_jab_engage(1.4))
 JAB = "engage"          # "lame" : la lame seule (6 décembre au soir) ; "modere" : corps moins engagé
 ESTOC_1_GESTE = ESTOC_1
 ESTOC_1 = {"lame": JAB_LAME, "modere": JAB_MODERE, "engage": JAB_ENGAGE, "geste": ESTOC_1}[JAB]
@@ -545,7 +637,14 @@ if FENTE == "eclair":
 # relevée. L'arc s'accélère (peu d'écart entre les deux premières images de préparation, beaucoup ensuite).
 # Chaque partie a son retard : les épaules partent d'abord, le buste suit, les jambes pivotent (le pied avant
 # se soulève un instant), la cape s'ouvre en dernier, gonfle, et retombe pendant que lui est déjà en garde.
+# 7 décembre, retour de Raph (la portée du balayage « augmente aussi un peu ») : la hampe sort de 10 px de plus pendant l'arc
+# (portee_3 84 au lieu de 74). 0 rend le balayage du 6 décembre.
+BALAI_PLUS = 10
+
+
 def _balai(main, theta, penche, pieds, bob=2, allonge=14, cape=None, effets=None, **k):
+    if allonge >= 12:
+        allonge += BALAI_PLUS          # l'arc et la fin ; la préparation (arme courte, derrière lui) ne change pas
     sp_ = dict(mv_.balai(theta, allonge), ouverture=0,
                plan="devant" if 0 <= theta % 360 <= 180 else "fond")
     return _estoc(main, 0, 0, penche, pieds, bob, cape, effets=effets, sepale=sp_, **k)
@@ -586,7 +685,7 @@ RANGEMENT = [
     (_estoc((5, 3), 30, -10, 0, [(-6, 0), (6, 0)], bob=1, x=1, cape=dict(leve=6, devant=0, avant=(0, 0))), 50),
     # il glisse l'arme dans son dos, par-dessus l'épaule
     (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, x=1, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
-            sepale=dict(_au_dos({}, -4), angle=-35)), 60),
+            sepale=_au_dos({}, -4)), 60),
     _rangee(80),
 ]
 
@@ -626,9 +725,9 @@ def _plongee(b):
                 sepale=dict(ouverture=0, angle=-25, allonge=-6, plan="fond")), 90),
         # il pivote : la pointe vers le bas et vers l'avant, le buste au-dessus
         (_estoc((6, 5), 160 - b // 2, -4, 3, _PLONGE_AIR, bob=-2, cape=dict(leve=38, devant=2, avant=(2, -1))), 90),
-        # dernier armé : il se ramasse sur l'arme, l'aiguille brille
-        (_estoc((5, 4), a - 4, -2, 2, [(-5, -8), (2, -9)], bob=-3, cape=dict(leve=46, devant=0, avant=(1, -1)),
-                effets=[("lueur", 2)]), 60),
+        # dernier armé : il se ramasse sur l'arme (7 décembre, soir : plus de lueur au bout de l'aiguille, « la boule
+        # lumineuse fait bizarre » ; aucun effet lumineux sur ce coup)
+        (_estoc((5, 4), a - 4, -2, 2, [(-5, -8), (2, -9)], bob=-3, cape=dict(leve=46, devant=0, avant=(1, -1))), 60),
         # le piqué : l'aiguille sortie jusqu'au bout, dans la pente ; traînée, traits de vitesse
         (_estoc(m, a, 10, pc, _PLONGE_CHUTE, bob=-3, cape=dict(_CHUTE, onde=1),
                 effets=[("traine", 26, 2.5), ("vitesse", 0, b)]), 40),
@@ -636,7 +735,7 @@ def _plongee(b):
                 effets=[("sillage", 22, 7), ("vitesse", 1, b)]), 40),
         # la pointe touche : il reste perché sur l'arme plantée (même pose, la cape continue de monter) ; l'onde part
         (_estoc(m, a, 10, pc, _PLONGE_CHUTE, bob=-3, cape=dict(_CHUTE, leve=78, devant=-2, onde=1, gonfle=1),
-                effets=[("eclat", 5), ("onde", 12, 3), ("debris", 0)]), 70),
+                effets=[("onde", 12, 3), ("debris", 0)]), 70),   # l'éclat en étoile retiré (lumineux) ; la salle ajoute nuages, cailloux, fissures
         # il se laisse tomber sur ses pieds, la hampe rentre ; l'onde s'élargit, les éclats retombent
         (_estoc((7, 6), 164 - b // 2, _pointe_au_sol((7, 6), 164 - b // 2, 2, 0, 0), 3, [(-7, -2), (5, -1)], bob=2,
                 cape=dict(leve=52, devant=6, avant=(1, -1)),
@@ -650,7 +749,7 @@ def _plongee(b):
         (_estoc((8, 1), 140, _pointe_au_sol((8, 1), 140, 2, 0, -3), 1, [(-6, 0), (6, 0)], bob=2,
                 cape=dict(leve=8, devant=2, avant=(0, 0))), 70),
         (_estoc((-1, -1), -20, -10, 0, [(-5, 0), (6, 0)], bob=0, cape=dict(leve=4, devant=-2, ourlet=(1, 0)),
-                sepale=dict(_au_dos({}, -4), angle=-35)), 70),
+                sepale=_au_dos({}, -4)), 70),
         _rangee(90),
     ]
 
@@ -803,8 +902,16 @@ def dessiner_porte(pose, retard=0):
     prise = e.pop("prise")
     sp.dessiner(d, (48 + prise[0], co.col(93) + prise[1]), sp.etat(**e))
     d.contour()
+    mv.decaler(d, pose.get("dy", 0))     # le corps est déjà décalé par mv.dessiner
     vide = t.c == None  # noqa: E711
     t.c[vide] = d.c[vide]
+    if e.get("dos") and sp.FERME_STYLE == "lance":
+        # comme sur la référence : la boule de laiton et la hampe passent devant le bord de la cape (la sangle),
+        # les trois feuilles restent derrière la capuche
+        gy = int(math.floor(co.col(93) + prise[1])) + pose.get("dy", 0)
+        devant = d.occ.copy()
+        devant[:gy - 1] = False
+        t.c[devant] = d.c[devant]
     return t
 
 

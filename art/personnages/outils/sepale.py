@@ -140,6 +140,9 @@ def _petales(G, E, V):
             k_global += 1
             o = min(1.0, max(0.0, o))
             ech = 1.0 + (E["taille"] - 1.0) * min(1.0, o)      # la nervure sort ses segments en s'ouvrant
+            if FERME_STYLE == "lance":
+                # nouvelle forme : les nervures sortent du collier (télescopiques) en même temps qu'elles s'ouvrent
+                ech = 0.3 + (E["taille"] - 0.3) * _lisse(0.0, 0.85, o)
             L = NERVURE * C["long"] * ech
             # ease : les nervures ralentissent en fin de course (le mécanisme se cale)
             phi = 2 * math.pi * k / n + math.radians(C.get("decal", 0) + E["tour"])
@@ -230,14 +233,24 @@ def _proj(p):
 # FERME_STYLE : "fleur" (le bouton calculé en 3D, jusqu'au 6 décembre) ou "fuseau".
 # FUSEAU : largeur à la base (px), où commence la lame (u depuis la main), bandes en spirale (0 : aucune),
 # longueur de la pointe de métal.
-FERME_STYLE = "fuseau"
+# « lance » (8 décembre, nouvelle forme choisie par Raph, lance.py) ; « fuseau » : l'aiguille fermée du 7 décembre
+FERME_STYLE = "lance"
 FUSEAUX = {"fin": dict(base=3.2, debut=9, bandes=0, metal=3),
            "moyen": dict(base=4.0, debut=9, bandes=0, metal=3),
-           "bandes": dict(base=3.6, debut=9, bandes=2, metal=3)}
+           "bandes": dict(base=3.6, debut=9, bandes=2, metal=3),
+           # 7 décembre (retour de Raph : au dos, « l'aiguillon fait un peu trop penser à une antenne car il passe
+           # directement de 3 pixels à 1 pixel ; remets-lui une forme triangulaire plus douce ») : la largeur passe
+           # par 2 px (décalée d'un demi-pixel vers l'ombre), et le profil reste plein plus longtemps (ogive douce).
+           # Essais : « seuil » (le 3 px plus long, cassure aussi brutale), ogive seule (bulbe), « 321 » (droit,
+           # plus maigre), « 4321 » (base de 4 px, trop lourd), pointe de métal de 2 px (moins nette).
+           "doux": dict(base=3.3, debut=9, bandes=0, metal=3, pair=True, seuil=0.2, courbe=0.7),
+           "321": dict(base=3.2, debut=9, bandes=0, metal=3, pair=True, seuil=0.3),
+           "4321": dict(base=4.0, debut=9, bandes=0, metal=3, pair=True, seuil=0.2, courbe=0.85)}
 # Quand la hampe sort (allonge > 0 : l'estoc), la lame garde au plus LAME_MAX px et la hampe de bois apparaît
 # entre la poignée et elle ; None : une seule lance effilée de la main à la pointe.
 LAME_MAX = 34
-FUSEAU = "fin"
+FUSEAU = "doux"          # "fin" : celui du 6 décembre (3 px puis 1 px)
+SEUIL_OUVERT = 0.5     # nouvelle forme : en deçà, l'ouverture est dessinée à plat (lance.mecanisme) ; au-delà, la corolle 3D
 SEUIL_FUSEAU = 0.16     # au-delà de cette ouverture, les pétales s'écartent : on revient au modèle 3D
 
 
@@ -256,8 +269,9 @@ def _fuseau(t, G, E):
     if u1 - u0 < 8:
         u0 = u1 - 8
     ub = u0                                        # fin de la poignée
-    if LAME_MAX and u1 - u0 > LAME_MAX:
-        u0 = u1 - LAME_MAX
+    lame_max = E.get("lame_max", LAME_MAX)        # un coup peut garder une lame plus longue (hampe plus courte)
+    if lame_max and u1 - u0 > lame_max:
+        u0 = u1 - lame_max
     w0 = F["base"] + 6 * max(0.0, o)
     gx, gy = G
     m = t.vide()
@@ -265,15 +279,22 @@ def _fuseau(t, G, E):
     rx, ry = xs + 0.5 - (gx + 0.5), ys + 0.5 - (gy + 0.5)
     u = (rx * dx + ry * dy) / k
     v = -rx * dy + ry * dx
-    # largeur : elle s'effile en droite ligne de la bague à la pointe (0,9 px), sans épaulement
+    # largeur : elle s'effile de la bague à la pointe (0,9 px), sans épaulement ; « courbe » < 1 : le profil
+    # reste large plus longtemps, puis se referme (ogive) ; 1 : en droite ligne
     f = np.clip((u - u0) / max(1.0, (u1 - u0)), 0, 1)
-    w = w0 + (0.9 - w0) * f
-    # largeurs impaires seulement (3 puis 1 px…) : une largeur paire ne se centre pas sur l'axe, la lame
-    # s'effilait d'un seul côté
-    w = 1 + 2 * np.floor((w - 1) / 2 + 0.35) + 0.2
-    lame = (u >= u0) & (u <= u1) & (np.abs(v) <= w / 2)
+    w = 0.9 + (w0 - 0.9) * (1 - f) ** F.get("courbe", 1.0)
+    if F.get("pair"):
+        # toutes les largeurs (3, 2, 1) : le palier de 2 px adoucit le passage ; il penche du côté de l'ombre
+        w = np.floor(w + F.get("seuil", 0.35)) + 0.2
+    else:
+        # largeurs impaires seulement (3 puis 1 px…) : une largeur paire ne se centre pas sur l'axe, la lame
+        # s'effilait d'un seul côté
+        w = 1 + 2 * np.floor((w - 1) / 2 + F.get("seuil", 0.35)) + 0.2
     # éclairage : la lumière vient d'en haut à gauche
     lx, ly = float(LUMIERE[0]), float(LUMIERE[1])
+    # une largeur paire se décale d'un demi-pixel vers l'ombre (le côté clair garde son bord droit)
+    dec = np.where(np.floor(w) % 2 == 0, -0.5 * np.sign(-dy * lx + dx * ly), 0.0) if F.get("pair") else 0.0
+    lame = (u >= u0) & (u <= u1) & (np.abs(v - dec) <= w / 2)
     cote = np.sign(v) * (-dy * lx + dx * ly)        # > 0 : le flanc tourné vers la lumière
     rel = np.abs(v) / np.maximum(w / 2, 0.5)
     metal = u > u1 - F["metal"]
@@ -311,6 +332,14 @@ def dessiner(t, G, E, variante=None, ordre=None):
     """Peint le Sépale sur la toile t, main en G (x, y), dans l'état E. Rend le masque peint."""
     ouv = E["ouverture"]
     o_max = max(ouv) if isinstance(ouv, (list, tuple)) else ouv
+    if FERME_STYLE == "lance":
+        import lance
+        if o_max <= 0.001 or E.get("dos"):
+            return lance.dessiner(t, G, E)
+        o_moy = float(np.mean(ouv)) if isinstance(ouv, (list, tuple)) else float(ouv)
+        if o_moy < SEUIL_OUVERT:
+            # l'ouverture et la fermeture : le mécanisme dans le plan de l'arme (lance.mecanisme)
+            return lance.mecanisme(t, G, E, o_moy / SEUIL_OUVERT)
     if FERME_STYLE == "fuseau" and o_max <= SEUIL_FUSEAU and E.get("taille", 1.0) <= 1.0 + 1e-6 or (
             FERME_STYLE == "fuseau" and o_max <= 0.001):
         return _fuseau(t, G, E)
@@ -321,7 +350,12 @@ def dessiner(t, G, E, variante=None, ordre=None):
     o_moy = float(np.mean([p["ouverture"] for p in pieces]))
     # hampe, moyeu, aiguille, curseur : à la profondeur du moyeu
     pieces.append(dict(type="hampe", z=zh + (100 if E["dessous"] > 6 else 0)))
-    if o_moy > 0.25 and E["dessous"] > 6:
+    if FERME_STYLE == "lance" and o_moy > 0.02:
+        # les petits bras (nouvelle forme) : pendant l'ouverture on les voit pousser les nervures (par-dessus) ;
+        # ouverte, ils restent sous la corolle (derrière les pétales, sauf vue par-dessous)
+        zb = zh + 200 if o_moy < 0.8 or E["dessous"] > 6 else -1e9
+        pieces.append(dict(type="entretoises", z=zb, nervures=[p["nervure"] for p in pieces if p.get("type") == "petale"]))
+    elif o_moy > 0.25 and E["dessous"] > 6:
         pieces.append(dict(type="entretoises", z=zh + 99, nervures=[p["nervure"] for p in pieces if p.get("type") == "petale"]))
     pieces.sort(key=lambda p: (p["z"], -p["couche"] if "couche" in p else 0))
     avant = t.occ.copy()
@@ -342,6 +376,17 @@ def dessiner(t, G, E, variante=None, ordre=None):
             peint |= _hampe(t, g3, H, d, E, V, o_moy)
             continue
         if p["type"] == "entretoises":
+            if FERME_STYLE == "lance":
+                c3 = curseur_3d(g3, d, E, o_moy)
+                vide = ~t.occ if p["z"] < 0 else None
+                for P in p["nervures"]:
+                    bout = P[len(P) * 2 // 5]
+                    peint |= ligne(c3, bout, "taupe", vide)
+                    bx, by = int(round(bout[0] - 0.5)), int(round(bout[1] - 0.5))
+                    if 0 <= bx < t.w and 0 <= by < t.h and (vide is None or vide[by, bx]):
+                        t.c[by, bx] = "or"          # l'articulation du bras sur la nervure
+                        peint[by, bx] = True
+                continue
             cur = E["curseur"] if E["curseur"] is not None else o_moy
             c3 = g3 + d * (MOYEU + E["allonge"] - 13 + 6 * cur)
             for P in p["nervures"]:
@@ -404,6 +449,8 @@ def dessiner(t, G, E, variante=None, ordre=None):
 
 def _hampe(t, g3, H, d, E, V, o):
     """La hampe (bois sombre), la poignée, les bagues, le moyeu de laiton, l'aiguille, le curseur et le fermoir."""
+    if FERME_STYLE == "lance":
+        return _hampe_lance(t, g3, H, d, E, V, o)
     m = t.vide()
 
     def p(u):
@@ -443,6 +490,25 @@ def _hampe(t, g3, H, d, E, V, o):
         if f < 0.98:
             m |= seg(uf, uf + 1, "or", 3)
     return m
+
+
+def _hampe_lance(t, g3, H, d, E, V, o):
+    """Nouvelle forme (8 décembre) : la lance elle-même (fer, collier, hampe cerclée), les sépales rabattus, et le
+    curseur de laiton qui remonte la hampe en poussant les petits bras."""
+    import lance
+    m = lance.hampe_ouverte(t, (float(g3[0]), float(g3[1])), E, o)
+    cur = E["curseur"] if E["curseur"] is not None else min(1.0, o * 1.4)
+    uc = MOYEU + E.get("allonge", 0.0) - 12 + 7 * cur
+    q = g3 + d * uc
+    q2 = g3 + d * (uc + 1.5)
+    mm = t.trait([(float(q[0]), float(q[1])), (float(q2[0]), float(q2[1]))], 2)
+    t.c[mm] = "or"
+    return m | mm
+
+
+def curseur_3d(g3, d, E, o):
+    cur = E["curseur"] if E["curseur"] is not None else min(1.0, o * 1.4)
+    return g3 + d * (MOYEU + E.get("allonge", 0.0) - 12 + 7 * cur + 0.75)
 
 
 # --- Essai rapide -----------------------------------------------------------------------------

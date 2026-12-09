@@ -1,4 +1,4 @@
-# Reprise : création des personnages (état au 6 décembre 2026)
+# Reprise : création des personnages (état au 9 décembre 2026)
 
 À lire en premier par la conversation qui reprend le travail sur le héros et le peuple, avec la skill
 `atelier-personnages` (`.claude/skills/`) : méthode, réglages, outils de vérification (`outils/`).
@@ -26,9 +26,32 @@ l'air, correction des coins, glissade et saut muraux, ruée (E, L1), poussière 
 parade et planage inchangés (démo comparée image par image). **La glissade et la ruée tiennent une image
 provisoire** : leurs poses sont à dessiner (liste et ordre : `docs/locomotion.md` § 5). Tests :
 `outils/test_locomotion.gd`, `outils/test_locomotion_web.js`.
+**7 décembre (retour de Raph sur le site)** → `docs/locomotion.md` § 10 et `docs/sepale-mecanique.md` § 17 :
+ruée et saut mural sont des capacités de départ, L1 convient ; ruée à 470 px/s, **poses de la ruée** (plus basse)
+et **de la glissade murale** (cape tirée vers le haut contre la paroi) dessinées ; glissade limitée à 2,5 s (les
+mains cèdent, il lâche) ; **un seul saut mural** avant de retoucher le sol ; réception lourde plus marquée (onde au
+sol, poussière) et réception normale sans effet, comme avant ; **enchaînement jab → balayage** (fente du milieu
+retirée), jab et balayage plus longs.
+**7 décembre (fin)** → `docs/sepale-mecanique.md` § 17 (fin) et `docs/animations-heros.md` (dernière section) :
+fuseau du Sépale fermé plus doux ; **arme au dos** : une seule règle pour toutes les poses (`anim_sepale.angle_dos` :
+-36° et reculée de 4 px buste droit, course à -33°), allonge -12 ; **réception lourde** avec nuages de poussière ;
+**plongeante sans aucune lueur**, impact joué par la salle (ondes, nuages, cailloux, fissures) ; **page web** : salle
+de démonstration propre (escalier jusqu'au promontoire, colonne d'air lisible, deux vrais murs ; sans mannequin ni
+lance-graines, que la salle Godot garde). Tout est sur la PR n° 8 (branche `site-web/charming-goodall-viidz9`) et dans
+l'artefact.
+**8 et 9 décembre : nouvelle arme, la lance aux sépales** (d'après `art/personnages/reference/sepale-lance-reference.jpg`,
+pour ne plus ressembler à l'aiguillon de Hollow Knight) : lance des coups, bouton au dos (2 px plus près du dos, haut
+affiné), **vrai mécanisme d'ouverture** (déverrouillage des sépales, petits bras, nervures, toile) visible en jeu
+(parade 0,20 s, déploiement 0,27 s), fermeture de parade horizontale (0,16 s) ; bout de pied sous l'accroupi
+→ `docs/sepale-mecanique.md` § 18 et `docs/locomotion.md` § 12.
+**9 décembre : PR n° 8 et n° 11 fusionnées dans `main` à la demande de Raph** : le site montre cette version.
 À faire ensuite, dans l'ordre que Raph choisira :
-0. Faire juger la locomotion en jouant (§ 9 de `docs/locomotion.md`), puis les planches de variantes de la
-   glissade murale, du saut mural et de la ruée.
+0. Juger en jouant la nouvelle arme (ouverture, fermeture, repos au dos) ; bruitages du mécanisme à imaginer.
+   **8 décembre : accroupi** (bas tenu au sol, 0,5 × la marche, passe sous 2 tuiles ; version « carapace »
+   choisie par Raph, relevée d'un pixel ; `docs/locomotion.md` § 12) : à juger en jouant.
+   **8 décembre : réception lourde dessinée** (la réception normale pliée de 2 px de plus, choix de Raph après trois
+   variantes ; `docs/locomotion.md` § 11) : à juger en jouant. Ensuite : le saut mural dessiné ; la même salle propre dans Godot s'il
+   le veut ; remettre une cible et des graines quand il le demandera.
 1. Recueillir son avis en jouant : `attente_combo`, `temps_rangement`, pente de la plongeante (`PLONGE_BIAIS`,
    `pente_plonge`), hauteur et durée du saut, capuche en mouvement (pointe : `capuche.POINTES` ; yeux ; cou).
 2. Défauts connus : l'étincelle de touche de la salle apparaît encore sur le jab ; pieds qui glissent un peu

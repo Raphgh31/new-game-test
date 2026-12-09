@@ -51,6 +51,7 @@ var vent := []                 # pixels de vent le long de la corolle (planage) 
 var hasard := RandomNumberGenerator.new()
 ## Locomotion (7 décembre, docs/locomotion.md) : glissade murale et ruée n'ont pas encore leurs poses dessinées.
 ## En attendant, chacune tient UNE image existante (provisoire, à remplacer par les planches à venir) :
+## images de secours si la feuille n'a pas les rangées « ruee », « glissade_mur », « glissade_cede »
 const PROVISOIRE := {"mur": ["descente", 1], "ruee": ["course", 2]}
 var special := ""               # « mur » ou « ruee » : l'image provisoire est tenue
 var trainee: Node2D             # la traînée de la ruée (silhouettes qui s'effacent), dessinée dans le monde
@@ -164,7 +165,7 @@ func _process(delta: float) -> void:
 			return
 	_fantomes(delta)
 	if corps.etat in PROVISOIRE:
-		_tenir(corps.etat)
+		_tenir(corps.etat, delta)
 		_afficher()
 		return
 	if special != "":
@@ -201,7 +202,62 @@ func _orienter(dir: float, vx: float) -> void:
 		sens = int(signf(dir))
 
 
+const ACCROUPI := ["accroupi_entree", "accroupi", "accroupi_marche", "accroupi_pli1", "accroupi_pli2",
+		"accroupi_marche_pli1", "accroupi_marche_pli2"]
+const PAS_PLI := 0.07           # s entre deux états de la pointe pliée (levée, à moitié, écrasée)
+var pli := 0                    # 0 : pointe levée ; 1, 2 : pliée sous un plafond bas
+var t_pli := 0.0
+
+
+## Accroupi (8 décembre) : l'entrée se joue entière, puis le repos (il respire) ou la marche accroupie (au pas,
+## d'après la distance) ; quand il se relève, la sortie, puis la locomotion debout reprend. Rend vrai s'il a
+## décidé de l'image.
+func _accroupi(v: float) -> bool:
+	if corps.accroupi:
+		if nom == "reception_lourde" and image <= 1 and not fini:
+			return true                    # l'impact d'une chute se voit, puis il s'accroupit
+		if nom == "accroupi_entree":
+			if fini:
+				_jouer_accroupi("accroupi_marche" if v > 4.0 else "accroupi")
+			return true
+		if not nom in ACCROUPI:
+			pli = 0
+			jouer("accroupi_entree")
+		else:
+			_jouer_accroupi("accroupi_marche" if v > 4.0 else "accroupi")
+		return true
+	pli = 0
+	if nom in ACCROUPI:
+		jouer("accroupi_sortie")
+		return true
+	if nom == "accroupi_sortie" and not fini:
+		return true
+	return false
+
+
+## Sous un plafond bas, la pointe de la capuche se plie contre lui en deux temps (et se relève de même dehors) ;
+## on passe d'une rangée à l'autre à la même image : le pas et la respiration continuent.
+func _jouer_accroupi(base: String) -> void:
+	var cible := 2 if corps.plafond_bas() else 0
+	t_pli += get_process_delta_time()
+	if pli == cible:
+		t_pli = 0.0
+	elif t_pli >= PAS_PLI:
+		t_pli = 0.0
+		pli += signi(cible - pli)
+	var n := base if pli == 0 else "%s_pli%d" % [base, pli]
+	if not anims.has(n):
+		n = base
+	var meme := nom.split("_pli")[0] == base
+	var c := chrono
+	jouer(n, meme)
+	if meme:
+		chrono = c                     # la même image continue : seule la pointe a changé
+
+
 func _au_sol(dir: float, v: float) -> void:
+	if anims.has("accroupi") and _accroupi(v):
+		return
 	match nom:
 		"demi_tour":
 			if image >= 1 and dir != 0.0:
@@ -211,6 +267,10 @@ func _au_sol(dir: float, v: float) -> void:
 		"reception":
 			# l'impact (première image) se voit toujours ; ensuite marcher l'interrompt
 			if not fini and (dir == 0.0 or image == 0):
+				return
+		"reception_lourde":
+			# l'impact et le fond (deux premières images) se voient toujours
+			if not fini and (dir == 0.0 or image <= 1):
 				return
 		"reception_course":
 			if not fini:
@@ -235,7 +295,7 @@ func _au_sol(dir: float, v: float) -> void:
 		jouer("arret_marche")            # le même arrêt, plus doux
 	elif dir == 0.0 and nom == "reception_course":
 		jouer("arret")                   # on lâche en retombant d'un saut en pleine course
-	elif dir == 0.0 and nom == "reception":
+	elif dir == 0.0 and nom in ["reception", "reception_lourde"]:
 		jouer("arret_marche")
 	elif dir == 0.0 and nom in ["arret", "arret_marche", "repos", "regard"]:
 		pass
@@ -250,12 +310,21 @@ func _derapage(v: float) -> void:
 	corps.evenement.emit("derapage", corps.position + Vector2(sens * 8.0, 0.0), clampf(v / Heros.COURSE, 0.0, 1.0))
 
 
-func _tenir(e: String) -> void:
-	## Glissade murale ou ruée : l'image provisoire, tenue. Il regarde à l'opposé du mur, ou dans le sens de la ruée.
-	var p: Array = PROVISOIRE[e]
+func _tenir(e: String, delta: float) -> void:
+	## Glissade murale ou ruée (7 décembre, retour de Raph : leurs poses dessinées, anim_heros.py) : la ruée se joue une fois (la
+	## dernière image tenue), la glissade boucle, puis tremble quand les mains cèdent (corps.fatigue). Il regarde à
+	## l'opposé du mur, ou dans le sens de la ruée. Sans ces rangées dans la feuille : l'image provisoire, tenue.
 	special = e
 	vitrine = ""
 	sens = corps.sens_ruee if e == "ruee" else corps.sens
+	var n := e
+	if e == "mur":
+		n = "glissade_cede" if corps.fatigue > 0.0 else "glissade_mur"
+	if anims.has(n):
+		jouer(n)
+		_avancer_temps(delta, anims[n])
+		return
+	var p: Array = PROVISOIRE[e]
 	if nom != p[0] or image != p[1]:
 		nom = p[0]
 		image = p[1]
@@ -358,7 +427,9 @@ func _atterrit(vy: float) -> void:
 	en_saut = false
 	if arme:
 		return                             # atterrissage plané : c'est l'arme qui le montre
-	if absf(corps.velocity.x) > SEUIL_COURSE and corps.direction != 0.0:
+	if vy > corps.R.seuil_lourde and anims.has("reception_lourde"):
+		jouer("reception_lourde")          # chute rapide ou longue : la réception, pliée plus bas (8 décembre)
+	elif absf(corps.velocity.x) > SEUIL_COURSE and corps.direction != 0.0:
 		jouer("reception_course")
 	elif vy > SEUIL_IMPACT:
 		jouer("reception")

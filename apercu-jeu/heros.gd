@@ -44,6 +44,7 @@ var saut_mural := false     # en l'air après un saut mural (l'animateur s'orien
 var blocage := 0.0          # > 0 : juste après un saut mural, la commande vers le mur est presque sans effet
 var recuperation := 0.0     # > 0 : juste après une réception lourde, il repart moins vite
 var sens_ruee := 1
+var fatigue := 0.0          # glissade murale : 0 au début, 1 quand les mains cèdent (l'animateur la lit)
 var _en_l_air := false
 var _tampon_saut := 0.0
 var _coyote := 0.0
@@ -55,20 +56,28 @@ var _decroche := 0.0
 var _tampon_ruee := 0.0
 var _recharge := 0.0
 var _ruees := 1
+var _sauts_muraux := 1      # rendus au sol
+var _endurance := 0.0       # s de glissade depuis le dernier passage au sol
+var _epuise := false        # il a lâché le mur, à bout : plus de glissade avant le sol
+var accroupi := false       # bas tenu au sol : boîte basse, il avance à vitesse_accroupi (l'animateur le lit)
+var _forme: CollisionShape2D
+var _rect: RectangleShape2D
+const H_DEBOUT := 37.0
+const H_CAPUCHE_ACCROUPI := 40.0   # haut de la capuche dessinée, accroupi (pointe levée) : 39 px, plus 1
 
 
 func _ready() -> void:
 	if R == null:
 		R = load("res://reglages_heros.tres")
 	_ruees = R.ruees_en_l_air
-	var forme := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
+	_sauts_muraux = R.sauts_muraux
+	_forme = CollisionShape2D.new()
+	_rect = RectangleShape2D.new()
 	# 18×45 jusqu'au 6 décembre ; le corps tassé (55 px au lieu de 63, art/personnages/outils/corps.py) : le col
 	# descend de 8 px, la boîte aussi (la tête, inchangée, dépasse toujours au-dessus)
-	rect.size = Vector2(18, 37)
-	forme.shape = rect
-	forme.position = Vector2(0, -18.5)
-	add_child(forme)
+	_forme.shape = _rect
+	_hauteur(H_DEBOUT)
+	add_child(_forme)
 
 
 func _physics_process(delta: float) -> void:
@@ -90,16 +99,51 @@ func _physics_process(delta: float) -> void:
 	if sol:
 		_coyote = R.coyote
 		_ruees = R.ruees_en_l_air
+		_sauts_muraux = R.sauts_muraux
+		_endurance = 0.0
+		_epuise = false
 	else:
 		_coyote = maxf(0.0, _coyote - delta)
 
+	_maj_accroupi(sol)
 	if etat == "ruee":
 		_pas_ruee(sol)
-	elif _tampon_ruee > 0.0 and R.ruee and _recharge <= 0.0 and (sol or _ruees > 0) and _libre():
+	elif _tampon_ruee > 0.0 and R.ruee and _recharge <= 0.0 and (sol or _ruees > 0) and _libre() and not accroupi:
 		_lancer_ruee(sol)
 	else:
 		_pas_normal(delta, sol)
 	_bouger(delta)
+
+
+# --- Accroupi (8 décembre) ---------------------------------------------------------------------------------
+## Bas tenu au sol, l'arme rangée : il s'accroupit (boîte de hauteur_accroupi, la base aux pieds). Il se relève
+## dès que bas est lâché ou qu'il quitte le sol, mais seulement si la boîte debout tient : sous un plafond trop
+## bas, il reste accroupi.
+func _maj_accroupi(sol: bool) -> void:
+	var veut := R.accroupi and bas and sol and etat == "sol" and _libre()
+	if veut and not accroupi:
+		accroupi = true
+		_hauteur(R.hauteur_accroupi)
+	elif accroupi and not veut and _peut_se_lever():
+		accroupi = false
+		_hauteur(H_DEBOUT)
+
+
+func _hauteur(h: float) -> void:
+	_rect.size = Vector2(18, h)
+	_forme.position = Vector2(0, -h / 2.0)
+
+
+## La boîte debout tiendrait-elle ici ? (la boîte basse, montée de la différence, ne touche rien)
+func _peut_se_lever() -> bool:
+	if not accroupi:
+		return true
+	return not test_move(global_transform, Vector2(0, -(H_DEBOUT - R.hauteur_accroupi)))
+
+
+## Accroupi, un plafond passe-t-il sous la pointe de sa capuche ? (l'animateur la plie contre lui)
+func plafond_bas() -> bool:
+	return accroupi and test_move(global_transform, Vector2(0, -(H_CAPUCHE_ACCROUPI - R.hauteur_accroupi)))
 
 
 ## L'arme est rangée : la locomotion a la main (glissade, saut mural, ruée, chute rapide).
@@ -112,11 +156,13 @@ func _pas_normal(delta: float, sol: bool) -> void:
 		if sepale != null and sepale.plane():
 			velocity.y = sepale.vertical_plane(velocity.y, delta)
 		elif etat == "mur" and velocity.y > 0.0:
-			# la glissade : la chute est freinée jusqu'à la vitesse de glissade, puis la tient
-			if velocity.y > R.glisse_mur:
-				velocity.y = move_toward(velocity.y, R.glisse_mur, R.frein_mur * delta)
+			# la glissade : la chute est freinée jusqu'à la vitesse de glissade, puis la tient ; à la fin de
+			# l'endurance, les mains cèdent : elle accélère jusqu'à glisse_fin, puis il lâche (_maj_mur)
+			var g_mur := lerpf(R.glisse_mur, R.glisse_fin, _cede())
+			if velocity.y > g_mur:
+				velocity.y = move_toward(velocity.y, g_mur, R.frein_mur * delta)
 			else:
-				velocity.y = minf(velocity.y + R.gravite_descente * delta, R.glisse_mur)
+				velocity.y = minf(velocity.y + R.gravite_descente * delta, g_mur)
 		else:
 			var g := R.gravite_montee if velocity.y < 0.0 else R.gravite_descente
 			var plafond := R.chute_max
@@ -134,6 +180,8 @@ func _pas_normal(delta: float, sol: bool) -> void:
 			_coupe = true
 
 	var cible := direction * (COURSE if court else MARCHE)
+	if accroupi:
+		cible = direction * R.vitesse_accroupi    # ni course ni ruée accroupi
 	var a: float
 	if sol:
 		a = R.frein if direction == 0.0 else (R.demi_tour if velocity.x * direction < 0.0 else R.accel)
@@ -153,10 +201,11 @@ func _pas_normal(delta: float, sol: bool) -> void:
 	if etat == "mur":
 		velocity.x = mur * 30.0                    # il reste plaqué au mur (le mur l'arrête)
 
-	if _tampon_saut > 0.0 and (sepale == null or sepale.saut_permis()):
+	if _tampon_saut > 0.0 and (sepale == null or sepale.saut_permis()) and not (accroupi and not _peut_se_lever()):
+		# (sous un plafond trop bas, il ne saute pas : le saut reste en tampon le temps d'en sortir)
 		if sol or _coyote > 0.0:
 			_sauter()
-		elif R.glissade_murale and (etat == "mur" or _grace_mur > 0.0) and _libre():
+		elif R.glissade_murale and (etat == "mur" or _grace_mur > 0.0) and _sauts_muraux > 0 and _libre():
 			_sauter_du_mur()
 
 
@@ -185,6 +234,7 @@ func _sauter_du_mur() -> void:
 	_grace_mur = 0.0
 	_saute = true
 	saut_mural = true
+	_sauts_muraux -= 1                             # un seul saut mural avant de retoucher le sol
 	blocage = R.blocage_mural
 	_ruees = R.ruees_en_l_air
 	sens = -c
@@ -277,12 +327,25 @@ func _maj_mur(sol: bool, delta: float) -> void:
 		if sol or not _libre() or not _mur_a(mur):
 			_quitter_mur()
 			return
+		_endurance += delta
+		fatigue = _cede()
+		if _endurance >= R.endurance_mur:
+			# à bout : il lâche et tombe, sans saut mural possible ni nouvelle glissade avant le sol
+			var m := mur
+			_quitter_mur()
+			_grace_mur = 0.0
+			_epuise = true
+			velocity.x = -m * 40.0
+			evenement.emit("lache", position + Vector2(m * 9.0, -20.0), 1.0)
+			return
 		_decroche = _decroche + delta if direction == -mur else 0.0
 		if _decroche >= R.decroche_mur:
 			_quitter_mur()
 			velocity.x = -mur * 40.0 if mur != 0 else 0.0
 		return
-	if sol or not R.glissade_murale or not _libre() or direction == 0.0 or velocity.y < -40.0:
+	# après le saut mural (un seul) ou à bout de forces, pas de nouvelle glissade avant le sol
+	if sol or not R.glissade_murale or not _libre() or direction == 0.0 or velocity.y < -40.0 \
+			or _epuise or _sauts_muraux <= 0:
 		return
 	var c := int(direction)
 	if _mur_a(c):
@@ -295,7 +358,15 @@ func _maj_mur(sol: bool, delta: float) -> void:
 		evenement.emit("mur", position + Vector2(c * 9.0, -20.0), clampf(velocity.y / R.chute_max, 0.0, 1.0))
 
 
+## 0 pendant la glissade, puis de 0 à 1 pendant la fin (fin_glissade) : les mains cèdent.
+func _cede() -> float:
+	if R.fin_glissade <= 0.0:
+		return 0.0
+	return clampf((_endurance - (R.endurance_mur - R.fin_glissade)) / R.fin_glissade, 0.0, 1.0)
+
+
 func _quitter_mur() -> void:
+	fatigue = 0.0
 	_dernier_mur = mur
 	_grace_mur = R.grace_mur
 	etat = "air"
