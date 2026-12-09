@@ -4,8 +4,7 @@ config_version=5
 [application]
 
 config/name="Aperçu — le héros"
-config/name.web="The Sun Shadow"
-run/main_scene="res://monde/hameau/region.tscn"
+run/main_scene="res://apercu.tscn"
 config/features=PackedStringArray("4.7")
 
 [display]
