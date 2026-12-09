@@ -21,7 +21,7 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 - **Région « Le Hameau des Ronces »** (9 décembre) : 30 salles jouables dans Godot (scène principale), décor généré en Python (`art/decor/outils/`), salles construites par `outils/construire_region.gd`, testées par `outils/test_region.gd` ; carte, architecture, écologie, provisoire → `docs/hameau-des-ronces.md`.
 - L'arme, le **Sépale mécanique** (estoc, parade, planage ; dessin, machine d'états, réglages) → `docs/sepale-mecanique.md`. **Nouvelle forme le 8 décembre** : lance aux deux sépales, bouton au dos, d'après `art/personnages/reference/sepale-lance-reference.jpg` (`outils/lance.py`, § 18) ; vrai mécanisme d'ouverture (sépales, petits bras, toile) et fermeture horizontale le 9.
 - **Reprendre le travail sur les personnages : lire d'abord `docs/reprise-personnages.md`** (état, décisions validées, en suspens, image de référence).
-- **Site provisoire « The Sun Shadow »** (jeu web, manette DualSense) : https://raphgh31.github.io/new-game-test/, publié depuis `main` seulement (`outils/site.py`, `.github/workflows/site.yml`).
+- **Site provisoire « The Sun Shadow »** : https://raphgh31.github.io/new-game-test/, publié depuis `main` seulement (`outils/site.py`, `.github/workflows/site.yml`). Depuis le 9 décembre : le Hameau des Ronces, export web du jeu Godot (plus la salle grise de test, qui reste dans l'artefact « Aperçu du Vagabond »).
 - Méthode et outils de vérification (variantes, relevé au pixel, film Godot, test web) : skill `atelier-personnages` (`.claude/skills/`), scripts dans `outils/`.
 
 ## Façon de travailler

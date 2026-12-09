@@ -239,8 +239,16 @@ mesurer sur le PC (F4) et sur un téléphone. Piste si besoin : regrouper les pl
 - La galerie haute de 02 (et son souvenir) attend une capacité future.
 - Les sensations de jeu n'ont **pas** été réglées en salle grise avant le dessin (la demande allait droit à la
   région) : distances de saut prudentes (au plus 4 à 5 tuiles de haut entre deux appuis).
-- La page web et le site « The Sun Shadow » ne contiennent pas la région (ils copient l'aperçu en JavaScript) ;
-  la région est dans Godot seulement. **La scène principale du projet est maintenant la région** ; l'aperçu
+- **Le site « The Sun Shadow » montre la région** (demande de Raph, 9 décembre : « mets le Web à jour et supprime
+  la chambre de test ») : `outils/site.py` exporte le vrai jeu Godot pour le web (préréglage « Web »
+  d'`apercu-jeu/export_presets.cfg`, sans fils d'exécution, donc sans en-tête spécial ; titre réglé par
+  `config/name.web`), à la place de la salle grise en JavaScript. Le modèle d'export web s'installe par
+  `python3 outils/modeles_web.py` (il lit seulement 10 Mo dans l'archive de 1,3 Go des modèles) ; le workflow
+  installe Godot 4.7.2 puis exporte. À charger : ≈ 44 Mo (moteur 39,5 Mo, données 3,9 Mo), moins si GitHub Pages les
+  compresse. **Sur téléphone, pas de boutons tactiles** (le jeu Godot n'en a pas encore) : clavier ou manette.
+  L'artefact « Aperçu du Vagabond » (salle grise, `apercu-jeu/web`) ne change pas ; un essai d'y mettre la région a
+  été abandonné (le serveur d'artefacts refuse les fichiers `.pck` et les fichiers de plus de 32 Mio).
+- **La scène principale du projet est maintenant la région** ; l'aperçu
   s'ouvre par `res://apercu.tscn` (F6 dans l'éditeur ; `outils/film.sh` et `journal.sh` le nomment).
 - 720p, 1440p, Steam Deck : la question des bandes reste ouverte (inchangé).
 

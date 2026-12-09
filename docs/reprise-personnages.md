@@ -16,7 +16,7 @@ en jouant (`attente_combo`, `temps_rangement`, impact de la plongeante, arc du b
 **7 décembre** : déplacements ×1,15 (animations et cadence inchangées), saut de 93 px, jeu à la manette (DualSense),
 plongeante tolérante (bas + saut, ou bas + estoc, dans n'importe quel ordre en l'air) et **toujours en diagonale raide**
 (25°, du côté du regard ou du joystick) → `docs/sepale-mecanique.md` § 16. Manette confirmée par Raph sur le site.
-**Site provisoire « The Sun Shadow »** : https://raphgh31.github.io/new-game-test/ (écran de jeu seul, construit par
+**Site provisoire « The Sun Shadow »** : https://raphgh31.github.io/new-game-test/ (depuis le 9 décembre, le Hameau des Ronces exporté de Godot à la place de l'écran de jeu de la salle grise ; construit par
 `outils/site.py`, publié par `.github/workflows/site.yml` **depuis `main` seulement** : fusionner la PR pour mettre en
 ligne). L'artefact « Aperçu du Vagabond » reste l'atelier (la manette n'y marche pas).
 **7 décembre (soir) : locomotion** → `docs/locomotion.md`. Audit, deux machines d'états (locomotion :
