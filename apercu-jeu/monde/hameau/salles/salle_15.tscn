@@ -1,0 +1,642 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://monde/scripts/salle.gd" id="1_1q57q"]
+[ext_resource type="Texture2D" path="res://monde/hameau/fonds/salle_15_p0.png" id="2_47cc7"]
+[ext_resource type="Texture2D" path="res://monde/hameau/fonds/salle_15_p1.png" id="3_8mqeo"]
+[ext_resource type="Texture2D" path="res://monde/hameau/fonds/salle_15_p2.png" id="4_dtfk1"]
+[ext_resource type="Texture2D" path="res://monde/hameau/fonds/salle_15_p3.png" id="5_ych42"]
+[ext_resource type="Texture2D" path="res://monde/hameau/fonds/salle_15_p5.png" id="6_0qmlr"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/racines_6.png" id="7_x836w"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/racines_1.png" id="8_e7tw7"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/racines_5.png" id="9_8fo36"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/arche_racines_1.png" id="10_diw2a"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/racines_4.png" id="11_h6gyu"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/potager_2.png" id="12_nlwij"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/potager_1.png" id="13_wd1n0"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/coque_sol_2.png" id="14_egchv"]
+[ext_resource type="Shader" path="res://monde/shaders/ondulation.gdshader" id="15_u3p7e"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/fruitier_1.png" id="16_0062r"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/fruit_5.png" id="17_2nll4"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/fruit_2.png" id="18_j8e4j"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/herbes_2.png" id="19_k5ntc"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/herbes_1.png" id="20_ied3c"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/herbes_3.png" id="21_1xeux"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/herbes_4.png" id="22_wgjjj"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/herbes_6.png" id="23_ha7ek"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/herbes_5.png" id="24_7q8tm"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/champignons_1.png" id="25_xs4ob"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/vrilles_4.png" id="26_6n072"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/vrilles_3.png" id="27_6r26b"]
+[ext_resource type="TileSet" path="res://monde/hameau/tuiles/noeud.tres" id="28_wiy0r"]
+[ext_resource type="Script" path="res://monde/scripts/plantes/clochettes.gd" id="29_cfu70"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/clochettes_4.png" id="30_iytx4"]
+[ext_resource type="Script" path="res://monde/scripts/plantes/souffle.gd" id="31_yghdt"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/souffle_1.png" id="32_hine1"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/p_graine.png" id="33_1ug4i"]
+[ext_resource type="Script" path="res://monde/scripts/plantes/interaction.gd" id="34_vqbf7"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/halo_mauve.png" id="35_cphqp"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/p_lueur.png" id="36_o3n7o"]
+[ext_resource type="Shader" path="res://monde/shaders/brume.gdshader" id="37_edwni"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/brume.png" id="38_8uep0"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/p_spore.png" id="39_8dstt"]
+[ext_resource type="Texture2D" path="res://monde/images/decor/p_pollen.png" id="40_f1gel"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s4tq0"]
+shader = ExtResource("15_u3p7e")
+shader_parameter/mode = 0
+shader_parameter/amplitude = 1.0
+shader_parameter/vitesse = 0.32
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_i0cw1"]
+shader = ExtResource("15_u3p7e")
+shader_parameter/mode = 2
+shader_parameter/amplitude = 1.0
+shader_parameter/vitesse = 0.32
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b4dfy"]
+shader = ExtResource("15_u3p7e")
+shader_parameter/mode = 0
+shader_parameter/amplitude = 0.5
+shader_parameter/vitesse = 0.32
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ey58o"]
+shader = ExtResource("15_u3p7e")
+shader_parameter/mode = 0
+shader_parameter/amplitude = 0.6
+shader_parameter/vitesse = 0.32
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kti30"]
+size = Vector2(60, 70)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_05qfo"]
+size = Vector2(28, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_so5as"]
+size = Vector2(40, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3mrgv"]
+size = Vector2(28, 44)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_gybdt"]
+blend_mode = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6bcxg"]
+shader = ExtResource("37_edwni")
+shader_parameter/vitesse = 4.0
+shader_parameter/teinte = Color(0.8392157, 0.7921569, 0.6509804, 0.18)
+shader_parameter/largeur_tex = null
+
+[sub_resource type="Gradient" id="Gradient_sc17u"]
+offsets = PackedFloat32Array(0, 1, 0.15, 0.85)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Gradient" id="Gradient_ofbgk"]
+offsets = PackedFloat32Array(0, 1, 0.15, 0.85)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q0imq"]
+size = Vector2(32, 472)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2kdc5"]
+size = Vector2(32, 176)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_11et7"]
+size = Vector2(32, 440)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nwfto"]
+size = Vector2(32, 208)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l08hh"]
+size = Vector2(1088, 32)
+
+[node name="Salle15" type="Node2D" unique_id=1963387633]
+script = ExtResource("1_1q57q")
+id = "15"
+nom = "Le jardin des racines"
+secteur = "noeud"
+origine = Vector2(7168, 1248)
+sorties = [{
+"cote": "gauche",
+"debut": 352.0,
+"fin": 448.0,
+"vers": "13"
+}, {
+"cote": "droite",
+"debut": 320.0,
+"fin": 416.0,
+"vers": "16"
+}]
+ambiance = Color(1, 0.9647059, 0.9019608, 1)
+
+[node name="Ambiance" type="CanvasModulate" parent="." unique_id=2058416247]
+color = Color(1, 0.9647059, 0.9019608, 1)
+
+[node name="P0" type="Parallax2D" parent="." unique_id=775358194]
+z_index = -100
+scroll_scale = Vector2(0.03, 0.02)
+
+[node name="Sprite2D" type="Sprite2D" parent="P0" unique_id=599491532]
+texture = ExtResource("2_47cc7")
+centered = false
+
+[node name="P1" type="Parallax2D" parent="." unique_id=746069352]
+z_index = -90
+scroll_scale = Vector2(0.15, 0.08)
+
+[node name="Sprite2D" type="Sprite2D" parent="P1" unique_id=1142610177]
+texture = ExtResource("3_8mqeo")
+centered = false
+
+[node name="P2" type="Parallax2D" parent="." unique_id=1051949205]
+z_index = -80
+scroll_scale = Vector2(0.3, 0.16)
+
+[node name="Sprite2D" type="Sprite2D" parent="P2" unique_id=964859189]
+texture = ExtResource("4_dtfk1")
+centered = false
+
+[node name="P3" type="Parallax2D" parent="." unique_id=1179167633]
+z_index = -70
+scroll_scale = Vector2(0.55, 0.32)
+
+[node name="Sprite2D" type="Sprite2D" parent="P3" unique_id=1142432855]
+texture = ExtResource("5_ych42")
+centered = false
+
+[node name="P5" type="Parallax2D" parent="." unique_id=757879893]
+z_index = 50
+scroll_scale = Vector2(1.15, 1.08)
+
+[node name="Sprite2D" type="Sprite2D" parent="P5" unique_id=1544223847]
+texture = ExtResource("6_0qmlr")
+centered = false
+
+[node name="DecorLoin" type="Node2D" parent="." unique_id=496235190]
+z_index = -40
+
+[node name="Racines6" type="Sprite2D" parent="DecorLoin" unique_id=707623422]
+position = Vector2(662, -179)
+texture = ExtResource("7_x836w")
+centered = false
+flip_h = true
+
+[node name="Racines1" type="Sprite2D" parent="DecorLoin" unique_id=1268373076]
+position = Vector2(36, -47)
+texture = ExtResource("8_e7tw7")
+centered = false
+flip_h = true
+
+[node name="Racines5" type="Sprite2D" parent="DecorLoin" unique_id=1571508895]
+position = Vector2(425, -207)
+texture = ExtResource("9_8fo36")
+centered = false
+
+[node name="DecorFond" type="Node2D" parent="." unique_id=1160584327]
+z_index = -20
+
+[node name="ArcheRacines1" type="Sprite2D" parent="DecorFond" unique_id=75087122]
+position = Vector2(311, 244)
+texture = ExtResource("10_diw2a")
+centered = false
+
+[node name="Racines4" type="Sprite2D" parent="DecorFond" unique_id=1346421316]
+position = Vector2(-51, 73)
+texture = ExtResource("11_h6gyu")
+centered = false
+
+[node name="Potager2" type="Sprite2D" parent="DecorFond" unique_id=984435495]
+position = Vector2(428, 449)
+texture = ExtResource("12_nlwij")
+centered = false
+
+[node name="Potager1" type="Sprite2D" parent="DecorFond" unique_id=907511792]
+position = Vector2(142, 417)
+texture = ExtResource("13_wd1n0")
+centered = false
+flip_h = true
+
+[node name="CoqueSol2" type="Sprite2D" parent="DecorFond" unique_id=145266207]
+position = Vector2(474, 400)
+texture = ExtResource("14_egchv")
+centered = false
+flip_h = true
+
+[node name="Fruitier1" type="Sprite2D" parent="DecorFond" unique_id=364804061]
+material = SubResource("ShaderMaterial_s4tq0")
+position = Vector2(652, -9)
+texture = ExtResource("16_0062r")
+centered = false
+
+[node name="Fruit5" type="Sprite2D" parent="DecorFond" unique_id=988590908]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(724, 10)
+texture = ExtResource("17_2nll4")
+centered = false
+
+[node name="Fruit2" type="Sprite2D" parent="DecorFond" unique_id=1447096824]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(691, 42)
+texture = ExtResource("18_j8e4j")
+centered = false
+
+[node name="Fruit6" type="Sprite2D" parent="DecorFond" unique_id=489270235]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(678, 82)
+texture = ExtResource("17_2nll4")
+centered = false
+
+[node name="Fruit3" type="Sprite2D" parent="DecorFond" unique_id=508314441]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(822, 7)
+texture = ExtResource("18_j8e4j")
+centered = false
+
+[node name="Fruit7" type="Sprite2D" parent="DecorFond" unique_id=1082599530]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(851, 41)
+texture = ExtResource("17_2nll4")
+centered = false
+
+[node name="Fruit4" type="Sprite2D" parent="DecorFond" unique_id=1422740014]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(861, 80)
+texture = ExtResource("18_j8e4j")
+centered = false
+
+[node name="Fruit8" type="Sprite2D" parent="DecorFond" unique_id=1950552089]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(733, 16)
+texture = ExtResource("17_2nll4")
+centered = false
+
+[node name="Fruit9" type="Sprite2D" parent="DecorFond" unique_id=397178436]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(710, 42)
+texture = ExtResource("18_j8e4j")
+centered = false
+
+[node name="Fruit10" type="Sprite2D" parent="DecorFond" unique_id=1146823744]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(700, 73)
+texture = ExtResource("17_2nll4")
+centered = false
+
+[node name="Fruit11" type="Sprite2D" parent="DecorFond" unique_id=842258344]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(816, 19)
+texture = ExtResource("18_j8e4j")
+centered = false
+
+[node name="Fruit12" type="Sprite2D" parent="DecorFond" unique_id=87633353]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(841, 45)
+texture = ExtResource("17_2nll4")
+centered = false
+
+[node name="Fruit13" type="Sprite2D" parent="DecorFond" unique_id=166663632]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(852, 78)
+texture = ExtResource("18_j8e4j")
+centered = false
+
+[node name="Fruit14" type="Sprite2D" parent="DecorFond" unique_id=984877886]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(722, 35)
+texture = ExtResource("17_2nll4")
+centered = false
+
+[node name="Fruit15" type="Sprite2D" parent="DecorFond" unique_id=798136403]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(702, 58)
+texture = ExtResource("18_j8e4j")
+centered = false
+
+[node name="Fruit16" type="Sprite2D" parent="DecorFond" unique_id=671656991]
+material = SubResource("ShaderMaterial_i0cw1")
+position = Vector2(692, 88)
+texture = ExtResource("17_2nll4")
+centered = false
+
+[node name="DecorMilieu" type="Node2D" parent="." unique_id=2133775452]
+z_index = -6
+
+[node name="DecorSol" type="Node2D" parent="." unique_id=1047919360]
+z_index = 3
+
+[node name="Herbes2" type="Sprite2D" parent="DecorSol" unique_id=395097947]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(4, 433)
+texture = ExtResource("19_k5ntc")
+centered = false
+flip_h = true
+
+[node name="Herbes3" type="Sprite2D" parent="DecorSol" unique_id=1559392922]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(62, 433)
+texture = ExtResource("19_k5ntc")
+centered = false
+flip_h = true
+
+[node name="Herbes1" type="Sprite2D" parent="DecorSol" unique_id=1125157155]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(125, 436)
+texture = ExtResource("20_ied3c")
+centered = false
+
+[node name="Herbes4" type="Sprite2D" parent="DecorSol" unique_id=1594804357]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(158, 430)
+texture = ExtResource("21_1xeux")
+centered = false
+flip_h = true
+
+[node name="Herbes5" type="Sprite2D" parent="DecorSol" unique_id=651960164]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(209, 356)
+texture = ExtResource("20_ied3c")
+centered = false
+
+[node name="Herbes6" type="Sprite2D" parent="DecorSol" unique_id=1567230025]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(258, 350)
+texture = ExtResource("21_1xeux")
+centered = false
+
+[node name="Herbes7" type="Sprite2D" parent="DecorSol" unique_id=81144966]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(310, 436)
+texture = ExtResource("22_wgjjj")
+centered = false
+
+[node name="Herbes8" type="Sprite2D" parent="DecorSol" unique_id=437289257]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(363, 436)
+texture = ExtResource("22_wgjjj")
+centered = false
+flip_h = true
+
+[node name="Herbes9" type="Sprite2D" parent="DecorSol" unique_id=1756429920]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(405, 337)
+texture = ExtResource("19_k5ntc")
+centered = false
+flip_h = true
+
+[node name="Herbes10" type="Sprite2D" parent="DecorSol" unique_id=1134807776]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(448, 334)
+texture = ExtResource("23_ha7ek")
+centered = false
+
+[node name="Herbes11" type="Sprite2D" parent="DecorSol" unique_id=1314404405]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(512, 340)
+texture = ExtResource("22_wgjjj")
+centered = false
+flip_h = true
+
+[node name="Herbes12" type="Sprite2D" parent="DecorSol" unique_id=211248211]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(567, 436)
+texture = ExtResource("22_wgjjj")
+centered = false
+
+[node name="Herbes13" type="Sprite2D" parent="DecorSol" unique_id=1287675693]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(639, 273)
+texture = ExtResource("19_k5ntc")
+centered = false
+
+[node name="Herbes14" type="Sprite2D" parent="DecorSol" unique_id=1732545304]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(680, 273)
+texture = ExtResource("24_7q8tm")
+centered = false
+flip_h = true
+
+[node name="Herbes15" type="Sprite2D" parent="DecorSol" unique_id=1912312503]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(736, 212)
+texture = ExtResource("22_wgjjj")
+centered = false
+flip_h = true
+
+[node name="Herbes16" type="Sprite2D" parent="DecorSol" unique_id=1279807804]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(797, 212)
+texture = ExtResource("20_ied3c")
+centered = false
+flip_h = true
+
+[node name="Herbes17" type="Sprite2D" parent="DecorSol" unique_id=1522292910]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(856, 404)
+texture = ExtResource("20_ied3c")
+centered = false
+flip_h = true
+
+[node name="Herbes18" type="Sprite2D" parent="DecorSol" unique_id=1239967022]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(917, 404)
+texture = ExtResource("20_ied3c")
+centered = false
+
+[node name="Champignons1" type="Sprite2D" parent="DecorSol" unique_id=618901458]
+position = Vector2(309, 424)
+texture = ExtResource("25_xs4ob")
+centered = false
+flip_h = true
+
+[node name="Vrilles4" type="Sprite2D" parent="DecorSol" unique_id=85422613]
+material = SubResource("ShaderMaterial_ey58o")
+position = Vector2(139, 394)
+texture = ExtResource("26_6n072")
+centered = false
+
+[node name="Vrilles3" type="Sprite2D" parent="DecorSol" unique_id=1915834619]
+material = SubResource("ShaderMaterial_ey58o")
+position = Vector2(226, 318)
+texture = ExtResource("27_6r26b")
+centered = false
+flip_h = true
+
+[node name="DecorDevant" type="Node2D" parent="." unique_id=1034918204]
+z_index = 10
+
+[node name="Herbes1" type="Sprite2D" parent="DecorDevant" unique_id=1610409809]
+material = SubResource("ShaderMaterial_b4dfy")
+position = Vector2(712, 436)
+texture = ExtResource("20_ied3c")
+centered = false
+
+[node name="Terrain" type="TileMapLayer" parent="." unique_id=2087987098]
+tile_map_data = PackedByteArray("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AAAAAB4AAAAGAAUAAAABAB4AAAAGAAUAAAACAB4AAAACAAYAAAADAB4AAAAGAAUAAAAEAB4AAAABAAYAAAAFAB4AAAAGAAUAAAAGAB4AAAAGAAUAAAAHAB4AAAAGAAUAAAAIAB4AAAAGAAUAAAAJAB4AAAABAAYAAAAKAB4AAAAGAAUAAAALAB4AAAAGAAUAAAAMAB4AAAAGAAUAAAANAB4AAAAGAAUAAAAOAB4AAAACAAYAAAAPAB4AAAAGAAUAAAAQAB4AAAAGAAUAAAARAB4AAAAGAAUAAAASAB4AAAAGAAUAAAATAB4AAAAGAAUAAAAUAB4AAAAAAAYAAAAVAB4AAAACAAYAAAAWAB4AAAAAAAYAAAAXAB4AAAAGAAUAAAAYAB4AAAAFAAUAAAAZAB4AAAAHAAMAAAAaAB4AAAAHAAMAAAAbAB4AAAAHAAMAAAAcAB4AAAAHAAMAAAAdAB4AAAAHAAMAAAAeAB4AAAAHAAMAAAAfAB4AAAAHAAMAAAAgAB4AAAAHAAMAAAAhAB4AAAAHAAMAAAAiAB4AAAAHAAMAAAAjAB4AAAABAAQAAAAkAB4AAAACAAYAAAAlAB4AAAACAAYAAAAmAB4AAAAGAAUAAAAnAB4AAAAGAAUAAAAoAB4AAAABAAYAAAApAB4AAAACAAYAAAAqAB4AAAAAAAYAAAArAB4AAAAAAAYAAAAsAB4AAAAGAAUAAAAtAB4AAAAGAAUAAAAuAB4AAAAGAAUAAAAvAB4AAAACAAYAAAAwAB4AAAAGAAUAAAAxAB4AAAACAAYAAAAyAB4AAAACAAYAAAAzAB4AAAACAAYAAAA0AB4AAAAGAAUAAAA1AB4AAAACAAYAAAA2AB4AAAAGAAUAAAA3AB4AAAAGAAUAAAA4AB4AAAABAAYAAAA5AB4AAAAGAAUAAAA6AB4AAAAGAAUAAAA7AB4AAAAGAAUAAAAAAB8AAAAGAAUAAAABAB8AAAAGAAUAAAACAB8AAAAGAAUAAAADAB8AAAAGAAUAAAAEAB8AAAACAAYAAAAFAB8AAAAGAAUAAAAGAB8AAAAGAAUAAAAHAB8AAAABAAYAAAAIAB8AAAAGAAUAAAAJAB8AAAACAAYAAAAKAB8AAAABAAYAAAALAB8AAAAGAAUAAAAMAB8AAAAGAAUAAAANAB8AAAAGAAUAAAAOAB8AAAAGAAUAAAAPAB8AAAAGAAUAAAAQAB8AAAACAAYAAAARAB8AAAAGAAUAAAASAB8AAAAGAAUAAAATAB8AAAAGAAUAAAAUAB8AAAAGAAUAAAAVAB8AAAAGAAUAAAAWAB8AAAAGAAUAAAAXAB8AAAAGAAUAAAAYAB8AAAAGAAUAAAAZAB8AAAAGAAUAAAAaAB8AAAAGAAUAAAAbAB8AAAAGAAUAAAAcAB8AAAAGAAUAAAAdAB8AAAAGAAUAAAAeAB8AAAAGAAUAAAAfAB8AAAACAAYAAAAgAB8AAAAGAAUAAAAhAB8AAAABAAYAAAAiAB8AAAAGAAUAAAAjAB8AAAAGAAUAAAAkAB8AAAAGAAUAAAAlAB8AAAAGAAUAAAAmAB8AAAAGAAUAAAAnAB8AAAAAAAYAAAAoAB8AAAAGAAUAAAApAB8AAAAGAAUAAAAqAB8AAAAAAAYAAAArAB8AAAACAAYAAAAsAB8AAAAGAAUAAAAtAB8AAAAGAAUAAAAuAB8AAAAGAAUAAAAvAB8AAAAGAAUAAAAwAB8AAAAGAAUAAAAxAB8AAAAGAAUAAAAyAB8AAAAGAAUAAAAzAB8AAAAGAAUAAAA0AB8AAAAGAAUAAAA1AB8AAAAGAAUAAAA2AB8AAAAGAAUAAAA3AB8AAAAGAAUAAAA4AB8AAAAAAAYAAAA5AB8AAAAAAAYAAAA6AB8AAAABAAYAAAA7AB8AAAABAAYAAAAAACAAAAAGAAUAAAABACAAAAAAAAYAAAACACAAAAAGAAUAAAADACAAAAABAAYAAAAEACAAAAAAAAYAAAAFACAAAAAGAAUAAAAGACAAAAABAAYAAAAHACAAAAAGAAUAAAAIACAAAAAGAAUAAAAJACAAAAAGAAUAAAAKACAAAAAGAAUAAAALACAAAAAGAAUAAAAMACAAAAAGAAUAAAANACAAAAAGAAUAAAAOACAAAAAGAAUAAAAPACAAAAAGAAUAAAAQACAAAAAGAAUAAAARACAAAAAGAAUAAAASACAAAAAGAAUAAAATACAAAAACAAYAAAAUACAAAAAGAAUAAAAVACAAAAAGAAUAAAAWACAAAAACAAYAAAAXACAAAAAGAAUAAAAYACAAAAABAAYAAAAZACAAAAACAAYAAAAaACAAAAAGAAUAAAAbACAAAAAGAAUAAAAcACAAAAAAAAYAAAAdACAAAAAGAAUAAAAeACAAAAAGAAUAAAAfACAAAAAGAAUAAAAgACAAAAAGAAUAAAAhACAAAAAGAAUAAAAiACAAAAABAAYAAAAjACAAAAAGAAUAAAAkACAAAAAGAAUAAAAlACAAAAAGAAUAAAAmACAAAAAGAAUAAAAnACAAAAAAAAYAAAAoACAAAAAGAAUAAAApACAAAAAAAAYAAAAqACAAAAAGAAUAAAArACAAAAAGAAUAAAAsACAAAAAGAAUAAAAtACAAAAACAAYAAAAuACAAAAACAAYAAAAvACAAAAABAAYAAAAwACAAAAAGAAUAAAAxACAAAAAAAAYAAAAyACAAAAAGAAUAAAAzACAAAAAAAAYAAAA0ACAAAAAAAAYAAAA1ACAAAAAGAAUAAAA2ACAAAAAGAAUAAAA3ACAAAAAGAAUAAAA4ACAAAAAGAAUAAAA5ACAAAAABAAYAAAA6ACAAAAAGAAUAAAA7ACAAAAAGAAUAAAAAACEAAAAGAAUAAAABACEAAAAGAAUAAAACACEAAAAGAAUAAAADACEAAAAGAAUAAAAEACEAAAAGAAUAAAAFACEAAAABAAYAAAAGACEAAAAGAAUAAAAHACEAAAAGAAUAAAAIACEAAAAGAAUAAAAJACEAAAAGAAUAAAAKACEAAAABAAYAAAALACEAAAAGAAUAAAAMACEAAAAGAAUAAAANACEAAAAGAAUAAAAOACEAAAABAAYAAAAPACEAAAAAAAYAAAAQACEAAAAAAAYAAAARACEAAAAGAAUAAAASACEAAAACAAYAAAATACEAAAAGAAUAAAAUACEAAAAGAAUAAAAVACEAAAAAAAYAAAAWACEAAAAGAAUAAAAXACEAAAAAAAYAAAAYACEAAAAGAAUAAAAZACEAAAABAAYAAAAaACEAAAAGAAUAAAAbACEAAAAGAAUAAAAcACEAAAABAAYAAAAdACEAAAAGAAUAAAAeACEAAAACAAYAAAAfACEAAAAGAAUAAAAgACEAAAAGAAUAAAAhACEAAAACAAYAAAAiACEAAAAGAAUAAAAjACEAAAAAAAYAAAAkACEAAAABAAYAAAAlACEAAAAGAAUAAAAmACEAAAAAAAYAAAAnACEAAAACAAYAAAAoACEAAAAGAAUAAAApACEAAAAAAAYAAAAqACEAAAAAAAYAAAArACEAAAAGAAUAAAAsACEAAAAGAAUAAAAtACEAAAAAAAYAAAAuACEAAAACAAYAAAAvACEAAAAGAAUAAAAwACEAAAAAAAYAAAAxACEAAAAGAAUAAAAyACEAAAAGAAUAAAAzACEAAAAAAAYAAAA0ACEAAAAGAAUAAAA1ACEAAAAGAAUAAAA2ACEAAAAGAAUAAAA3ACEAAAAAAAYAAAA4ACEAAAAAAAYAAAA5ACEAAAAGAAUAAAA6ACEAAAAGAAUAAAA7ACEAAAAGAAUAAAA=")
+tile_set = ExtResource("28_wiy0r")
+
+[node name="Habillage" type="TileMapLayer" parent="." unique_id=1792517041]
+z_index = 1
+tile_map_data = PackedByteArray("AAAwABkAAAAFAAgAAAAxABkAAAACAAgAAAA1ABkAAAABAAgAAAA2ABkAAAAHAAkAAAA3ABkAAAAGAAkAAAA4ABkAAAAGAAgAAAA7ABkAAAAEAAgAAAAAABsAAAACAAgAAAABABsAAAAGAAgAAAADABsAAAACAAgAAAAGABsAAAAEAAkAAAAHABsAAAABAAgAAAAIABsAAAAGAAgAAAAKABsAAAADAAgAAAAMABsAAAAGAAgAAAANABsAAAAGAAgAAAAOABsAAAADAAgAAAAPABsAAAAHAAkAAAAQABsAAAABAAgAAAASABsAAAAHAAgAAAATABsAAAAGAAgAAAAWABsAAAAHAAgAAAAXABsAAAABAAgAAAAYABsAAAADAAgAAAAjABsAAAAHAAgAAAAlABsAAAAHAAgAAAApABsAAAAEAAgAAAArABsAAAACAAgAAAAtABsAAAABAAgAAAAvABsAAAABAAgAAAAbAB0AAAAFAAgAAAAdAB0AAAAHAAkAAAAgAB0AAAAFAAkAAAAhAB0AAAABAAgAAAAiAB0AAAAHAAgAAAA=")
+tile_set = ExtResource("28_wiy0r")
+collision_enabled = false
+
+[node name="Plantes" type="Node2D" parent="." unique_id=339515022]
+z_index = 2
+
+[node name="Node2D" type="Node2D" parent="Plantes" unique_id=1338167511]
+position = Vector2(672, 450.4)
+script = ExtResource("29_cfu70")
+
+[node name="Sprite" type="Sprite2D" parent="Plantes/Node2D" unique_id=1390776909]
+material = SubResource("ShaderMaterial_s4tq0")
+position = Vector2(-47, -51)
+texture = ExtResource("30_iytx4")
+centered = false
+hframes = 3
+
+[node name="Zone" type="Area2D" parent="Plantes/Node2D" unique_id=783675758]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plantes/Node2D/Zone" unique_id=740544408]
+position = Vector2(0, -35)
+shape = SubResource("RectangleShape2D_kti30")
+
+[node name="Node2D2" type="Node2D" parent="Plantes" unique_id=737832132]
+position = Vector2(320, 449.6)
+script = ExtResource("31_yghdt")
+
+[node name="Sprite" type="Sprite2D" parent="Plantes/Node2D2" unique_id=1724951632]
+position = Vector2(-17, -24)
+texture = ExtResource("32_hine1")
+centered = false
+hframes = 5
+
+[node name="Graines" type="CPUParticles2D" parent="Plantes/Node2D2" unique_id=1226255791]
+z_index = 9
+position = Vector2(0, -10)
+emitting = false
+amount = 14
+texture = ExtResource("33_1ug4i")
+lifetime = 3.0
+one_shot = true
+explosiveness = 0.85
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(6, 10)
+initial_velocity_min = 25.0
+initial_velocity_max = 60.0
+damping_min = 18.0
+damping_max = 26.0
+scale_amount_min = 0.7
+
+[node name="Zone" type="Area2D" parent="Plantes/Node2D2" unique_id=950426179]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plantes/Node2D2/Zone" unique_id=1486077189]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_05qfo")
+
+[node name="Interactions" type="Node2D" parent="." unique_id=2072241446]
+z_index = 4
+
+[node name="Observer1" type="Area2D" parent="Interactions" unique_id=1935816684]
+position = Vector2(480, 480)
+collision_layer = 0
+script = ExtResource("34_vqbf7")
+texte = "Les rangs du jardin sont encore visibles sous les vrilles. Au bout de chaque rang, un piquet, et sur chaque piquet, un nom gravé."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactions/Observer1" unique_id=1425165855]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_so5as")
+
+[node name="Souvenir2" type="Area2D" parent="Interactions" unique_id=353454172 groups=["etat_15"]]
+position = Vector2(784, 224)
+collision_layer = 0
+script = ExtResource("34_vqbf7")
+sorte = "souvenir"
+texte = "Un fruit tombé, intact, dur comme une pierre. Il attend la bonne saison depuis longtemps."
+cle = "15_verger"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactions/Souvenir2" unique_id=1137979386]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_3mrgv")
+
+[node name="Eclat" type="Node2D" parent="Interactions/Souvenir2" unique_id=1758695168]
+position = Vector2(0, -10)
+
+[node name="HaloMauve" type="Sprite2D" parent="Interactions/Souvenir2/Eclat" unique_id=1131501022]
+material = SubResource("CanvasItemMaterial_gybdt")
+position = Vector2(-13, -13)
+texture = ExtResource("35_cphqp")
+centered = false
+
+[node name="PLueur" type="Sprite2D" parent="Interactions/Souvenir2/Eclat" unique_id=438361013]
+position = Vector2(-1, -1)
+texture = ExtResource("36_o3n7o")
+centered = false
+
+[node name="Brumes" type="Node2D" parent="." unique_id=1043663026]
+
+[node name="Sprite2D" type="Sprite2D" parent="Brumes" unique_id=237283844]
+z_index = -10
+texture_repeat = 2
+material = SubResource("ShaderMaterial_6bcxg")
+position = Vector2(0, 434)
+texture = ExtResource("38_8uep0")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 960, 48)
+
+[node name="Particules" type="Node2D" parent="." unique_id=1150574853]
+z_index = 11
+
+[node name="Spore" type="CPUParticles2D" parent="Particules" unique_id=1020869551]
+position = Vector2(480, 256)
+amount = 12
+texture = ExtResource("39_8dstt")
+lifetime = 12.0
+preprocess = 12.0
+emission_shape = 3
+emission_rect_extents = Vector2(480, 192)
+direction = Vector2(0, -1)
+spread = 35.0
+gravity = Vector2(0, -0.8)
+initial_velocity_min = 2.0
+initial_velocity_max = 6.0
+color_ramp = SubResource("Gradient_sc17u")
+
+[node name="Pollen" type="CPUParticles2D" parent="Particules" unique_id=1971197900]
+position = Vector2(480, 208)
+amount = 10
+texture = ExtResource("40_f1gel")
+lifetime = 10.0
+preprocess = 10.0
+emission_shape = 3
+emission_rect_extents = Vector2(480, 208)
+direction = Vector2(0.4, -1)
+spread = 35.0
+gravity = Vector2(0, -0.5)
+initial_velocity_min = 3.0
+initial_velocity_max = 8.0
+color_ramp = SubResource("Gradient_ofbgk")
+
+[node name="Bords" type="StaticBody2D" parent="." unique_id=1025185797]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Bords" unique_id=1889336386]
+position = Vector2(-16, 116)
+shape = SubResource("RectangleShape2D_q0imq")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Bords" unique_id=1448570125]
+position = Vector2(-16, 536)
+shape = SubResource("RectangleShape2D_2kdc5")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Bords" unique_id=142306208]
+position = Vector2(976, 100)
+shape = SubResource("RectangleShape2D_11et7")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Bords" unique_id=124110419]
+position = Vector2(976, 520)
+shape = SubResource("RectangleShape2D_nwfto")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Bords" unique_id=479302205]
+position = Vector2(480, -56)
+shape = SubResource("RectangleShape2D_l08hh")

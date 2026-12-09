@@ -1,7 +1,12 @@
 # Aperçu du jeu
 
-Salle grise de 960×540 (tuiles de 16 px) pour tester les déplacements du héros.
-Ouvrir `project.godot` avec Godot 4.7, puis F5.
+**Depuis le 9 décembre, F5 lance la région « Le Hameau des Ronces »** (30 salles, `monde/hameau/region.tscn` ;
+↑ entrer, observer, ramasser ; M carte ; F1/F2 salle précédente/suivante, F3 lumière, F4 infos ;
+`-- --salle 17` pour commencer ailleurs) → `docs/hameau-des-ronces.md`. Test :
+`godot --headless --path apercu-jeu --script ../outils/test_region.gd`.
+
+La salle grise de 960×540 (tuiles de 16 px), pour tester les déplacements du héros, reste là :
+ouvrir `apercu.tscn` puis F6 (ou `godot --path apercu-jeu res://apercu.tscn`).
 
 Clavier : flèches ou Q/D marcher, Maj courir, Espace sauter (relâcher tôt : saut plus court),
 J ou X estoc, K ou C (tenir) Sépale : parade au sol, planage en l'air ; H promontoire, L lance-graines,

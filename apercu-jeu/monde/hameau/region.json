@@ -1,0 +1,489 @@
+{
+ "nom": "Le Hameau des Ronces",
+ "depart": [
+  "01",
+  "depart"
+ ],
+ "souvenirs": 26,
+ "salles": {
+  "01": {
+   "nom": "La lisière",
+   "secteur": "lisiere",
+   "largeur": 960,
+   "hauteur": 544,
+   "origine": [
+    0,
+    0
+   ],
+   "parent": null
+  },
+  "02": {
+   "nom": "Le sentier des ronces",
+   "secteur": "lisiere",
+   "largeur": 1200,
+   "hauteur": 544,
+   "origine": [
+    960,
+    0
+   ],
+   "parent": null
+  },
+  "03": {
+   "nom": "Le bassin des souffles",
+   "secteur": "bassin",
+   "largeur": 960,
+   "hauteur": 544,
+   "origine": [
+    2160,
+    0
+   ],
+   "parent": null
+  },
+  "04": {
+   "nom": "La chambre de la source",
+   "secteur": "bassin",
+   "largeur": 640,
+   "hauteur": 544,
+   "origine": null,
+   "parent": "03"
+  },
+  "05": {
+   "nom": "La cascade basse",
+   "secteur": "bassin",
+   "largeur": 1200,
+   "hauteur": 704,
+   "origine": [
+    2640,
+    544
+   ],
+   "parent": null
+  },
+  "06": {
+   "nom": "Le mur effondré",
+   "secteur": "pierres",
+   "largeur": 960,
+   "hauteur": 544,
+   "origine": [
+    1056,
+    544
+   ],
+   "parent": null
+  },
+  "07": {
+   "nom": "La cour des ruines",
+   "secteur": "pierres",
+   "largeur": 1200,
+   "hauteur": 544,
+   "origine": [
+    1440,
+    1088
+   ],
+   "parent": null
+  },
+  "08": {
+   "nom": "La chambre sans toit",
+   "secteur": "pierres",
+   "largeur": 800,
+   "hauteur": 544,
+   "origine": null,
+   "parent": "07"
+  },
+  "09": {
+   "nom": "L'arche aux racines",
+   "secteur": "pierres",
+   "largeur": 960,
+   "hauteur": 704,
+   "origine": [
+    2640,
+    1248
+   ],
+   "parent": null
+  },
+  "10": {
+   "nom": "L'entrée du Nœud",
+   "secteur": "noeud",
+   "largeur": 960,
+   "hauteur": 544,
+   "origine": [
+    3600,
+    1408
+   ],
+   "parent": null
+  },
+  "11": {
+   "nom": "La place organique",
+   "secteur": "noeud",
+   "largeur": 1200,
+   "hauteur": 704,
+   "origine": [
+    4560,
+    1248
+   ],
+   "parent": null
+  },
+  "12": {
+   "nom": "La coque suspendue",
+   "secteur": "noeud",
+   "largeur": 960,
+   "hauteur": 704,
+   "origine": null,
+   "parent": "11"
+  },
+  "13": {
+   "nom": "Les passerelles vivantes",
+   "secteur": "noeud",
+   "largeur": 1408,
+   "hauteur": 544,
+   "origine": [
+    5760,
+    1248
+   ],
+   "parent": null
+  },
+  "14": {
+   "nom": "La chambre des habitants",
+   "secteur": "noeud",
+   "largeur": 800,
+   "hauteur": 544,
+   "origine": null,
+   "parent": "13"
+  },
+  "15": {
+   "nom": "Le jardin des racines",
+   "secteur": "noeud",
+   "largeur": 960,
+   "hauteur": 544,
+   "origine": [
+    7168,
+    1248
+   ],
+   "parent": null
+  },
+  "16": {
+   "nom": "Le chemin du grand arbre",
+   "secteur": "foyer",
+   "largeur": 960,
+   "hauteur": 544,
+   "origine": [
+    8128,
+    1152
+   ],
+   "parent": null
+  },
+  "17": {
+   "nom": "La clairière du héros",
+   "secteur": "foyer",
+   "largeur": 1200,
+   "hauteur": 704,
+   "origine": [
+    9088,
+    864
+   ],
+   "parent": null
+  },
+  "18": {
+   "nom": "L'intérieur du foyer",
+   "secteur": "foyer",
+   "largeur": 800,
+   "hauteur": 544,
+   "origine": null,
+   "parent": "17"
+  },
+  "19": {
+   "nom": "Le jardin secret",
+   "secteur": "foyer",
+   "largeur": 960,
+   "hauteur": 544,
+   "origine": [
+    10288,
+    1024
+   ],
+   "parent": null
+  },
+  "20": {
+   "nom": "Les rangées suspendues",
+   "secteur": "verger",
+   "largeur": 1408,
+   "hauteur": 544,
+   "origine": [
+    11248,
+    960
+   ],
+   "parent": null
+  },
+  "21": {
+   "nom": "La chambre des graines",
+   "secteur": "verger",
+   "largeur": 640,
+   "hauteur": 544,
+   "origine": null,
+   "parent": "20"
+  },
+  "22": {
+   "nom": "Le verger haut",
+   "secteur": "verger",
+   "largeur": 960,
+   "hauteur": 704,
+   "origine": [
+    12656,
+    544
+   ],
+   "parent": null
+  },
+  "23": {
+   "nom": "La mare des hauteurs",
+   "secteur": "hauteurs",
+   "largeur": 960,
+   "hauteur": 704,
+   "origine": [
+    12656,
+    -160
+   ],
+   "parent": null
+  },
+  "24": {
+   "nom": "Le grand arbre creux",
+   "secteur": "hauteurs",
+   "largeur": 1200,
+   "hauteur": 704,
+   "origine": [
+    13616,
+    -160
+   ],
+   "parent": null
+  },
+  "25": {
+   "nom": "Le belvédère",
+   "secteur": "hauteurs",
+   "largeur": 960,
+   "hauteur": 544,
+   "origine": [
+    11696,
+    192
+   ],
+   "parent": null
+  },
+  "26": {
+   "nom": "Le bois profond",
+   "secteur": "bois",
+   "largeur": 1408,
+   "hauteur": 704,
+   "origine": [
+    14816,
+    -576
+   ],
+   "parent": null
+  },
+  "27": {
+   "nom": "La tour oubliée",
+   "secteur": "bois",
+   "largeur": 960,
+   "hauteur": 800,
+   "origine": [
+    16224,
+    -736
+   ],
+   "parent": null
+  },
+  "28": {
+   "nom": "L'intérieur de la tour",
+   "secteur": "bois",
+   "largeur": 800,
+   "hauteur": 704,
+   "origine": null,
+   "parent": "27"
+  },
+  "29": {
+   "nom": "Le refuge des racines",
+   "secteur": "bois",
+   "largeur": 640,
+   "hauteur": 544,
+   "origine": [
+    14816,
+    128
+   ],
+   "parent": null
+  },
+  "30": {
+   "nom": "Le vieux chemin de l'est",
+   "secteur": "est",
+   "largeur": 1200,
+   "hauteur": 544,
+   "origine": [
+    17184,
+    -960
+   ],
+   "parent": null
+  }
+ },
+ "jonctions": [
+  {
+   "a": "01",
+   "b": "02",
+   "type": "h",
+   "debut": 352,
+   "fin": 448
+  },
+  {
+   "a": "02",
+   "b": "03",
+   "type": "h",
+   "debut": 352,
+   "fin": 448
+  },
+  {
+   "a": "02",
+   "b": "06",
+   "type": "v",
+   "debut": 1408,
+   "fin": 1472
+  },
+  {
+   "a": "03",
+   "b": "05",
+   "type": "v",
+   "debut": 2784,
+   "fin": 2848
+  },
+  {
+   "a": "06",
+   "b": "07",
+   "type": "v",
+   "debut": 1760,
+   "fin": 1824
+  },
+  {
+   "a": "07",
+   "b": "05",
+   "type": "h",
+   "debut": 1120,
+   "fin": 1216
+  },
+  {
+   "a": "07",
+   "b": "09",
+   "type": "h",
+   "debut": 1472,
+   "fin": 1600
+  },
+  {
+   "a": "09",
+   "b": "10",
+   "type": "h",
+   "debut": 1728,
+   "fin": 1856
+  },
+  {
+   "a": "10",
+   "b": "11",
+   "type": "h",
+   "debut": 1760,
+   "fin": 1856
+  },
+  {
+   "a": "11",
+   "b": "13",
+   "type": "h",
+   "debut": 1600,
+   "fin": 1696
+  },
+  {
+   "a": "13",
+   "b": "15",
+   "type": "h",
+   "debut": 1600,
+   "fin": 1696
+  },
+  {
+   "a": "15",
+   "b": "16",
+   "type": "h",
+   "debut": 1568,
+   "fin": 1664
+  },
+  {
+   "a": "16",
+   "b": "17",
+   "type": "h",
+   "debut": 1408,
+   "fin": 1504
+  },
+  {
+   "a": "17",
+   "b": "19",
+   "type": "h",
+   "debut": 1408,
+   "fin": 1504
+  },
+  {
+   "a": "19",
+   "b": "20",
+   "type": "h",
+   "debut": 1344,
+   "fin": 1440
+  },
+  {
+   "a": "20",
+   "b": "22",
+   "type": "h",
+   "debut": 1120,
+   "fin": 1216
+  },
+  {
+   "a": "23",
+   "b": "22",
+   "type": "v",
+   "debut": 13360,
+   "fin": 13424
+  },
+  {
+   "a": "25",
+   "b": "23",
+   "type": "h",
+   "debut": 384,
+   "fin": 480
+  },
+  {
+   "a": "25",
+   "b": "22",
+   "type": "h",
+   "debut": 608,
+   "fin": 704
+  },
+  {
+   "a": "23",
+   "b": "24",
+   "type": "h",
+   "debut": 384,
+   "fin": 480
+  },
+  {
+   "a": "24",
+   "b": "26",
+   "type": "h",
+   "debut": -64,
+   "fin": 32
+  },
+  {
+   "a": "26",
+   "b": "29",
+   "type": "v",
+   "debut": 15200,
+   "fin": 15248
+  },
+  {
+   "a": "29",
+   "b": "24",
+   "type": "h",
+   "debut": 416,
+   "fin": 512
+  },
+  {
+   "a": "26",
+   "b": "27",
+   "type": "h",
+   "debut": -64,
+   "fin": 32
+  }
+ ]
+}
