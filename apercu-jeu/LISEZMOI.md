@@ -1,12 +1,7 @@
 # Aperçu du jeu
 
-**Depuis le 9 décembre, F5 lance la région « Le Hameau des Ronces »** (30 salles, `monde/hameau/region.tscn` ;
-↑ entrer, observer, ramasser ; M carte ; F1/F2 salle précédente/suivante, F3 lumière, F4 infos ;
-`-- --salle 17` pour commencer ailleurs) → `docs/hameau-des-ronces.md`. Test :
-`godot --headless --path apercu-jeu --script ../outils/test_region.gd`.
-
-La salle grise de 960×540 (tuiles de 16 px), pour tester les déplacements du héros, reste là :
-ouvrir `apercu.tscn` puis F6 (ou `godot --path apercu-jeu res://apercu.tscn`).
+Salle grise de 960×540 (tuiles de 16 px) pour tester les déplacements du héros.
+Ouvrir `project.godot` avec Godot 4.7, puis F5.
 
 Clavier : flèches ou Q/D marcher, Maj courir, Espace sauter (relâcher tôt : saut plus court),
 J ou X estoc, K ou C (tenir) Sépale : parade au sol, planage en l'air ; H promontoire, L lance-graines,
@@ -33,7 +28,7 @@ publié en artefact privé « Aperçu du Vagabond ». Pour le republier, envoyer
 `personnage/heros_deplacements.png` et `.json`, `personnage/heros_sepale.png` et `.json` côte à côte.
 
 ## Site provisoire « The Sun Shadow »
-Depuis le 9 décembre, le Hameau des Ronces (le jeu Godot exporté pour le web, scène principale), plein écran :
-`python3 outils/modeles_web.py` (une fois) puis `python3 outils/site.py` le construisent dans `_site/` ; le workflow `.github/workflows/site.yml` le publie sur
+L'écran de jeu seul (sans les panneaux de l'aperçu), plein écran, agrandi en nombre entier : `python3 outils/site.py`
+le construit dans `_site/` à partir de `web/index.html` ; le workflow `.github/workflows/site.yml` le publie sur
 GitHub Pages à chaque poussée qui touche `apercu-jeu/` (source de Pages : « GitHub Actions »). Adresse :
 https://raphgh31.github.io/new-game-test/ . Manette (DualSense) reconnue après un premier appui sur un bouton.
