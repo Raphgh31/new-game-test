@@ -1,4 +1,4 @@
-# Reprise : création des personnages (état au 8 décembre 2026)
+# Reprise : création des personnages (état au 9 décembre 2026)
 
 À lire en premier par la conversation qui reprend le travail sur le héros et le peuple, avec la skill
 `atelier-personnages` (`.claude/skills/`) : méthode, réglages, outils de vérification (`outils/`).
@@ -38,9 +38,15 @@ fuseau du Sépale fermé plus doux ; **arme au dos** : une seule règle pour tou
 **plongeante sans aucune lueur**, impact joué par la salle (ondes, nuages, cailloux, fissures) ; **page web** : salle
 de démonstration propre (escalier jusqu'au promontoire, colonne d'air lisible, deux vrais murs ; sans mannequin ni
 lance-graines, que la salle Godot garde). Tout est sur la PR n° 8 (branche `site-web/charming-goodall-viidz9`) et dans
-l'artefact ; **pas encore sur le site** tant que la PR n'est pas fusionnée.
+l'artefact.
+**8 et 9 décembre : nouvelle arme, la lance aux sépales** (d'après `art/personnages/reference/sepale-lance-reference.jpg`,
+pour ne plus ressembler à l'aiguillon de Hollow Knight) : lance des coups, bouton au dos (2 px plus près du dos, haut
+affiné), **vrai mécanisme d'ouverture** (déverrouillage des sépales, petits bras, nervures, toile) visible en jeu
+(parade 0,20 s, déploiement 0,27 s), fermeture de parade horizontale (0,16 s) ; bout de pied sous l'accroupi
+→ `docs/sepale-mecanique.md` § 18 et `docs/locomotion.md` § 12.
+**9 décembre : PR n° 8 et n° 11 fusionnées dans `main` à la demande de Raph** : le site montre cette version.
 À faire ensuite, dans l'ordre que Raph choisira :
-0. Fusionner la PR n° 8 si Raph le confirme (le site se met alors à jour), puis la PR n° 11 (empilée dessus).
+0. Juger en jouant la nouvelle arme (ouverture, fermeture, repos au dos) ; bruitages du mécanisme à imaginer.
    **8 décembre : accroupi** (bas tenu au sol, 0,5 × la marche, passe sous 2 tuiles ; version « carapace »
    choisie par Raph, relevée d'un pixel ; `docs/locomotion.md` § 12) : à juger en jouant.
    **8 décembre : réception lourde dessinée** (la réception normale pliée de 2 px de plus, choix de Raph après trois
