@@ -220,6 +220,14 @@ Deux défauts trouvés par le test et corrigés : (1) la région ignorait les so
 saut vers le haut fait tout de suite passait au-dessus de la salle ; seule la sortie **vers la salle qu'on vient de
 quitter** est maintenant bloquée ce temps-là ; (2) le retrait de ↑ coupait un saut en cours (voir § 6).
 
+**Atteignabilité** (`python3 outils/atteignable.py`, ajouté le 9 décembre) : sur la grille, avec un modèle prudent du
+saut (5 tuiles), il cherche les souvenirs, portes, sorties et choses à voir hors d'atteinte, et les pièges (fosses
+sans retour). `test_region.gd` ne le voyait pas : il pose le héros directement devant chaque passage. Corrigé dans
+`salles.py` : terrier de 01 muré, plateformes trop hautes de 6 px (04, 30), passage de la cascade (05) fermé par un
+mur (toute la gorge et la remontée vers 03 étaient inaccessibles), piliers de 08 infranchissables, rebord de 20
+trop bas au-dessus du dernier souvenir, fosses sans retour (05, 06, 13). Restent, voulus : la galerie de 02, et
+29 → 26 (on y tombe). Petit guide salle par salle, avec plans : `docs/hameau-guide.md` (`art/decor/outils/guide.py`).
+
 **Performances** (mesurées pendant les captures, 39 vues) : de 18 à 120 appels de dessin par image (médiane
 ≈ 43 ; les plus chargées : 16, 20, 22, 17, où les plantes animées ont chacune leur matériau), de 137 à 987 objets
 dessinés, de 55 à 219 nœuds par salle. Une seule salle est chargée à la fois (une à deux en passant une jonction).

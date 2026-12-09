@@ -288,7 +288,7 @@ def s01(s):
     s.pente(31, 27, -1, 1)
     # la butte et son terrier (deux tuiles de haut : accroupi)
     s.bloc(38, 24, 50, 28)
-    s.vide(40, 26, 48, 28)
+    s.vide(38, 26, 48, 28)               # ouvert à gauche (9 décembre : il était muré des deux côtés)
     # les branches
     s.plateforme(20, 25, 22)
     s.plateforme(27, 32, 18)
@@ -406,22 +406,22 @@ def s04(s):
     s.sol(0, s.w, 28)
     s.vide(12, 28, 28, 30)
     s.plateforme(4, 9, 23)
-    s.plateforme(30, 36, 22)
-    s.plateforme(20, 25, 17)
+    s.plateforme(30, 36, 23)             # 23 et 18 (9 décembre) : à 22 et 17, il manquait 6 px au saut
+    s.plateforme(20, 25, 18)
     s.eau(12, 28.3, 28, 30)
     s.d("rayon", 18, 4, "devant", ajout=True, alpha=0.9)
     s.d("verre_4", 33, 28.25, "fond")
     s.d("roseaux_1", 11, 28.2, "sol")
     s.d("roseaux_2", 29, 28.2, "sol", True)
     s.d("champignons_lueur_1", 6, 23.1, "sol", halo="halo_mauve", halo_dy=-6, halo_alpha=0.5)
-    s.p("bulbe", 22, 17, chaine="source", ordre=0)
-    s.p("bulbe", 33, 22, chaine="source", ordre=1)
+    s.p("bulbe", 22, 18, chaine="source", ordre=0)
+    s.p("bulbe", 33, 23, chaine="source", ordre=1)
     s.p("bulbe", 6, 23, chaine="source", ordre=2)
     s.porte(5, 28, "03", "depuis_04", 3)
     s.arrivee("depuis_03", 5, 28)
     s.observer(20, 28, "La source. L'eau sort du sol sans un bruit, et la lumière du haut tombe exactement "
                        "dessus, comme si on avait percé le toit pour elle.")
-    s.souvenir(22.5, 17, "source", "Sur une racine, au-dessus de l'eau, des encoches comptées par cinq. "
+    s.souvenir(22.5, 18, "source", "Sur une racine, au-dessus de l'eau, des encoches comptées par cinq. "
                                    "Beaucoup de jours. Puis les encoches s'arrêtent.")
     s.lumiere(20, 20, 140, FROID, 0.55)
     s.particules_("poussiere", 14, 5, 26, 27, n=18)
@@ -436,7 +436,7 @@ def s05(s):
     s.plafond(0, 30, 2)
     s.profil([(0, 42), (4, 43), (13, 42), (26, 40)])
     s.bloc(13, 11, 26, 44)
-    s.vide(13, 36, 21, 40)                 # le passage derrière la cascade
+    s.vide(13, 36, 26, 40)                 # le passage derrière la cascade, jusqu'à la gorge (il butait sur un mur)
     s.vide(19, 31, 25, 40)                 # la niche
     s.vide(4, 42, 13, 43)
     s.sol(4, 13, 43)
@@ -448,6 +448,7 @@ def s05(s):
     # à droite : la gorge, des marches de pierre jusqu'à une corniche haute
     s.bloc(40, 34, 47, 40)
     s.plateforme(36, 40, 37)
+    s.plateforme(48, 53, 35)               # 9 décembre : la fosse entre les deux rochers était sans retour
     s.bloc(58, 28, 75, 40)
     s.plateforme(50, 55, 31)
     s.plateforme(62, 68, 24)
@@ -484,6 +485,7 @@ def s06(s):
     s.plafond(0, s.w, 2)
     s.profil([(0, 30), (40, 32), (53, 30)])
     s.bloc(7, 22, 11, 30)
+    s.plateforme(1, 6, 25)               # 9 décembre : derrière le pilier, on ne ressortait plus
     s.bloc(30, 26, 34, 30)
     for (a, b, y) in [(13, 18, 26), (18, 22, 22), (35, 40, 22), (30, 35, 18), (35, 40, 14), (30, 35, 10), (26, 31, 6)]:
         s.plateforme(a, b, y)
@@ -545,8 +547,8 @@ def s08(s):
     r = _r(s)
     sol = interieur(s, 2, 30, 0)
     s.vide(8, 0, 42, 3)                   # plus de toit : le ciel
-    s.bloc(16, 20, 20, 30)
-    s.bloc(32, 16, 35, 30)
+    s.bloc(16, 25, 20, 30)                # piliers de 5 tuiles (9 décembre : à 10 et 14, on restait coincé à l'entrée)
+    s.bloc(32, 25, 35, 30)
     for (a, b, y) in [(6, 11, 25), (10, 15, 20), (21, 26, 18), (26, 31, 14), (35, 40, 12), (40, 46, 8)]:
         s.plateforme(a, b, y)
     s.porte(25, 30, "07", "depuis_08", 3)
@@ -557,7 +559,7 @@ def s08(s):
     s.d("dalle_3", 22, 30.2, "sol")
     semer(s, r, HERBES, 3, 47, (3, 6), "sol", 20)
     s.d("lianes_3", 12, 3, "fond")
-    s.observer(18, 20, "Un pilier taillé en spirale. Les marches tournent autour, puis s'arrêtent dans le vide, "
+    s.observer(18, 25, "Un pilier taillé en spirale. Les marches tournent autour, puis s'arrêtent dans le vide, "
                        "à mi-hauteur. Ce qui était au-dessus est tombé, ou n'a jamais été construit.")
     s.souvenir(43, 8, "toit", "Au bord du mur, là où était le toit, une couronne de pétales séchés, "
                               "pâlis par le soleil. Comme les siens.")
@@ -695,7 +697,7 @@ def s13(s):
     s.profil([(0, 28), (20, 33), (68, 28)])
     s.bloc(33, 24, 37, 33)
     s.bloc(50, 22, 54, 33)
-    for (a, b, y) in [(25, 30, 26), (41, 46, 23), (57, 62, 25)]:
+    for (a, b, y) in [(25, 30, 26), (41, 46, 23), (57, 62, 25), (41, 46, 28)]:   # (41, 46, 28) : sortir du ravin
         s.plateforme(a, b, y)
     for (a, b, y) in [(21, 25, 30), (64, 68, 30), (12, 18, 24), (18, 24, 20), (26, 32, 16), (40, 47, 17),
                       (51, 56, 18), (60, 66, 19), (68, 74, 23)]:
@@ -860,7 +862,7 @@ def s20(s):
     s.profil([(0, 30), (30, 28), (60, 26)])
     s.bloc(30, 28, 31, 30)
     s.bloc(60, 26, 61, 28)
-    s.bloc(74, 16, 88, 20)
+    s.bloc(74, 16, 88, 19)                # 3 tuiles de haut (9 décembre) : dessous, la dernière rangée a la place
     for (a, b, y) in [(12, 18, 25), (22, 28, 21), (33, 40, 22), (44, 50, 18), (52, 58, 22), (62, 68, 22),
                       (67, 73, 18), (78, 84, 22)]:
         s.plateforme(a, b, y)
@@ -1154,7 +1156,7 @@ def s30(s):
     s.pente(59, 25, 1, 1)
     s.bloc(70, 10, 75, 25)
     s.bloc(66, 18, 70, 25)
-    s.plateforme(28, 34, 21)
+    s.plateforme(28, 34, 22)             # 22 (9 décembre) : à 21, il manquait 6 px au saut
     s.plateforme(36, 42, 17)
     s.ouvrir_sorties()
     s.d("tour", 3, 28.3, "fond", alpha=1.0)
