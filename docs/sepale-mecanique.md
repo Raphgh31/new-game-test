@@ -686,6 +686,12 @@ durait 0,10 s (4 images de 25 ms, une seule à plat). Le mécanisme a maintenant
 0,21 → 0,27 s** (la prise d'air arrive avec son image ; le déploiement depuis la garde repart de l'image 6). Le fer de
 lance reste la pointe de l'ombrelle ouverte.
 
+### Fermeture de parade (9 décembre)
+Retour de Raph : l'arme plongeait pointe en bas (« comme une canne ») et on ne retenait que cette image. La fermeture
+reste maintenant **horizontale, dans l'axe de la hampe**, et rejoue le mécanisme à l'envers : éventail à plat (0,48),
+nervures (0,3), petits bras, verrou, puis refermée devant lui ; 5 images, **`temps_fermeture` 0,11 → 0,16 s**.
+L'ancienne est gardée (`FERMETURE_PARADE_CANNE`).
+
 ### Repos au dos (8 décembre au soir)
 Retour de Raph : un peu trop sur le côté, pas assez derrière le dos ; le haut un peu plus fin. Le bouton est 2 px plus
 près du dos (`DOS_BOUTON` noeud −14 → −12) et ses sépales perdent une colonne à gauche (rangées −9 à −4 ;

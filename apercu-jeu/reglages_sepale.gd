@@ -31,7 +31,7 @@ extends Resource
 @export var recul_parade := 110.0
 @export var blocage_impact := 0.20
 @export var duree_parfaite := 0.24
-@export var temps_fermeture := 0.11
+@export var temps_fermeture := 0.16
 @export var vitesse_garde := 52.0
 @export var riposte_prete := 0.5            ## après une parade parfaite, la riposte reste prête (s)
 @export var rebond_parfaite_air := -160.0   ## parade parfaite en l'air : petit rebond vers le haut

@@ -417,9 +417,19 @@ PARADE_PARFAITE = [
     (_garde(3), 60),
 ]
 FERMETURE_PARADE = [
+    # 9 décembre (retour de Raph : « l'arme plonge vers le bas, on ne retient que cette image ») : la fermeture reste
+    # horizontale, dans l'axe de la hampe, et rejoue le mécanisme à l'envers (toile, nervures, petits bras, verrou)
+    (_garde(0, sepale=dict(ouverture=0.48, angle=84)), 30),
+    (_garde(0, sepale=dict(ouverture=0.3, angle=85)), 30),
+    (_garde(0, sepale=dict(ouverture=MECA["bras"], fermoir=1, angle=86)), 30),
+    (_garde(0, sepale=dict(ouverture=MECA["verrou"], fermoir=1, angle=87)), 30),
+    # refermée, toujours à l'horizontale devant lui : l'image suivante la rend au dos
+    (_garde(0, bob=1, sepale=dict(ouverture=0, angle=88, allonge=-4)), 40),
+]
+# l'ancienne fermeture (pointe plongée vers le bas, comme une canne), gardée :
+FERMETURE_PARADE_CANNE = [
     (_garde(0, sepale=dict(ouverture=echelonne(1.0, 0.4, 0.6), angle=80)), 40),
     (_garde(0, bob=1, sepale=dict(ouverture=echelonne(1.0, 0.0, 1.0), angle=70, fermoir=0.4)), 40),
-    # refermée, pointe en bas devant lui comme une canne : l'image suivante la rend au dos
     (_garde(0, bob=0, pieds=[(-4, 0), (4, 0)], bras=dict(main=(9, 7), coude=-1),
             bras_libre=dict(main=(3, 9), seul_poing=True, plan="milieu"),
             sepale=dict(ouverture=0, angle=135, allonge=-8, plan="devant")), 50),
