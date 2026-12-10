@@ -12,7 +12,7 @@ extends Resource
 @export var frein_planage := 300.0          ## sans commande
 @export var frein_elan := 120.0             ## au-delà de vitesse_planage (élan de course gardé)
 @export var prise_d_air := -40.0            ## vitesse verticale donnée à la prise d'air (une fois par saut)
-@export var temps_deploiement := 0.21       ## de l'appui à la prise d'air (s) ; la gravité normale avant
+@export var temps_deploiement := 0.27       ## de l'appui à la prise d'air (s) ; la gravité normale avant
 @export var frein_ouverture := 1600.0       ## sans prise d'air (déjà prise), la chute est freinée jusqu'au plafond
 @export var delai_fermeture := 0.18         ## fermeture en vol : durée avant la chute libre
 @export var delai_reouverture := 0.25       ## après une fermeture en vol
@@ -25,13 +25,13 @@ extends Resource
 @export var attente_descente := 1.0         ## sans commande, après ce temps : la pose de longue descente
 
 @export_group("Parade")
-@export var temps_ouverture := 0.10
+@export var temps_ouverture := 0.20
 @export var protege_des := 0.05             ## protégé dès la moitié de l'ouverture
 @export var fenetre_parfaite := 0.13        ## appui moins de 130 ms avant le coup
 @export var recul_parade := 110.0
 @export var blocage_impact := 0.20
 @export var duree_parfaite := 0.24
-@export var temps_fermeture := 0.11
+@export var temps_fermeture := 0.16
 @export var vitesse_garde := 52.0
 @export var riposte_prete := 0.5            ## après une parade parfaite, la riposte reste prête (s)
 @export var rebond_parfaite_air := -160.0   ## parade parfaite en l'air : petit rebond vers le haut
@@ -40,7 +40,7 @@ extends Resource
 @export var anticipation_1 := 0.07
 @export var coup_1 := 0.06
 @export var recuperation_1 := 0.18
-@export var portee_1 := 64.0              ## de l'avant du corps (+6 px) à la pointe : +70 px (jab engagé, le plus court)
+@export var portee_1 := 76.0              ## de l'avant du corps (+6 px) à la pointe : +82 px (64 et +70 avant le retour de Raph du 7 décembre)
 @export var anticipation_air := 0.10       ## estoc aérien : il se ramasse en boule (deux images), puis se déplie
 @export var coup_air := 0.06
 @export var recuperation_air := 0.20
@@ -53,7 +53,7 @@ extends Resource
 @export var anticipation_3 := 0.15          ## le balayage : il ramène l'arme sur le côté, derrière (deux images)
 @export var coup_3 := 0.12                  ## l'arc, qui accélère (quatre images)
 @export var recuperation_3 := 0.26
-@export var portee_3 := 74.0              ## de 14 px derrière lui à 74 px devant, de la tête aux genoux
+@export var portee_3 := 84.0              ## de 14 px derrière lui à 84 px devant (74 avant le retour de Raph du 7 décembre), de la tête aux genoux
 @export var pas_3 := 70.0                  ## le demi-pas du balayage (px/s)
 @export var attente_combo := 0.30           ## après le balayage (fin de sa récupération), le souffle avant un nouveau jab
 @export var temps_rangement := 0.18         ## un coup au sol fini sans enchaîner : il range l'arme (interruptible)

@@ -222,3 +222,23 @@ Fins d'animation identiques au repos (plis, médaillon, cape décalée d'un pixe
 Déplacements ×1,15 (marche 144 px/s, course 247), saut de 93 px (74 avant), chute plus douce (gravité 780) ;
 animations et cadence inchangées (le pas dessiné est étiré à la vitesse du jeu, les pieds glissent un peu) →
 `docs/sepale-mecanique.md` § 16.
+
+## La salle de démonstration de la page web (7 décembre 2026)
+Demande de Raph : « un espace de test plus propre, parfait pour une démonstration des mécaniques ; supprime le
+lance-graines et la cible pour l'instant ». La page web (`apercu-jeu/web/index.html`, l'artefact et le site) n'a plus
+la salle de `apercu.gd` : la salle Godot garde mannequin et lance-graines pour ses essais (démonstration du Sépale,
+parades).
+- De gauche à droite : un **escalier** de trois marches en diagonale (64 px de haut chacune, sans qu'aucune n'en
+  surplombe une autre) jusqu'au **promontoire** (y 240, `H` y mène directement) ; le sol dégagé, départ en x 448 ;
+  la **colonne d'air** (une grille au sol) ; une **marche basse** ; deux **murs** d'une tuile (16 px), visibles, pour la
+  glissade et le saut mural (avant : les bords de l'écran, la glissade était à moitié hors champ).
+- Rendu : maçonnerie simple (blocs de 32 × 16 en quinconce, arête du dessus éclairée, joints sombres ; les murs un
+  ton plus sombre), mur du fond à peine plus clair en bas, trois piliers lointains.
+- Retour suivant (même jour) : « supprime les colonnes noires au fond, et retravaille les courants d'air pour qu'ils
+  soient plus visibles » : les trois piliers sont retirés. La colonne d'air (`dessinerCourant`) : 24 filets qui
+  montent de la grille, chacun à sa vitesse (120 à 200 px/s) et de sa longueur (10 à 25 px), tête claire et queue qui
+  s'efface, ondulant de 1 à 2 px ; 12 grains emportés plus lentement ; un voile à peine visible sur la colonne (plus
+  léger aux bords) et une brume au ras de la grille ; tout s'efface vers le haut de la colonne. Quadrillage masqué au départ
+  (`G`). Touche `L` retirée.
+- Vérifié : chaque marche se prend d'un saut, le planage du promontoire atteint la colonne d'air, tests web
+  (`test_locomotion_web.js` ajusté aux nouveaux murs : x 930 et 26), plongeante, manette, aucune erreur.

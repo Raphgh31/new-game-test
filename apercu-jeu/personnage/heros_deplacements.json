@@ -215,21 +215,20 @@
    "px_par_image": 0
   },
   {
-   "nom": "arret",
+   "nom": "reception_lourde",
    "ligne": 17,
-   "images": 5,
+   "images": 4,
    "boucle": false,
    "durees_ms": [
+    60,
     70,
-    80,
     90,
-    110,
-    120
+    100
    ],
    "px_par_image": 0
   },
   {
-   "nom": "arret_marche",
+   "nom": "arret",
    "ligne": 18,
    "images": 5,
    "boucle": false,
@@ -243,8 +242,22 @@
    "px_par_image": 0
   },
   {
-   "nom": "demi_tour",
+   "nom": "arret_marche",
    "ligne": 19,
+   "images": 5,
+   "boucle": false,
+   "durees_ms": [
+    70,
+    80,
+    90,
+    110,
+    120
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "demi_tour",
+   "ligne": 20,
    "images": 2,
    "boucle": false,
    "durees_ms": [
@@ -252,6 +265,156 @@
     80
    ],
    "px_par_image": 0
+  },
+  {
+   "nom": "ruee",
+   "ligne": 21,
+   "images": 4,
+   "boucle": false,
+   "durees_ms": [
+    30,
+    60,
+    60,
+    60
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "glissade_mur",
+   "ligne": 22,
+   "images": 3,
+   "boucle": true,
+   "durees_ms": [
+    110,
+    110,
+    110
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "glissade_cede",
+   "ligne": 23,
+   "images": 2,
+   "boucle": true,
+   "durees_ms": [
+    60,
+    60
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "accroupi_entree",
+   "ligne": 24,
+   "images": 4,
+   "boucle": false,
+   "durees_ms": [
+    50,
+    60,
+    70,
+    90
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "accroupi",
+   "ligne": 25,
+   "images": 4,
+   "boucle": true,
+   "durees_ms": [
+    520,
+    420,
+    520,
+    420
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "accroupi_marche",
+   "ligne": 26,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "px_par_image": 6.125
+  },
+  {
+   "nom": "accroupi_sortie",
+   "ligne": 27,
+   "images": 2,
+   "boucle": false,
+   "durees_ms": [
+    60,
+    70
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "accroupi_pli1",
+   "ligne": 28,
+   "images": 4,
+   "boucle": true,
+   "durees_ms": [
+    520,
+    420,
+    520,
+    420
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "accroupi_pli2",
+   "ligne": 29,
+   "images": 4,
+   "boucle": true,
+   "durees_ms": [
+    520,
+    420,
+    520,
+    420
+   ],
+   "px_par_image": 0
+  },
+  {
+   "nom": "accroupi_marche_pli1",
+   "ligne": 30,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "px_par_image": 6.125
+  },
+  {
+   "nom": "accroupi_marche_pli2",
+   "ligne": 31,
+   "images": 8,
+   "boucle": true,
+   "durees_ms": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ],
+   "px_par_image": 6.125
   }
  ],
  "attente_regard": 2.5,

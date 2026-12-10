@@ -1,0 +1,84 @@
+{
+ "monde": [
+  640,
+  360
+ ],
+ "trace": [
+  [
+   32,
+   236,
+   292
+  ],
+  [
+   236,
+   600,
+   300
+  ]
+ ],
+ "depart": [
+  179,
+  292
+ ],
+ "lumieres": [
+  [
+   90,
+   252,
+   24,
+   0.9
+  ],
+  [
+   216,
+   237,
+   22,
+   1.0
+  ],
+  [
+   384,
+   244,
+   24,
+   1.0
+  ],
+  [
+   128,
+   184,
+   11,
+   0.5
+  ]
+ ],
+ "cheminee": [
+  64,
+  137
+ ],
+ "soleil": [
+  501,
+  175
+ ],
+ "lucioles": [
+  40,
+  150,
+  600,
+  290
+ ],
+ "cascades": [
+  {
+   "image": "cascade.png",
+   "plan": "milieu",
+   "x": 531,
+   "y": 202,
+   "largeur": 8,
+   "hauteur": 92,
+   "images": 8,
+   "par_seconde": 12
+  },
+  {
+   "image": "ruisseau.png",
+   "plan": "premier",
+   "x": 415,
+   "y": 305,
+   "largeur": 30,
+   "hauteur": 55,
+   "images": 8,
+   "par_seconde": 10
+  }
+ ]
+}

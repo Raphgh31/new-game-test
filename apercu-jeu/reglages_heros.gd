@@ -11,6 +11,11 @@ extends Resource
 @export var frein := 1437.5                ## sans commande (1250 × 1,15)
 @export var demi_tour := 2760.0            ## commande contraire à la vitesse (2400 × 1,15)
 
+@export_group("Accroupi")
+@export var accroupi := true               ## interrupteur ; bas tenu au sol (8 décembre, demande de Raph)
+@export var vitesse_accroupi := 72.0       ## px/s : 0,5 × la marche (144), « pour l'instant », dit Raph
+@export var hauteur_accroupi := 24.0       ## px de la boîte de collision accroupie (37 debout) : il passe sous 2 tuiles
+
 @export_group("Saut")
 @export var impulsion := -424.0            ## 93 px de haut avec les gravités ci-dessous
 @export var gravite_montee := 1000.0
@@ -31,6 +36,7 @@ extends Resource
 @export var chute_rapide := 700.0          ## vitesse de chute plafonnée en chute rapide
 @export var correction_coin := 4           ## px : en montée, un coin de plafond est contourné de 4 px au plus
 @export var correction_rebord := 3         ## px : en l'air, un coin de rebord est franchi s'il dépasse de 3 px au plus
+@export var marche := 8                   ## px : au sol, une marche aussi haute se monte et se descend en marchant (0 : aucune ; décors du 10 décembre)
 
 @export_group("Réception")
 @export var seuil_lourde := 500.0          ## vitesse de chute au-delà de laquelle la réception est lourde
@@ -48,10 +54,14 @@ extends Resource
 @export var saut_mural_y := -380.0         ## px/s
 @export var blocage_mural := 0.10          ## s : la commande vers le mur est presque sans effet (on décolle franchement)
 @export var accel_blocage := 260.0         ## px/s² pendant le blocage
+@export var sauts_muraux := 1              ## sauts muraux avant de retoucher le sol (7 décembre, retour de Raph : un seul, pas d'enchaînement)
+@export var endurance_mur := 2.5           ## s de glissade en tout avant de lâcher (rendue au sol)
+@export var fin_glissade := 0.6            ## s de la fin où les mains cèdent : la glissade accélère
+@export var glisse_fin := 210.0            ## vitesse de glissade juste avant de lâcher (px/s)
 
 @export_group("Ruée (dash)")
 @export var ruee := true                   ## interrupteur
-@export var vitesse_ruee := 430.0          ## px/s
+@export var vitesse_ruee := 470.0          ## px/s (430 avant le retour de Raph du 7 décembre)
 @export var duree_ruee := 0.17             ## s, gravité coupée
 @export var fin_ruee := 0.05               ## s de la fin où la vitesse redescend vers la sortie
 @export var sortie_ruee := 1.0             ## × vitesse de course si la commande est tenue, sinon × marche
@@ -60,5 +70,5 @@ extends Resource
 @export var ruees_en_l_air := 1            ## rendues au sol et au mur
 
 @export_group("Sensations")
-@export var secousse_lourde := 1.5         ## px de secousse à la réception lourde
+@export var secousse_lourde := 2.5         ## px de secousse à la réception lourde (1,5 avant le retour de Raph du 7 décembre)
 @export var arret_sur_image_lourde := 0.0  ## s (0 : aucun ; une réception n'est pas un coup)

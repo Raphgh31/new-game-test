@@ -11,7 +11,7 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
     const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
     await p.route('http://site.test/**', r => { const f = path.join(D, new URL(r.request().url()).pathname);
       fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ status: 200, contentType: types[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
-    await p.goto('http://site.test/index.html'); await p.waitForTimeout(900);
+    await p.goto('http://site.test/index.html?salle=grise'); await p.waitForTimeout(900);
     await p.evaluate(() => { window.__vu = new Set(); const f = () => { window.__vu.add(document.getElementById('nom').textContent.split(' · ')[0]); requestAnimationFrame(f); }; f(); });
     await geste(p);
     await p.waitForTimeout(400);
@@ -34,7 +34,7 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
     const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
     await p.route('http://site.test/**', r => { const f = path.join(D, new URL(r.request().url()).pathname);
       fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ status: 200, contentType: types[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
-    await p.goto('http://site.test/index.html'); await p.waitForTimeout(900);
+    await p.goto('http://site.test/index.html?salle=grise'); await p.waitForTimeout(900);
     // saut tenu (un appui instantané donne désormais le saut court, comme dans Godot)
     await p.keyboard.down('Space'); await p.waitForTimeout(300); await p.keyboard.up('Space');
     const x0 = await p.evaluate(() => __jeu.corps.x);

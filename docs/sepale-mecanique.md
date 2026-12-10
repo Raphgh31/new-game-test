@@ -574,3 +574,134 @@ regarde ou de celui où penche le joystick.
 - Si la pointe arrive sur un rebord plus haut que le sol sous ses pieds (ou au bord d'un vide), il reste perché
   sur la pointe : rien ne le fait glisser.
 - Pendant le piqué, l'aiguille peut entrer un peu dans un mur (le corps s'arrête au mur, l'aiguille dépasse).
+
+## 17. L'enchaînement en deux coups, jab et balayage plus longs (7 décembre, retour de Raph sur le site)
+Demande : « supprime l'attaque du milieu (après le jab et avant le balayage), le premier coup (jab) un peu plus
+long (portée +), et le dernier (balayage) que sa portée augmente aussi un peu ».
+- **Enchaînement au sol : jab → balayage** (`SUITE` dans `sepale.gd` et la page web : `{"1": "3", "riposte": "3"}`).
+  La fente éclair n'est plus jouée, mais reste dessinée et réglée (`"1": "2", "2": "3"` la remet). Le souffle
+  après le balayage ne change pas (`attente_combo`) ; la riposte enchaîne toujours sur le balayage.
+- **Jab** : la lame sort de 12 px de plus au coup porté (`anim_sepale.JAB_PLUS`, 0 rend celui d'avant) : pointe à
+  +82 px des pieds au lieu de +70 ; la hampe sombre apparaît entre la poignée et la lame. `portee_1` 76 (64). Le
+  corps, la cadence et les fenêtres (`anticipation_1`, `coup_1`, `recuperation_1`) ne changent pas.
+- **Balayage** : la hampe sort de 10 px de plus pendant l'arc et la fin (`BALAI_PLUS`, 0 rend celui d'avant ; la
+  préparation, arme courte derrière lui, ne change pas) : pointe à +98 px au lieu de +88, l'arc d'effet la suit.
+  `portee_3` 84 (74), zone toujours de 14 px derrière lui, de la tête aux genoux. Fenêtres inchangées.
+
+### Vérifié
+Planches 20/20 ; feuille mesurée (bout du jab 70 → 82 px, du balayage 88 → 98 px) ; `outils/test_web.js`
+(« repos > estoc 1 > balayage > rangement », le 3ᵉ appui pendant le souffle ne relance rien, puis un nouveau jab) ;
+démonstration Godot (enchaînement en deux coups) ; manette et plongeante inchangées.
+
+### Ce qui reste imparfait
+- Le mannequin de la salle est placé pour l'ancienne portée : le jab plus long le touche de plus loin, sans autre
+  effet.
+- La fente éclair, dessinée et réglée, n'est plus utilisée ; à garder pour une capacité ou une attaque chargée
+  plus tard (à décider).
+
+### Retour suivant (7 décembre) : un fuseau plus doux, une hampe de jab un peu plus courte
+- « Au repos, l'aiguillon derrière le dos fait un peu trop penser à une antenne car il passe directement de 3 pixels
+  à 1 pixel ; remets-lui une forme triangulaire plus douce et plus naturelle. » Le fuseau fermé (`sepale.FUSEAU`)
+  passe à **`"doux"`** : la largeur passe par 2 px (décalée d'un demi-pixel vers l'ombre, le côté éclairé garde son
+  bord) et le profil reste plein un peu plus longtemps avant de se refermer (`courbe` 0,7) ; base 3,3, pointe de
+  métal de 3 px. Il vaut partout où l'arme est fermée (au dos, dans les coups). Variantes comparées en gros plan :
+  `seuil` long (le 3 px plus long, cassure aussi brutale), ogive seule (un bulbe), `"321"` droit (plus maigre),
+  `"4321"` (base de 4 px, trop lourd), pointe de métal de 2 px (moins nette). `"fin"` rend celui d'avant. Nouveaux
+  réglages du fuseau : `courbe`, `seuil`, `pair`.
+- « Le manche est un tout petit peu trop long pour la première attaque de base. » La lame du jab garde 38 px au lieu
+  de 34 (`anim_sepale.JAB_LAME_MAX`) : la hampe de bois sombre raccourcit de 4 px, la pointe reste à +82 px
+  (portée de jeu inchangée). Essais : lame de 42 (la hampe disparaît presque), portée ramenée à +78 ou +76 px.
+- Vérifié : planches 20/20, `cou_vide.py`, bouts mesurés sur la feuille (jab +82, balayage +98), `test_web.js`.
+- « Pour l'aiguillon dans le dos, celui de la course est vraiment bien : applique-le à la position de repos. » Au
+  repos et au regard (poses « vue »), l'arme portée s'incline à **-36°** (au lieu de -45°) et sa prise recule de
+  **4 px** (`anim_sepale.DOS_REPOS`, choix de Raph parmi six essais) : plus redressée, la lame dépasse de la capuche
+  comme dans la course. Les autres poses ne changent pas. En passant du repos à la marche, l'arme se déplace de
+  4 px et pivote de 2° en une image (à surveiller en jouant).
+
+### Retour suivant (7 décembre, soir) : l'arme au dos partout pareille, plus courte ; la plongeante sans lueur
+- « Raccourcis un tout petit peu l'aiguillon, au repos il ressort un peu trop » : allonge **-12** au lieu de -10
+  (`anim_sepale.DOS`). Essais -11, -12, -13 sur repos, marche, course, saut, chute, réception, ruée et glissade.
+- « Pendant le saut et d'autres animations, l'ancienne version a été gardée » : il n'y a plus qu'**une règle**
+  (`anim_sepale.angle_dos`) pour toutes les poses et pour les images de rangement (`_au_dos`, qui forçaient -35°) :
+  buste droit, -36° et recul de 4 px (le repos) ; chaque pixel de buste penché redresse l'arme de 0,6° et l'avance de
+  0,8 px, d'où la course (penchée de 5) à -33° sans recul, comme avant. Saut, sommet, chute et réception (buste
+  droit) prennent donc l'arme du repos. `DOS_REPOS = None` rend l'ancienne règle (-45°, +2,4° par pixel).
+- Plongeante : « la boule lumineuse au bout de l'aiguillon fait bizarre ; pas d'effet lumineux, mais quand
+  l'aiguillon percute le sol, des effets beaux, travaillés et visibles ». Retirés du sprite : la lueur du dernier
+  armé et l'éclat en étoile du contact (il garde l'onde et les éclats de pierre). L'impact est maintenant joué par la
+  salle (signal `effet("onde")` de `sepale.gd`, branché sur `apercu._effet_arme` ; événement `plonge_impact` dans la
+  page web) : deux ondes au sol (52 px, puis une plus courte 0,1 s après), onze à treize nuages de poussière (plus
+  loin du côté du piqué, et une colonne qui monte de la pointe), 14 grains, **dix cailloux** de 1 à 2 px (trois gris
+  de pierre) qui partent en cloche, surtout vers l'avant, retombent et rebondissent une fois, **des fissures** dans
+  la pierre autour de la pointe (un petit cratère et quatre traits brisés, sombres, 1,3 s), et la secousse forte.
+  Aucune lumière.
+- Vérifié : planches 20/20, `cou_vide.py`, tests Godot et web, film Godot de la réception lourde et de la plongeante
+  regardé image par image.
+
+## 18. Nouvelle forme : la lance aux sépales (8 décembre 2026)
+Retour de Raph après la vidéo « Week 1 » : l'aiguille fermée ressemblait trop à l'aiguillon (le « nail ») de Hollow Knight. Il a choisi
+un nouveau dessin : `art/personnages/reference/sepale-lance-reference.jpg` (en haut l'estoc, en bas le repos). Consigne :
+restituer la référence pixel par pixel, quasiment sans différence ; si la référence est trop fine pour le jeu, privilégier
+la ressemblance de loin. Les gestes des coups ne changent pas, seulement l'arme.
+
+### La lecture de la référence
+- Ses pixels ont la taille de ceux du jeu : **1 pixel du jeu = 11 pixels de l'image** (mesuré par autocorrélation, puis
+  la grille calée par la plus faible variance dans chaque case). Le héros de la référence a la même taille que le nôtre.
+- La lance (de la main à la pointe, 41 px à allonge 0) : poignée gainée sous la main, un anneau de laiton, une perle
+  claire, la hampe de bois (une bague claire, une sombre), le collier (deux bagues), la douille, puis la tête : le fer en
+  losange, nervure sombre, pointe claire ; **deux sépales en feuille** au-dessus et au-dessous, écartés vers l'avant (celui
+  du haut un pixel plus long : vue de trois quarts). Tête : 16 px de long, 11 de haut.
+- Au repos : les deux sépales refermés contre le fer font **un bouton de trois feuilles** (le fer au milieu, le plus haut ;
+  le sépale proche à gauche, au soleil ; le lointain à droite, dans l'ombre), sur une boule de laiton (le collier) ; la
+  perle et la hampe plongent derrière la cape. Presque droit (-18°), à gauche de la capuche, la boule à hauteur d'épaule.
+
+### Le dessin (`art/personnages/outils/lance.py`, `sepale.FERME_STYLE = "lance"`, `"fuseau"` rend l'ancienne)
+- Grilles dessinées à la main, comme la capuche : `LANCE` (l'estoc), `LANCE_FERME` (sépales refermés, de profil),
+  `BOUTON` (au dos). Comparées à la référence échantillonnée, en gros plan et à taille réelle, à chaque retouche.
+- **Hampe télescopique** : les bagues sont ses joints ; `allonger` ajoute ou retire des colonnes de hampe nue (une bague
+  claire tous les 7 px). Les portées de jeu ne changent pas (jab +82 px, balayage +98 px).
+- **Rotation au pixel (RotSprite)** pour les angles des coups : la grille agrandie ×8 par Scale2x (les formes gardent leurs
+  angles), tournée, ramenée au pixel ; raccourcie le long de l'axe quand l'arme fuit (`dessous`, le balayage). Pointe vers
+  la gauche : la grille est retournée pour que le dessus reste en haut.
+- **Au dos** (`anim_sepale.DOS_BOUTON`) : la boule 14 px derrière le col, à hauteur d'épaule ; le buste penché l'avance et
+  la redresse un peu. Comme sur la référence, la boule et la hampe passent **devant** le bord de la cape, les feuilles
+  restent derrière. Variantes du bouton essayées : trop large (feuille de gauche couchée), trop claire (« éventail ») ; le
+  retenu suit les pointes mesurées sur la référence.
+
+### L'ouverture : le mécanisme à plat (parade, planage)
+Demande de Raph : un vrai système d'ouverture « avec des petits bras qui s'ouvrent », qui paraisse complexe mais se lise
+simplement (on imaginera plus tard les bruits d'un parapluie mécanique). Tant que l'ouverture moyenne reste sous
+`sepale.SEUIL_OUVERT` (0,5), l'arme est dessinée à plat dans son propre plan (`lance.mecanisme`) ; au-delà, la corolle 3D
+habituelle prend le relais. Trois temps :
+1. **déverrouillage** : les deux sépales se dressent à angle droit, puis se rabattent contre la hampe (dessinés à la main
+   dans ces positions, `SEPALE_DRESSE`, `SEPALE_RABATTU` : tournés au pixel, ils tombaient en miettes) ;
+2. **les petits bras** : le curseur de laiton remonte la hampe ; six entretoises beiges à articulation dorée poussent six
+   nervures (trois par côté, `NERVURES_PROFIL`) qui sortent du collier, télescopiques ;
+3. **la toile** : elle se déplie entre les nervures, d'abord en creux vers le collier, puis se tend ; l'angle atteint
+   `ALPHA_FIN` (46°) à la fin du dessin à plat.
+**Visible en jeu (retour de Raph, 8 décembre au soir : « on ne voit jamais le dépliement »)** : l'ouverture de parade
+durait 0,10 s (4 images de 25 ms, une seule à plat). Le mécanisme a maintenant ses images, aux étapes `anim_sepale.MECA`
+(verrou 0,06 · bras 0,14 · nervures 0,24 · toile 0,4) : parade 30 + 4×35 + 30 ms, **`temps_ouverture` 0,10 → 0,20 s**
+(protection inchangée, dès 0,05 s) ; déploiement 35 + 35 + 4×40 ms avant les membranes tendues, **`temps_deploiement`
+0,21 → 0,27 s** (la prise d'air arrive avec son image ; le déploiement depuis la garde repart de l'image 6). Le fer de
+lance reste la pointe de l'ombrelle ouverte.
+
+### Fermeture de parade (9 décembre)
+Retour de Raph : l'arme plongeait pointe en bas (« comme une canne ») et on ne retenait que cette image. La fermeture
+reste maintenant **horizontale, dans l'axe de la hampe**, et rejoue le mécanisme à l'envers : éventail à plat (0,48),
+nervures (0,3), petits bras, verrou, puis refermée devant lui ; 5 images, **`temps_fermeture` 0,11 → 0,16 s**.
+L'ancienne est gardée (`FERMETURE_PARADE_CANNE`).
+
+### Repos au dos (8 décembre au soir)
+Retour de Raph : un peu trop sur le côté, pas assez derrière le dos ; le haut un peu plus fin. Le bouton est 2 px plus
+près du dos (`DOS_BOUTON` noeud −14 → −12) et ses sépales perdent une colonne à gauche (rangées −9 à −4 ;
+`BOUTON_LIGNES_LARGE` garde l'ancienne grille).
+
+### Vérifié
+Planches 20/20, `cou_vide.py`, tests Godot et web (locomotion, coups, plongeante, manette), film Godot de la démonstration
+du Sépale (jab, balayage, plongeante, parade, planage).
+
+### Ce qui reste à faire
+- La fermeture (0,77 et 0,93) passe encore par la corolle 3D, un peu hérissée : à reprendre si Raph le souhaite.
+- Les bruitages du mécanisme (déverrouillage, bras, toile qui claque).
+- Balayage : la lance tournée et en fuite se lit, sans retouche particulière (demande de Raph : qu'on reconnaisse l'arme).

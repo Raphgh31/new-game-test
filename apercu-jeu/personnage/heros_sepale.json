@@ -46,11 +46,13 @@
   {
    "nom": "deploiement",
    "ligne": 0,
-   "images": 8,
+   "images": 10,
    "boucle": false,
    "durees_ms": [
-    45,
-    45,
+    35,
+    35,
+    40,
+    40,
     40,
     40,
     40,
@@ -98,12 +100,14 @@
   {
    "nom": "ouverture_parade",
    "ligne": 4,
-   "images": 4,
+   "images": 6,
    "boucle": false,
    "durees_ms": [
-    25,
-    25,
-    25,
+    30,
+    35,
+    35,
+    35,
+    35,
     30
    ]
   },
@@ -146,12 +150,14 @@
   {
    "nom": "fermeture_parade",
    "ligne": 8,
-   "images": 3,
+   "images": 5,
    "boucle": false,
    "durees_ms": [
-    40,
-    40,
-    50
+    30,
+    30,
+    30,
+    30,
+    40
    ]
   },
   {

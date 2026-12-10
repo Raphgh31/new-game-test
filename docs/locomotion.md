@@ -100,22 +100,17 @@ les traits de la chute rapide et la traînée de la ruée (trois silhouettes uni
 0,14 s). Tous sont réglés pour ne jamais cacher les pieds ni la silhouette.
 
 ## 4. Ce qui est PROVISOIRE (à dire à Raph, à remplacer)
-- **Glissade murale et ruée n'ont pas de poses dessinées.** Chacune tient une image existante
-  (`PROVISOIRE` dans `animateur_heros.gd` et la page web). Il ne s'agit pas d'animations : ce sont des images
-  témoins, le temps de régler les sensations dans la salle grise (méthode du projet : sensations d'abord, dessin
-  ensuite).
+- ~~Glissade murale et ruée sans poses dessinées~~ : dessinées le 7 décembre (§ 10). `PROVISOIRE` ne sert plus que
+  de secours si la feuille n'a pas leurs rangées.
 - Le saut mural joue l'élan et la montée du saut normal.
 
 ## 5. Assets à dessiner (générateur Python, planche de variantes d'abord)
 Par ordre de priorité. Chaque animation passe par la méthode habituelle : variantes côte à côte, choix de Raph,
 puis intégration.
-1. **Glissade murale** (2 à 3 images en boucle) : dos au mur, une main et un pied qui frottent, cape plaquée qui
-   remonte, tête tournée vers le vide. Plus l'**entrée** (1 image de contact qui écrase).
+1. ~~**Glissade murale**~~ (fait le 7 décembre, § 10). Reste l'**entrée** (1 image de contact qui écrase).
 2. **Saut mural** (3 à 4 images) : compression contre la paroi, poussée des jambes, rotation du buste, extension.
-3. **Ruée** (4 à 5 images) : anticipation d'une image (le corps se ramasse), extension couchée vers l'avant, cape
-   tirée à l'horizontale, une image étirée (*smear*) au départ seulement, récupération qui se redresse.
-4. **Réception lourde** (3 à 4 images) : genoux très pliés, buste qui plonge, bras et Sépale qui rebondissent
-   (aujourd'hui : la réception normale entière, plus de poussière).
+3. ~~**Ruée**~~ (fait le 7 décembre, § 10, sans *smear*).
+4. ~~**Réception lourde**~~ (fait le 8 décembre, § 11 : la réception normale, pliée de 2 px de plus).
 5. **Chute rapide** (2 images) : corps groupé, pointe vers le bas (aujourd'hui : la chute normale, plus deux traits).
 6. **Dérapage** (2 images) en plus de l'arrêt et du demi-tour existants : seulement si Raph trouve l'arrêt actuel
    trop doux après une ruée.
@@ -165,6 +160,166 @@ puis intégration.
 - Version d'avant : commit da6fcf2.
 
 ## 9. À juger en jouant (Raph)
+Retours du 7 décembre : voir § 10. Reste à juger :
 Vitesse et durée de la ruée (78 px, est-ce assez ?) ; vitesse de glissade (95 px/s) ; force et blocage du saut
 mural ; chute rapide (700 px/s) ; coyote et tampon (perceptibles seulement quand ils manquent) ; élan gardé en
 l'air (sauts en course plus longs si l'on lâche la direction) ; quantité de poussière ; L1 pour la ruée.
+
+## 10. Retour de Raph (7 décembre)
+Raph a joué sur le site. Ses mots, puis ce qui a été fait.
+- **Ruée et saut mural : capacités de départ** (pas à débloquer). **L1 pour la ruée** lui va pour l'instant.
+- « Le dash un tout petit peu plus rapide » : `vitesse_ruee` 470 px/s (430) ; durée inchangée, 84 px parcourus au
+  sol au lieu de 78.
+- « Le personnage un peu plus bas ; les animations du dash sont bien mais trop légères » : **poses de ruée
+  dessinées** (`anim_heros.RUEE`, rangée `ruee`). Le corps descend de 7 px, le buste se couche (penché de 10), la
+  jambe lointaine file tendue derrière, le genou proche remonte devant, la cape à l'horizontale. Départ (30 ms, il
+  se tasse), deux images de tenue (60 ms chacune, la cape ondule), sortie (60 ms, la dernière tenue jusqu'à la fin
+  de la ruée). Variantes comparées : « fente » (fente basse, moins basse), « ramasse » (jambes repliées, illisible
+  en petit), « plonge » **retenue** (la plus basse et la plus tendue) ; `RUEE_STYLE` pour changer.
+- Glissade : « elle ressemble trop au personnage debout ; plus travaillée et plus cohérente » : **poses dessinées**
+  (`GLISSADE_MUR`, 3 images en boucle de 110 ms). Il tourne le dos au mur, le pied lointain plaqué contre la paroi,
+  genou plié, l'autre jambe pendante, le corps tassé de 4 px ; **le frottement tire la cape vers le haut**, à plat
+  contre la paroi (`leve` 120). Essais écartés : la cape couchée en arrière (elle entrait dans le mur), relevée à
+  145° et plus (elle disparaît derrière la capuche), une main au mur (le bras se lit comme un bâton), accroupi
+  genou devant (le corps devient un paquet).
+- « Il faut une fin : au bout de 2-3 secondes, il lâche et tombe » : **endurance** de 2,5 s de glissade
+  (`endurance_mur`, cumulée jusqu'au retour au sol : lâcher et se raccrocher ne la remet pas à zéro). Pendant les
+  0,6 dernières secondes (`fin_glissade`), les mains cèdent : la glissade accélère jusqu'à 210 px/s (`glisse_fin`)
+  et l'animation passe à `glissade_cede` (2 images serrées de 60 ms : le pied glisse plus bas, il se tasse, la cape
+  tremble). Puis il lâche (événement `lache` : un peu de poussière contre la paroi, une petite vibration), sans saut
+  mural possible ni nouvelle glissade avant le sol.
+- « Un saut mural au plus, qu'on ne puisse pas les enchaîner » : `sauts_muraux` 1, rendu au sol. Après le saut
+  mural, il ne s'accroche plus à aucun mur avant de retoucher le sol (on ne grimpe plus un mur, et pas de
+  rebond entre deux murs). Choix fait plutôt que « il glisse mais ne peut pas sauter », qui donnerait une
+  commande sans effet.
+- Réception lourde : « augmente un peu les effets (onde, poussière) » : 16 à 22 grains plus rapides (au lieu de 8 à
+  12) et une seconde bouffée basse, une **onde au sol** (la moitié haute d'une ellipse aplatie, crème, qui
+  s'élargit en 0,3 s jusqu'à 30 à 44 px de rayon, s'efface et passe en pointillé ; `ondes` dans `apercu.gd` et la
+  page web), secousse de 2,5 px (1,5).
+- « Le saut normal est presque le même qu'en réception lourde : remets la réception d'avant » : la réception
+  normale ne soulève plus de poussière (c'était le seul ajout du 7 décembre au soir ; l'animation n'avait pas
+  changé). Seule la réception lourde (chute de plus de 500 px/s, en pratique une chute rapide ou une longue chute)
+  a ses effets.
+- Retour suivant (7 décembre, soir) : « on ne voit encore quasiment rien des halos de poussière ». En plus des grains
+  et de l'onde, la réception lourde soulève des **nuages** (`nuages` et `_bouffer` dans `apercu.gd`, copie web) :
+  six à huit bouffées rondes et pleines, couleur de la pierre (le haut plus clair, le bas plus sombre), qui partent
+  des deux côtés au ras du sol, gonflent de 2 à 6 ou 8 px de rayon en roulant, freinent, et s'effacent en tramé en
+  une demi-seconde ; deux plus lentes près des pieds. Dessinées devant le héros (elles voilent un peu ses pieds).
+  Connu : sur le bord d'un rebord, les nuages qui dépassent flottent dans le vide (ils gardent la hauteur du sol).
+- L'enchaînement au sol (jab, balayage, et la longueur des coups) : `docs/sepale-mecanique.md` § 17.
+
+### Vérifié
+`outils/test_locomotion.gd` 31 cas (dont : un seul saut mural entre deux passages au sol, lâcher au bout de 2,52 s,
+glissade accélérée à 206 px/s avant, pas de nouvelle glissade avant le sol, les poses dessinées jouées) ;
+`outils/test_locomotion_web.js` 14 cas ; `test_web.js`, `test_plongeante_web.js`, `test_manette.gd`,
+`test_manette_web.js` sans erreur ; film Godot regardé (ruée, glissade jusqu'au lâcher, réception lourde et son
+onde) ; planches 20/20.
+
+### Ce qui reste imparfait
+- Dans la salle d'essai, les grands murs sont les bords de l'écran : la glissade y est à moitié hors champ. Une
+  vraie paroi dans la salle aiderait à juger la pose (à décider).
+- En glissade, le Sépale porté au dos dépasse en diagonale vers le mur (il entre de quelques pixels dans la
+  paroi) : il garde sa place sanglée ; à revoir avec le Sépale porté sur les nouvelles poses (§ 5, point 7).
+- Le saut mural joue toujours l'élan et la montée du saut normal.
+
+## 11. Réception lourde : sa propre animation (8 décembre)
+Elle jouait la réception normale : « ça fait comme un saut normal ». Rangée `reception_lourde` de la feuille, jouée
+quand la chute dépasse `seuil_lourde` (500 px/s : une chute rapide ou une longue chute), avant la réception de
+course ; les effets (onde, nuages, secousse, vibration) ne changent pas.
+- **Variantes montrées** (`anim_heros.RECEPTIONS_LOURDES`, gardées dans le code) : « accroupi » (tassé sur place,
+  buste droit), « plonge » (buste et tête qui plongent en avant), « genou » (genou arrière presque au sol), toutes
+  sur quatre images (impact, fond, rebond, relevé) avec la cape étalée derrière jusqu'au sol et le Sépale qui
+  rebondit au dos. Retour de Raph en cours de route : « les genoux ne sont pas obligés d'apparaître pour la position
+  accroupie, la tunique est plus longue ; il faut cependant qu'on lise bien la posture ». D'où la **tunique basse**
+  (`_tunique_basse`) : accroupi, elle s'évase et se pose juste au-dessus des pieds au lieu de pendre comme un sac.
+- **Choix de Raph** : « garde l'actuel mais plie un tout petit peu plus les jambes et le corps sous l'effet de la
+  chute ». `RECEPTION_LOURDE_STYLE = "actuel_plie"` : les quatre images de la réception normale, enfoncées de
+  `PLI_LOURDE` = 2 px (jambes : `bob` +2, buste : `cou_dy` +1) à l'impact et au fond, +1 au rebond, rien au relevé.
+  La cape se raccourcit d'autant (sinon elle cache les pieds), la tunique est la tunique basse, resserrée.
+  Essayés côte à côte : +1 (à peine visible), +2 retenu, +3 (il commence à s'écraser).
+- Commande : l'impact et le fond (deux premières images) se voient toujours ; ensuite marcher interrompt, comme la
+  réception normale ; lâcher les touches mène à l'arrêt de marche.
+- Le Sépale au dos peut maintenant suivre un rebond dessiné (clé facultative `dos` : dx, dy, degrés, dans
+  `anim_sepale.porte_dos`) ; seules les variantes écartées s'en servent, la retenue suit le buste comme avant.
+- Démonstration Godot : une chute rapide (bas tenu, de tout en haut) à la fin de `_demo()`, pour le film.
+
+### Vérifié
+`outils/test_locomotion.gd` (la vérification « l'animation de réception entière » devient « sa propre animation ») et
+`outils/test_locomotion_web.js` (même vérification ajoutée) sans échec ; `test_web.js`, `test_plongeante_web.js`,
+`test_manette.gd`, `test_manette_web.js`, `journal.sh` sans erreur ; `cou_vide.py` 0 vide ; planches 20/20 ;
+film Godot regardé (images 916 à 960 : chute à 700 px/s, quatre images, poussière, relevé).
+
+## 12. Accroupi (8 décembre)
+Demande de Raph : « les animations accroupies, quand le personnage doit passer sous des obstacles un peu trop bas :
+il va un peu plus lentement et il est tassé sur lui-même, recroquevillé […] analyse bien les mouvements et la
+physionomie du personnage ».
+
+### Physionomie
+La capuche, rigide, fait près de la moitié de sa hauteur (26 px sur 55) : c'est le corps dessous qui se replie.
+Les hanches descendent presque au sol (`bob` 8 : les jambes de 12 px sont pliées à fond), le buste se tasse
+(`cou_dy` 5) et se penche (5), la capuche s'enfonce dans les épaules (`tete` dy 4) et avance : le dos s'arrondit.
+39 px de haut, capuche et contour compris (34 sous un plafond bas, pointe pliée).
+
+### Ce que Raph a choisi
+- Trois styles montrés côte à côte (`anim_heros.ACCROUPIS`, gardés dans le code) : « coque » (dos rond, cape en
+  carapace), « bas » (plus écrasé, pointe couchée, 34 px), « redresse » (moins penché, cape drapée, 40 px), puis
+  « coque_courte » (cape raccourcie pour montrer les pieds).
+- Raph : la version où **on ne voit absolument pas les jambes** (« coque », cape jusqu'au sol, tunique basse) ;
+  **relevé d'un pixel** (« enfoncé de quelques pixels dans le sol, c'est bien, mais un peu trop ») : `dy` -1 sur
+  tout le dessin (corps et Sépale, `mouvement.decaler`) ; le bas du dessin est maintenant à la même rangée que les
+  pieds debout. Vitesse **0,5 × la marche** (72 px/s) « pour l'instant », à rejuger en jouant.
+- Pour que rien ne dépasse : la tunique basse descend jusqu'au sol et s'élargit (elle est dessinée par-dessus les
+  jambes), sans pli à l'ourlet (le pli faisait une encoche où passait un pied) ; les pieds dessinés sont resserrés
+  (de +5 à -5 px). Vérifié image par image : aucun pixel de jambe ni de pied, aucun trou dans la silhouette.
+
+- **Le bas fermé** (retour de Raph : « on a l'impression qu'il est coupé en bas, il n'y a pas de pixel noir ») :
+  le tissu touchait le bas de la case avant le contour, et le décalage d'un pixel vers le haut venait après : la
+  dernière rangée n'avait pas de trait. Maintenant (pose `au_sol`, `mouvement.dessiner`), rien ne passe sous la
+  rangée du sol, et le contour ferme le bas comme sous les pieds debout : la cape et la tunique sont **posées**
+  au sol, on comprend que le corps continue dessous. Essai écarté : un bout de pied qui dépasse sous l'ourlet
+  (`orteils`, gardé dans le code), détaché et peu lisible.
+- **La pointe de la capuche pliée sous un plafond bas** : à découvert, il garde sa pointe levée (39 px de haut) ;
+  quand un plafond passe sous elle (`heros.plafond_bas`, 40 px), elle se plie contre lui en deux temps de 0,07 s
+  (`capuche.PLIS` : -2, à moitié, 37 px ; -3, écrasée et rabattue sur la nuque, la capuche enfoncée d'un pixel de
+  plus, 34 px), et se relève de même. L'animateur passe d'une rangée à l'autre (`accroupi_pli1`, `_pli2`,
+  `accroupi_marche_pli1`, `_pli2`) à la même image : le pas et la respiration continuent. Pressée, la pointe ne bat
+  plus. Variantes montrées : pointe basse (38 px), rabat (37), rabat long, écrasée.
+
+### Les animations (`accroupi_entree`, `accroupi`, `accroupi_marche`, `accroupi_sortie`)
+Règle : d'une image à la suivante, rien ne bouge de plus d'un pixel (hors entrée et sortie) ; chaque mouvement
+secondaire suit celui qui le cause avec une image de retard : le corps, puis la capuche, puis sa pointe et la cape.
+- **Entrée** (4 images, 270 ms) : il plie d'un coup ; la cape, restée en l'air, se soulève par rapport au corps
+  qui descend ; il descend un pixel trop bas, puis se pose.
+- **Repos** (4 images, 1,88 s, en boucle) : l'inspiration soulève le buste d'un pixel ; la pointe de la capuche
+  reste en arrière d'une image ; la cape se gonfle à peine.
+- **Marche** (8 images, deux pas, au pas : une image tous les 7 px, 10 images/s à 72 px/s) : on ne voit pas les
+  jambes, alors tout passe par le corps : il descend d'un pixel à l'appui, le buste avance d'un pixel à la poussée ;
+  la capuche suit le corps avec une image de retard ; la cape avec deux (elle se soulève quand le corps vient de
+  descendre, l'ourlet traîne pendant la poussée, une onde court le long du pan) ; la pointe se relève quand la
+  capuche descend.
+- **Sortie** (2 images, 130 ms) : le buste se relève, la cape reste basse un instant, puis la pose debout.
+
+### Le jeu (`heros.gd`, copie dans la page web)
+- Bas tenu **au sol**, l'arme rangée : il s'accroupit (en l'air, bas garde la chute rapide et la plongeante).
+- Boîte de collision de `hauteur_accroupi` = 24 px (37 debout), la base aux pieds : il passe sous 2 tuiles.
+- Il se relève dès que bas est lâché ou qu'il quitte le sol, **seulement si la boîte debout tient** : sous un
+  plafond trop bas, il reste accroupi (et ne saute pas : le saut reste en tampon).
+- Ni course ni ruée accroupi ; l'arme reste rangée (un estoc demandé attend).
+- La marche basse de droite des deux salles (32 px sous elle) ne se passe qu'accroupi. Démonstration Godot : il
+  bute contre elle, s'accroupit, passe dessous et se relève de l'autre côté (fin de `_demo()`).
+- Réglages : `accroupi`, `vitesse_accroupi`, `hauteur_accroupi` (`reglages_heros.tres`, copie `RH`).
+
+### Vérifié
+`test_locomotion.gd` (11 cas d'accroupi) et `test_locomotion_web.js` (8 cas) : 0 échec ; `test_web.js`,
+`test_plongeante_web.js`, `test_manette.gd`, `test_manette_web.js`, `journal.sh` sans erreur ; `cou_vide.py` 0 ;
+planches 20/20 ; film Godot regardé (images 1020 à 1190) ; capture de la page web sous la marche basse.
+Piège : après un changement de feuille, Godot sans écran garde l'ancienne image importée (les nouvelles rangées
+sont vides) : `godot --headless --path apercu-jeu --import` avant de filmer.
+
+### À juger en jouant
+La vitesse (0,5 × la marche) ; si la pointe de la capuche qui effleure le plafond gêne ; frapper accroupi (non pour
+l'instant) ; faut-il pouvoir se laisser glisser accroupi après une course (glissade au sol) ?
+
+**Bas de l'accroupi, suite (8 décembre au soir)** : retour de Raph, « on a un peu l'impression qu'il est coupé ». Le bout
+du pied avant dépasse de l'ourlet, posé au sol (3 px, 2 au-dessus) : `mouvement.BAS_ACCROUPI = "gros_pied"`, variantes
+gardées (plat, arrondi, pied, pied_arrondi, gros_pied_arrondi).

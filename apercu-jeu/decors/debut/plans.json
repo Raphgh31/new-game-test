@@ -1,0 +1,32 @@
+{
+ "monde": [
+  640,
+  360
+ ],
+ "plans": [
+  {
+   "nom": "fond",
+   "amplitude": 7,
+   "marge": 12,
+   "devant": false
+  },
+  {
+   "nom": "milieu",
+   "amplitude": 3,
+   "marge": 12,
+   "devant": false
+  },
+  {
+   "nom": "premier",
+   "amplitude": 0,
+   "marge": 0,
+   "devant": false
+  },
+  {
+   "nom": "devant",
+   "amplitude": 0,
+   "marge": 0,
+   "devant": true
+  }
+ ]
+}
