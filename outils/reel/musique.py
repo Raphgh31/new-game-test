@@ -5,7 +5,8 @@ Ré mineur, 120 BPM. Le premier temps tombe sur l'impact de la plongeante (0,5 s
 accroche (batterie), planage (batterie coupée, nappe et arpège aérien), combat (batterie), fin (tout retombe, et
 une montée qui reboucle sur le début).
 
-python3 outils/reel/musique.py <week01_sons.json> <sortie.wav> [--sans-musique]
+python3 outils/reel/musique.py <weekNN_sons.json> <sortie.wav> [--sans-musique] [--sombre]
+(--sombre : composition de Week 2, ré mineur, 100 BPM, tambours graves, ouverture en fa majeur)
 """
 import json
 import sys
@@ -183,11 +184,60 @@ def bruitage(nom):
         return souffle(0.3, 350, 3200, 0.05, 0.08, 0.9)
     if nom == 'saut':
         return souffle(0.18, 600, 3500, 0.01, 0.05, 0.35)
+    if nom == 'balayage':    # grand coup circulaire : souffle long et éclat de métal
+        s = souffle(0.42, 700, 7000, 0.05, 0.13, 0.9)
+        n = len(s)
+        t = np.arange(n) / SR
+        s += np.sin(2 * np.pi * 2350 * t) * np.exp(-t / 0.05) * 0.10
+        s += np.sin(2 * np.pi * (60 + 50 * np.exp(-t / 0.04)) * t) * np.exp(-t / 0.10) * 0.45
+        return s
+    if nom == 'mecanisme':   # le fermoir glisse, les bras se déplient : petits déclics de laiton
+        n = int(0.4 * SR)
+        t = np.arange(n) / SR
+        s = np.zeros(n)
+        for k, t0 in enumerate((0.0, 0.045, 0.10, 0.17)):
+            i = int(t0 * SR)
+            m = n - i
+            tt = t[:m]
+            clic = filtre(rng.uniform(-1, 1, m), bas=2500, haut=9000) * np.exp(-tt / 0.004)
+            clic += np.sin(2 * np.pi * (2600 + 300 * k) * tt) * np.exp(-tt / 0.012) * 0.4
+            s[i:] += clic * (0.8 - 0.12 * k)
+        return s * 0.7
+    if nom in ('accroupi', 'releve'):
+        return souffle(0.22, 250, 2200, 0.02, 0.07, 0.45)
+    if nom == 'rampe':       # tissu qui frotte, un appui toutes les 0,19 s
+        n = int(1.35 * SR)
+        s = np.zeros(n)
+        for k in range(7):
+            i = int(k * 0.19 * SR)
+            b = souffle(0.16, 300, 2600, 0.03, 0.05, 0.35 + 0.05 * (k % 2))
+            s[i:i + len(b)] += b[:n - i]
+        return s
+    if nom == 'vent_court':
+        n = int(1.1 * SR)
+        t = np.arange(n) / SR
+        s = filtre(rng.uniform(-1, 1, n), bas=250, haut=2000)
+        s /= np.abs(s).max()
+        return s * np.clip(t / 0.3, 0, 1) * np.clip((1.1 - t) / 0.25, 0, 1) * 0.4
+    if nom == 'monde':       # ambiance du monde : cascade au loin, brise, lucioles
+        n = int(4.2 * SR)
+        t = np.arange(n) / SR
+        eau = filtre(rng.uniform(-1, 1, n), bas=400, haut=3500)
+        eau /= np.abs(eau).max()
+        brise = filtre(rng.uniform(-1, 1, n), bas=150, haut=900)
+        brise /= np.abs(brise).max()
+        s = eau * 0.25 + brise * 0.18 * (0.7 + 0.3 * np.sin(2 * np.pi * 0.4 * t))
+        for t0, f in ((0.9, 3520), (1.7, 4180), (2.6, 3950), (3.3, 4700)):
+            i = int(t0 * SR)
+            tt = t[:n - i]
+            s[i:] += np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.25) * 0.05
+        return s * np.clip(t / 0.6, 0, 1) * np.clip((4.2 - t) / 0.5, 0, 1)
     raise ValueError(nom)
 
 
 GAINS = {'chute': 0.6, 'impact': 1.0, 'estoc': 0.5, 'estoc_court': 0.4, 'fente': 0.6, 'corolle': 0.55,
-         'vent': 0.5, 'parade': 0.55, 'ruee': 0.55, 'saut': 0.4}
+         'vent': 0.5, 'parade': 0.55, 'ruee': 0.55, 'saut': 0.4, 'balayage': 0.6, 'mecanisme': 0.5,
+         'accroupi': 0.45, 'releve': 0.4, 'rampe': 0.5, 'vent_court': 0.45, 'monde': 0.6}
 
 
 # ---------------------------------------------------------------- composition
@@ -278,6 +328,142 @@ def composer(duree, debuts, avec_musique=True):
     return piste, envoi
 
 
+def tambour(force=1.0):
+    """Gros tambour grave (peau tendue) : coup sourd, un peu de bois."""
+    n = int(0.8 * SR)
+    t = np.arange(n) / SR
+    f = 72 + 45 * np.exp(-t / 0.04)
+    s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.20)
+    s += np.sin(2 * np.pi * np.cumsum(f * 2.0) / SR) * np.exp(-t / 0.10) * 0.45
+    s += filtre(rng.uniform(-1, 1, n), bas=200, haut=1800) * np.exp(-t / 0.02) * 0.35
+    return np.tanh(s * 1.3) * force
+
+
+def baguette():
+    """Coup sec sur le cerclage, avec du corps."""
+    n = int(0.3 * SR)
+    t = np.arange(n) / SR
+    s = filtre(rng.uniform(-1, 1, n), bas=1200, haut=7000) * np.exp(-t / 0.03)
+    s += np.sin(2 * np.pi * 330 * t) * np.exp(-t / 0.04) * 0.5
+    return s * 0.6
+
+
+def violoncelle(m, duree, att=0.12):
+    n = int(duree * SR)
+    t = np.arange(n) / SR
+    vib = 1 + 0.004 * np.sin(2 * np.pi * 5.2 * t) * np.clip((t - 0.25) / 0.3, 0, 1)
+    ph = np.cumsum(hz(m) * vib) / SR
+    s = 2 * (ph % 1) - 1 + 0.5 * (2 * ((ph * 2.003) % 1) - 1)
+    s = filtre(s, bas=50, haut=900, pente=2)
+    a = np.clip(t / att, 0, 1) * np.clip((duree - t) / 0.15, 0, 1)
+    return s * a * 0.5
+
+
+def cloche(m, duree=2.5):
+    n = int(duree * SR)
+    t = np.arange(n) / SR
+    f = hz(m)
+    s = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t / d)
+            for r, a, d in ((1, 1.0, 1.4), (2.0, 0.35, 0.7), (3.01, 0.18, 0.35), (4.2, 0.08, 0.2)))
+    return s * np.clip(t / 0.004, 0, 1) * 0.35
+
+
+def composer_sombre(duree, debuts, avec_musique=True):
+    """Week 2 : ré mineur, 100 BPM, tambours graves ; le monde s'ouvre en fa majeur."""
+    piste = np.zeros((int((duree + 0.05) * SR), 2))
+    envoi = np.zeros_like(piste)
+    if not avec_musique:
+        return piste, envoi
+    d = debuts
+    temps = 0.6
+    origine = 0.5
+    mesure = 4 * temps
+    rampe = (d[4], d[5])
+    plane = (d[6], d[7])
+    monde = d[7]
+    sombres = [('Dm', [50, 53, 57], 38), ('Bb', [46, 50, 53], 34), ('Gm', [43, 46, 50], 31),
+               ('A', [45, 49, 52], 33)]
+
+    def accord(t):
+        i = int(np.floor((t - origine) / mesure))
+        return sombres[i % 4] if i >= 0 else sombres[-1]
+
+    # nappes et violoncelle, mesure par mesure, jusqu'au monde
+    i = -1
+    while origine + i * mesure < monde:
+        t0 = origine + i * mesure
+        nom, notes, racine = sombres[i % 4]
+        fin = min(t0 + mesure, monde + 0.3)
+        debut = max(t0, 0)
+        p = nappe([n + 12 for n in notes], fin - t0 + 0.3, clarte=700)[int((debut - t0) * SR):]
+        ajouter(piste, debut, p, 0.12 if t0 >= 0.5 else 0.07, -0.1)
+        ajouter(envoi, debut, p, 0.06)
+        if t0 >= 0.4:
+            v = violoncelle(racine + 12, fin - t0 + 0.05)
+            ajouter(piste, t0, v, 0.15, 0.1)
+            ajouter(envoi, t0, v, 0.05)
+        i += 1
+    # rythme en doubles croches
+    pas = temps / 4
+    k = 0
+    while origine + k * pas < monde:
+        t = origine + k * pas
+        dbl = k % 16
+        nom, notes, racine = accord(t)
+        en_rampe = rampe[0] <= t < rampe[1]
+        en_plane = plane[0] <= t < plane[1]
+        if not en_plane:
+            if dbl in ((0, 8) if en_rampe else (0, 3, 8, 10)):
+                ajouter(piste, t, tambour(1.0 if dbl in (0, 8) else 0.6), 0.42)
+                ajouter(envoi, t, tambour(0.5), 0.05)
+            if dbl in (4, 12) and not en_rampe:
+                b = baguette()
+                ajouter(piste, t, b, 0.22, 0.2)
+                ajouter(envoi, t, b, 0.15)
+            if en_rampe and dbl % 2 == 0:       # tic-tac pendant le rampage : tension
+                ajouter(piste, t, charleston(), 0.10 if dbl % 4 == 0 else 0.05, 0.3)
+            if not en_rampe and dbl % 2 == 1:
+                ajouter(piste, t, charleston(), 0.05, 0.35)
+            # arpège pincé, grave et clairsemé
+            if dbl in (0, 3, 6, 10, 12, 14):
+                tons = notes + [n + 12 for n in notes]
+                m = tons[[0, 2, 4, 3, 1, 5][[0, 3, 6, 10, 12, 14].index(dbl)]] + 12
+                s = pince(m, 0.6, 0.3)
+                ajouter(piste, t, s, 0.16, -0.25)
+                ajouter(envoi, t, s, 0.12)
+        k += 1
+    # montée pendant le planage, vers le monde
+    n = int((monde - plane[0]) * SR)
+    if n > 0:
+        tt = np.arange(n) / SR
+        r = filtre(rng.uniform(-1, 1, n), bas=400, haut=5000) * (tt / (n / SR)) ** 2
+        ajouter(piste, plane[0], r / np.abs(r).max(), 0.10)
+        ajouter(envoi, plane[0], r / np.abs(r).max(), 0.08)
+    # le monde : fa majeur, lumineux, cloches lentes
+    reste = duree - monde
+    clairs = [([53, 57, 60, 65], 29), ([58, 62, 65, 70], 34), ([53, 57, 60, 64], 29)]
+    pas_m = reste / len(clairs)
+    for j, (notes, racine) in enumerate(clairs):
+        t0 = monde + j * pas_m
+        p = nappe(notes, pas_m + 0.6, clarte=1500)
+        ajouter(piste, t0, p, 0.22, 0.0)
+        ajouter(envoi, t0, p, 0.18)
+        v = violoncelle(racine + 12, pas_m + 0.2, att=0.3)
+        ajouter(piste, t0, v, 0.16)
+    for t0, m in ((0.0, 81), (0.6, 77), (1.2, 72), (2.1, 82), (2.7, 77), (3.3, 76)):
+        if monde + t0 < duree - 0.3:
+            c = cloche(m)
+            ajouter(piste, monde + t0, c, 0.16, 0.2 if m > 78 else -0.2)
+            ajouter(envoi, monde + t0, c, 0.35)
+    ajouter(piste, monde, tambour(0.8), 0.35)
+    # montée d'ouverture (accroche)
+    n = int(0.5 * SR)
+    tt = np.arange(n) / SR
+    r = filtre(rng.uniform(-1, 1, n), bas=200, haut=2500) * (tt / 0.5) ** 2.5
+    ajouter(piste, 0, r / np.abs(r).max(), 0.12)
+    return piste, envoi
+
+
 def reverberation(envoi, duree_ir=2.2):
     n = int(duree_ir * SR)
     t = np.arange(n) / SR
@@ -292,10 +478,10 @@ def reverberation(envoi, duree_ir=2.2):
     return sortie
 
 
-def mixer(json_sons, chemin_wav, avec_musique=True):
+def mixer(json_sons, chemin_wav, avec_musique=True, style='clair'):
     info = json.load(open(json_sons))
     duree, debuts, evs = info['duree'], info['debuts'], info['evenements']
-    piste, envoi = composer(duree, debuts, avec_musique)
+    piste, envoi = (composer_sombre if style == 'sombre' else composer)(duree, debuts, avec_musique)
     effets = np.zeros_like(piste)
     for t, nom in evs:
         s = bruitage(nom)
@@ -328,4 +514,5 @@ def mixer(json_sons, chemin_wav, avec_musique=True):
 
 
 if __name__ == '__main__':
-    mixer(sys.argv[1], sys.argv[2], '--sans-musique' not in sys.argv)
+    mixer(sys.argv[1], sys.argv[2], '--sans-musique' not in sys.argv,
+          'sombre' if '--sombre' in sys.argv else 'clair')

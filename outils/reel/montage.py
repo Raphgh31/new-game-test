@@ -35,8 +35,8 @@ class Source:
         self.xs = (ox + (np.arange(self.gw) + 0.5) * echelle).astype(int)
         self.ys = (oy + (np.arange(self.gh) + 0.5) * echelle).astype(int)
 
-    def images(self, t0, t1):
-        """Images (grille du jeu) de t0 à t1, à 60 i/s, avec leurs temps."""
+    def images(self, t0, t1, brut=False):
+        """Images (grille du jeu, ou brutes si `brut`) de t0 à t1, à 60 i/s."""
         n = int(round((t1 - t0) * FPS)) + 2
         cmd = ['ffmpeg', '-v', 'error', '-ss', f'{t0:.4f}', '-i', self.chemin, '-frames:v', str(n),
                '-vf', f'fps={FPS}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
@@ -45,7 +45,7 @@ class Source:
         res = []
         for i in range(len(p) // taille):
             a = np.frombuffer(p, np.uint8, taille, i * taille).reshape(self.haut, self.larg, 3)
-            res.append(a[self.ys][:, self.xs])
+            res.append(a.copy() if brut else a[self.ys][:, self.xs])
         return res
 
 
@@ -70,6 +70,52 @@ def etendre(g, sol_y, marge=400):
         E[marge + y, :marge] = g[y, 40]
         E[marge + y, marge + w:] = g[y, w - 40]
     return E
+
+
+class Flux:
+    """Images brutes lues au fil de l'eau (un plan large en pleine définition ne tient pas en mémoire)."""
+
+    def __init__(self, src, t0, t1, pano):
+        self.n = int(round((t1 - t0) * FPS)) + 2
+        self.l, self.h = src.larg, pano['bas'] - pano['haut']
+        cmd = ['ffmpeg', '-v', 'error', '-ss', f'{t0:.4f}', '-i', src.chemin, '-frames:v', str(self.n),
+               '-vf', f"fps={FPS},crop={src.larg}:{self.h}:0:{pano['haut']}", '-f', 'rawvideo',
+               '-pix_fmt', 'rgb24', '-']
+        self.p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        self.i, self.cour = -1, None
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, j):
+        taille = self.l * self.h * 3
+        while self.i < j:
+            b = self.p.stdout.read(taille)
+            if len(b) < taille:
+                break
+            self.cour = np.frombuffer(b, np.uint8).reshape(self.h, self.l, 3)
+            self.i += 1
+        return self.cour
+
+
+def rendre_panorama(a, pano, f):
+    """Recadrage vertical glissant dans une image source nette (le monde peint) : centre x de x0 à x1,
+    bande verticale [haut, bas] de la source ; agrandissement doux (le décor est déjà net à cette échelle)."""
+    from PIL import Image
+    x0, x1 = pano['x0'], pano['x1']
+    haut, bas = 0, pano['bas'] - pano['haut']
+    f = f * f * (3 - 2 * f)                      # départ et arrivée en douceur
+    cx = x0 + (x1 - x0) * f
+    hh = bas - haut
+    zoom = pano.get('zoom', (1.0, 1.0))
+    z = zoom[0] + (zoom[1] - zoom[0]) * f
+    hh_v = hh / z
+    ww = hh_v * L / H
+    cy = pano.get('cy', (pano['haut'] + pano['bas']) / 2) - pano['haut']
+    cy = min(max(cy, haut + hh_v / 2), bas - hh_v / 2)
+    box = (cx - ww / 2, cy - hh_v / 2, cx + ww / 2, cy + hh_v / 2)
+    im = Image.fromarray(a).resize((L, H), Image.LANCZOS, box=box)
+    return np.asarray(im)
 
 
 # ---------------------------------------------------------------- repérage du héros
@@ -128,7 +174,10 @@ def rendre_video(src, plans, textes, sortie, sol_y, marge=400, apercu=None):
     evenements = []
     t_sortie = 0.0
     n_img = 0
+    src_defaut, sol_defaut = src, sol_y
     for plan in plans:
+        src = plan.get('source', src_defaut)
+        sol_y = plan.get('sol_y', sol_defaut)
         a, b = plan['de'], plan['a']
         vitesse = plan.get('vitesse', 1.0)
         k = plan.get('zoom', 6)
@@ -140,7 +189,8 @@ def rendre_video(src, plans, textes, sortie, sol_y, marge=400, apercu=None):
         suivi = plan.get('suivi', (7.0, 5.0))    # raideur du suivi (x, y)
         borne_x = plan.get('borne_x', True)
         decal_x = plan.get('decal_x', 0)         # décalage horizontal (px du jeu) de la cible
-        imgs = src.images(a - 0.02, b + 0.05)
+        panorama = plan.get('panorama')          # plan large : recadrage glissant, sans grille du jeu
+        imgs = Flux(src, a - 0.02, b + 0.05, panorama) if panorama else src.images(a - 0.02, b + 0.05)
         t_img = [a - 0.02 + i / FPS for i in range(len(imgs))]
         # liste des temps source pour chaque image de sortie (vitesse, arrêts)
         seq, t = [], a
@@ -165,6 +215,22 @@ def rendre_video(src, plans, textes, sortie, sol_y, marge=400, apercu=None):
         for i, (ts, etat) in enumerate(seq):
             j = min(range(len(t_img)), key=lambda q: abs(t_img[q] - ts))
             g = imgs[j]
+            if panorama:
+                img = rendre_panorama(g, panorama, i / max(1, len(seq) - 1)).astype(np.float32)
+                img *= vig
+                fe = plan.get('fondu_entree', 0)
+                if fe and i / FPS < fe:
+                    img *= (i / FPS / fe) ** 1.5
+                img += rng.uniform(-1.2, 1.2, (H, L, 1)).astype(np.float32)
+                img = np.clip(img, 0, 255).astype(np.uint8)
+                textes(t_sortie + i / FPS, img)
+                if enc:
+                    enc.stdin.write(img.tobytes())
+                if apercu and n_img % apercu[0] == 0:
+                    from PIL import Image
+                    Image.fromarray(img).resize((L // 3, H // 3)).save(f'{apercu[1]}/{n_img:04d}.png')
+                n_img += 1
+                continue
             pos = reperer(g, pos)
             cible = np.array([pos[0] + decal_x, pos[1]]) if pos else np.array([src.gw / 2, sol_y - 30])
             if plan.get('fixe_y') is not None:

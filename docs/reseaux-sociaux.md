@@ -75,3 +75,30 @@ volume des bruitages à garder vers 30 %).
   `python3 outils/reel/musique.py <dossier>/week01_sons.json musique.wav [--sans-musique]` et réunir image et son
   avec ffmpeg (`loudnorm=I=-14:TP=-1.5`). L'enregistrement source n'est pas dans le dépôt (trop lourd).
 - Pour une nouvelle semaine : copier `semaine_01.py`, repérer les gestes (temps source) et changer les plans.
+
+## 7. Bilan de Week 1 et « Week 2 » (10 décembre)
+Bilan de Week 1 (premier post du compte) : environ **2 000 vues, 70 j'aime, une trentaine d'abonnés**. Recette gardée.
+
+Demande de Raph pour Week 2 : même format, viser le plus de vues, **un tout petit peu plus de sérieux** ; montrer la
+**nouvelle arme** (la lance qui s'ouvre), le **rampage** (accroupi qui passe sous les rebords), puis **un peu** du
+premier monde à la fin, sans trop le montrer (première ébauche).
+
+Source : `ScreenRecording_12-10-2026_17-04-18` (iPad, 65 s), trois vues : salle grise large (0 – 21,3 s, un pixel du jeu
+= 3,705 px), salle grise du rampage (21,6 – 48,8 s, 3,474 px), le monde (49 – 65 s, plan large adouci, pas de grille).
+
+| Temps | Plan (source) | Texte | Son |
+|---|---|---|---|
+| 0,00 – 1,00 | plongeante à la lance, impact à 0,50 s (9,10 – 10,00) | **WEEK 2** / OF MAKING MY VIDEO GAME | montée, impact |
+| 1,00 – 2,38 | estoc, parade, fente, grand balayage (11,95 – 13,22) | (titre) | coups, tintement, balayage |
+| 2,38 – 3,95 | parade à droite (11,05 – 11,62) ; en l'air la lance pointe au ciel et s'ouvre (43,18 – 44,15) | NEW WEAPON / A SPEAR THAT OPENS | déclics du mécanisme, corolle |
+| 3,95 – 5,80 | rampage sous le rebord, ×1,5 (38,85 – 41,60) | NEW MOVE / CRAWL | tissu ; tambours réduits, tic-tac |
+| 5,80 – 7,47 | estoc, estoc, balayage (6,62 – 7,22) ; planage (0,00 – 0,95) | | la batterie s'arrête, montée |
+| 7,47 – 11,48 | **le monde** : ouverture au noir, lent travelling de la cabane vers la montagne et la cascade, léger recul (49,3 – 53,3) | AND A FIRST LOOK / AT HIS WORLD / STILL A ROUGH SKETCH / FOLLOW FOR WEEK 3 | fa majeur, cloches, cascade et brise |
+
+Plus sérieux que Week 1 : pas de blague (POKE), textes sobres ; musique en ré mineur à 100 BPM, gros tambours, violoncelle,
+puis le monde s'ouvre en fa majeur (`musique.py --sombre`). Fichiers : `outils/reel/semaine_02.py`,
+`communication/instagram/semaine-02/`.
+
+Légende proposée :
+> Week 2 of making my own metroidvania. New weapon: a spear that opens like a flower. He can crawl now. And here's a first rough sketch of his world. Thoughts? 👇
+> #indiedev #gamedev #pixelart #metroidvania #godotengine
