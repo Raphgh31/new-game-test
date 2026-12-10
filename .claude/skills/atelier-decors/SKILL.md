@@ -33,6 +33,16 @@ bien moins fidèle qu'une conversion (roches en pavés, feuillages en bulles). M
 code avec peu d'éléments (trop pauvre). Prolonger hors de l'image : **sans symétrie**, avec les éléments de l'image.
 Peindre par code reste la méthode pour ce qui bouge (cascades, fumée).
 
+## Créer un lieu par code : la méthode du Ninja (11 décembre, la bonne voie)
+Pour un lieu **inventé** (pas la restitution fidèle d'une image) : `art/decors/debut/debut.py`, jugé « très bien »
+par Raph, qui veut l'améliorer **pas à pas** comme son jeu Ninja. Règles : rampe par matière, valeur calculée sur la
+forme (lumière d'un côté), passages tramés étroits (`choisir`), liseré côté soleil, brume au pied de chaque plan,
+**chaque plan peint séparément** (fond ±10, milieu ±5, premier plan et devant fixes) ; lumière additive dans Godot.
+Briques à réutiliser dans ce script : `rangee`/`sapin`, `peindre_sommet`, `trainee`, `rocher`, `houppier` (feuilles en
+cellules, joints seulement entre grappes), `branche`, `tronc`, `tranche_terre`, `fougere`, `lupin`, `amanite`,
+bandes animées (`cascade_images`, `ruisseau_images`). Pièges vus : pierres en pavés ou en pois réguliers, feuillages
+en mosaïque, nuages en pilules, nappes de brume plates, eau vue de face qui fait un tapis.
+
 ## Principe
 Tout est **peint par code** dans un tableau numpy de 960×540, en pixels entiers, couleurs choisies dans des
 palettes par plan, sans anticrénelage ni flou ni fondu. Une graine fixe par élément : le même script redonne la

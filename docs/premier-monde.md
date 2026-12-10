@@ -94,3 +94,27 @@ le travail de restitution »).
 - La faune hostile et le gardien : liés au virus, à la lumière, ou simples bêtes ?
 - Place sur la carte du monde : où mène le fond de la gorge, qu'y a-t-il au-dessus ?
 - Taille : combien de salles environ (à fixer avant la carte de la région).
+
+## Le début peint par code (11 décembre, ébauche à juger)
+Demande de Raph : refaire le tout premier écran **à la manière de The Ninja Adventure** (décors peints par code,
+simples, propres), un peu plus précis grâce aux 960 × 540, en s'inspirant de son image d'ambiance
+(`art/decors/debut/ambiance-reference.png` : cabane en forêt, ciel violet, montagne enneigée, cascade) sans la
+recopier. Un seul écran, le héros s'y déplace.
+
+- **Générateur** : `art/decors/debut/debut.py` (≈ 10 s) → `apercu-jeu/decors/debut/` (plans, bandes animées,
+  `plans.json`, `lieu.json`). Aperçu : `art/decors/debut/debut.png` ; captures en jeu : `capture-godot-*.png`.
+- **Scène** : `apercu-jeu/debut.tscn` (même script que le lieu de départ, `depart.gd`, avec `dossier` =
+  `res://decors/debut/`). La scène principale reste `depart.tscn` tant que Raph n'a pas choisi.
+- **Technique du Ninja** : une rampe de couleurs par matière, valeur calculée sur la forme (soleil levant à droite),
+  passages tramés étroits (Bayer 4×4), liseré côté soleil, brume au pied de chaque plan, plans peints séparément
+  (fond ±10 px, milieu ±5 px, premier plan et devant fixes). Lumière ajoutée dans Godot en **mélange additif** :
+  lueurs des fenêtres et lanternes (disques nets par paliers), cinq rais du soleil très pâles qui s'arrêtent au sol.
+- **Composition** : aube ; ciel en traînées éclairées par dessous ; soleil dans le col à droite ; grande montagne
+  enneigée au centre ; rangées de sapins dans la brume ; paroi de la gorge et sa cascade à droite ; cabane à gauche
+  (rondins, toit moussu, cheminée qui fume, fenêtres allumées) ; chemin, réverbère, petit pont au-dessus d'une fente
+  où le ruisseau tombe dans l'ombre ; rebord moussu à droite ; grands arbres sombres en cadre ; fougères,
+  amanites et lupins tout devant.
+- **Tracé** : sol à y 436 ; perron (y 428) de 132 à 372 ; rebord (y 428) de 760 à 900 ; départ devant la porte.
+  Vérifié en jeu : marche jusqu'aux deux bouts, marches de 8 px, pont, saut ; pieds au pixel sur le sol.
+- `depart.gd` : le dossier du lieu est réglable ; zone des lucioles et soleil lus dans `lieu.json` ; lueurs en
+  mélange additif (le lieu de départ en profite aussi).

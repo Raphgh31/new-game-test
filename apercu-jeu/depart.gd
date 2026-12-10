@@ -15,7 +15,7 @@ extends Node2D
 ## Manette : croix sauter, joystick, R2 courir, L1 ruée, Options retour.
 ## `--demo`, `--demo-sepale` ou `--salle-grise` (après `--`) : la salle grise (apercu.tscn), pour les outils.
 
-const DOSSIER := "res://decors/depart/"
+@export var dossier := "res://decors/depart/"   ## le lieu : ses plans, son tracé, ses lumières
 const LARGEUR := 960
 const HAUTEUR := 540
 const SUIVI := 3.0               ## raideur du glissement des plans (par seconde) : ils suivent le héros en douceur
@@ -25,6 +25,7 @@ var heros: Heros
 var animateur: Node2D
 var monde: Node2D
 var effets: Node2D
+var lueurs: Node2D               # lueurs des lanternes et des fenêtres, en lumière additive
 var devant: Node2D
 var plans := []                  # [Sprite2D, amplitude, marge]
 var cascades := []               # [Sprite2D, images, par seconde]
@@ -46,8 +47,8 @@ func _ready() -> void:
 		return
 	hasard.seed = 10
 	preload("res://apercu.gd").new()._touches()
-	lieu = JSON.parse_string(FileAccess.get_file_as_string(DOSSIER + "lieu.json"))
-	var description: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DOSSIER + "plans.json"))
+	lieu = JSON.parse_string(FileAccess.get_file_as_string(dossier + "lieu.json"))
+	var description: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dossier + "plans.json"))
 	largeur_monde = float(description["monde"][0])
 	monde = Node2D.new()
 	effets = Node2D.new()
@@ -56,7 +57,7 @@ func _ready() -> void:
 	devant.draw.connect(_dessiner_devant)
 	for p in description["plans"]:
 		var s := Sprite2D.new()
-		s.texture = load(DOSSIER + p["nom"] + ".png")
+		s.texture = load(dossier + p["nom"] + ".png")
 		s.centered = false
 		plans.append([s, float(p["amplitude"]), float(p["marge"])])
 		if p["devant"]:
@@ -65,7 +66,7 @@ func _ready() -> void:
 		for c in lieu["cascades"]:
 			if c["plan"] == p["nom"]:
 				var e := Sprite2D.new()
-				e.texture = load(DOSSIER + c["image"])
+				e.texture = load(dossier + c["image"])
 				e.centered = false
 				e.hframes = int(c["images"])
 				e.position = Vector2(c["x"], c["y"])
@@ -73,6 +74,12 @@ func _ready() -> void:
 				cascades.append([e, int(c["images"]), float(c["par_seconde"])])
 	add_child(monde)
 	monde.add_child(effets)
+	lueurs = Node2D.new()
+	var additif := CanvasItemMaterial.new()
+	additif.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	lueurs.material = additif
+	lueurs.draw.connect(_dessiner_lueurs)
+	monde.add_child(lueurs)
 	_sol()
 	heros = preload("res://heros.gd").new()
 	heros.position = Vector2(lieu["depart"][0], lieu["depart"][1])
@@ -84,8 +91,9 @@ func _ready() -> void:
 		if p[0].get_parent() == null:
 			add_child(p[0])
 	add_child(devant)
+	var zone: Array = lieu.get("lucioles", [110, 250, largeur_monde - 40, 430])
 	for i in 16:
-		lucioles.append([Vector2(hasard.randf_range(110, largeur_monde - 40), hasard.randf_range(250, 430)),
+		lucioles.append([Vector2(hasard.randf_range(zone[0], zone[2]), hasard.randf_range(zone[1], zone[3])),
 				hasard.randf() * TAU, hasard.randf_range(0.5, 1.2)])
 	v = _cible()
 	_placer()
@@ -149,6 +157,7 @@ func _process(delta: float) -> void:
 		c[0].frame = int(t * c[2]) % c[1]
 	_vivre(delta)
 	effets.queue_redraw()
+	lueurs.queue_redraw()
 	devant.queue_redraw()
 
 
@@ -199,14 +208,33 @@ func _evenement(nom: String, ou: Vector2, force: float) -> void:
 				Vector2(c * hasard.randf_range(20, 70), -hasard.randf_range(20, 50)), 0.0, hasard.randf_range(0.22, 0.4)])
 
 
-## Derrière le héros, dans le monde : lueurs des lanternes et des fenêtres, fumée.
-func _dessiner_effets() -> void:
+## Lueurs des lanternes et des fenêtres (mélange additif : elles réchauffent sans ternir), qui vacillent un peu.
+## Trois disques nets emboîtés, au pixel entier : un halo par paliers, comme le reste de l'image.
+func _dessiner_lueurs() -> void:
+	# les rais du soleil levant (si le lieu en a un) : quelques bandes très pâles qui respirent lentement
+	if lieu.has("soleil"):
+		var s := Vector2(lieu["soleil"][0], lieu["soleil"][1])
+		for i in 5:
+			var a0: float = deg_to_rad(184.0 + i * 8.0 + 1.5 * sin(t * 0.15 + i))
+			var ouv: float = deg_to_rad(2.2 + 1.4 * fmod(i * 1.7, 2.0))
+			# chaque rai s'arrête au sol (il ne descend pas sur la tranche de terre)
+			var sol_y: float = float(lieu["depart"][1]) + 8.0
+			var pts := PackedVector2Array([s])
+			for ang in [a0, a0 + ouv]:
+				var d := Vector2(cos(ang), -sin(ang))
+				pts.append(s + d * minf(1200.0, (sol_y - s.y) / maxf(0.01, d.y)))
+			var al: float = 0.028 + 0.012 * sin(t * 0.4 + i * 1.3)
+			lueurs.draw_colored_polygon(pts, Color(1.0, 0.72, 0.55, al))
 	for l in lieu["lumieres"]:
 		var c := Vector2(l[0], l[1])
 		var r: float = l[2] * (1.0 + 0.04 * sin(t * 9.0 + l[0]) + 0.03 * sin(t * 23.0 + l[1]))
 		var a: float = l[3] * (0.85 + 0.15 * sin(t * 7.0 + l[0] * 0.1))
 		for k in 3:
-			effets.draw_circle(c, roundf(r * (1.0 - k * 0.3)), Color(1.0, 0.78, 0.42, 0.045 * a * (k + 1)))
+			lueurs.draw_circle(c, roundf(r * (1.0 - k * 0.3)), Color(1.0, 0.62, 0.3, 0.09 * a))
+
+
+## Derrière le héros, dans le monde : fumée, poussière.
+func _dessiner_effets() -> void:
 	for f in fumee:
 		var k: float = f[2] / f[3]
 		var r: float = roundf(f[4] + k * 7.0)
