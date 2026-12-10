@@ -220,18 +220,18 @@ def bruitage(nom):
         s /= np.abs(s).max()
         return s * np.clip(t / 0.3, 0, 1) * np.clip((1.1 - t) / 0.25, 0, 1) * 0.4
     if nom == 'monde':       # ambiance du monde : cascade au loin, brise, lucioles
-        n = int(4.2 * SR)
+        n = int(5.8 * SR)
         t = np.arange(n) / SR
         eau = filtre(rng.uniform(-1, 1, n), bas=400, haut=3500)
         eau /= np.abs(eau).max()
         brise = filtre(rng.uniform(-1, 1, n), bas=150, haut=900)
         brise /= np.abs(brise).max()
         s = eau * 0.25 + brise * 0.18 * (0.7 + 0.3 * np.sin(2 * np.pi * 0.4 * t))
-        for t0, f in ((0.9, 3520), (1.7, 4180), (2.6, 3950), (3.3, 4700)):
+        for t0, f in ((0.9, 3520), (1.7, 4180), (2.6, 3950), (3.3, 4700), (4.4, 3700), (5.0, 4300)):
             i = int(t0 * SR)
             tt = t[:n - i]
             s[i:] += np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.25) * 0.05
-        return s * np.clip(t / 0.6, 0, 1) * np.clip((4.2 - t) / 0.5, 0, 1)
+        return s * np.clip(t / 0.6, 0, 1) * np.clip((5.8 - t) / 0.5, 0, 1)
     raise ValueError(nom)
 
 
@@ -368,7 +368,7 @@ def cloche(m, duree=2.5):
     return s * np.clip(t / 0.004, 0, 1) * 0.35
 
 
-def composer_sombre(duree, debuts, avec_musique=True):
+def composer_sombre(duree, debuts, avec_musique=True, sections=None):
     """Week 2 : ré mineur, 100 BPM, tambours graves ; le monde s'ouvre en fa majeur."""
     piste = np.zeros((int((duree + 0.05) * SR), 2))
     envoi = np.zeros_like(piste)
@@ -378,9 +378,8 @@ def composer_sombre(duree, debuts, avec_musique=True):
     temps = 0.6
     origine = 0.5
     mesure = 4 * temps
-    rampe = (d[4], d[5])
-    plane = (d[6], d[7])
-    monde = d[7]
+    sections = sections or {'rampe': (d[4], d[5]), 'plane': (d[6], d[7]), 'monde': d[7]}
+    rampe, plane, monde = tuple(sections['rampe']), tuple(sections['plane']), sections['monde']
     sombres = [('Dm', [50, 53, 57], 38), ('Bb', [46, 50, 53], 34), ('Gm', [43, 46, 50], 31),
                ('A', [45, 49, 52], 33)]
 
@@ -450,7 +449,7 @@ def composer_sombre(duree, debuts, avec_musique=True):
         ajouter(envoi, t0, p, 0.18)
         v = violoncelle(racine + 12, pas_m + 0.2, att=0.3)
         ajouter(piste, t0, v, 0.16)
-    for t0, m in ((0.0, 81), (0.6, 77), (1.2, 72), (2.1, 82), (2.7, 77), (3.3, 76)):
+    for t0, m in ((0.0, 81), (0.7, 77), (1.4, 72), (2.5, 82), (3.2, 77), (3.9, 76), (4.8, 72)):
         if monde + t0 < duree - 0.3:
             c = cloche(m)
             ajouter(piste, monde + t0, c, 0.16, 0.2 if m > 78 else -0.2)
@@ -481,7 +480,10 @@ def reverberation(envoi, duree_ir=2.2):
 def mixer(json_sons, chemin_wav, avec_musique=True, style='clair'):
     info = json.load(open(json_sons))
     duree, debuts, evs = info['duree'], info['debuts'], info['evenements']
-    piste, envoi = (composer_sombre if style == 'sombre' else composer)(duree, debuts, avec_musique)
+    if style == 'sombre':
+        piste, envoi = composer_sombre(duree, debuts, avec_musique, info.get('sections'))
+    else:
+        piste, envoi = composer(duree, debuts, avec_musique)
     effets = np.zeros_like(piste)
     for t, nom in evs:
         s = bruitage(nom)

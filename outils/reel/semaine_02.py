@@ -26,6 +26,9 @@ PLANS = [
     dict(source=A, sol_y=SOL_A, de=9.10, a=10.00, zoom=7, suivi=(6, 9), cadre_y=0.62,
          arrets={9.60: 0.083}, chocs={9.60: 24}, appuis={9.60: 0.07}, eclairs=[9.60],
          sons=[(9.12, 'saut'), (9.30, 'chute'), (9.60, 'impact')]),
+    # 1 bis. Ruée (silhouettes) : le titre reste plus longtemps à l'écran
+    dict(source=A, sol_y=SOL_A, de=13.72, a=14.17, zoom=8, fixe_y=SOL_A - 28, cadre_y=0.62, suivi=(9, 5),
+         sons=[(13.76, 'ruee')]),
     # 2. Nouvelle arme : estoc, parade à gauche, estoc, longue fente, estocs, grand balayage (arrêt)
     dict(source=A, sol_y=SOL_A, de=11.95, a=13.22, zoom=8, fixe_y=SOL_A - 28, cadre_y=0.62,
          arrets={13.00: 0.10}, appuis={13.00: 0.05}, chocs={13.00: 9},
@@ -48,7 +51,7 @@ PLANS = [
     dict(source=A, sol_y=SOL_A, de=0.00, a=0.95, zoom=6, suivi=(4, 4), cadre_y=0.55, borne_x=False,
          sons=[(0.0, 'vent_court')]),
     # 8. Le premier monde : lent travelling de la cabane vers la montagne et la cascade
-    dict(source=A, de=49.30, a=53.30, fondu_entree=0.35,
+    dict(source=A, de=49.30, a=54.90, fondu_entree=0.45,
          panorama=dict(x0=760, x1=1540, haut=133, bas=1572, zoom=(1.12, 1.0)),
          sons=[(49.30, 'monde')]),
 ]
@@ -76,22 +79,23 @@ def tape(t, t0, cps=26):
 
 def textes(t, img):
     d = DEBUTS
-    if t < 2.35:
+    if t < d[3] + 0.05:
         poser_texte(img, 'WEEK 2', 17, 400)
         poser_texte(img, 'OF MAKING MY VIDEO GAME', 7, 575, BEIGE)
-    if 2.45 <= t < d[4]:
-        poser_texte(img, 'NEW WEAPON', 11, 390, visibles=tape(t, 2.45))
-        poser_texte(img, 'A SPEAR THAT OPENS', 8, 500, BEIGE, visibles=tape(t, 2.85))
-    if d[4] + 0.10 <= t < d[5]:
-        poser_texte(img, 'NEW MOVE', 11, 390, visibles=tape(t, d[4] + 0.10))
-        poser_texte(img, 'CRAWL', 8, 500, BEIGE, visibles=tape(t, d[4] + 0.45))
-    if t >= d[7] + 0.45:
-        poser_texte(img, 'AND A FIRST LOOK', 9, 360, visibles=tape(t, d[7] + 0.45))
-        poser_texte(img, 'AT HIS WORLD', 9, 450, visibles=tape(t, d[7] + 1.05))
-        if t >= d[7] + 1.65:
-            poser_texte(img, 'STILL A ROUGH SKETCH', 6, 545, GRIS, visibles=tape(t, d[7] + 1.65))
-        if t >= d[7] + 2.55:
-            poser_texte(img, 'FOLLOW FOR WEEK 3', 8, 660, BEIGE, visibles=tape(t, d[7] + 2.55))
+    if d[3] + 0.10 <= t < d[5]:
+        poser_texte(img, 'WEAPON REDESIGN', 10, 390, visibles=tape(t, d[3] + 0.10, 34))
+        poser_texte(img, 'SAME SPEAR, NEW LOOK', 8, 500, BEIGE, visibles=tape(t, d[3] + 0.55, 34))
+    if d[5] + 0.10 <= t < d[6]:
+        poser_texte(img, 'NEW MOVE', 11, 390, visibles=tape(t, d[5] + 0.10))
+        poser_texte(img, 'CRAWL', 8, 500, BEIGE, visibles=tape(t, d[5] + 0.45))
+    m = d[8]                      # le monde : on le laisse respirer avant le premier mot
+    if t >= m + 1.50:
+        poser_texte(img, 'AND A FIRST LOOK', 9, 360, visibles=tape(t, m + 1.50))
+        poser_texte(img, 'AT HIS WORLD', 9, 450, visibles=tape(t, m + 2.10))
+        if t >= m + 2.75:
+            poser_texte(img, 'STILL A ROUGH SKETCH', 6, 545, GRIS, visibles=tape(t, m + 2.75))
+        if t >= m + 3.55:
+            poser_texte(img, 'FOLLOW FOR WEEK 3', 8, 660, BEIGE, visibles=tape(t, m + 3.55))
 
 
 if __name__ == '__main__':
@@ -103,7 +107,9 @@ if __name__ == '__main__':
         apercu = (6, os.path.join(sortie, 'apercu'))
     video = os.path.join(sortie, 'week02_image.mp4')
     ev, duree = rendre_video(A, PLANS, textes, video, SOL_A, apercu=apercu)
-    json.dump({'duree': duree, 'debuts': DEBUTS, 'evenements': ev},
+    d = DEBUTS
+    sections = {'rampe': [d[5], d[6]], 'plane': [d[7], d[8]], 'monde': d[8]}
+    json.dump({'duree': duree, 'debuts': DEBUTS, 'sections': sections, 'evenements': ev},
               open(os.path.join(sortie, 'week02_sons.json'), 'w'), indent=1)
     print('durée', round(duree, 3), 'débuts', DEBUTS)
     print(ev)
