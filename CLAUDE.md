@@ -22,6 +22,7 @@ Metroidvania 2D en pixel art, ambition de qualité « Hollow Knight », taille r
 - **Reprendre le travail sur les personnages : lire d'abord `docs/reprise-personnages.md`** (état, décisions validées, en suspens, image de référence).
 - **Site provisoire « The Sun Shadow »** (jeu web, manette DualSense) : https://raphgh31.github.io/new-game-test/, publié depuis `main` seulement (`outils/site.py`, `.github/workflows/site.yml`).
 - Méthode et outils de vérification (variantes, relevé au pixel, film Godot, test web) : skill `atelier-personnages` (`.claude/skills/`), scripts dans `outils/`.
+- **Décors** peints par code en 960×540 (essais du 10 décembre : forêt et lac d'après référence, rivière inventée, `art/decors/essais/`). **À garder absolument : l'eau au coucher du soleil de `foret_lac.py`, les arbres du fond dans la brume** ; premier plan un peu plus propre, buissons à reprendre → `docs/decors.md` ; méthode et briques : skill `atelier-decors`.
 
 ## Façon de travailler
 - **Décider avant de produire** : sur le jeu précédent, trop de décisions ont été prises trop vite. On fixe l'univers, l'histoire, les piliers, les capacités et la carte du monde avant de coder ; on règle les sensations de jeu dans des salles grises avant le dessin.
