@@ -16,10 +16,8 @@ extends Node2D
 ## `--demo`, `--demo-sepale` ou `--salle-grise` (après `--`) : la salle grise (apercu.tscn), pour les outils.
 
 @export var dossier := "res://decors/depart/"   ## le lieu : ses plans, son tracé, ses lumières
-const LARGEUR := 960
-const HAUTEUR := 540
+const HAUTEUR := 540            ## (repli) hauteur d'un lieu sans « monde » dans plans.json
 const SUIVI := 3.0               ## raideur du glissement des plans (par seconde) : ils suivent le héros en douceur
-const COURSE := 420.0            ## px : du milieu de l'écran au bout de la course du décalage
 
 var heros: Heros
 var animateur: Node2D
@@ -31,6 +29,8 @@ var plans := []                  # [Sprite2D, amplitude, marge]
 var cascades := []               # [Sprite2D, images, par seconde]
 var lieu: Dictionary
 var largeur_monde := 960.0
+var hauteur_monde := 540.0
+var camera: Camera2D
 var v := 0.0                     # place du héros, de -1 (tout à gauche) à 1 (tout à droite), lissée
 var t := 0.0
 var fumee := []                  # [position, vitesse, âge, vie, rayon]
@@ -50,6 +50,7 @@ func _ready() -> void:
 	lieu = JSON.parse_string(FileAccess.get_file_as_string(dossier + "lieu.json"))
 	var description: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dossier + "plans.json"))
 	largeur_monde = float(description["monde"][0])
+	hauteur_monde = float(description["monde"][1])
 	monde = Node2D.new()
 	effets = Node2D.new()
 	effets.draw.connect(_dessiner_effets)
@@ -87,6 +88,16 @@ func _ready() -> void:
 	heros.evenement.connect(_evenement)
 	animateur = preload("res://animateur_heros.gd").new()
 	heros.add_child(animateur)
+	# la caméra suit le héros, bornée au lieu : immobile quand le lieu fait la taille de l'écran (640 × 360)
+	camera = Camera2D.new()
+	camera.top_level = true
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(largeur_monde)
+	camera.limit_bottom = int(hauteur_monde)
+	add_child(camera)
+	camera.make_current()
+	camera.global_position = (heros.position + Vector2(0, -28)).round()
 	for p in plans:
 		if p[0].get_parent() == null:
 			add_child(p[0])
@@ -124,10 +135,10 @@ func _sol() -> void:
 		var x0 := float(m[0])
 		var x1 := float(m[1])
 		var y := float(m[2])
-		formes.append(Rect2(x0, y, x1 - x0, HAUTEUR + 40 - y))
+		formes.append(Rect2(x0, y, x1 - x0, hauteur_monde + 40 - y))
 	var debut := float(lieu["trace"][0][0])
-	formes.append(Rect2(debut - 16, -200, 16, HAUTEUR + 240))
-	formes.append(Rect2(float(lieu["trace"][-1][1]), -200, 16, HAUTEUR + 240))
+	formes.append(Rect2(debut - 16, -200, 16, hauteur_monde + 240))
+	formes.append(Rect2(float(lieu["trace"][-1][1]), -200, 16, hauteur_monde + 240))
 	for r in formes:
 		var f := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
@@ -139,7 +150,7 @@ func _sol() -> void:
 
 ## La place du héros, de -1 (tout à gauche) à 1 (tout à droite).
 func _cible() -> float:
-	return clampf((heros.position.x - LARGEUR / 2.0) / COURSE, -1.0, 1.0)
+	return clampf((heros.position.x - largeur_monde / 2.0) / (largeur_monde * 0.44), -1.0, 1.0)
 
 
 func _process(delta: float) -> void:
@@ -152,6 +163,7 @@ func _process(delta: float) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if plein else DisplayServer.WINDOW_MODE_FULLSCREEN)
 	# les plans du fond suivent la place du héros, en douceur
 	v = lerpf(v, _cible(), 1.0 - exp(-SUIVI * delta))
+	camera.global_position = (heros.position + Vector2(0, -28)).round()
 	_placer()
 	for c in cascades:
 		c[0].frame = int(t * c[2]) % c[1]

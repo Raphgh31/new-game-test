@@ -42,6 +42,7 @@ var journal := "--journal" in OS.get_cmdline_user_args()
 var vitrine_touches := ["repos", "marche", "course", "regard", "montee", "sommet", "descente", "chute",
 		"reception", "arret"]
 var sepale: Sepale
+var camera: Camera2D
 var graines := []              # [position, vitesse, renvoyée]
 var lanceur_actif := true
 var prochaine_graine := 1.5
@@ -95,6 +96,17 @@ func _ready() -> void:
 	heros.evenement.connect(_evenement)
 	animateur = preload("res://animateur_heros.gd").new()
 	heros.add_child(animateur)
+	# l'image fait 640 × 360 (11 décembre) : la salle grise (960 × 540) défile, la caméra suit le héros ; elle n'est
+	# pas l'enfant du héros ni de la salle, pour que la secousse de l'écran (position de la salle) reste visible
+	camera = Camera2D.new()
+	camera.top_level = true
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = LARGEUR
+	camera.limit_bottom = HAUTEUR
+	add_child(camera)
+	camera.make_current()
+	camera.global_position = (heros.position + Vector2(0, -28)).round()
 	devant = Node2D.new()                 # les effets du coup qui touche, dessinés devant le héros
 	add_child(devant)
 	devant.draw.connect(func() -> void: _dessiner_coups(devant))
@@ -115,6 +127,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	camera.global_position = (heros.position + Vector2(0, -28)).round()
 	if Input.is_action_just_pressed("ralenti"):
 		lent = not lent
 		lent_echelle = 0.25 if lent else 1.0

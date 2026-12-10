@@ -95,7 +95,7 @@ le travail de restitution »).
 - Place sur la carte du monde : où mène le fond de la gorge, qu'y a-t-il au-dessus ?
 - Taille : combien de salles environ (à fixer avant la carte de la région).
 
-## Le début peint par code (11 décembre, ébauche à juger)
+## Le début peint par code (11 décembre, ébauche gardée, refaite en 640 × 360)
 Demande de Raph : refaire le tout premier écran **à la manière de The Ninja Adventure** (décors peints par code,
 simples, propres), un peu plus précis grâce aux 960 × 540, en s'inspirant de son image d'ambiance
 (`art/decors/debut/ambiance-reference.png` : cabane en forêt, ciel violet, montagne enneigée, cascade) sans la
@@ -104,7 +104,7 @@ recopier. Un seul écran, le héros s'y déplace.
 - **Générateur** : `art/decors/debut/debut.py` (≈ 10 s) → `apercu-jeu/decors/debut/` (plans, bandes animées,
   `plans.json`, `lieu.json`). Aperçu : `art/decors/debut/debut.png` ; captures en jeu : `capture-godot-*.png`.
 - **Scène** : `apercu-jeu/debut.tscn` (même script que le lieu de départ, `depart.gd`, avec `dossier` =
-  `res://decors/debut/`). La scène principale reste `depart.tscn` tant que Raph n'a pas choisi.
+  `res://decors/debut/`). **Scène principale** depuis le 11 décembre au soir (choix de Raph).
 - **Technique du Ninja** : une rampe de couleurs par matière, valeur calculée sur la forme (soleil levant à droite),
   passages tramés étroits (Bayer 4×4), liseré côté soleil, brume au pied de chaque plan, plans peints séparément
   (fond ±10 px, milieu ±5 px, premier plan et devant fixes). Lumière ajoutée dans Godot en **mélange additif** :
@@ -118,3 +118,19 @@ recopier. Un seul écran, le héros s'y déplace.
   Vérifié en jeu : marche jusqu'aux deux bouts, marches de 8 px, pont, saut ; pieds au pixel sur le sol.
 - `depart.gd` : le dossier du lieu est réglable ; zone des lucioles et soleil lus dans `lieu.json` ; lueurs en
   mélange additif (le lieu de départ en profite aussi).
+
+### Passage en 640 × 360 (11 décembre, le soir)
+Raph trouve que le pixel art ressort mieux avec moins de pixels : l'image du jeu passe à **640 × 360** (décision dans
+`CLAUDE.md`). Le héros garde ses 55 px (15 % de la hauteur) ; le début est **recomposé** pour cet écran : le fond
+(ciel, montagnes, forêts, gorge) aux deux tiers, ce qui est à l'échelle du héros (porte, cabane, pont, réverbère)
+gardé à sa taille ; textures moins bruitées (plus uni). La première version en 960 × 540 reste dans l'historique git
+(commit a57f774) et dans `art/decors/debut/capture-960-*.png`.
+- **Tracé** : perron (y 292) de 32 à 236, chemin (y 300) de 236 à 505, rebord (y 292) de 505 à 600 ; départ devant
+  la porte (179, 292). Parallaxe : fond ±7 px, milieu ±3 px (marges de 12 px).
+- **Godot** : `display/window/size/viewport_*` = 640 × 360 (fenêtre 1920 × 1080, ×3). `depart.gd` et `apercu.gd`
+  ont une **caméra** qui suit le héros, bornée à la salle : immobile dans le début (640 × 360), elle fait défiler la
+  salle grise (960 × 540) et l'ancien lieu de départ. Ce dernier défile sans vraie parallaxe (ses plans gardent leur
+  ancien décalage) : il est remplacé par le début.
+- **Pas encore fait** : la version web et le site (`apercu-jeu/web/`) sont toujours en 960 × 540.
+- Vérifié en jeu : bouts gauche et droit (pieds au pixel), marches, pont ; salle grise avec la caméra.
+

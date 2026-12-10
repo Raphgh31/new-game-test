@@ -1,19 +1,19 @@
 {
  "monde": [
-  960,
-  540
+  640,
+  360
  ],
  "plans": [
   {
    "nom": "fond",
-   "amplitude": 10,
-   "marge": 16,
+   "amplitude": 7,
+   "marge": 12,
    "devant": false
   },
   {
    "nom": "milieu",
-   "amplitude": 5,
-   "marge": 16,
+   "amplitude": 3,
+   "marge": 12,
    "devant": false
   },
   {
