@@ -88,7 +88,10 @@ ul.etats li{margin:3px 0}
 </main>
 <script>
 {
-const L = 960, H = 540, TUILE = 16, SOL = 496, DEPART = {x: 448, y: SOL};
+// la salle : ?salle=debut (le début du jeu, 640×360, l'image du jeu depuis le 11 décembre), ?salle=depart (l'ancien lieu
+// de départ, 960×540) ou la salle grise de démonstration (960×540) ; window.SALLE est posé par outils/site.py
+const SALLE = new URLSearchParams(location.search).get("salle") || window.SALLE || "grise";
+const L = SALLE === "debut" ? 640 : 960, H = SALLE === "debut" ? 360 : 540, TUILE = 16, SOL = 496, DEPART = {x: 448, y: SOL};
 // La salle de démonstration (7 décembre, demande de Raph : « un espace de test plus propre, parfait pour une
 // démonstration des mécaniques ; supprime le lance-graines et la cible pour l'instant »). Elle n'est plus la copie
 // de la salle de apercu.gd (qui garde mannequin et lance-graines pour ses essais). De gauche à droite :
@@ -142,6 +145,7 @@ const VITRINE = [["repos","Repos"],["marche","Marche"],["course","Course"],["reg
   ["sommet","Sommet"],["descente","Descente"],["chute","Chute"],["reception","Réception"],["arret","Arrêt"]];
 
 const cv = document.getElementById("jeu"), ctx = cv.getContext("2d");
+cv.width = L; cv.height = H;
 const cadre = document.getElementById("cadre");
 const elNom = document.getElementById("nom"), elImg = document.getElementById("img"), elVit = document.getElementById("vit");
 const elLent = document.getElementById("lent"), elEch = document.getElementById("echelle");
@@ -462,7 +466,7 @@ const solides = [{x: 0, y: SOL, w: L, h: H - SOL}, ...MURS, ...REBORDS, PROMONTO
 // Le lieu de départ (10 décembre ; copie de depart.gd) : six plans de parallaxe peints d'après la référence de Raph,
 // une caméra qui suit le héros à l'horizontale, le tracé praticable (decors/depart/lieu.json). Choisi par
 // ?salle=depart (ou window.SALLE, posé par outils/site.py) ; ?salle=grise : la salle grise de démonstration.
-const DEP = {actif: (new URLSearchParams(location.search).get("salle") || window.SALLE || "grise") === "depart",
+const DEP = {actif: SALLE === "depart" || SALLE === "debut",
   plans: [], cascades: [], lieu: null, v: 0, fumee: [], lucioles: [], bouffee: 0, monde: 960};
 // distance des pieds au sol juste dessous (au-delà de j : j + 1)
 function solSous(j) {
@@ -1177,7 +1181,7 @@ function dessiner(t) {
 // ---- le lieu de départ (copie de depart.gd)
 // un seul écran : le premier plan est fixe ; le fond et le milieu se décalent de quelques pixels selon la place du
 // héros (de -1 tout à gauche à 1 tout à droite), en douceur
-const placeCible = () => Math.min(1, Math.max(-1, (corps.x - L / 2) / 420));
+const placeCible = () => Math.min(1, Math.max(-1, (corps.x - L / 2) / (L * 0.44)));
 function majCamera(dt) { DEP.v += (placeCible() - DEP.v) * (1 - Math.exp(-3 * dt)); }
 const decalage = p => -p.marge + Math.round(p.amplitude * DEP.v);
 function vivreDepart(dt) {
@@ -1207,6 +1211,7 @@ function fondDepart(t) {
     }
   }
   // lueurs des lanternes et des fenêtres, puis la fumée (derrière le héros)
+  ctx.globalCompositeOperation = "lighter";   // lueurs en mélange additif, comme dans Godot
   for (const [x, y, r0, f] of DEP.lieu.lumieres) {
     const r = r0 * (1 + 0.04 * Math.sin(s * 9 + x) + 0.03 * Math.sin(s * 23 + y)), a = f * (0.85 + 0.15 * Math.sin(s * 7 + x * 0.1));
     for (let k = 0; k < 3; k++) {
@@ -1214,6 +1219,7 @@ function fondDepart(t) {
       ctx.beginPath(); ctx.arc(x, y, Math.round(r * (1 - k * 0.3)), 0, 2 * Math.PI); ctx.fill();
     }
   }
+  ctx.globalCompositeOperation = "source-over";
   for (const f of DEP.fumee) {
     const k = f.age / f.vie, r = Math.round(f.r + k * 7), al = 0.5 * (1 - k) * Math.min(1, f.age * 4);
     const x = Math.round(f.x), y = Math.round(f.y);
@@ -1236,7 +1242,8 @@ function devantDepart(t) {
 }
 function chargerDepart() {
   const essai = base => fetch(base + "lieu.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(l => ({l, base}));
-  return essai("decors/depart/").catch(() => essai("../decors/depart/")).then(async ({l, base}) => {
+  const d = "decors/" + SALLE + "/";
+  return essai(d).catch(() => essai("../" + d)).then(async ({l, base}) => {
     const p = await fetch(base + "plans.json").then(r => r.json());
     DEP.monde = p.monde[0];
     for (const d of p.plans) DEP.plans.push({img: await image(base + d.nom + ".png"), amplitude: d.amplitude, marge: d.marge, nom: d.nom, devant: d.devant});
@@ -1246,7 +1253,8 @@ function chargerDepart() {
     solides.push({x: l.trace[0][0] - 16, y: -200, w: 16, h: H + 240}, {x: l.trace[l.trace.length - 1][1], y: -200, w: 16, h: H + 240});
     DEPART.x = l.depart[0]; DEPART.y = l.depart[1];
     corps.x = DEPART.x; corps.y = DEPART.y; corps.vx = corps.vy = 0;
-    for (let i = 0; i < 16; i++) DEP.lucioles.push([hasard(110, DEP.monde - 40), hasard(250, 430), Math.random() * 6.28, hasard(0.5, 1.2)]);
+    const z = l.lucioles || [110, 250, DEP.monde - 40, 430];   // zone des lucioles (lieu.json), sinon celle du départ
+    for (let i = 0; i < 16; i++) DEP.lucioles.push([hasard(z[0], z[2]), hasard(z[1], z[3]), Math.random() * 6.28, hasard(0.5, 1.2)]);
     DEP.lieu = l; DEP.v = placeCible();
   });
 }

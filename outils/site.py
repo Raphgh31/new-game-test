@@ -15,7 +15,8 @@ import sys
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = RACINE / "apercu-jeu" / "web" / "index.html"
 IMAGES = RACINE / "apercu-jeu" / "personnage"
-DECORS = RACINE / "apercu-jeu" / "decors" / "depart"
+DECORS = RACINE / "apercu-jeu" / "decors"
+LIEUX = ("debut", "depart")      # le début (ouvert par défaut) et l'ancien lieu de départ (?salle=depart)
 TITRE = "The Sun Shadow"
 
 STYLE = """<style>
@@ -66,17 +67,18 @@ def construire(sortie: pathlib.Path) -> None:
     script = script[:debut] + AJUSTER + script[fin:]
     script = script.replace("let grille = true,", "let grille = false,", 1)
     assert "let grille = false," in script
-    # le site s'ouvre sur le lieu de départ (10 décembre) ; ?salle=grise donne la salle de démonstration
-    script = '<script>window.SALLE = "depart";</script>\n' + script
+    # le site s'ouvre sur le début du jeu (640 × 360) ; ?salle=depart l'ancien lieu, ?salle=grise la salle de démonstration
+    script = '<script>window.SALLE = "debut";</script>\n' + script
     html = tete + STYLE + "\n</head>\n" + CORPS + script
     sortie.mkdir(parents=True, exist_ok=True)
     (sortie / "index.html").write_text(html, encoding="utf-8")
     for f in ("heros_deplacements.json", "heros_deplacements.png", "heros_sepale.json", "heros_sepale.png"):
         shutil.copy(IMAGES / f, sortie / f)
-    decors = sortie / "decors" / "depart"
-    if decors.exists():
-        shutil.rmtree(decors)
-    shutil.copytree(DECORS, decors, ignore=shutil.ignore_patterns("*.import"))
+    for lieu in LIEUX:
+        decors = sortie / "decors" / lieu
+        if decors.exists():
+            shutil.rmtree(decors)
+        shutil.copytree(DECORS / lieu, decors, ignore=shutil.ignore_patterns("*.import"))
     (sortie / ".nojekyll").write_text("")
     print(f"{TITRE} : {sortie / 'index.html'}")
 

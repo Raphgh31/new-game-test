@@ -358,14 +358,22 @@ def trainee(x0, x1, y, h, graine):
     xs = np.arange(x0, x1)
     m = np.zeros((h + 2, w), bool)
     for i, x in enumerate(xs):
-        bout = min(x - x0, x1 - x) / 7
-        hh = int(min(1.0, bout) * h + (bruit1(x * 0.14, graine) - 0.5) * 1.5)
+        bout = min(x - x0, x1 - x) / (7 + h)
+        bosse = (bruit1(x * 0.06, graine + 5) - 0.5) * h * 1.3      # dessus bosselé : le nuage s'étoffe
+        hh = int(min(1.0, bout) * (h + bosse) + (bruit1(x * 0.14, graine) - 0.5) * 1.5)
+        hh = min(hh, h)
         if hh > 0:
             m[h - hh + 1:h + 1, i] = True
     yy, xx = np.mgrid[y - h:y + 2, x0:x1]
-    niv = np.clip(ciel_niveau(xx, yy) + 2, 0, len(CIEL) - 1)
-    _, bas, _, _ = bords(m)
-    niv[bas] = np.clip(niv[bas] + 1, 0, len(CIEL) - 1)
+    base = ciel_niveau(xx, yy)
+    niv = base + 2
+    haut, bas, _, _ = bords(m)
+    if h >= 4:
+        niv[haut] = base[haut] + 1                                  # le dessus, moins pris par la lumière
+        dessous = decale(bas, -1) & m & ~haut
+        niv[dessous] = base[dessous] + 3                            # le dessous éclairé, sur 2 px
+    niv[bas] = base[bas] + 3
+    niv = np.clip(niv, 0, len(CIEL) - 1)
     FOND.peint(x0, y - h, m, CIEL[niv])
 
 
@@ -460,19 +468,17 @@ def rangee(plan, x0, x1, base, hmin, hmax, pas, graine, couleur, brume=None, hbr
             yy, xx = np.mgrid[sy:sy + hh, sx:sx + ww]
             demi = lb * 0.45
             dxs = np.abs(xx - x) / demi
-            m = m | ((dxs < 1) & (yy >= b - corps * np.sqrt(np.clip(1 - dxs, 0, 1)) + 3))
+            m = m | ((dxs < 1) & (yy >= b - corps * np.clip(1 - dxs, 0, 1) ** 0.8 + 3))
             # prolonger la butte jusqu'au bas du masque
         hh, ww = m.shape
         yy, xx = np.mgrid[sy:sy + hh, sx:sx + ww]
         col = np.empty((hh, ww, 3), np.uint8)
         col[:] = coul
         if ombre is not None:
-            col[om & ((xx + yy) % 2 == 0)] = ombre
-            col[om & ~decale(om, 1)] = ombre
+            col[om] = ombre
         if lisere is not None:
             haut, _, _, droite = bords(m)
             bord = (droite | (haut & (xx > x))) & (yy < b - h * 0.25)
-            bord |= decale(bord, 0, -1) & m & ((xx + yy) % 3 == 0) & (yy < b - h * 0.4)
             col[bord] = lisere
         if brume is not None:
             lim = b - hbrume + np.round(1.5 * np.sin(xx / 6.0)).astype(int)
@@ -485,6 +491,9 @@ def bande_brume(plan, y, h, couleur, graine, x0=-M, x1=W + M, tramee=True):
     """Nappe de brume : bande au bord haut ondulé ; une rangée tramée au-dessus."""
     xs = np.arange(x0, x1)
     haut = y + np.round(2 * np.sin(xs / 17.0 + graine) + 4 * fbm1(xs * 0.07, 2, graine)).astype(int)
+    bout = np.minimum(xs - x0, x1 - 1 - xs)
+    if x0 > -M or x1 < W + M:                       # nappe qui s'arrête dans l'image : bouts en biais
+        haut = haut + np.round(np.clip(16 - bout, 0, None) * 0.6).astype(int)
     yy, xx = np.mgrid[y - 12:y + h, x0:x1]
     m = yy >= haut[None, :]
     if tramee:
@@ -493,7 +502,7 @@ def bande_brume(plan, y, h, couleur, graine, x0=-M, x1=W + M, tramee=True):
 
 
 # ================================================================ 3. milieu : la gorge, la cascade, les sapins
-CASC_X, CASC_Y, CASC_W, CASC_H = 519, 202, 8, 68
+CASC_X, CASC_Y, CASC_W, CASC_H = 519, 202, 8, 92    # elle tombe jusqu'au fond de la gorge (sous le sol)
 
 
 def falaise():
@@ -581,10 +590,9 @@ def cascade_images(n=8):
         img[..., 3] = 255
         # écume en bas, tramée vers la brume
         # le pied de la chute se fond dans la brume de la gorge : la couleur glisse vers la brume, par paliers
-        k = np.clip((yy - (h - 27)) / 27, 0, 1)
+        k = np.clip((yy - (h - 50)) / 50, 0, 1)       # long dégradé : elle se perd dans la brume du fond
         pas = np.floor(k * 4 + bayer(xx + f, yy + f * 2) - 0.25) / 4
-        img[..., :3] = mix(img[..., :3], hx("#8d78aa"), np.clip(pas, 0, 1)[..., None])
-        img[yy > h - 3, 3] = 0
+        img[..., :3] = mix(img[..., :3], hx("#8d78aa"), np.clip(pas, 0, 0.85)[..., None])
         images.append(img)
     return np.concatenate(images, axis=1)
 
@@ -611,7 +619,7 @@ def sapins_milieu(haut_falaise, x0f):
            lisere=hx("#7a5f8e"), ombre=SAPIN_SOMBRE[0])
     rangee(MILIEU, 373, 460, 269, 40, 80, (9, 15), 74, SAPIN_PROCHE[1], hx("#6d6596"), 11, corps=27,
            lisere=hx("#8a6a96"), ombre=SAPIN_SOMBRE[0])
-    bande_brume(MILIEU, 268, 8, hx("#6d6596"), 75, x0=373, x1=480)
+    bande_brume(MILIEU, 268, 8, hx("#6d6596"), 75, x0=373, x1=480, tramee=False)
     rangee(MILIEU, 287, 408, 292, 47, 87, (8, 13), 78, SAPIN_SOMBRE[1], None, 0, corps=33,
            large=(0.42, 0.52), lisere=hx("#5a4c74"), ombre=SAPIN_SOMBRE[2])
     rangee(MILIEU, -M, 300, 291, 100, 167, (13, 21), 76, SAPIN_SOMBRE[1], None, 0, corps=47,
@@ -624,8 +632,7 @@ def sapins_milieu(haut_falaise, x0f):
 # ================================================================ 4. premier plan
 TRACE = [  # [x0, x1, y] : le sol où marche le héros
     [32, 236, SOL - 8],        # le perron (du grand tronc de gauche à la marche)
-    [236, 505, SOL],
-    [505, 600, SOL - 8],       # le rebord moussu
+    [236, 600, SOL],           # le chemin, le pont, puis l'herbe jusqu'au grand tronc (au même niveau : plus de rebord)
 ]
 DEPART = [179, SOL - 8]
 RUISSEAU_X0, RUISSEAU_X1 = 408, 452
@@ -636,6 +643,17 @@ def sol_y(x):
         if a <= x < b:
             return y
     return SOL
+
+
+PERRON_X0, PERRON_X1 = 26, 240
+
+
+def sol_vis(x):
+    """Hauteur du sol telle qu'on la peint (pas celle où l'on marche) : sous la terrasse sur pilotis, le sol est plus
+    bas que les planches."""
+    if PERRON_X0 <= x < PERRON_X1:
+        return SOL + 2
+    return sol_y(x)
 
 
 def roches(plan, x0, y0, m, graine, cellule=14, ramp=PIERRE, mousse=0.0, lumiere=0.0, aplat=0.75):
@@ -748,7 +766,7 @@ def sol():
     """Le sol : un dessus d'herbe (on le voit un peu d'en haut), puis la tranche de terre et de pierre."""
     x0, x1 = -M, W + M
     xs = np.arange(x0, x1)
-    dessus = np.array([sol_y(x) for x in xs])
+    dessus = np.array([sol_vis(x) for x in xs])
     # le dessus de l'herbe est 3 px au-dessus des pieds : les pieds s'enfoncent un peu
     y0 = SOL - 30
     yy, xx = np.mgrid[y0:H, x0:x1]
@@ -759,13 +777,43 @@ def sol():
     eau = (xx >= RUISSEAU_X0) & (xx < RUISSEAU_X1)
     tranche &= ~eau
     tranche_terre(x0, y0, tranche, lit)
-    # dessus d'herbe : de surf-3 à lit
-    herbe = (yy >= surf - 3) & (yy < lit) & ~eau
-    p = (yy - (surf - 3)) / np.maximum(lit - surf + 3, 1)
-    v = 0.78 - p * 0.55 + (bruit2(xx * 0.3, yy * 0.7, 82) - 0.5) * 0.2
+    # l'herbe déborde du bord et pend sur la tranche : un rideau qui descend de 1 à 6 px, des langues plus
+    # longues (5 à 13 px) par endroits, une frange de brins au bout ; même texture d'un bout à l'autre
+    pend = 1 + 4 * fbm1(xs * 0.05, 3, 87)
+    r = rgen(88)
+    langues = []
+    x = x0 + int(r.integers(0, 12))
+    while x < x1:
+        wl, L = int(r.integers(5, 13)), float(r.uniform(4, 11))
+        u = (xs - (x + wl / 2)) / (wl / 2)
+        pend = pend + np.where(np.abs(u) < 1, L * (1 - np.abs(u)) ** 1.4, 0)
+        langues.append((x + wl // 2, L))
+        x += wl + int(r.integers(9, 30))
+    frange = np.where(ih(xs, 7, 89) > 0.5, 1 + (ih(xs, 8, 89) * 3).astype(int), 0)
+    bas = lit[0] + np.round(pend).astype(int) + frange      # bas du rideau, par colonne
+    BAS = bas[None, :]
+    herbe = (yy >= surf - 3) & (yy < BAS) & ~eau
+    p = (yy - (surf - 3)) / np.maximum(BAS - surf + 3, 1)
+    v = 0.8 - p * 0.5 + (bruit2(xx * 0.3, yy * 0.7, 82) - 0.5) * 0.2
+    v = v + np.where(np.abs(yy - lit) <= 1, 0.07, 0)     # le bourrelet où l'herbe passe le bord
     v = v + np.clip((xx - 347) / 333, 0, 1) * 0.1        # plus de lumière vers le soleil
+    v = v - ((xx >= PERRON_X0) & (xx < PERRON_X1)) * 0.22  # dans l'ombre de la terrasse
     colh = HERBE[choisir(len(HERBE), v, xx + 4096, yy + 4096)]
     PREMIER.peint(x0, y0, herbe, colh)
+    # quelques lianes qui pendent du bout des plus longues langues (une feuille tous les 3 px, en alternance)
+    r = rgen(90)
+    for (xl, L) in langues:
+        i = xl - x0
+        if L < 9 or not (0 <= i < len(xs)) or eau[0, i] or RUISSEAU_X0 - 26 <= xl < RUISSEAU_X1 + 26:
+            continue
+        if r.random() < 0.45:
+            continue
+        y = int(bas[i]) - 1
+        n = int(r.integers(6, 17))
+        for k in range(n):
+            PREMIER.pixel(xl, y + k, HERBE[3] if k < n * 0.6 else HERBE[2])
+            if k % 3 == 2:
+                PREMIER.pixel(xl + (1 if (k // 3) % 2 else -1), y + k, HERBE[4] if k < n * 0.6 else HERBE[3])
     # brins qui dépassent (1 à 4 px), clairs du côté du soleil
     r = rgen(83)
     for x in range(x0, x1):
@@ -773,8 +821,10 @@ def sol():
             continue
         if r.random() < 0.4:
             L = int(r.integers(1, 4))
-            y = sol_y(x) - 3
+            y = sol_vis(x) - 3
             c = HERBE[5] if r.random() < 0.6 else HERBE[6]
+            if PERRON_X0 <= x < PERRON_X1:
+                c = HERBE[3]
             if x > 347 and r.random() < 0.25:
                 c = mix(HERBE[7], HERBE_SOLEIL, 0.5)
             PREMIER.rect(x, y - L, 1, L, c)
@@ -945,6 +995,43 @@ def cabane():
     PREMIER.peint(tx0 - 4, sommet_y - 6, toit, col)
     # pignon : petite lucarne ronde éclairée
     lux, luy = sommet_x, sommet_y + 34
+    # texture par-dessus la mousse : coussinets en relief (dessus clair, dessous ombré), touffes d'herbe, quelques
+    # fleurs pâles ; plus clair sur le versant du soleil ; jamais sur la cheminée ni la lucarne
+    def rive(x):
+        return int(round(sommet_y + abs(sommet_x - x) * (pente if x < sommet_x else pente_d)))
+    r = rgen(110)
+    for _ in range(95):
+        x = int(r.uniform(tx0 + 4, tx1 - 6))
+        if rive(x) + 4 >= bas_y - 4:
+            continue
+        y = int(r.uniform(rive(x) + 4, bas_y - 4))
+        if 50 <= x <= 78 or (abs(x - lux) < 11 and abs(y - luy) < 11):
+            continue
+        cl = 1 if x > sommet_x else 0
+        t = r.random()
+        if t < 0.55:          # coussinet de mousse
+            w = int(r.integers(5, 11))
+            PREMIER.rect(x + 2, y - 1, w - 4, 1, CHAUME[4 + cl])
+            PREMIER.rect(x + 1, y, w - 2, 1, CHAUME[4 + cl])
+            PREMIER.rect(x, y + 1, w, 1, CHAUME[3 + cl])
+            PREMIER.rect(x + 1, y + 2, w - 2, 1, CHAUME[2])
+            PREMIER.rect(x + w - 3, y - 1, 1, 2, CHAUME[5] if cl else mix(CHAUME[5], CHAUME[4], 0.5))
+        elif t < 0.9:         # touffe : 2 à 4 brins, pointe claire
+            for k in range(int(r.integers(2, 5))):
+                L = int(r.integers(3, 7))
+                PREMIER.rect(x + k, y - L + 1, 1, L, CHAUME[3 + cl])
+                PREMIER.pixel(x + k, y - L + 1, CHAUME[5] if cl else CHAUME[4])
+        else:                 # petite fleur pâle
+            PREMIER.pixel(x, y, hx("#d9c79c") if cl else hx("#a99a86"))
+            PREMIER.pixel(x, y + 1, CHAUME[2])
+    # des brins dépassent de la rive : la pente du pignon n'est plus une ligne droite
+    x = tx0 + 2
+    while x < tx1 - 3:
+        if not (50 <= x <= 78):
+            for k in range(int(r.integers(1, 4))):
+                L = int(r.integers(1, 4))
+                PREMIER.rect(x + k, rive(x + k) - L, 1, L, mix(CHAUME[5], LISERE_ROSE, 0.4) if x > sommet_x else CHAUME[3])
+        x += int(r.integers(5, 13))
     yy, xx = np.mgrid[luy - 8:luy + 8, lux - 8:lux + 8]
     rond = np.hypot(xx - lux + 0.5, yy - luy + 0.5)
     PREMIER.peint(lux - 8, luy - 8, rond < 7, BOIS[1])
@@ -957,8 +1044,34 @@ def cabane():
             PREMIER.rect(x, bas_y - 1, 1, int(r.integers(1, 5)), CHAUME[int(r.integers(1, 3))])
     # cheminée de pierres (devant le versant gauche), coiffe sombre
     cx0, cx1, cy0 = 56, 72, 140
-    yy, xx = np.mgrid[cy0:int(sommet_y + (sommet_x - cx0) * pente), cx0:cx1]
-    roches(PREMIER, cx0, cy0, np.ones(yy.shape, bool), 107, cellule=6, ramp=MOELLON, aplat=0.6, lumiere=0.05)
+    xs_c = np.arange(cx0, cx1)
+    toit_c = np.round(sommet_y + (sommet_x - xs_c) * pente).astype(int)   # ligne du toit sous la cheminée
+    yy, xx = np.mgrid[cy0:int(toit_c.max()) + 3, cx0:cx1]
+    mc = yy < toit_c[None, :] + 2                     # elle s'enfonce de 2 px dans le toit, suivant la pente
+    # assises de 4 px, pierres de 3 à 7 px, joints décalés d'une assise à l'autre ; face droite au soleil
+    assise = (yy - cy0) // 4
+    pid = np.zeros(yy.shape, int)
+    joint_v = np.zeros(yy.shape, bool)
+    for a in range(int(assise.max()) + 1):
+        r = rgen(107 + a)
+        x = cx0 - int(r.integers(0, 4))
+        k = 0
+        while x < cx1:
+            L = int(r.integers(3, 8))
+            sel = (assise == a) & (xx >= x) & (xx < x + L)
+            pid[sel] = a * 10 + k
+            joint_v |= (assise == a) & (xx == x + L - 1)
+            x += L
+            k += 1
+    v = 0.48 + (xx - cx0) / (cx1 - cx0) * 0.3 + (ih(pid, 3, 109) - 0.5) * 0.2
+    v = np.where((yy - cy0) % 4 == 0, v + 0.1, v)     # le dessus de chaque pierre prend la lumière
+    v = np.where(((yy - cy0) % 4 == 3) | (joint_v & (xx < cx1 - 1)), 0.08, v)
+    colc = MOELLON[choisir(len(MOELLON), v, xx + 4096, yy + 4096, 0.2)]
+    # collier de mousse là où elle entre dans le toit
+    col_m = (yy >= toit_c[None, :] - 2) & mc
+    vm = 0.45 + (xx - cx0) / (cx1 - cx0) * 0.3 + (yy == toit_c[None, :] - 2) * 0.2
+    colc = np.where(col_m[..., None], CHAUME[choisir(len(CHAUME), vm, xx + 4096, yy + 4096, 0.2)], colc)
+    PREMIER.peint(cx0, cy0, mc, colc)
     PREMIER.rect(cx0 - 2, cy0 - 3, cx1 - cx0 + 4, 4, MOELLON[1])
     PREMIER.rect(cx0 - 2, cy0 - 3, cx1 - cx0 + 4, 1, MOELLON[4])
     # lanterne accrochée sous l'avant-toit, à droite de la porte
@@ -1020,14 +1133,12 @@ def rocher(plan, cx, cy, rx, ry, graine, ramp=PIERRE, mousse=True, lum=0.0):
 
 
 def rebord_droit():
-    """Le rebord de droite : gros blocs moussus, un peu plus haut que le chemin (une marche de 8 px)."""
-    # deux blocs moussus marquent la marche (derrière le héros : leur dessus reste sous la ligne de marche)
-    rocher(PREMIER, 518, SOL + 5, 19, 11, 111)
-    rocher(PREMIER, 500, SOL + 8, 10, 6, 113)
+    """Après le pont, l'herbe continue au niveau du chemin jusqu'au grand tronc (le rebord surélevé et ses deux
+    rochers sont retirés : la marche faisait une ligne artificielle)."""
     # herbe sur le dessus du rebord
     r = rgen(112)
     for x in range(508, W + M):
-        y = sol_y(x) - 3
+        y = sol_vis(x) - 3
         L = int(r.integers(1, 5)) if r.random() < 0.6 else 0
         if L:
             PREMIER.rect(x, y - L, 1, L, HERBE[5] if r.random() < 0.6 else mix(HERBE[7], HERBE_SOLEIL, 0.4))
@@ -1262,7 +1373,9 @@ def composer():
         for k in range(n):
             a = x0 + r.uniform(0, 0.25) * (x1 - x0)
             b = x1 - r.uniform(0, 0.25) * (x1 - x0)
-            trainee(int(a), int(b), y + k * 5 + int(r.integers(-1, 2)), 2 + (k == n - 1), g * 10 + k)
+            # couches épaisses qui se chevauchent : un seul banc étoffé, chaque pli éclairé par dessous
+            trainee(int(a), int(b), y + k * 5 + int(r.integers(-1, 2)), int(r.integers(6, 9)) + 2 * (k == n - 1),
+                    g * 10 + k)
     # petits nuages près du soleil, gonflés et dorés par dessous
     pass
     print("montagnes…")

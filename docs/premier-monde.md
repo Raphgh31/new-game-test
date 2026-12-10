@@ -125,12 +125,31 @@ Raph trouve que le pixel art ressort mieux avec moins de pixels : l'image du jeu
 (ciel, montagnes, forêts, gorge) aux deux tiers, ce qui est à l'échelle du héros (porte, cabane, pont, réverbère)
 gardé à sa taille ; textures moins bruitées (plus uni). La première version en 960 × 540 reste dans l'historique git
 (commit a57f774) et dans `art/decors/debut/capture-960-*.png`.
-- **Tracé** : perron (y 292) de 32 à 236, chemin (y 300) de 236 à 505, rebord (y 292) de 505 à 600 ; départ devant
-  la porte (179, 292). Parallaxe : fond ±7 px, milieu ±3 px (marges de 12 px).
+- **Tracé** : perron (y 292) de 32 à 236, puis chemin, pont et herbe (y 300) de 236 à 600 (le rebord surélevé de
+  505 à 600 est retiré : voir plus bas) ; départ devant la porte (179, 292). Parallaxe : fond ±7 px, milieu ±3 px (marges de 12 px).
 - **Godot** : `display/window/size/viewport_*` = 640 × 360 (fenêtre 1920 × 1080, ×3). `depart.gd` et `apercu.gd`
   ont une **caméra** qui suit le héros, bornée à la salle : immobile dans le début (640 × 360), elle fait défiler la
   salle grise (960 × 540) et l'ancien lieu de départ. Ce dernier défile sans vraie parallaxe (ses plans gardent leur
   ancien décalage) : il est remplacé par le début.
-- **Pas encore fait** : la version web et le site (`apercu-jeu/web/`) sont toujours en 960 × 540.
 - Vérifié en jeu : bouts gauche et droit (pieds au pixel), marches, pont ; salle grise avec la caméra.
+
+### Premières passes validées par Raph (sol, petits défauts, retouches)
+- **Sol** : un essai « propre » (lèvre d'herbe en lobes, liserés sombres, strates nettes) a été **refusé** : moins
+  travaillé que l'ancien. On garde l'herbe texturée d'origine et on la fait **déborder** sur la tranche : rideau qui
+  pend de 1 à 5 px, langues de 4 à 11 px, frange de brins, léger bourrelet clair au passage du bord, quelques lianes.
+  Jamais de trait sombre qui cerne l'herbe.
+- **Sol peint ≠ sol où l'on marche** (`sol_vis`) : sous la terrasse sur pilotis, le sol est peint 10 px plus bas et
+  dans l'ombre (avant, l'herbe dépassait au-dessus des planches).
+- **Rebord de droite retiré** : la marche de 8 px faisait une ligne artificielle (strates décalées, rochers posés
+  devant). Tout est au niveau du chemin jusqu'au grand tronc.
+- **Petits défauts corrigés** : cheminée qui s'enfonce dans le toit en suivant la pente (collier de mousse, pierres
+  en assises) ; ombre des étages de sapins pleine (le damier faisait des « v » répétés) ; liseré des sapins sans
+  points semés ; butte en pente au bout des rangées ; nappes de brume qui s'effilent en biais, sans pointillé.
+- **Cascade** jusqu'au fond de la gorge (92 px), long dégradé vers la brume. **Toit** : coussinets de mousse, touffes,
+  fleurs pâles, brins qui dépassent de la rive. **Nuages** : bancs de traînées épaisses (6 à 10 px) qui se
+  chevauchent, dessus bosselé, dessous éclairé sur 2 px.
+- **Site** : la page web lit le début (`?salle=debut`, 640 × 360, par défaut sur le site ; `?salle=depart` et
+  `?salle=grise` restent), lueurs en mélange additif ; pas encore les rais du soleil de Godot.
+- Encore à reprendre : taches sombres du toit, brume plate au pied de la paroi, rangées de sapins régulières, devant
+  trop petit, lumière (disques par paliers).
 
