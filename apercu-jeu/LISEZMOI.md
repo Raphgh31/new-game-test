@@ -34,7 +34,7 @@ GitHub Pages à chaque poussée qui touche `apercu-jeu/` (source de Pages : « G
 https://raphgh31.github.io/new-game-test/ . Manette (DualSense) reconnue après un premier appui sur un bouton.
 
 ## Le lieu de départ (10 décembre)
-`depart.tscn` (scène principale) : la cabane au bord de la gorge, six plans de parallaxe (`decors/depart/`, produits par
+`depart.tscn` (scène principale) : la cabane au bord de la gorge, un écran, trois plans de parallaxe discrète (`decors/depart/`, produits par
 `art/decors/depart/plans.py` et `animations.py`), la caméra qui suit, le tracé praticable (`lieu.json`), sans le Sépale.
 `-- --salle-grise` (ou `--demo`) ouvre la salle grise ; `-- --promenade` fait marcher le héros seul. Page web :
 `web/index.html?salle=depart`. → `docs/premier-monde.md`.

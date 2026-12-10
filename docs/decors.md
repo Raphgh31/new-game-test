@@ -38,3 +38,9 @@ Premier vrai décor du jeu, d'après une référence de Raph (cabane au bord de 
 en pixel art puis découpée en six plans de parallaxe, au lieu d'être repeinte par code (le premier essai repeint a été
 écarté : moins fidèle, incohérent). Détail, méthode et ce qui reste imparfait → `docs/premier-monde.md` ; scripts dans
 `art/decors/depart/` ; méthode dans le skill `atelier-decors` (« peindre ou convertir ? »).
+
+## Le lieu de départ, version du soir : un écran, trois plans, allégé, boîte d'éléments
+Après le retour de Raph : un seul écran ; trois plans nets (fond ±10 px, milieu ±5 px, premier plan fixe), chaque
+objet entier dans le sien ; image restituée allégée (moins de fleurs et de petits objets, pixels inchangés) ; une
+**boîte d'éléments** réutilisables (`art/decors/boite/aube/`) pour composer les autres salles de l'aube.
+→ `docs/premier-monde.md`.

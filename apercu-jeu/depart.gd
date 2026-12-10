@@ -1,12 +1,12 @@
 extends Node2D
 ## Le lieu de départ (10 décembre 2026) : la cabane du héros au bord de la gorge, à l'aube.
 ##
-## Une salle de 1200 × 540 peinte d'après la référence de Raph (art/decors/depart/) en six plans de parallaxe,
-## chacun à sa vitesse (decors/depart/plans.json : ciel 0,05 · château 0,12 · vallée 0,3 · forêt 0,55 · jeu 1 ·
-## devant le héros 1). La caméra suit le héros et ne bouge qu'à l'horizontale ; chaque plan est posé au pixel
-## entier (aucun flou). Le héros ne marche que sur le tracé (decors/depart/lieu.json) : le perron, ses marches,
-## le chemin, le pont, le rebord de droite. Il n'a pas encore le Sépale (docs/premier-monde.md : il le reçoit
-## plus loin).
+## Un seul écran (960 × 540) : la référence de Raph restituée puis allégée (art/decors/depart/), en trois plans nets
+## (decors/depart/plans.json) : le fond (ciel, montagne, château) se décale de ±10 px selon la place du héros, le
+## milieu (sapins, forêt, gorge) de ±5 px, le premier plan (cabane, sol, pont, rebord, grands arbres) est fixe, comme
+## ce qui passe devant le héros. Chaque plan est posé au pixel entier (aucun flou). Le héros ne marche que sur le
+## tracé (decors/depart/lieu.json) : le perron, ses marches, le chemin, le pont, le rebord de droite. Il n'a pas
+## encore le Sépale (docs/premier-monde.md : il le reçoit plus loin).
 ##
 ## Ce qui vit : les deux cascades, la fumée de la cheminée, la lueur des lanternes et des fenêtres, des lucioles,
 ## de la poussière sous les pas.
@@ -18,20 +18,19 @@ extends Node2D
 const DOSSIER := "res://decors/depart/"
 const LARGEUR := 960
 const HAUTEUR := 540
-const SUIVI := 6.0               ## raideur du suivi de la caméra (par seconde)
-const AVANCE := 40.0             ## px : la caméra regarde un peu devant le héros
+const SUIVI := 3.0               ## raideur du glissement des plans (par seconde) : ils suivent le héros en douceur
+const COURSE := 420.0            ## px : du milieu de l'écran au bout de la course du décalage
 
 var heros: Heros
 var animateur: Node2D
 var monde: Node2D
 var effets: Node2D
 var devant: Node2D
-var plans := []                  # [Sprite2D, facteur]
+var plans := []                  # [Sprite2D, amplitude, marge]
 var cascades := []               # [Sprite2D, images, par seconde]
 var lieu: Dictionary
-var largeur_monde := 1200.0
-var cam := 0.0
-var regard := 0.0
+var largeur_monde := 960.0
+var v := 0.0                     # place du héros, de -1 (tout à gauche) à 1 (tout à droite), lissée
 var t := 0.0
 var fumee := []                  # [position, vitesse, âge, vie, rayon]
 var lucioles := []               # [position, phase, vitesse]
@@ -59,7 +58,7 @@ func _ready() -> void:
 		var s := Sprite2D.new()
 		s.texture = load(DOSSIER + p["nom"] + ".png")
 		s.centered = false
-		plans.append([s, float(p["facteur"])])
+		plans.append([s, float(p["amplitude"]), float(p["marge"])])
 		if p["devant"]:
 			continue
 		add_child(s)
@@ -88,7 +87,7 @@ func _ready() -> void:
 	for i in 16:
 		lucioles.append([Vector2(hasard.randf_range(110, largeur_monde - 40), hasard.randf_range(250, 430)),
 				hasard.randf() * TAU, hasard.randf_range(0.5, 1.2)])
-	cam = _cible()
+	v = _cible()
 	_placer()
 	if "--promenade" in args:
 		_promenade()
@@ -120,7 +119,7 @@ func _sol() -> void:
 		formes.append(Rect2(x0, y, x1 - x0, HAUTEUR + 40 - y))
 	var debut := float(lieu["trace"][0][0])
 	formes.append(Rect2(debut - 16, -200, 16, HAUTEUR + 240))
-	formes.append(Rect2(largeur_monde, -200, 16, HAUTEUR + 240))
+	formes.append(Rect2(float(lieu["trace"][-1][1]), -200, 16, HAUTEUR + 240))
 	for r in formes:
 		var f := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
@@ -130,8 +129,9 @@ func _sol() -> void:
 		corps.add_child(f)
 
 
+## La place du héros, de -1 (tout à gauche) à 1 (tout à droite).
 func _cible() -> float:
-	return clampf(heros.position.x + regard - LARGEUR / 2.0, 0.0, largeur_monde - LARGEUR)
+	return clampf((heros.position.x - LARGEUR / 2.0) / COURSE, -1.0, 1.0)
 
 
 func _process(delta: float) -> void:
@@ -142,11 +142,8 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("plein_ecran"):
 		var plein := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if plein else DisplayServer.WINDOW_MODE_FULLSCREEN)
-	# la caméra : elle regarde un peu devant, du côté où il va, et rattrape en douceur
-	var sens := signf(heros.velocity.x)
-	if sens != 0.0:
-		regard = move_toward(regard, sens * AVANCE, 60.0 * delta)
-	cam = lerpf(cam, _cible(), 1.0 - exp(-SUIVI * delta))
+	# les plans du fond suivent la place du héros, en douceur
+	v = lerpf(v, _cible(), 1.0 - exp(-SUIVI * delta))
 	_placer()
 	for c in cascades:
 		c[0].frame = int(t * c[2]) % c[1]
@@ -155,12 +152,11 @@ func _process(delta: float) -> void:
 	devant.queue_redraw()
 
 
-## Chaque plan au pixel entier : -caméra × facteur.
+## Chaque plan au pixel entier : sa marge à gauche, puis son décalage (amplitude × place du héros). Le héros va
+## à droite : le lointain glisse un peu avec lui, comme il le ferait pour quelqu'un qui marche (le premier plan fixe).
 func _placer() -> void:
 	for p in plans:
-		p[0].position = Vector2(-roundf(cam * p[1]), 0)
-	monde.position = Vector2(-roundf(cam), 0)
-	devant.position = monde.position
+		p[0].position = Vector2(-p[2] + roundf(p[1] * v), 0)
 
 
 func _vivre(delta: float) -> void:

@@ -1,6 +1,6 @@
 {
  "monde": [
-  1200,
+  960,
   540
  ],
  "trace": [
@@ -61,7 +61,7 @@
   ],
   [
    726,
-   1200,
+   918,
    382
   ]
  ],
@@ -101,9 +101,9 @@
  ],
  "cascades": [
   {
-   "image": "cascade_foret.png",
-   "plan": "foret",
-   "x": 626,
+   "image": "cascade_milieu.png",
+   "plan": "milieu",
+   "x": 642,
    "y": 462,
    "largeur": 64,
    "hauteur": 78,
@@ -111,9 +111,9 @@
    "par_seconde": 12
   },
   {
-   "image": "cascade_chateau.png",
-   "plan": "chateau",
-   "x": 752,
+   "image": "cascade_fond.png",
+   "plan": "fond",
+   "x": 768,
    "y": 228,
    "largeur": 24,
    "hauteur": 72,

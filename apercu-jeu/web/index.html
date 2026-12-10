@@ -463,7 +463,7 @@ const solides = [{x: 0, y: SOL, w: L, h: H - SOL}, ...MURS, ...REBORDS, PROMONTO
 // une caméra qui suit le héros à l'horizontale, le tracé praticable (decors/depart/lieu.json). Choisi par
 // ?salle=depart (ou window.SALLE, posé par outils/site.py) ; ?salle=grise : la salle grise de démonstration.
 const DEP = {actif: (new URLSearchParams(location.search).get("salle") || window.SALLE || "grise") === "depart",
-  plans: [], cascades: [], lieu: null, cam: 0, regard: 0, fumee: [], lucioles: [], bouffee: 0, monde: 1200};
+  plans: [], cascades: [], lieu: null, v: 0, fumee: [], lucioles: [], bouffee: 0, monde: 960};
 // distance des pieds au sol juste dessous (au-delà de j : j + 1)
 function solSous(j) {
   const b = boite(corps.x, corps.y);
@@ -1175,13 +1175,11 @@ function dessiner(t) {
 }
 
 // ---- le lieu de départ (copie de depart.gd)
-const camCible = () => Math.min(DEP.monde - L, Math.max(0, corps.x + DEP.regard - L / 2));
-function majCamera(dt) {
-  // elle regarde un peu devant, du côté où il va, et rattrape en douceur
-  const s = Math.sign(corps.vx);
-  if (s) DEP.regard = vers(DEP.regard, s * 40, 60 * dt);
-  DEP.cam += (camCible() - DEP.cam) * (1 - Math.exp(-6 * dt));
-}
+// un seul écran : le premier plan est fixe ; le fond et le milieu se décalent de quelques pixels selon la place du
+// héros (de -1 tout à gauche à 1 tout à droite), en douceur
+const placeCible = () => Math.min(1, Math.max(-1, (corps.x - L / 2) / 420));
+function majCamera(dt) { DEP.v += (placeCible() - DEP.v) * (1 - Math.exp(-3 * dt)); }
+const decalage = p => -p.marge + Math.round(p.amplitude * DEP.v);
 function vivreDepart(dt) {
   // la fumée : une bouffée toutes les 0,3 s, qui monte, dérive avec le vent, gonfle et s'efface
   const l = DEP.lieu; if (!l) return;
@@ -1198,18 +1196,17 @@ function vivreDepart(dt) {
 function fondDepart(t) {
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, L, H);
   if (!DEP.lieu) return;
-  const s = t / 1000, cam = DEP.cam;
+  const s = t / 1000;
   for (const p of DEP.plans) {
     if (p.devant) continue;
-    const dx = Math.round(cam * p.f);
-    ctx.drawImage(p.img, -dx, 0);
+    const dx = decalage(p);
+    ctx.drawImage(p.img, dx, 0);
     for (const c of DEP.cascades) if (c.plan === p.nom) {
       const i = Math.floor(s * c.par_seconde) % c.images;
-      ctx.drawImage(c.img, i * c.largeur, 0, c.largeur, c.hauteur, c.x - dx, c.y, c.largeur, c.hauteur);
+      ctx.drawImage(c.img, i * c.largeur, 0, c.largeur, c.hauteur, c.x + dx, c.y, c.largeur, c.hauteur);
     }
   }
-  // le monde : lueurs des lanternes et des fenêtres, puis la fumée (derrière le héros)
-  ctx.setTransform(1, 0, 0, 1, -Math.round(cam), 0);
+  // lueurs des lanternes et des fenêtres, puis la fumée (derrière le héros)
   for (const [x, y, r0, f] of DEP.lieu.lumieres) {
     const r = r0 * (1 + 0.04 * Math.sin(s * 9 + x) + 0.03 * Math.sin(s * 23 + y)), a = f * (0.85 + 0.15 * Math.sin(s * 7 + x * 0.1));
     for (let k = 0; k < 3; k++) {
@@ -1228,8 +1225,7 @@ function devantDepart(t) {
   if (!DEP.lieu) return;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  for (const p of DEP.plans) if (p.devant) ctx.drawImage(p.img, -Math.round(DEP.cam * p.f), 0);
-  ctx.setTransform(1, 0, 0, 1, -Math.round(DEP.cam), 0);
+  for (const p of DEP.plans) if (p.devant) ctx.drawImage(p.img, decalage(p), 0);
   for (const [x0, y0, ph] of DEP.lucioles) {   // les lucioles, devant tout
     const al = 0.5 + 0.5 * Math.sin(ph * 3); if (al < 0.15) continue;
     const x = Math.round(x0), y = Math.round(y0);
@@ -1243,15 +1239,15 @@ function chargerDepart() {
   return essai("decors/depart/").catch(() => essai("../decors/depart/")).then(async ({l, base}) => {
     const p = await fetch(base + "plans.json").then(r => r.json());
     DEP.monde = p.monde[0];
-    for (const d of p.plans) DEP.plans.push({img: await image(base + d.nom + ".png"), f: d.facteur, nom: d.nom, devant: d.devant});
+    for (const d of p.plans) DEP.plans.push({img: await image(base + d.nom + ".png"), amplitude: d.amplitude, marge: d.marge, nom: d.nom, devant: d.devant});
     for (const c of l.cascades) DEP.cascades.push(Object.assign({}, c, {img: await image(base + c.image)}));
     solides.length = 0;   // le tracé : un rectangle plein sous chaque morceau, un mur à chaque bout
     for (const [x0, x1, y] of l.trace) solides.push({x: x0, y, w: x1 - x0, h: H + 40 - y});
-    solides.push({x: l.trace[0][0] - 16, y: -200, w: 16, h: H + 240}, {x: DEP.monde, y: -200, w: 16, h: H + 240});
+    solides.push({x: l.trace[0][0] - 16, y: -200, w: 16, h: H + 240}, {x: l.trace[l.trace.length - 1][1], y: -200, w: 16, h: H + 240});
     DEPART.x = l.depart[0]; DEPART.y = l.depart[1];
     corps.x = DEPART.x; corps.y = DEPART.y; corps.vx = corps.vy = 0;
     for (let i = 0; i < 16; i++) DEP.lucioles.push([hasard(110, DEP.monde - 40), hasard(250, 430), Math.random() * 6.28, hasard(0.5, 1.2)]);
-    DEP.lieu = l; DEP.cam = camCible();
+    DEP.lieu = l; DEP.v = placeCible();
   });
 }
 

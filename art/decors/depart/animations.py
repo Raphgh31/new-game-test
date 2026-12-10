@@ -20,7 +20,7 @@ IMAGES = 8
 # Le tracé où marche le héros (pieds) : [x0, x1, y]. Marches de 8 px au plus (le héros les monte et les descend en
 # marchant : réglage `marche` de reglages_heros.tres). Murs aux deux bouts. Rien d'autre n'est praticable.
 TRACE = [[96, 296, 350], [296, 380, 342], [380, 392, 350], [392, 404, 358], [404, 450, 366], [450, 490, 372],
-         [490, 525, 380], [525, 555, 388], [555, 574, 394], [574, 710, 398], [710, 726, 390], [726, 1200, 382]]
+         [490, 525, 380], [525, 555, 388], [555, 574, 394], [574, 710, 398], [710, 726, 390], [726, 918, 382]]   # le mur de droite : le tronc du grand arbre
 DEPART = [330, 342]
 LUMIERES = [  # [x, y, rayon, force] dans le plan du héros
     [373, 292, 30, 1.0], [830, 300, 34, 1.0], [228, 287, 22, 0.55], [296, 289, 24, 0.6]]
@@ -67,8 +67,9 @@ def cascade(plan, boite, graine):
 
 
 def main():
-    cascades = [cascade("foret", (626, 462, 690, 540), 1), cascade("chateau", (752, 228, 776, 300), 2)]
-    lieu = {"monde": [1200, 540], "trace": TRACE, "depart": DEPART, "lumieres": LUMIERES, "cheminee": CHEMINEE,
+    # boîtes dans les images des plans (marge de 16 px à gauche pour les plans qui bougent)
+    cascades = [cascade("milieu", (626 + 16, 462, 690 + 16, 540), 1), cascade("fond", (752 + 16, 228, 776 + 16, 300), 2)]
+    lieu = {"monde": [960, 540], "trace": TRACE, "depart": DEPART, "lumieres": LUMIERES, "cheminee": CHEMINEE,
             "cascades": cascades}
     with open(os.path.join(SORTIE, "lieu.json"), "w", encoding="utf-8") as fh:
         json.dump(lieu, fh, ensure_ascii=False, indent=1)

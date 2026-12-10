@@ -1,0 +1,230 @@
+{
+ "cabane": {
+  "plan": "premier",
+  "taille": [
+   299,
+   194
+  ],
+  "origine": [
+   116,
+   156
+  ],
+  "description": "la cabane du héros, perron et cheminée (sans fumée)"
+ },
+ "grand_arbre_gauche": {
+  "plan": "premier",
+  "taille": [
+   360,
+   345
+  ],
+  "origine": [
+   0,
+   0
+  ],
+  "description": "grand feuillu d'encadrement, tronc noueux et couronne éclairée"
+ },
+ "grand_arbre_droit": {
+  "plan": "premier",
+  "taille": [
+   200,
+   400
+  ],
+  "origine": [
+   760,
+   0
+  ],
+  "description": "grand arbre d'encadrement, tronc et branches en contre-jour"
+ },
+ "pont": {
+  "plan": "premier",
+  "taille": [
+   141,
+   57
+  ],
+  "origine": [
+   572,
+   392
+  ],
+  "description": "petit pont de planches et ses jambes de force"
+ },
+ "reverbere": {
+  "plan": "premier",
+  "taille": [
+   53,
+   112
+  ],
+  "origine": [
+   814,
+   268
+  ],
+  "description": "réverbère à lanterne (lueur animée en jeu)"
+ },
+ "barriere": {
+  "plan": "premier",
+  "taille": [
+   100,
+   68
+  ],
+  "origine": [
+   712,
+   316
+  ],
+  "description": "barrière de bois et poteau indicateur"
+ },
+ "corde_a_linge": {
+  "plan": "premier",
+  "taille": [
+   77,
+   74
+  ],
+  "origine": [
+   408,
+   278
+  ],
+  "description": "deux perches, une corde, un drap"
+ },
+ "rocher_mousse_1": {
+  "plan": "premier",
+  "taille": [
+   124,
+   102
+  ],
+  "origine": [
+   128,
+   398
+  ],
+  "description": "gros bloc de falaise moussu"
+ },
+ "rocher_mousse_2": {
+  "plan": "premier",
+  "taille": [
+   136,
+   94
+  ],
+  "origine": [
+   436,
+   446
+  ],
+  "description": "bloc de falaise au dessus plat moussu"
+ },
+ "rocher_rond": {
+  "plan": "premier",
+  "taille": [
+   192,
+   124
+  ],
+  "origine": [
+   752,
+   416
+  ],
+  "description": "rocher rond couvert de mousse"
+ },
+ "champignons": {
+  "plan": "premier",
+  "taille": [
+   76,
+   50
+  ],
+  "origine": [
+   56,
+   436
+  ],
+  "description": "deux amanites"
+ },
+ "lupins": {
+  "plan": "devant",
+  "taille": [
+   104,
+   151
+  ],
+  "origine": [
+   856,
+   290
+  ],
+  "description": "touffe de lupins mauves (devant le héros)"
+ },
+ "sapin_grand": {
+  "plan": "milieu",
+  "taille": [
+   60,
+   184
+  ],
+  "origine": [
+   466,
+   153
+  ],
+  "description": "grand sapin sombre de la vallée"
+ },
+ "sapins_groupe": {
+  "plan": "milieu",
+  "taille": [
+   200,
+   154
+  ],
+  "origine": [
+   520,
+   224
+  ],
+  "description": "groupe de sapins dans la brume"
+ },
+ "sapins_droite": {
+  "plan": "milieu",
+  "taille": [
+   103,
+   251
+  ],
+  "origine": [
+   810,
+   82
+  ],
+  "description": "sapins sombres derrière le rebord"
+ },
+ "foret_sombre": {
+  "plan": "milieu",
+  "taille": [
+   416,
+   340
+  ],
+  "origine": [
+   84,
+   0
+  ],
+  "description": "forêt sombre derrière la cabane"
+ },
+ "gorge_cascade": {
+  "plan": "milieu",
+  "taille": [
+   140,
+   135
+  ],
+  "origine": [
+   572,
+   405
+  ],
+  "description": "fond de la gorge et sa chute"
+ },
+ "montagne": {
+  "plan": "fond",
+  "taille": [
+   300,
+   174
+  ],
+  "origine": [
+   420,
+   40
+  ],
+  "description": "montagne enneigée et sa mer de nuages"
+ },
+ "chateau_colline": {
+  "plan": "fond",
+  "taille": [
+   340,
+   252
+  ],
+  "origine": [
+   560,
+   80
+  ],
+  "description": "château en ruine sur sa colline, cascade, brume"
+ }
+}

@@ -19,14 +19,19 @@ bien moins fidèle qu'une conversion (roches en pavés, feuillages en bulles). M
    **majoritaire** de chaque zone → 960 × 540 net, sans flou.
 2. `decoupe.py` : carte des profondeurs (formes à la main sur une grille de 16 px + tests de couleur), vérifiée en
    superposition colorée.
-3. `plans.py` : un PNG par plan de parallaxe (largeur 960 + défilement × facteur) ; combler ce qui se découvre
-   **seulement** juste à gauche des objets plus proches (sinon le lointain est recouvert) : ciel par miroir ou
-   diffusion **limitée aux couleurs du ciel**, matières (forêt, vallée) par **grands blocs** recopiés (petits décalages
-   = rayures et piquets répétés).
-4. Prolonger hors de l'image **sans symétrie** (Raph : « pas d'axe de symétrie ») : recopier et décaler les
-   éléments de l'image (jamais retournés), compléter ce qui est coupé au bord (le tronc), refermer par une matière
-   dense.
-Peindre par code reste la méthode pour les scènes inventées sans image et pour ce qui bouge (cascades, fumée).
+2 bis. `alleger.py` : **alléger les éléments** (Raph, 10 décembre au soir : retirer ce qui encombre, fleurs semées,
+   petits objets, ornements « IA », sans toucher au rendu des pixels ni à la palette) ; chaque trou **recousu par
+   morceaux** de 16 px pris à côté (le morceau dont les bords ressemblent le plus) : les petites recopies répétées font
+   des rayures et des quadrillages.
+3. **Trois plans nets, chaque objet entier dans le sien** : fond (ciel, montagne, château : ±10 px), milieu (arbres
+   entre : ±5 px), premier plan fixe (le sol, la maison, le pont, les grands arbres). Le premier plan et les grandes
+   zones se tracent **à la main** ; la couleur ne sert qu'à détourer des silhouettes nettes (sapins sombres sur brume
+   claire), puis on nettoie (arbres pleins). Ne jamais couper un même objet entre deux plans par un seuil de couleur
+   (le château s'est déchiré ainsi). Petite amplitude : il n'y a presque rien à combler.
+4. `boite.py` : **boîte d'éléments** découpés (chacun avec son plan), pour recomposer d'autres salles autrement.
+Écarté : réduire la palette et le grain des plans (ce n'est pas la simplification voulue) ; repeindre la scène par
+code avec peu d'éléments (trop pauvre). Prolonger hors de l'image : **sans symétrie**, avec les éléments de l'image.
+Peindre par code reste la méthode pour ce qui bouge (cascades, fumée).
 
 ## Principe
 Tout est **peint par code** dans un tableau numpy de 960×540, en pixels entiers, couleurs choisies dans des

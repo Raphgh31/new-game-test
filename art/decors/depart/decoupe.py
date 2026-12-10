@@ -1,12 +1,17 @@
-"""Carte des profondeurs du lieu de départ : à chaque pixel de conversion.png, son plan de parallaxe.
+"""Carte des plans du lieu de départ (version du 10 décembre au soir, après le retour de Raph).
 
-0 ciel et montagnes · 1 château et colline · 2 vallée (sapins, brume) · 3 forêt sombre et gorge
-4 le plan du héros (cabane, plateau, pont, rebord, troncs) · 5 devant le héros (feuillages éclairés, hautes fleurs)
+Trois plans nets, chaque objet entier dans le sien :
+  0 le fond : ciel, montagnes, château, colline, brume (un seul plan : le château ne se découpe plus)
+  1 le milieu : les sapins de la vallée et de droite, la forêt sombre derrière la cabane, le fond de la gorge
+  2 le premier plan, fixe : la cabane, le sol, le chemin, le pont, le rebord, la barrière, le réverbère, les deux
+    grands arbres qui encadrent (troncs et feuillages)
+  3 devant le héros (fixe aussi) : les hautes fleurs de droite
 
-Formes tracées à la main sur la grille de 16 px, affinées par la couleur (le ciel vu entre les feuilles reste du ciel,
-les feuilles éclairées passent devant, le château se lit sombre sur le ciel clair).
+Le premier plan et les grandes zones sont tracés à la main ; la seule séparation par la couleur est celle des sapins
+(sombres) et de la brume ou de la colline (claires) derrière eux, très nette dans l'image (luminosité < 56), puis
+nettoyée pour que chaque arbre soit plein. Le ciel vu entre les feuilles des grands arbres reste du fond.
 
-    uv run --with pillow --with numpy python art/decors/depart/decoupe.py  → profondeurs.png (+ contrôle)
+    uv run --with pillow --with numpy python art/decors/depart/decoupe.py [contrôle.png]
 """
 import os
 import sys
@@ -18,7 +23,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 W, H = 960, 540
 
 
-def masque_poly(*polys):
+def poly(*polys):
     im = Image.new("1", (W, H), 0)
     d = ImageDraw.Draw(im)
     for p in polys:
@@ -27,8 +32,47 @@ def masque_poly(*polys):
 
 
 def ligne_y(points):
-    xs = np.arange(W)
-    return np.interp(xs, [p[0] for p in points], [p[1] for p in points])
+    return np.interp(np.arange(W), [p[0] for p in points], [p[1] for p in points])
+
+
+def voisins(m):
+    p = np.pad(m, 1)
+    return (p[:-2, 1:-1].astype(int) + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:] + p[:-2, :-2] + p[:-2, 2:]
+            + p[2:, :-2] + p[2:, 2:])
+
+
+def lisser(m, n=2):
+    """Bouche les petits trous et retire les grains : un pixel prend la majorité de ses 8 voisins."""
+    for _ in range(n):
+        v = voisins(m)
+        m = (m & (v >= 3)) | (~m & (v >= 6))
+    return m
+
+
+def composantes(m, mini):
+    """Ne garde que les morceaux d'au moins `mini` pixels (4-connexité)."""
+    lab = np.zeros(m.shape, np.int32)
+    garde = np.zeros_like(m)
+    n = 0
+    for y0, x0 in zip(*np.nonzero(m)):
+        if lab[y0, x0]:
+            continue
+        n += 1
+        pile = [(y0, x0)]
+        lab[y0, x0] = n
+        pts = []
+        while pile:
+            y, x = pile.pop()
+            pts.append((y, x))
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                yy, xx = y + dy, x + dx
+                if 0 <= yy < H and 0 <= xx < W and m[yy, xx] and not lab[yy, xx]:
+                    lab[yy, xx] = n
+                    pile.append((yy, xx))
+        if len(pts) >= mini:
+            ys, xs = zip(*pts)
+            garde[list(ys), list(xs)] = True
+    return garde
 
 
 def carte(img):
@@ -36,84 +80,59 @@ def carte(img):
     R, G, B = a[..., 0], a[..., 1], a[..., 2]
     Lum = 0.3 * R + 0.59 * G + 0.11 * B
     Y, X = np.mgrid[0:H, 0:W]
-    prof = np.full((H, W), 3, np.uint8)
+    ciel_clair = (Lum > 105) & ~((G > R) & (G > B))      # du ciel ou de la brume, pas une feuille éclairée
+    p = np.zeros((H, W), np.uint8)                        # tout est du fond par défaut
 
-    # ---- le lointain (au-dessus de la ligne de crête de la colline et du château) : ciel et montagnes
-    crete = ligne_y([(0, 150), (420, 150), (440, 232), (500, 226), (560, 214), (600, 202), (640, 192),
-                     (680, 182), (700, 178), (870, 178), (890, 196), (960, 196)])
-    loin = masque_poly([(424, 0), (960, 0), (960, 330), (424, 330)])
-    prof[loin & (Y < crete[None, :])] = 0
-    # le château : sombre sur le ciel clair
-    zone_ch = masque_poly([(690, 84), (870, 84), (870, 182), (690, 182)])
-    prof[zone_ch & (Lum < 112)] = 1
-    prof[loin & (Y >= crete[None, :])] = 1
-    # ---- la vallée : sapins sombres et brume du milieu, devant la colline
-    vallee = masque_poly([(424, 150), (780, 150), (780, 420), (424, 420)])
-    sapins = vallee & (Lum < 78) & (B > R) & (Y > 160)
-    prof[sapins] = 2
-    prof[vallee & (Y > 300)] = 2
-    # les sapins de droite (devant la colline, derrière le grand arbre)
-    droite = masque_poly([(820, 100), (905, 100), (905, 330), (820, 330)])
-    prof[droite & (Lum < 82) & (B > R)] = 2
-    # ---- la forêt sombre : à gauche derrière la cabane, à droite derrière le rebord, et le fond de la gorge
-    prof[(X < 424) & (Y < 360)] = 3
-    prof[masque_poly([(424, 0), (500, 0), (500, 240), (424, 240)]) & (Lum < 72) & (Y < crete[None, :] + 40)] = 3
-    boite = masque_poly([(700, 236), (880, 236), (880, 380), (700, 380)])
-    prof[boite & (Lum >= 92)] = 2                                  # la brume
-    prof[boite & (Lum < 92) & (X >= 786)] = 3                      # les arbres sombres de droite
-    prof[boite & (Lum < 92) & (X < 786) & (Y >= 300)] = 3
-    prof[masque_poly([(732, 200), (796, 200), (796, 300), (732, 300)]) & (Lum < 140)] = 1   # falaise et cascade
-    # le ciel vu entre les feuilles, en haut à gauche et à droite : il reste du ciel
-    ciel_trou = (Lum > 120) & (B > G) & (Y < 240) & ((X > 300) | (Y < 120))
-    prof[ciel_trou & (X < 440)] = 0
-    prof[ciel_trou & (X > 790)] = 0
-    gorge = masque_poly([(576, 404), (708, 404), (708, 540), (576, 540)])
-    prof[gorge] = 3
+    # ---- le milieu
+    foret_g = poly([(0, 0), (500, 0), (500, 240), (470, 300), (430, 345), (0, 345)])
+    vallee = poly([(424, 150), (800, 150), (800, 236), (720, 236), (720, 420), (424, 420)])
+    droite = poly([(792, 236), (880, 236), (880, 390), (700, 390), (700, 318), (792, 304)]) | \
+        poly([(812, 80), (912, 80), (912, 330), (812, 330)])   # pas la falaise ni la cascade du château (fond)
+    sapins = (vallee & (Lum < 56)) | (droite & ~ciel_clair & ((X >= 816) | (Y >= 318) | (Lum < 56)))   # à droite : tous les arbres
+    sapins = composantes(lisser(sapins, 2), 60)
+    milieu = (foret_g & ~ciel_clair) | sapins
+    gorge = poly([(572, 404), (712, 404), (712, 540), (572, 540)])
+    milieu |= gorge
+    p[milieu] = 1
 
-    # ---- le plan du héros
+    # ---- le premier plan (fixe) : tracé à la main
     sol = ligne_y([(0, 262), (60, 262), (96, 300), (120, 330), (414, 340), (440, 336), (500, 336),
                    (540, 340), (566, 372), (576, 384), (706, 384), (716, 336), (880, 330), (960, 330)])
-    jeu = (Y >= sol[None, :]) & ~gorge
-    cabane = masque_poly([(116, 268), (150, 214), (180, 196), (180, 156), (230, 156), (230, 186), (298, 176),
-                          (316, 174), (336, 190), (372, 224), (414, 264), (414, 282), (408, 282), (408, 346),
-                          (116, 346)])
-    corde = masque_poly([(408, 282), (482, 282), (482, 346), (408, 346)]) & (Lum > 60)
-    poteaux = masque_poly([(410, 278), (418, 278), (418, 350), (410, 350)]) | \
-        masque_poly([(474, 278), (482, 278), (482, 350), (474, 350)])
-    pont = masque_poly([(572, 392), (712, 392), (712, 404), (700, 404), (680, 448), (668, 448), (690, 404),
-                        (596, 404), (610, 448), (598, 448), (586, 404), (572, 404)])
-    reverbere = masque_poly([(816, 268), (866, 268), (866, 378), (816, 378)]) & ((Lum < 70) | (R > 150))
-    barriere = masque_poly([(704, 316), (860, 316), (860, 384), (704, 384)]) & (R > B) & (Lum < 120)
-    troncs = masque_poly([(0, 80), (72, 100), (60, 260), (74, 330), (0, 340)]) | \
-        masque_poly([(896, 70), (960, 40), (960, 340), (884, 340)])
-    prof[jeu | cabane | corde | poteaux | pont | reverbere | barriere] = 4
-    prof[troncs & (Lum < 95) & (R >= B - 25)] = 4
-    # ---- devant le héros : feuillages éclairés des deux grands arbres, hautes fleurs de droite
-    feuilles = (G > B + 4) & (G > R) & (Lum > 52)
-    prof[masque_poly([(0, 0), (440, 0), (440, 170), (0, 260)]) & feuilles] = 5
-    haut_droit = masque_poly([(780, 0), (960, 0), (960, 300), (880, 300), (790, 120)])
-    prof[haut_droit & feuilles] = 5
-    prof[masque_poly([(770, 0), (960, 0), (960, 70), (900, 140), (800, 110), (770, 60)]) & (Lum < 60)] = 5
-    fleurs_d = masque_poly([(856, 290), (960, 290), (960, 440), (856, 440)]) & \
+    devant = (Y >= sol[None, :]) & ~gorge
+    cabane = poly([(116, 268), (150, 214), (180, 196), (180, 156), (230, 156), (230, 186), (298, 176),
+                   (316, 174), (336, 190), (372, 224), (414, 264), (414, 282), (408, 282), (408, 346), (116, 346)])
+    corde = poly([(408, 282), (482, 282), (482, 346), (408, 346)]) & (Lum > 60)
+    poteaux = poly([(410, 278), (418, 278), (418, 350), (410, 350)]) | poly([(474, 278), (482, 278), (482, 350), (474, 350)])
+    pont = poly([(572, 392), (712, 392), (712, 404), (700, 404), (680, 448), (668, 448), (690, 404),
+                 (596, 404), (610, 448), (598, 448), (586, 404), (572, 404)])
+    reverbere = poly([(816, 268), (866, 268), (866, 378), (816, 378)]) & ((Lum < 70) | (R > 150))
+    barriere = poly([(704, 316), (860, 316), (860, 384), (704, 384)]) & (R > B) & (Lum < 120)
+    # les deux grands arbres qui encadrent : tronc et feuillage, sauf le ciel vu entre les feuilles
+    arbre_g = poly([(0, 0), (360, 0), (360, 30), (320, 70), (250, 120), (170, 150), (120, 170), (96, 230),
+                    (80, 300), (70, 340), (0, 340)])
+    arbre_d = poly([(760, 0), (960, 0), (960, 400), (918, 400), (918, 150), (900, 120), (860, 110), (800, 80),
+                    (770, 50)])
+    # les deux grands arbres entiers, sauf le ciel vu entre les feuilles (la couture avec la forêt du milieu ne se
+    # voit pas : premier plan et milieu partagent la même palette, plans.py)
+    premier = devant | cabane | corde | poteaux | pont | reverbere | barriere | ((arbre_g | arbre_d) & ~ciel_clair)
+    p[premier] = 2
+    # ---- devant le héros : les hautes fleurs de droite (fleurs claires et leurs tiges)
+    fleurs = poly([(856, 290), (960, 290), (960, 440), (856, 440)]) & \
         (((R > 120) & (B > 120)) | ((G > B + 4) & (Lum > 52)))
-    prof[fleurs_d] = 5
-    # 9 : à effacer (la fumée de la cheminée, remplacée par une fumée animée) : comblé comme la forêt
-    fumee = masque_poly([(168, 80), (250, 80), (250, 162), (168, 162)]) & (Lum > 70) & (np.abs(R - B) < 40)
-    prof[fumee] = 9
-    return prof
+    p[fleurs] = 3
+    return p
 
 
-TEINTES = np.array([[255, 120, 200], [255, 200, 60], [60, 200, 255], [80, 255, 120], [255, 255, 255], [255, 60, 60],
-                    [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]])
+TEINTES = np.array([[255, 120, 200], [60, 200, 255], [255, 255, 255], [255, 60, 60]])
 
 
 def main():
-    img = np.asarray(Image.open(os.path.join(ICI, "conversion.png")).convert("RGB"))
+    img = np.asarray(Image.open(os.path.join(ICI, "allegee.png")).convert("RGB"))
     p = carte(img)
     Image.fromarray(p).save(os.path.join(ICI, "profondeurs.png"))
     ctl = (img * 0.45 + TEINTES[p] * 0.55).astype(np.uint8)
     Image.fromarray(ctl).save(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ICI, "profondeurs-controle.png"))
-    for k in (0, 1, 2, 3, 4, 5, 9):
+    for k in range(4):
         print(k, int((p == k).sum()))
 
 
