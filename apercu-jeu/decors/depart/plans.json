@@ -1,0 +1,44 @@
+{
+ "monde": [
+  1200,
+  540
+ ],
+ "plans": [
+  {
+   "nom": "ciel",
+   "facteur": 0.05,
+   "largeur": 972,
+   "devant": false
+  },
+  {
+   "nom": "chateau",
+   "facteur": 0.12,
+   "largeur": 989,
+   "devant": false
+  },
+  {
+   "nom": "vallee",
+   "facteur": 0.3,
+   "largeur": 1032,
+   "devant": false
+  },
+  {
+   "nom": "foret",
+   "facteur": 0.55,
+   "largeur": 1092,
+   "devant": false
+  },
+  {
+   "nom": "jeu",
+   "facteur": 1.0,
+   "largeur": 1200,
+   "devant": false
+  },
+  {
+   "nom": "avant",
+   "facteur": 1.0,
+   "largeur": 1200,
+   "devant": true
+  }
+ ]
+}

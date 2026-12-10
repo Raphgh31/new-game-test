@@ -36,6 +36,7 @@ extends Resource
 @export var chute_rapide := 700.0          ## vitesse de chute plafonnée en chute rapide
 @export var correction_coin := 4           ## px : en montée, un coin de plafond est contourné de 4 px au plus
 @export var correction_rebord := 3         ## px : en l'air, un coin de rebord est franchi s'il dépasse de 3 px au plus
+@export var marche := 8                   ## px : au sol, une marche aussi haute se monte et se descend en marchant (0 : aucune ; décors du 10 décembre)
 
 @export_group("Réception")
 @export var seuil_lourde := 500.0          ## vitesse de chute au-delà de laquelle la réception est lourde

@@ -15,6 +15,7 @@ import sys
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = RACINE / "apercu-jeu" / "web" / "index.html"
 IMAGES = RACINE / "apercu-jeu" / "personnage"
+DECORS = RACINE / "apercu-jeu" / "decors" / "depart"
 TITRE = "The Sun Shadow"
 
 STYLE = """<style>
@@ -37,7 +38,7 @@ CORPS = """<body>
 <div id="cadre"><canvas id="jeu" width="960" height="540" tabindex="0" aria-label="The Sun Shadow"></canvas></div>
 <div class="tactile" id="tactile">
   <div><button data-t="gauche" aria-label="Gauche">←</button><button data-t="droite" aria-label="Droite">→</button><button data-t="bas" aria-label="Bas">↓</button></div>
-  <div><button data-t="sepale">Sépale</button><button data-t="estoc">Estoc</button><button data-t="saut">Saut</button></div>
+  <div><button data-t="courir" aria-pressed="false">Courir</button><button data-t="ruee">Ruée</button><button data-t="saut">Saut</button></div>
 </div>
 <div class="cache"><b id="nom"></b><b id="img"></b><b id="vit"></b><b id="zoom"></b><span id="lent"></span><span id="echelle"></span><div id="anims"></div></div>
 """
@@ -65,11 +66,17 @@ def construire(sortie: pathlib.Path) -> None:
     script = script[:debut] + AJUSTER + script[fin:]
     script = script.replace("let grille = true,", "let grille = false,", 1)
     assert "let grille = false," in script
+    # le site s'ouvre sur le lieu de départ (10 décembre) ; ?salle=grise donne la salle de démonstration
+    script = '<script>window.SALLE = "depart";</script>\n' + script
     html = tete + STYLE + "\n</head>\n" + CORPS + script
     sortie.mkdir(parents=True, exist_ok=True)
     (sortie / "index.html").write_text(html, encoding="utf-8")
     for f in ("heros_deplacements.json", "heros_deplacements.png", "heros_sepale.json", "heros_sepale.png"):
         shutil.copy(IMAGES / f, sortie / f)
+    decors = sortie / "decors" / "depart"
+    if decors.exists():
+        shutil.rmtree(decors)
+    shutil.copytree(DECORS, decors, ignore=shutil.ignore_patterns("*.import"))
     (sortie / ".nojekyll").write_text("")
     print(f"{TITRE} : {sortie / 'index.html'}")
 

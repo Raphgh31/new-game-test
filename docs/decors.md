@@ -32,3 +32,9 @@ Les deux sont au format du jeu (960×540, pixels entiers, ~55-60 couleurs, aucun
 - Affichage des essais dans Godot (une copie de la forêt est dans `apercu-jeu/essais/`, pas encore de scène).
 - Les fonctions sont recopiées d'un script à l'autre : en faire un module commun (`art/decors/briques.py`)
   quand on commencera les vrais décors.
+
+## Le lieu de départ (10 décembre, après-midi) : convertir plutôt que repeindre
+Premier vrai décor du jeu, d'après une référence de Raph (cabane au bord de la gorge) : la référence est **convertie**
+en pixel art puis découpée en six plans de parallaxe, au lieu d'être repeinte par code (le premier essai repeint a été
+écarté : moins fidèle, incohérent). Détail, méthode et ce qui reste imparfait → `docs/premier-monde.md` ; scripts dans
+`art/decors/depart/` ; méthode dans le skill `atelier-decors` (« peindre ou convertir ? »).

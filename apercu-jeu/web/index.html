@@ -128,7 +128,7 @@ let HAUT = HAUT_DEBOUT;               // accroupi : RH.hauteur_accroupi (8 déce
 // locomotion : copie de reglages_heros.tres (la modifier aussi ; docs/locomotion.md)
 const RH = {accel: 1207.5, accroupi: true, vitesse_accroupi: 72, hauteur_accroupi: 24, frein: 1437.5, demi_tour: 2760, impulsion: -424, gravite_montee: 1000, gravite_descente: 780,
   chute_max: 520, coupe_saut: 0.45, coyote: 0.10, tampon_saut: 0.12, seuil_suspension: 70, gravite_suspension: 0.6,
-  accel_air: 1035, frein_air: 520, frein_elan_air: 260, gravite_rapide: 1.6, chute_rapide: 700, correction_coin: 4,
+  accel_air: 1035, frein_air: 520, frein_elan_air: 260, gravite_rapide: 1.6, chute_rapide: 700, correction_coin: 4, marche: 8,
   correction_rebord: 3, seuil_lourde: 500, recuperation_lourde: 0.16, vitesse_recuperation: 0.45,
   glissade_murale: true, glisse_mur: 95, frein_mur: 1400, hauteur_mur: 26, decroche_mur: 0.10, grace_mur: 0.08,
   saut_mural_x: 180, saut_mural_y: -380, blocage_mural: 0.10, accel_blocage: 260,
@@ -168,7 +168,8 @@ function action(e) {
   return {q:"gauche", a:"gauche", d:"droite", z:"saut", w:"saut", g:"grille", r:"retour", f:"zoom", j:"estoc", x:"estoc",
     k:"sepale", c:"sepale", h:"promontoire", v:"zones", s:"bas", e:"ruee"}[(e.key || "").toLowerCase()];
 }
-const presser = a => { if (!tenu.has(a)) appuye.add(a); tenu.add(a); };
+// au lieu de départ, le héros n'a pas encore le Sépale (docs/premier-monde.md) : ni estoc, ni parade, ni planage
+const presser = a => { if (DEP.actif && (a === "sepale" || a === "estoc")) return; if (!tenu.has(a)) appuye.add(a); tenu.add(a); };
 const relacher = a => { if (tenu.has(a)) lache.add(a); tenu.delete(a); };
 addEventListener("keydown", e => {
   if (/^Digit[0-9]$/.test(e.code)) { const i = (+e.code.slice(5) + 9) % 10; if (VITRINE[i]) montrer(VITRINE[i][0]); return; }
@@ -458,6 +459,11 @@ const sep = {etat: "range", t: 0, depart: 0, coup: "", phase: 0, tPhase: 0, aTou
 };
 const boite = (x, y) => ({x: x - LARG / 2, y: y - HAUT, w: LARG, h: HAUT});
 const solides = [{x: 0, y: SOL, w: L, h: H - SOL}, ...MURS, ...REBORDS, PROMONTOIRE];
+// Le lieu de départ (10 décembre ; copie de depart.gd) : six plans de parallaxe peints d'après la référence de Raph,
+// une caméra qui suit le héros à l'horizontale, le tracé praticable (decors/depart/lieu.json). Choisi par
+// ?salle=depart (ou window.SALLE, posé par outils/site.py) ; ?salle=grise : la salle grise de démonstration.
+const DEP = {actif: (new URLSearchParams(location.search).get("salle") || window.SALLE || "grise") === "depart",
+  plans: [], cascades: [], lieu: null, cam: 0, regard: 0, fumee: [], lucioles: [], bouffee: 0, monde: 1200};
 // distance des pieds au sol juste dessous (au-delà de j : j + 1)
 function solSous(j) {
   const b = boite(corps.x, corps.y);
@@ -587,8 +593,16 @@ function pasRuee(sol) {
   }
 }
 // correction des coins, limitée, sans jamais traverser (voir heros.gd)
+// marches (10 décembre, lieu de départ ; voir heros.gd, _monter_marche) : au sol, une marche de RH.marche px au plus
+// se monte en marchant ; elle se descend sans décoller (aimant au sol, dans bouger)
+function monterMarche(dt) {
+  const m = corps.vx * dt;
+  if (!RH.marche || !m || libre(corps.x + m, corps.y)) return;
+  for (let d = 1; d <= RH.marche; d++)
+    if (libre(corps.x, corps.y - d) && libre(corps.x + m, corps.y - d)) { corps.y -= d; return; }
+}
 function corrigerCoins(dt) {
-  if (corps.sol) return;
+  if (corps.sol) { monterMarche(dt); return; }
   const mx = corps.vx * dt, my = corps.vy * dt;
   if (corps.vy < 0 && RH.correction_coin > 0 && !libre(corps.x, corps.y + my)) {
     const cotes = corps.vx >= 0 ? [1, -1] : [-1, 1];
@@ -611,6 +625,8 @@ function bouger(dt) {
     if (touche(b, s)) { if (corps.vy >= 0) { corps.y = s.y; corps.sol = true; } else corps.y = s.y + s.h + HAUT; corps.vy = 0; }
   }
   if (!corps.sol && corps.vy >= 0) { const b = boite(corps.x, corps.y + 1); corps.sol = solides.some(s => touche(b, s)); if (corps.sol) corps.vy = 0; }
+  if (!corps.sol && !avant && corps.vy >= 0 && RH.marche)   // aimant au sol : on descend la marche sans décoller
+    for (let d = 2; d <= RH.marche + 1; d++) if (!libre(corps.x, corps.y + d)) { corps.y += d - 1; corps.sol = true; corps.vy = 0; break; }
   if (corps.etat !== "ruee") { majMur(dt); if (corps.etat !== "mur") corps.etat = corps.sol ? "sol" : "air"; }
   corps.enAir = corps.sol ? 0 : corps.enAir + dt;
   if (avant && corps.sol) atterrir(vyAvant);
@@ -936,7 +952,8 @@ function coupPorte(x, y, fort) {
 function eclater(x, y, n, cote) { for (let i = 0; i < n; i++) eclats.push({x, y, vx: cote * (30 + Math.random() * 80), vy: -20 - Math.random() * 100, age: 0}); }
 function salle(dt) {
   const cx = corps.x, cy = corps.y - 18;
-  sep.courant = cx >= COLONNE.x && cx < COLONNE.x + COLONNE.w && cy >= COLONNE.y && cy < COLONNE.y + COLONNE.h ? R.courant_montee : 0;
+  sep.courant = !DEP.actif && cx >= COLONNE.x && cx < COLONNE.x + COLONNE.w && cy >= COLONNE.y && cy < COLONNE.y + COLONNE.h ? R.courant_montee : 0;
+  if (DEP.actif) vivreDepart(dt);
   for (const e of eclats) { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 300 * dt; e.age += dt; }
   for (let i = eclats.length - 1; i >= 0; i--) if (eclats[i].age >= 0.35) eclats.splice(i, 1);
   for (const e of gerbe) { e.x += e.vx * dt; e.y += e.vy * dt; const fr = Math.max(0, 1 - 7 * dt); e.vx *= fr; e.vy *= fr; e.vy += 120 * dt; e.age += dt; }
@@ -1016,9 +1033,11 @@ function dessinerCourant(t) {
 }
 function dessinerSalle(t) {
   // la colonne d'air : une grille au sol, d'où montent des traits clairs
-  ctx.fillStyle = "#3a3a40"; ctx.fillRect(COLONNE.x - 4, SOL - 3, COLONNE.w + 8, 3);
-  ctx.fillStyle = "#2a2a2e"; for (let x = COLONNE.x; x < COLONNE.x + COLONNE.w; x += 4) ctx.fillRect(x, SOL - 2, 2, 1);
-  dessinerCourant(t);
+  if (!DEP.actif) {
+    ctx.fillStyle = "#3a3a40"; ctx.fillRect(COLONNE.x - 4, SOL - 3, COLONNE.w + 8, 3);
+    ctx.fillStyle = "#2a2a2e"; for (let x = COLONNE.x; x < COLONNE.x + COLONNE.w; x += 4) ctx.fillRect(x, SOL - 2, 2, 1);
+    dessinerCourant(t);
+  }
   for (const e of eclats) { ctx.fillStyle = `rgba(242,230,204,${1 - e.age / 0.35})`; ctx.fillRect(Math.round(e.x), Math.round(e.y), 1, 1); }
   for (const g of poussiere) { ctx.fillStyle = `rgba(150,146,140,${0.67 * (1 - g.age / g.vie)})`; ctx.fillRect(Math.round(g.x), Math.round(g.y), g.w, 1); }
   for (const f of fissures) {   // les fissures de la plongeante, dans la pierre
@@ -1093,8 +1112,8 @@ let grille = false, lent = false, zoom = 1;   // salle entière : les proportion
 const elZoom = document.getElementById("zoom");
 function dessiner(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  dessinerFond();
-  if (zoom > 1) {
+  if (DEP.actif) fondDepart(t); else dessinerFond();
+  if (zoom > 1 && !DEP.actif) {
     // gros plan : une caméra entière qui suit le héros, bornée à la salle (×2 = la taille réelle sur un écran 1080p)
     const w = L / zoom, h = H / zoom;
     const cx = Math.round(Math.min(L - w, Math.max(0, corps.x - w / 2)));
@@ -1105,9 +1124,11 @@ function dessiner(t) {
     const a = secousseAmp * secousse / 0.14;
     ctx.translate(Math.round((Math.random() * 2 - 1) * a), Math.round((Math.random() * 2 - 1) * a * 0.5));
   }
-  for (const m of MURS) pierre(m, true);
-  for (const r of [...REBORDS, PROMONTOIRE]) pierre(r);
-  pierre({x: 0, y: SOL, w: L, h: H - SOL});
+  if (!DEP.actif) {
+    for (const m of MURS) pierre(m, true);
+    for (const r of [...REBORDS, PROMONTOIRE]) pierre(r);
+    pierre({x: 0, y: SOL, w: L, h: H - SOL});
+  }
   dessinerSalle(t);
   if (grille) {
     ctx.fillStyle = "rgba(255,255,255,.07)";
@@ -1145,11 +1166,93 @@ function dessiner(t) {
     ctx.restore();
   }
   dessinerCoups();
+  if (DEP.actif) devantDepart(t);
   elNom.textContent = anim.nom.replace(/_c$/, " (en mouvement)").replace("_", " ") + (sep.etat !== "range" ? " · arme : " + sep.etat : "");
   elImg.textContent = a ? (anim.image + 1) + " / " + a.images : "–";
   elVit.textContent = Math.round(corps.vx) + " · " + Math.round(corps.vy) + " px/s";
   elLent.textContent = lent ? "ralenti ×0,25" : "";
   elZoom.textContent = zoom > 1 ? "gros plan ×" + zoom : "salle entière";
+}
+
+// ---- le lieu de départ (copie de depart.gd)
+const camCible = () => Math.min(DEP.monde - L, Math.max(0, corps.x + DEP.regard - L / 2));
+function majCamera(dt) {
+  // elle regarde un peu devant, du côté où il va, et rattrape en douceur
+  const s = Math.sign(corps.vx);
+  if (s) DEP.regard = vers(DEP.regard, s * 40, 60 * dt);
+  DEP.cam += (camCible() - DEP.cam) * (1 - Math.exp(-6 * dt));
+}
+function vivreDepart(dt) {
+  // la fumée : une bouffée toutes les 0,3 s, qui monte, dérive avec le vent, gonfle et s'efface
+  const l = DEP.lieu; if (!l) return;
+  const s = performance.now() / 1000;
+  DEP.bouffee -= dt;
+  if (DEP.bouffee <= 0) {
+    DEP.bouffee = hasard(0.22, 0.38);
+    DEP.fumee.push({x: l.cheminee[0] + hasard(-3, 3), y: l.cheminee[1], vx: hasard(2, 6), vy: -hasard(14, 20), age: 0, vie: hasard(3.2, 4.4), r: hasard(2, 3)});
+  }
+  for (const f of DEP.fumee) { f.age += dt; f.vx += 6 * dt; f.x += f.vx * dt + Math.sin(s * 1.3 + f.vie * 7) * 3 * dt; f.y += f.vy * dt; }
+  for (let i = DEP.fumee.length - 1; i >= 0; i--) if (DEP.fumee[i].age >= DEP.fumee[i].vie) DEP.fumee.splice(i, 1);
+  for (const c of DEP.lucioles) { c[2] += dt * c[3]; c[0] += Math.cos(c[2] * 0.7) * 9 * dt; c[1] += Math.sin(c[2] * 1.1) * 6 * dt; }
+}
+function fondDepart(t) {
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, L, H);
+  if (!DEP.lieu) return;
+  const s = t / 1000, cam = DEP.cam;
+  for (const p of DEP.plans) {
+    if (p.devant) continue;
+    const dx = Math.round(cam * p.f);
+    ctx.drawImage(p.img, -dx, 0);
+    for (const c of DEP.cascades) if (c.plan === p.nom) {
+      const i = Math.floor(s * c.par_seconde) % c.images;
+      ctx.drawImage(c.img, i * c.largeur, 0, c.largeur, c.hauteur, c.x - dx, c.y, c.largeur, c.hauteur);
+    }
+  }
+  // le monde : lueurs des lanternes et des fenêtres, puis la fumée (derrière le héros)
+  ctx.setTransform(1, 0, 0, 1, -Math.round(cam), 0);
+  for (const [x, y, r0, f] of DEP.lieu.lumieres) {
+    const r = r0 * (1 + 0.04 * Math.sin(s * 9 + x) + 0.03 * Math.sin(s * 23 + y)), a = f * (0.85 + 0.15 * Math.sin(s * 7 + x * 0.1));
+    for (let k = 0; k < 3; k++) {
+      ctx.fillStyle = `rgba(255,199,107,${0.045 * a * (k + 1)})`;
+      ctx.beginPath(); ctx.arc(x, y, Math.round(r * (1 - k * 0.3)), 0, 2 * Math.PI); ctx.fill();
+    }
+  }
+  for (const f of DEP.fumee) {
+    const k = f.age / f.vie, r = Math.round(f.r + k * 7), al = 0.5 * (1 - k) * Math.min(1, f.age * 4);
+    const x = Math.round(f.x), y = Math.round(f.y);
+    ctx.fillStyle = `rgba(150,146,168,${al})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = `rgba(184,178,196,${al * 0.8})`; ctx.beginPath(); ctx.arc(x - 1, y - 1, Math.max(1, r - 2), 0, 2 * Math.PI); ctx.fill();
+  }
+}
+function devantDepart(t) {
+  if (!DEP.lieu) return;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (const p of DEP.plans) if (p.devant) ctx.drawImage(p.img, -Math.round(DEP.cam * p.f), 0);
+  ctx.setTransform(1, 0, 0, 1, -Math.round(DEP.cam), 0);
+  for (const [x0, y0, ph] of DEP.lucioles) {   // les lucioles, devant tout
+    const al = 0.5 + 0.5 * Math.sin(ph * 3); if (al < 0.15) continue;
+    const x = Math.round(x0), y = Math.round(y0);
+    ctx.fillStyle = `rgba(255,235,140,${al})`; ctx.fillRect(x, y, 1, 1);
+    ctx.fillStyle = `rgba(255,217,102,${al * 0.25})`; ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3);
+  }
+  ctx.restore();
+}
+function chargerDepart() {
+  const essai = base => fetch(base + "lieu.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(l => ({l, base}));
+  return essai("decors/depart/").catch(() => essai("../decors/depart/")).then(async ({l, base}) => {
+    const p = await fetch(base + "plans.json").then(r => r.json());
+    DEP.monde = p.monde[0];
+    for (const d of p.plans) DEP.plans.push({img: await image(base + d.nom + ".png"), f: d.facteur, nom: d.nom, devant: d.devant});
+    for (const c of l.cascades) DEP.cascades.push(Object.assign({}, c, {img: await image(base + c.image)}));
+    solides.length = 0;   // le tracé : un rectangle plein sous chaque morceau, un mur à chaque bout
+    for (const [x0, x1, y] of l.trace) solides.push({x: x0, y, w: x1 - x0, h: H + 40 - y});
+    solides.push({x: l.trace[0][0] - 16, y: -200, w: 16, h: H + 240}, {x: DEP.monde, y: -200, w: 16, h: H + 240});
+    DEPART.x = l.depart[0]; DEPART.y = l.depart[1];
+    corps.x = DEPART.x; corps.y = DEPART.y; corps.vx = corps.vy = 0;
+    for (let i = 0; i < 16; i++) DEP.lucioles.push([hasard(110, DEP.monde - 40), hasard(250, 430), Math.random() * 6.28, hasard(0.5, 1.2)]);
+    DEP.lieu = l; DEP.cam = camCible();
+  });
 }
 
 // ---- boucle à pas fixe (60 par seconde), comme la physique de Godot
@@ -1164,7 +1267,8 @@ function boucle(t) {
   if (appuye.has("zones")) montrerZones = !montrerZones;
   if (appuye.has("ralenti")) lent = !lent;
   if (appuye.has("grille")) grille = !grille;
-  if (appuye.has("zoom")) zoom = zoom === 3 ? 1 : zoom + 1;
+  if (appuye.has("zoom") && !DEP.actif) zoom = zoom === 3 ? 1 : zoom + 1;
+  if (DEP.actif && DEP.lieu) majCamera(reel / 1000);
   if (appuye.has("retour")) { corps.x = DEPART.x; corps.y = DEPART.y; corps.vx = corps.vy = 0; }
   if (appuye.has("promontoire")) { corps.x = PROMONTOIRE.x + 48; corps.y = PROMONTOIRE.y; corps.vx = corps.vy = 0; }
   let premier = true;
@@ -1197,6 +1301,7 @@ charger("").catch(() => charger("../personnage/")).then(async ({m, base}) => {
   } catch (e) { /* pas d'arme */ }
   anim.jouer("repos");
 }).catch(() => { elNom.textContent = "images introuvables"; });
+if (DEP.actif) chargerDepart().catch(e => { elNom.textContent = "lieu de départ introuvable"; console.error(e); });
 ajuster();
 window.__jeu = {corps, sep, anim, poussiere, ondes, nuages, cailloux, fissures, evt};   // pour les tests (outils/test_plongeante_web.js, test_locomotion_web.js)
 cv.addEventListener("pointerdown", () => cv.focus());

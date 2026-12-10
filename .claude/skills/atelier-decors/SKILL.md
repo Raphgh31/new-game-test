@@ -10,6 +10,24 @@ Méthode trouvée le 10 décembre 2026 sur l'essai « forêt et lac au coucher d
 après une dizaine de passes. Repartir de ce générateur : il contient toutes les fonctions décrites ici.
 Réponses, docs et commits **en français**.
 
+## D'abord : peindre ou convertir ?
+**Quand Raph donne une image de référence à reproduire fidèlement** (10 décembre, lieu de départ : « recopie
+vraiment la végétation, les roches… ») : **ne pas tout repeindre par code**. Un premier essai repeint a été jugé
+bien moins fidèle qu'une conversion (roches en pavés, feuillages en bulles). Méthode qui marche, dans
+`art/decors/depart/` (à recopier pour un autre lieu) :
+1. `convertir.py` : palette (médiane, ~96 tons + ~24 tons chauds à part pour les lumières), puis la couleur
+   **majoritaire** de chaque zone → 960 × 540 net, sans flou.
+2. `decoupe.py` : carte des profondeurs (formes à la main sur une grille de 16 px + tests de couleur), vérifiée en
+   superposition colorée.
+3. `plans.py` : un PNG par plan de parallaxe (largeur 960 + défilement × facteur) ; combler ce qui se découvre
+   **seulement** juste à gauche des objets plus proches (sinon le lointain est recouvert) : ciel par miroir ou
+   diffusion **limitée aux couleurs du ciel**, matières (forêt, vallée) par **grands blocs** recopiés (petits décalages
+   = rayures et piquets répétés).
+4. Prolonger hors de l'image **sans symétrie** (Raph : « pas d'axe de symétrie ») : recopier et décaler les
+   éléments de l'image (jamais retournés), compléter ce qui est coupé au bord (le tronc), refermer par une matière
+   dense.
+Peindre par code reste la méthode pour les scènes inventées sans image et pour ce qui bouge (cascades, fumée).
+
 ## Principe
 Tout est **peint par code** dans un tableau numpy de 960×540, en pixels entiers, couleurs choisies dans des
 palettes par plan, sans anticrénelage ni flou ni fondu. Une graine fixe par élément : le même script redonne la

@@ -32,3 +32,9 @@ L'écran de jeu seul (sans les panneaux de l'aperçu), plein écran, agrandi en 
 le construit dans `_site/` à partir de `web/index.html` ; le workflow `.github/workflows/site.yml` le publie sur
 GitHub Pages à chaque poussée qui touche `apercu-jeu/` (source de Pages : « GitHub Actions »). Adresse :
 https://raphgh31.github.io/new-game-test/ . Manette (DualSense) reconnue après un premier appui sur un bouton.
+
+## Le lieu de départ (10 décembre)
+`depart.tscn` (scène principale) : la cabane au bord de la gorge, six plans de parallaxe (`decors/depart/`, produits par
+`art/decors/depart/plans.py` et `animations.py`), la caméra qui suit, le tracé praticable (`lieu.json`), sans le Sépale.
+`-- --salle-grise` (ou `--demo`) ouvre la salle grise ; `-- --promenade` fait marcher le héros seul. Page web :
+`web/index.html?salle=depart`. → `docs/premier-monde.md`.

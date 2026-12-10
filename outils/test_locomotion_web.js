@@ -13,7 +13,7 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
   p.on('pageerror', e => err.push(e.message));
   await p.route('http://site.test/**', r => { const f = path.join(D, new URL(r.request().url()).pathname);
     fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ status: 200, contentType: types[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
-  await p.goto('http://site.test/index.html'); await p.waitForTimeout(900);
+  await p.goto('http://site.test/index.html?salle=grise'); await p.waitForTimeout(900);
   await p.click('#jeu');
   let echecs = 0;
   const w = ms => p.waitForTimeout(ms);
@@ -125,7 +125,7 @@ const types = { '.html': 'text/html', '.json': 'application/json', '.png': 'imag
   m.on('pageerror', e => err.push(e.message));
   await m.route('http://site.test/**', r => { const f = path.join(D, new URL(r.request().url()).pathname);
     fs.existsSync(f) && fs.statSync(f).isFile() ? r.fulfill({ status: 200, contentType: types[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
-  await m.goto('http://site.test/index.html'); await m.waitForTimeout(900);
+  await m.goto('http://site.test/index.html?salle=grise'); await m.waitForTimeout(900);
   const deborde = await m.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   verifier('mobile 390 px : rien ne déborde', !deborde);
 

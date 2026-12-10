@@ -26,6 +26,7 @@ gravite_rapide = 1.6
 chute_rapide = 700.0
 correction_coin = 4
 correction_rebord = 3
+marche = 8
 seuil_lourde = 500.0
 recuperation_lourde = 0.16
 vitesse_recuperation = 0.45

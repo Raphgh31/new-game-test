@@ -71,6 +71,7 @@ func _ready() -> void:
 		R = load("res://reglages_heros.tres")
 	_ruees = R.ruees_en_l_air
 	_sauts_muraux = R.sauts_muraux
+	floor_snap_length = maxf(1.0, float(R.marche) + 1.0)   # descendre une marche sans décoller
 	_forme = CollisionShape2D.new()
 	_rect = RectangleShape2D.new()
 	# 18×45 jusqu'au 6 décembre ; le corps tassé (55 px au lieu de 63, art/personnages/outils/corps.py) : le col
@@ -388,11 +389,29 @@ func _mur_a(c: int) -> bool:
 	return true
 
 
+## Marches (10 décembre, lieu de départ) : au sol, une marche de `marche` px au plus se monte en marchant (on
+## soulève le corps juste ce qu'il faut, si la place est libre) ; elle se descend sans décoller grâce à l'aimant
+## au sol (floor_snap_length, réglé à la même hauteur dans _ready).
+func _monter_marche(delta: float) -> void:
+	var m := velocity.x * delta
+	if R.marche <= 0 or m == 0.0:
+		return
+	var t := global_transform
+	if not test_move(t, Vector2(m, 0.0)):
+		return
+	for d in range(1, R.marche + 1):
+		var dy := Vector2(0.0, -d)
+		if not test_move(t, dy) and not test_move(t.translated(dy), Vector2(m, 0.0)):
+			position.y -= d
+			return
+
+
 ## Correction des coins (limitée, sans jamais traverser) :
 ## - en montée, la tête accroche le coin d'un plafond : on glisse de 1 à correction_coin px de côté si cela libère ;
 ## - en l'air, en descente, le pied bute contre le coin d'un rebord : on monte de 1 à correction_rebord px.
 func _corriger_coins(delta: float) -> void:
 	if is_on_floor():
+		_monter_marche(delta)
 		return
 	var m := velocity * delta
 	var t := global_transform
