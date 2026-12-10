@@ -220,18 +220,18 @@ def bruitage(nom):
         s /= np.abs(s).max()
         return s * np.clip(t / 0.3, 0, 1) * np.clip((1.1 - t) / 0.25, 0, 1) * 0.4
     if nom == 'monde':       # ambiance du monde : cascade au loin, brise, lucioles
-        n = int(5.8 * SR)
+        n = int(4.8 * SR)
         t = np.arange(n) / SR
         eau = filtre(rng.uniform(-1, 1, n), bas=400, haut=3500)
         eau /= np.abs(eau).max()
         brise = filtre(rng.uniform(-1, 1, n), bas=150, haut=900)
         brise /= np.abs(brise).max()
         s = eau * 0.25 + brise * 0.18 * (0.7 + 0.3 * np.sin(2 * np.pi * 0.4 * t))
-        for t0, f in ((0.9, 3520), (1.7, 4180), (2.6, 3950), (3.3, 4700), (4.4, 3700), (5.0, 4300)):
+        for t0, f in ((0.9, 3520), (1.7, 4180), (2.6, 3950), (3.3, 4700), (4.1, 3700)):
             i = int(t0 * SR)
             tt = t[:n - i]
             s[i:] += np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.25) * 0.05
-        return s * np.clip(t / 0.6, 0, 1) * np.clip((5.8 - t) / 0.5, 0, 1)
+        return s * np.clip(t / 0.6, 0, 1) * np.clip((4.8 - t) / 0.5, 0, 1)
     raise ValueError(nom)
 
 

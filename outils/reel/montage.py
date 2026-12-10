@@ -78,6 +78,9 @@ class Flux:
     def __init__(self, src, t0, t1, pano):
         self.n = int(round((t1 - t0) * FPS)) + 2
         self.l, self.h = src.larg, pano['bas'] - pano['haut']
+        # hauteur et décalage pairs : sinon ffmpeg arrondit le recadrage et les images glissent d'une ligne
+        # à chaque lecture (le bas du monde réapparaît en haut)
+        assert self.h % 2 == 0 and pano['haut'] % 2 == 0, 'panorama : haut et bas doivent être pairs'
         cmd = ['ffmpeg', '-v', 'error', '-ss', f'{t0:.4f}', '-i', src.chemin, '-frames:v', str(self.n),
                '-vf', f"fps={FPS},crop={src.larg}:{self.h}:0:{pano['haut']}", '-f', 'rawvideo',
                '-pix_fmt', 'rgb24', '-']

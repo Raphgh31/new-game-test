@@ -35,10 +35,10 @@ PLANS = [
          sons=[(11.98, 'estoc'), (12.08, 'parade'), (12.28, 'estoc'), (12.45, 'fente'),
                (12.78, 'estoc_court'), (12.88, 'estoc_court'), (12.98, 'balayage')]),
     # 3. Parade à droite : la corolle s'ouvre devant lui
-    dict(source=A, sol_y=SOL_A, de=11.05, a=11.62, zoom=8, fixe_y=SOL_A - 28, cadre_y=0.62,
+    dict(source=A, sol_y=SOL_A, de=11.05, a=11.62, vitesse=0.7, zoom=8, fixe_y=SOL_A - 28, cadre_y=0.62,
          sons=[(11.08, 'estoc'), (11.18, 'parade')]),
     # 4. En l'air, la lance pointe vers le ciel et s'ouvre : il plane
-    dict(source=B, sol_y=SOL_B, de=43.18, a=44.15, zoom=7, suivi=(5, 5), cadre_y=0.60,
+    dict(source=B, sol_y=SOL_B, de=43.18, a=44.40, vitesse=0.75, zoom=7, suivi=(5, 5), cadre_y=0.60,
          sons=[(43.25, 'mecanisme'), (43.48, 'corolle')]),
     # 5. Le rampage sous le rebord (accéléré ×1,5)
     dict(source=B, sol_y=SOL_B, de=38.85, a=41.60, vitesse=1.5, zoom=7, fixe_y=SOL_B - 28, cadre_y=0.62,
@@ -51,8 +51,8 @@ PLANS = [
     dict(source=A, sol_y=SOL_A, de=0.00, a=0.95, zoom=6, suivi=(4, 4), cadre_y=0.55, borne_x=False,
          sons=[(0.0, 'vent_court')]),
     # 8. Le premier monde : lent travelling de la cabane vers la montagne et la cascade
-    dict(source=A, de=49.30, a=54.90, fondu_entree=0.45,
-         panorama=dict(x0=760, x1=1540, haut=133, bas=1572, zoom=(1.12, 1.0)),
+    dict(source=A, de=49.30, a=53.90, fondu_entree=0.45,
+         panorama=dict(x0=760, x1=1540, haut=134, bas=1572, zoom=(1.0, 1.0)),
          sons=[(49.30, 'monde')]),
 ]
 
@@ -83,19 +83,19 @@ def textes(t, img):
         poser_texte(img, 'WEEK 2', 17, 400)
         poser_texte(img, 'OF MAKING MY VIDEO GAME', 7, 575, BEIGE)
     if d[3] + 0.10 <= t < d[5]:
-        poser_texte(img, 'WEAPON REDESIGN', 10, 390, visibles=tape(t, d[3] + 0.10, 34))
-        poser_texte(img, 'SAME SPEAR, NEW LOOK', 8, 500, BEIGE, visibles=tape(t, d[3] + 0.55, 34))
+        poser_texte(img, 'WEAPON REDESIGN', 10, 390, visibles=tape(t, d[3] + 0.10, 30))
+        poser_texte(img, 'SAME SPEAR, NEW LOOK', 8, 500, BEIGE, visibles=tape(t, d[3] + 0.65, 30))
     if d[5] + 0.10 <= t < d[6]:
         poser_texte(img, 'NEW MOVE', 11, 390, visibles=tape(t, d[5] + 0.10))
         poser_texte(img, 'CRAWL', 8, 500, BEIGE, visibles=tape(t, d[5] + 0.45))
     m = d[8]                      # le monde : on le laisse respirer avant le premier mot
-    if t >= m + 1.50:
-        poser_texte(img, 'AND A FIRST LOOK', 9, 360, visibles=tape(t, m + 1.50))
-        poser_texte(img, 'AT HIS WORLD', 9, 450, visibles=tape(t, m + 2.10))
-        if t >= m + 2.75:
-            poser_texte(img, 'STILL A ROUGH SKETCH', 6, 545, GRIS, visibles=tape(t, m + 2.75))
-        if t >= m + 3.55:
-            poser_texte(img, 'FOLLOW FOR WEEK 3', 8, 660, BEIGE, visibles=tape(t, m + 3.55))
+    if t >= m + 1.00:
+        poser_texte(img, 'AND A FIRST LOOK', 9, 360, visibles=tape(t, m + 1.00))
+        poser_texte(img, 'AT HIS WORLD', 9, 450, visibles=tape(t, m + 1.60))
+        if t >= m + 2.20:
+            poser_texte(img, 'STILL A ROUGH SKETCH', 6, 545, GRIS, visibles=tape(t, m + 2.20))
+        if t >= m + 2.90:
+            poser_texte(img, 'FOLLOW FOR WEEK 3', 8, 660, BEIGE, visibles=tape(t, m + 2.90))
 
 
 if __name__ == '__main__':

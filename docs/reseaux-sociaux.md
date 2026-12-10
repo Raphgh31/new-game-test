@@ -91,14 +91,16 @@ Source : `ScreenRecording_12-10-2026_17-04-18` (iPad, 65 s), trois vues : salle 
 | 0,00 – 1,00 | plongeante à la lance, impact à 0,50 s (9,10 – 10,00) | **WEEK 2** / OF MAKING MY VIDEO GAME (jusqu'à 2,9 s) | montée, impact |
 | 1,00 – 1,47 | ruée avec silhouettes (13,72 – 14,17) | (titre) | souffle |
 | 1,47 – 2,85 | estoc, parade, fente, grand balayage (11,95 – 13,22) | (titre) | coups, tintement, balayage |
-| 2,85 – 4,42 | parade à droite (11,05 – 11,62) ; en l'air la lance pointe au ciel et s'ouvre (43,18 – 44,15) | WEAPON REDESIGN / SAME SPEAR, NEW LOOK | déclics du mécanisme, corolle |
-| 4,42 – 6,27 | rampage sous le rebord, ×1,5 (38,85 – 41,60) | NEW MOVE / CRAWL | tissu ; tambours réduits, tic-tac |
-| 6,27 – 7,93 | estoc, estoc, balayage (6,62 – 7,22) ; planage (0,00 – 0,95) | | la batterie s'arrête, montée |
-| 7,93 – 13,55 | **le monde** : ouverture au noir, lent travelling de la cabane vers la montagne et la cascade (49,3 – 54,9) ; 1,5 s sans texte au début | AND A FIRST LOOK / AT HIS WORLD / STILL A ROUGH SKETCH / FOLLOW FOR WEEK 3 | fa majeur, cloches, cascade et brise |
+| 2,85 – 5,30 | parade à droite, ralentie ×0,7 (11,05 – 11,62) ; en l'air la lance pointe au ciel et s'ouvre, ×0,75 (43,18 – 44,40) | WEAPON REDESIGN / SAME SPEAR, NEW LOOK | déclics du mécanisme, corolle |
+| 5,30 – 7,15 | rampage sous le rebord, ×1,5 (38,85 – 41,60) | NEW MOVE / CRAWL | tissu ; tambours réduits, tic-tac |
+| 7,15 – 8,82 | estoc, estoc, balayage (6,62 – 7,22) ; planage (0,00 – 0,95) | | la batterie s'arrête, montée |
+| 8,82 – 13,43 | **le monde**, toujours en entier dans la hauteur : ouverture au noir, lent travelling de la cabane vers la montagne et la cascade (49,3 – 53,9) ; 1 s sans texte au début | AND A FIRST LOOK / AT HIS WORLD / STILL A ROUGH SKETCH / FOLLOW FOR WEEK 3 | fa majeur, cloches, cascade et brise |
 
 Retouches de Raph (10 décembre, après la première version de 11,5 s) : vidéo trop rapide → 13,55 s ; titre plus long ;
 découverte du monde plus longue, surtout son début ; ce n'est pas une nouvelle arme (elle était déjà dans Week 1) mais
-**un nouveau design** de l'arme.
+**un nouveau design** de l'arme. Puis (dernière version) : WEAPON REDESIGN passait trop vite pour voir l'arme →
+plans ralentis et 2,45 s au lieu de 1,57 s ; le monde raccourci d'une seconde et montré en entier (un recadrage de
+hauteur impaire faisait glisser l'image d'une ligne par image : le bas du monde réapparaissait en haut).
 
 Plus sérieux que Week 1 : pas de blague (POKE), textes sobres ; musique en ré mineur à 100 BPM, gros tambours, violoncelle,
 puis le monde s'ouvre en fa majeur (`musique.py --sombre`). Fichiers : `outils/reel/semaine_02.py`,
